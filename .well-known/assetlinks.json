@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.cahayaislami.app",
+        "sha256_cert_fingerprints": ["24:70:E8:1A:E0:D8:1F:D4:54:A7:A3:0E:F0:C0:96:1A:C4:5F:F5:56:66:67:A7:CD:A6:AD:49:B7:B8:52:AF:2E"]
+      }
+    }]
