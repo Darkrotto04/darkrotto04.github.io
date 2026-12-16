@@ -1,0 +1,32 @@
+{
+  "app": "ARDex",
+  "version": "1.20.21",
+  "date": "2026-12-17",
+  "notes": "ARDex v1.20.21: Cek update online, shop drawing penulangan editable ke model (lembar S-06b), notasi potongan & judul tampilan gaya Revit.",
+  "files": [
+    {
+      "name": "AutoRAB.html",
+      "url": "AutoRAB.html",
+      "size": 3612644,
+      "sha256": "353a126fbe8a1cdcec575d4d4eab6d468316532897d4fea3de30fc61ae6dea0c"
+    },
+    {
+      "name": "pdfjs.mjs",
+      "url": "pdfjs.mjs",
+      "size": 512483,
+      "sha256": "9fab0c910bf1484835c5c2aeb68f7eb3dfce7f9eb435a004526c5af86d70890c"
+    },
+    {
+      "name": "pdfjs.worker.mjs",
+      "url": "pdfjs.worker.mjs",
+      "size": 1312452,
+      "sha256": "bc0d1b88ea0b66196b1d36a58ac243c6d92adfe725624e2a9fdd381bdf8ef434"
+    }
+  ],
+  "shell": {
+    "version": "1.20.21",
+    "min": "1.20.21",
+    "required": false,
+    "url": "ARDex_Setup_1.20.21.exe"
+  }
+}
