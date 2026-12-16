@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.22</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.23</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -420,7 +420,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.22</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.23</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9950,7 +9950,7 @@ function renderView() {
       <div class="vcb"><span class="mono">1:100</span><button data-v="fit" title="Pas layar">${ic('fit', 14)}</button><button data-v="zi" title="Perbesar">${ic('zin', 14)}</button><button data-v="zo" title="Perkecil">${ic('zout', 14)}</button>
       <span class="sepv"></span><span class="seg"><button data-m="2d" class="${mode === '2d' ? 'on' : ''}">2D</button><button data-m="both" class="${mode === 'both' ? 'on' : ''}" ${narrow ? 'disabled' : ''}>2D+3D</button><button data-m="3d" class="${mode === '3d' ? 'on' : ''}">3D</button></span>
       <span class="sepv"></span><button data-v="grid" class="${T8.gridScreen ? 'on' : ''}" title="Grid layar">Grid</button><button data-v="snap" class="${T8.snap ? 'on' : ''}" title="Snap (F3)">Snap</button><button data-v="ortho" class="${T8.ortho ? 'on' : ''}" title="Ortho (F8)">Ortho</button>
-      <button data-v="ul" class="${T8.vis.underlay ? 'on' : ''}" ${lv.underlay ? '' : 'disabled'} title="Gambar latar">Latar</button><button data-v="ulv" class="${(App.state.ulay || {})[lv.id] ? 'on' : ''}" title="Underlay: tampilkan lantai lain (mis. lantai bawah) abu-abu sebagai acuan">Underlay${(App.state.ulay || {})[lv.id] && typeof Draft !== 'undefined' && Draft.ulSrc(lv) ? ': ' + esc(Draft.ulSrc(lv).name) : ''}</button><button data-v="lnk" class="${T8.vis.link !== false && (App.state.links || []).length ? 'on' : ''}" ${(App.state.links || []).length ? '' : 'disabled'} title="File link (acuan)">Link</button><button data-v="style" title="Gaya grafis">${T8.style === 'warna' ? 'Warna' : 'Revit'}</button><button data-v="vg" title="Visibilitas">VG</button>${Disc.bar()}</div>`;
+      <button data-v="ul" class="${T8.vis.underlay ? 'on' : ''}" ${lv.underlay ? '' : 'disabled'} title="Gambar latar">Latar</button><button data-v="ulv" class="${Draft.ulCfg(lv) ? 'on' : ''}" title="Underlay: tampilkan lantai lain (mis. lantai bawah) abu-abu sebagai acuan">Underlay${(App.state.ulay || {})[lv.id] && typeof Draft !== 'undefined' && Draft.ulSrc(lv) ? ': ' + esc(Draft.ulSrc(lv).name) : ''}</button><button data-v="lnk" class="${T8.vis.link !== false && (App.state.links || []).length ? 'on' : ''}" ${(App.state.links || []).length ? '' : 'disabled'} title="File link (acuan)">Link</button><button data-v="style" title="Gaya grafis">${T8.style === 'warna' ? 'Warna' : 'Revit'}</button><button data-v="vg" title="Visibilitas">VG</button>${Disc.bar()}</div>`;
     if (show2) CAD.bind(host); Disc.bindBar(host, () => App.render());
     $$('.vcb [data-m]', host).forEach(b => b.onclick = () => setVmode(b.dataset.m));
     if ($('#sbOff', host)) { $('#sbOff', host).onclick = () => { UI.stageOverlay = false; App.render(); }; $('#sbBack', host).onclick = () => { UI.stageOverlay = false; UI.open('page:staging'); }; }
@@ -10933,8 +10933,10 @@ const Draft = (() => {
 
   /* ================= 5) Underlay lantai lain (v1.20.20) — mis. denah Lt 2 dengan denah Lt 1 abu-abu di bawahnya ================= */
   const UL = () => (App.state.ulay = App.state.ulay || {});
-  function ulSrc(lv) { const c = UL()[lv.id]; if (!c || !c.src) return null; const L = App.state.levels, i = L.indexOf(lv); if (c.src === 'below') return L[i - 1] || null; if (c.src === 'above') return L[i + 1] || null; return L.find(l => l.id === c.src && l !== lv) || null; }
-  function ulaySvg(lv, printing) { const c = UL()[lv.id]; if (!c || !c.src || (printing && !c.print)) return ''; const src = ulSrc(lv); if (!src) return ''; const P = src.plan, cat = c.cat || 'ars', all = cat === 'all', col = c.color || '#94a3b8', w1 = 'vector-effect="non-scaling-stroke"';
+  /* v1.20.23: default seperti Revit — lantai di atas lantai pertama otomatis menampilkan lantai di bawahnya. {src:''} = dimatikan sengaja. */
+  const ulCfg = lv => { const u = UL()[lv.id]; if (u) return u.src ? u : null; return App.state.levels.indexOf(lv) > 0 && App.state.ulayAuto !== false ? { src: 'below', cat: 'ars', op: .5, rooms: true, auto: true } : null; };
+  function ulSrc(lv) { const c = ulCfg(lv); if (!c) return null; const L = App.state.levels, i = L.indexOf(lv); if (c.src === 'below') return L[i - 1] || null; if (c.src === 'above') return L[i + 1] || null; return L.find(l => l.id === c.src && l !== lv) || null; }
+  function ulaySvg(lv, printing) { const c = ulCfg(lv); if (!c || (printing && !c.print)) return ''; const src = ulSrc(lv); if (!src) return ''; const P = src.plan, cat = c.cat || 'ars', all = cat === 'all', col = c.color || '#94a3b8', w1 = 'vector-effect="non-scaling-stroke"';
     let s = ''; const live2 = a => (a || []).filter(x => !x.ignored);
     if (all || cat === 'ars') { live2(P.walls).forEach(w => { if (!w.axis || w.axis.length < 2) return; const [a, b] = w.axis, t = +w.thickness || .15, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * t / 2, ny = (b[0] - a[0]) / L * t / 2;
         s += `<polygon points="${a[0] + nx},${-(a[1] + ny)} ${b[0] + nx},${-(b[1] + ny)} ${b[0] - nx},${-(b[1] - ny)} ${a[0] - nx},${-(a[1] - ny)}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="1" ${w1}/>`;
@@ -10947,15 +10949,15 @@ const Draft = (() => {
     if (all || cat === 'mep') { const cm = c.color || '#2dd4bf'; live2(P.fixtures).forEach(f => { if (f.pos) s += `<circle cx="${f.pos[0]}" cy="${-f.pos[1]}" r=".12" fill="none" stroke="${cm}" stroke-width="1" ${w1}/>`; });
       live2(P.pipes).forEach(p => { const pts = p.path || p.points; if (pts && pts.length > 1) s += `<polyline points="${pts.map(q => q[0] + ',' + -q[1]).join(' ')}" fill="none" stroke="${cm}" stroke-width="1" stroke-dasharray="5 3" ${w1}/>`; }); }
     return `<g class="ulay" opacity="${c.op ?? .6}" pointer-events="none">${s}</g>`; }
-  function underlayModal() { const lv = App.level(), L = App.state.levels, i = L.indexOf(lv), c = { src: '', cat: 'ars', op: .6, print: false, rooms: true, ...(UL()[lv.id] || {}) };
+  function underlayModal() { const lv = App.level(), L = App.state.levels, i = L.indexOf(lv), c = { src: '', cat: 'ars', op: .6, print: false, rooms: true, ...(ulCfg(lv) || {}) };
     const opt = [['', 'Tidak ada'], ['below', `Lantai di bawahnya${L[i - 1] ? ' (' + L[i - 1].name + ')' : ' — tidak ada'}`], ['above', `Lantai di atasnya${L[i + 1] ? ' (' + L[i + 1].name + ')' : ' — tidak ada'}`], ...L.filter(l => l !== lv).map(l => [l.id, l.name + ' (el ' + fmt(+l.elevation || 0, 2) + ')'])];
     App.modal(`Underlay — ${lv.name}`, `<div class="form2"><div class="field"><label for="ulS">Tampilkan di bawah denah ini</label><select id="ulS">${opt.map(([k, t]) => `<option value="${k}" ${c.src === k ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></div>
       <div class="field"><label for="ulC">Bagian / disiplin</label><select id="ulC">${[['ars', 'Arsitektur (dinding, kusen, tangga, ruang)'], ['str', 'Struktur (kolom, balok, plat)'], ['mep', 'MEP (titik & pipa)'], ['all', 'Semua']].map(([k, t]) => `<option value="${k}" ${c.cat === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="field"><label for="ulO">Opasitas</label><input id="ulO" type="range" min=".15" max="1" step=".05" value="${c.op}"></div><div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="ulR" ${c.rooms !== false ? 'checked' : ''}> Nama ruang</label><label class="chk"><input type="checkbox" id="ulP" ${c.print ? 'checked' : ''}> Ikut dicetak di lembar</label></div></div>
-      <p class="hint">Seperti <i>Underlay</i> di Revit: lantai lain tampil abu-abu, terkunci (tidak bisa dipilih), untuk acuan menggambar di lantai ini. Tidak mengubah model & RAB. Tombol <b>Underlay</b> di bar bawah denah untuk membuka pengaturan ini.</p>`, 'Terapkan', () => {
-      const g = id => document.getElementById(id); UL()[lv.id] = { src: g('ulS').value, cat: g('ulC').value, op: +g('ulO').value, rooms: g('ulR').checked, print: g('ulP').checked }; if (!UL()[lv.id].src) delete UL()[lv.id];
-      App.commit('view', UL()[lv.id] ? `Underlay ${lv.name}: ${(ulSrc(lv) || {}).name || '-'} · ${g('ulC').selectedOptions[0].text.split(' (')[0]}` : `Underlay ${lv.name} dimatikan`); }); }
-  return { ulaySvg, underlayModal, ulSrc, AS, NT, stylesModal, notationModal, css, planTags, legendHtml, page, codes, qty, init, ED };
+      <p class="hint">Seperti <i>Underlay</i> di Revit: lantai lain tampil abu-abu, terkunci (tidak bisa dipilih), untuk acuan menggambar di lantai ini. Tidak mengubah model & RAB. Bawaan: lantai di atas lantai pertama otomatis menampilkan lantai di bawahnya; pilih <i>Tidak ada</i> untuk mematikan. Tombol <b>Underlay</b> di bar bawah denah membuka pengaturan ini.</p>`, 'Terapkan', () => {
+      const g = id => document.getElementById(id); UL()[lv.id] = { src: g('ulS').value, cat: g('ulC').value, op: +g('ulO').value, rooms: g('ulR').checked, print: g('ulP').checked }; if (!UL()[lv.id].src) UL()[lv.id] = { src: '' };
+      App.commit('view', UL()[lv.id].src ? `Underlay ${lv.name}: ${(ulSrc(lv) || {}).name || '-'} · ${g('ulC').selectedOptions[0].text.split(' (')[0]}` : `Underlay ${lv.name} dimatikan`); }); }
+  return { ulaySvg, underlayModal, ulSrc, ulCfg, AS, NT, stylesModal, notationModal, css, planTags, legendHtml, page, codes, qty, init, ED };
 })();
 Draft.init();
 

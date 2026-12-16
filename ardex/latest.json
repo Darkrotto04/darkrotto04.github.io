@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.22",
+  "version": "1.20.23",
   "date": "2026-12-17",
-  "notes": "Perbaikan: proyek yang dibuka dengan tab denah aktif menampilkan layar kosong (error 'Cannot access Draft before initialization'). Perbaikan START_AUTORAB: server lokal gagal jalan (SyntaxError serve.py).",
+  "notes": "Underlay otomatis: denah lantai atas menampilkan lantai di bawahnya (tombol Underlay di bar bawah denah untuk memilih lantai lain / mematikan).",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3613149,
-      "sha256": "b551cebfbd95f362ccaaaaabc98dab3ff8ddda5f7a39a695dad5817b45eee442"
+      "size": 3613611,
+      "sha256": "40bae303f15d38e8376d926bb5d9ac69922f9f43a49193c9b9dc9c31674f135c"
     },
     {
       "name": "pdfjs.mjs",
