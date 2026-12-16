@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.21</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.22</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -420,7 +420,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.21</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.22</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -10024,11 +10024,16 @@ function refresh3d(keep) {
     const i = html.indexOf('<div class="card span12"><h3>Lantai</h3>'); return i > 0 ? html.slice(0, i) + card + html.slice(i) : html + card; }; }
 
 /* ---------------------------------------------------------------- mulai */
+/* v1.20.22: render awal bisa terjadi sebelum modul sesudah ui.js (Draft, Shop, Upd, …) selesai dideklarasi (TDZ).
+   Error itu dulu menghentikan seluruh <script> sehingga modul-modul tsb tidak pernah terbentuk → layar kosong.
+   Sekarang ditangkap, lalu digambar ulang setelah semua script selesai dimuat. */
+function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
+setTimeout(() => App.render(), 0);
 (function init() {
   const s = App.load(); App.state = s || newProject(); const S = App.state; S.version = '0.9'; S.grids = S.grids || []; S.spec.str_types = S.spec.str_types || {}; S.levels.forEach(l => l.plan = normalizePlan(l.plan));
   App.active = S.levels[0].id; CAD.init(App); uiLoad();
   if (!s) { UI.tabs = ['page:dashboard', 'plan:' + S.levels[0].id]; UI.cur = 'page:dashboard'; }
-  App.recompute(); App.render(); initSideResize(); Files.init(); if ((S.links || []).length) Link.restore().then(() => App.render());
+  App.recompute(); bootRender(); initSideResize(); Files.init(); if ((S.links || []).length) Link.restore().then(() => App.render());
   $('#mProps').onclick = () => { UI.prOpen = true; $('.layout').classList.toggle('showProps'); $('.layout').classList.remove('showBrowser'); renderBrowser(); renderPalette(); };
   $('#mBrowser').onclick = () => { UI.brOpen = true; $('.layout').classList.toggle('showBrowser'); $('.layout').classList.remove('showProps'); renderBrowser(); };
   $('#mFile').onclick = fileMenu;
@@ -10041,7 +10046,7 @@ function renderStatus() { statusBase(); $('#sbHint').textContent = (T8.cmd || T8
 (function initV10() {
   ui3Load(); UI.split = UI.vmode === 'both';
   App.state.version = '1.0';
-  App.render();
+  bootRender();
 })();
 
 /* ==== cmd.js ==== */

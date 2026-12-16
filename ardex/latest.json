@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.21",
+  "version": "1.20.22",
   "date": "2026-12-17",
-  "notes": "ARDex v1.20.21: Cek update online, shop drawing penulangan editable ke model (lembar S-06b), notasi potongan & judul tampilan gaya Revit.",
+  "notes": "Perbaikan: proyek yang dibuka dengan tab denah aktif menampilkan layar kosong (error 'Cannot access Draft before initialization'). Perbaikan START_AUTORAB: server lokal gagal jalan (SyntaxError serve.py).",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3612644,
-      "sha256": "353a126fbe8a1cdcec575d4d4eab6d468316532897d4fea3de30fc61ae6dea0c"
+      "size": 3613149,
+      "sha256": "b551cebfbd95f362ccaaaaabc98dab3ff8ddda5f7a39a695dad5817b45eee442"
     },
     {
       "name": "pdfjs.mjs",
