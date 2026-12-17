@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.28",
+  "version": "1.20.29",
   "date": "2026-12-17",
-  "notes": "Notasi potongan: ujung segitiga arah pandang dipendekkan.",
+  "notes": "Notasi potongan: proporsi segitiga dan lingkaran seperti Revit.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3671235,
-      "sha256": "f5872931a6b1e901a7ad69317719148a4ddcc757b39a2e7a77a1186603c75799"
+      "size": 3671234,
+      "sha256": "a9db8a8e349269d59d695e02d9642cf506585b972fce882bc1b78c18ec606325"
     },
     {
       "name": "pdfjs.mjs",
