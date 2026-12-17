@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.38",
+  "version": "1.20.39",
   "date": "2026-12-18",
-  "notes": "Properti: judul elemen di paling atas, Type Selector dengan ikon besar seperti Revit.",
+  "notes": "Dinding attach ke atap tidak lagi menembus atap di 3D (puncak dinding di bawah tebal atap).",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3704693,
-      "sha256": "48783c7af5f86a47e7e595edd8e67383b07cbd31ce49268daaf2ab9d7b63c417"
+      "size": 3705071,
+      "sha256": "e4b28c2a200a7bcf6ae2b095cc096f6503490b247925bff94af6bb3aa41787a1"
     },
     {
       "name": "pdfjs.mjs",

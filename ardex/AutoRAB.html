@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.38</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.39</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -472,7 +472,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.38</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.39</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1282,7 +1282,8 @@ const Engine = (() => {
         else if (w.top === 'miring') { const ha = +w.h_a > 0 ? b0 + +w.h_a : def, hb = +w.h_b > 0 ? b0 + +w.h_b : def; w.prof = [[0, ha], [Math.round(L * 1000) / 1000, hb]]; }
         else if (w.top === 'auto') { const oa = near(w, a), ob = near(w, b); w.prof = [[0, oa ? topAt(oa, a) : def], [Math.round(L * 1000) / 1000, ob ? topAt(ob, b) : def]].map(q => [q[0], Math.round(q[1] * 1000) / 1000]); w.auto_src = [oa ? oa.id : null, ob ? ob.id : null]; }
         else if (w.top === 'atap' && pass === 0) { RS = RS || roofSurfaces(state); const z0 = RS.z0[l.id] || 0, n = Math.max(2, Math.ceil(L / 0.05)), P = []; let hit = 0;
-          for (let i = 0; i <= n; i++) { const sx = L * i / n, x = a[0] + (b[0] - a[0]) * sx / L, y = a[1] + (b[1] - a[1]) * sx / L, z = roofZAt(RS, x, y); if (z != null) hit++; P.push([sx, z == null ? def : Math.max(b0 + 0.05, z - z0 + +(w.top_off || 0))]); }
+          const tR = Math.max(0, +(state.spec.roof_t ?? 0.1)), hw = (+w.thickness || .15) / 2, nx = -(b[1] - a[1]) / L * hw, ny = (b[0] - a[0]) / L * hw;   // v1.20.39: puncak dinding di BAWAH tebal atap & sisi terendah tebal dinding (tidak nongol)
+          for (let i = 0; i <= n; i++) { const sx = L * i / n, x = a[0] + (b[0] - a[0]) * sx / L, y = a[1] + (b[1] - a[1]) * sx / L, zs = [roofZAt(RS, x, y), roofZAt(RS, x + nx, y + ny), roofZAt(RS, x - nx, y - ny)].filter(v => v != null), z = zs.length ? Math.min(...zs) - tR : null; if (z != null) hit++; P.push([sx, z == null ? def : Math.max(b0 + 0.05, z - z0 + +(w.top_off || 0))]); }
           w.prof = simplifyProf(P); w.roof_hit = hit / (n + 1); } });
     });
     return state;
