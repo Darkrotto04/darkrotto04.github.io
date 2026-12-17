@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.34",
+  "version": "1.20.35",
   "date": "2026-12-18",
-  "notes": "Plat lantai otomatis ditandai di denah, bisa diklik di 3D untuk penjelasan, dan bisa dimatikan di Spesifikasi (Plat otomatis: Tidak). Tidak dobel dengan plat gambar.",
+  "notes": "Family dinding Roster (kisi berlubang di 3D & denah). Atap bertebal di 3D. Atap otomatis menutup seluruh denah bila dinding lantai teratas hanya penopang atap.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3697716,
-      "sha256": "df92e71f74f92cb4042f6e799d9578f604b5b1008e74dbe80e995a5ee9b1f0e6"
+      "size": 3701574,
+      "sha256": "6459476a9882f9608c210ffcac5b8b7a1af8b927b60da0fef475db8f70742ac8"
     },
     {
       "name": "pdfjs.mjs",

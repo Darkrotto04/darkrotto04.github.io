@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.34</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.35</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -460,7 +460,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.34</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.35</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -615,7 +615,7 @@ const Engine = (() => {
       rebar_ratio: { footplat: 90, pile: 80, pile_cap: 100, sloof: 130, kolom_struktur: 170, kolom_praktis: 100,
         balok: 160, ring_balk: 120, plat: 100, tangga: 110, plat_atap: 110, dinding_beton: 110 },
       // atap
-      roof_shape: 'pelana', roof_high: 'b', roof_ridge_pos: 0.6, roof_slope2_deg: null, roof_profile: '0:0; 0.35:1.6; 0.65:1.6; 1:0', roof_slope_deg: 30, roof_overhang: 0.8, roof_base_mode: 'auto', roof_form: 'rectangle', roof_custom_form: '', roof_width: null, roof_length: null, roof_base_x: null, roof_base_y: null, roof_base_z_offset: 0, roof_height: 0, roof_overhang_left: null, roof_overhang_right: null, roof_overhang_front: null, roof_overhang_back: null, roof_frame: 'baja_ringan', roof_cover: 'genteng_metal',
+      roof_shape: 'pelana', roof_t: 0.1, roof_high: 'b', roof_ridge_pos: 0.6, roof_slope2_deg: null, roof_profile: '0:0; 0.35:1.6; 0.65:1.6; 1:0', roof_slope_deg: 30, roof_overhang: 0.8, roof_base_mode: 'auto', roof_form: 'rectangle', roof_custom_form: '', roof_width: null, roof_length: null, roof_base_x: null, roof_base_y: null, roof_base_z_offset: 0, roof_height: 0, roof_overhang_left: null, roof_overhang_right: null, roof_overhang_front: null, roof_overhang_back: null, roof_frame: 'baja_ringan', roof_cover: 'genteng_metal',
       steel_kg_per_m2_roof: 25,
       // MEP & sanitair
       occupants: 4, lamp_area_m2: 9, ac_btu_per_m2: 600, point_drop_m: 3, ac_pipe_m_per_unit: 5, cctv_points: 2,
@@ -1226,7 +1226,11 @@ const Engine = (() => {
     const man = []; lv.forEach(o => (o.l.plan.roofs || []).filter(r => !r.ignored && r.polygon && r.polygon.length >= 3).forEach(r => man.push([o, r])));
     if (man.length) man.forEach(([o, r]) => { try { const [G, rsp] = roofOfElement(r, sp), bz = r.base || 'top_wall', v = +r.base_z || 0;
       out.push({ G, rsp, id: r.id, zb: roofBaseZ(o, r, sp) }); } catch (e) { } });
-    else if (String(sp.roof_auto) !== 'false') { const top = lv.filter(o => (o.l.plan.walls || []).some(w => !w.ignored)).pop(); if (top) { const pts = top.l.plan.walls.filter(w => !w.ignored).flatMap(w => w.axis); if (pts.length) {
+    else if (String(sp.roof_auto) !== 'false') { const WL = lv.filter(o => (o.l.plan.walls || []).some(w => !w.ignored)), top = WL[WL.length - 1]; if (top) { let pts = top.l.plan.walls.filter(w => !w.ignored).flatMap(w => w.axis);
+      /* v1.20.35: dinding lantai teratas hanya PENOPANG atap (luas kotaknya < 60% lantai di bawahnya) -> atap otomatis menutup seluruh denah lantai bawah */
+      const bA = P_ => { const xs = P_.map(q => q[0]), ys = P_.map(q => q[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
+      if (WL.length > 1 && pts.length) { const below = WL[WL.length - 2].l.plan.walls.filter(w => !w.ignored).flatMap(w => w.axis); if (below.length && bA(pts) < 0.6 * bA(below)) pts = pts.concat(below); }
+      if (pts.length) {
       const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), ab = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; let G;
       try { const fg = sp.roof_form === 'ikut_denah' ? floorGeo(planFrom(top.l, sp)) : null; G = roofGeom(ab, sp, fg && fg.loop, 0); } catch (e) { G = roofGeom(ab, { ...sp, roof_form: 'rectangle' }); }
       out.push({ G, rsp: sp, id: 'roof', zb: top.z0 + +top.l.wall_height + sp.ring_balk.h + G.zOff }); } } }
@@ -1305,7 +1309,9 @@ const Engine = (() => {
   function roof(geos, spec) {
     const man = []; geos.forEach(g => (g.plan.roofs || []).forEach(r => man.push([g, r])));
     if (!man.length && String(spec.roof_auto) === 'false') return [[], [{ code: 'ROOF_FROM_MODEL', message: 'Atap dari model IFC (item BOQ terpisah) — atap otomatis dari spesifikasi dimatikan (Spesifikasi → Atap)' }]];   // v1.17
-    if (!man.length) return roofItems(roofGeom(geos[geos.length - 1].bbox, spec, geos[geos.length - 1].loop, geos[geos.length - 1].extT / 2), spec, geos[geos.length - 1], []);
+    if (!man.length) { const gT = geos[geos.length - 1], gB = geos[geos.length - 2], ar = b => (b[2] - b[0]) * (b[3] - b[1]);
+      if (gB && gT.bbox && gB.bbox && ar(gT.bbox) < 0.6 * ar(gB.bbox)) { const u = [Math.min(gT.bbox[0], gB.bbox[0]), Math.min(gT.bbox[1], gB.bbox[1]), Math.max(gT.bbox[2], gB.bbox[2]), Math.max(gT.bbox[3], gB.bbox[3])]; return roofItems(roofGeom(u, spec, null, gB.extT / 2), spec, gB, []); }   // v1.20.35: dinding atas hanya penopang atap
+      return roofItems(roofGeom(gT.bbox, spec, gT.loop, gT.extT / 2), spec, gT, []); }
     const items = [], warnings = [{ code: 'ROOF_MANUAL', message: `${man.length} atap digambar manual — atap otomatis dari spesifikasi tidak dihitung` }];
     man.forEach(([g, r]) => { const [G, sp] = roofOfElement(r, spec), [a, b] = roofItems(G, sp, { ...g, exact: true, extT: 0 }, [r.id], r.id.toUpperCase()); items.push(...a); warnings.push(...b.map(w => ({ ...w, message: r.id.toUpperCase() + ': ' + w.message }))); });
     return [items, warnings];
@@ -2233,6 +2239,11 @@ const View3D = (() => {
           const nh = Math.max(1, Math.ceil(Hw / hs - 1e-9)); for (let j = 0; j <= nh; j++) { const hz = zb + Hw * j / nh; m.bar(a, b, md, Math.max(zb, hz - mb / 2), Math.min(zt, hz + mb / 2), COL.frame, pid); }
           return;
         }
+        if (/roster/.test(w.type || '') && !opt.coarse) {   // v1.20.35: roster / bata berongga — kisi modul 20 cm (rangka 4 cm) + lubang tembus
+          const md_ = 0.2, rb = 0.04, nv = Math.max(1, Math.round(len / md_)), nh = Math.max(1, Math.round(Hw / md_)), rc = col, tt = w.thickness;
+          for (let i = 0; i <= nv; i++) { const s0 = Math.max(0, len * i / nv - rb / 2), s1 = Math.min(len, len * i / nv + rb / 2); m.prism([side(s0, 1), side(s1, 1), side(s1, -1), side(s0, -1)], zb, zt, rc, pid); }
+          for (let j = 0; j <= nh; j++) { const hz = zb + Hw * j / nh; m.prism([side(0, 1), side(len, 1), side(len, -1), side(0, -1)], Math.max(zb, hz - rb / 2), Math.min(zt, hz + rb / 2), rc, pid); }
+          return; }
         const ops = show('open') ? (p.openings || []).filter(x => act(x) && x.wall_id === w.id).map(x => { const os = sp.opening_spec[x.code] || {}, kd = x.kind === 'window' && /^BV/i.test(x.code || '') ? 'bv' : x.kind;
           const h = +(x.h_i ?? os.height ?? x.height ?? (kd === 'door' ? 2.1 : kd === 'bv' ? 0.4 : 1.2)), si = +(x.sill_i ?? os.sill ?? x.sill ?? (kd === 'door' ? 0 : kd === 'bv' ? 1.8 : 0.9)); return { ...x, kd, h, si: si + wb, s0: Math.max(0, x.offset), s1: Math.min(len, x.offset + x.width) }; }).sort((q, r) => q.s0 - r.s0) : [];
         let s = 0;
@@ -2308,14 +2319,18 @@ const View3D = (() => {
     // ---------------- atap: satu penggambar untuk atap otomatis (spesifikasi) & atap gambar manual (plan.roofs)
     function drawRoof(G, rsp, zb, col, pid, gableL) {   // gableL: [x0,y0,x1,y1] lokal tempat dinding sopi-sopi (atap persegi)
       const th = G.th, W3 = v => { const q = G.toW([v[0], v[1]]); return [q[0], q[1], v[2]]; }, cover = opt.roof !== false && show('roof'), glassRoof = opt.truss;
-      const Q = (a, b, c, d) => m.quad(W3(a), W3(b), W3(c), W3(d), col, pid, glassRoof), Tr = (a, b, c) => m.tri(W3(a), W3(b), W3(c), col, pid, glassRoof), Tw = (a, b, c) => m.tri(W3(a), W3(b), W3(c), COL.wallx, pid);
+      /* v1.20.35: atap bertebal (penutup + reng/usuk), bukan satu lapis: muka atas, muka bawah (turun tR) + sisi */
+      const tR = Math.max(0, +(rsp.roof_t ?? sp.roof_t ?? 0.1)), dn = v => [v[0], v[1], v[2] - tR], cb = col.map ? col.map(c => c * .82) : col;
+      const side_ = (a, b) => m.quad(W3(a), W3(b), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof);
+      const Q = (a, b, c, d) => { m.quad(W3(a), W3(b), W3(c), W3(d), col, pid, glassRoof); if (tR > 0.005) { m.quad(W3(dn(d)), W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, d); side_(d, a); } },
+        Tr = (a, b, c) => { m.tri(W3(a), W3(b), W3(c), col, pid, glassRoof); if (tR > 0.005) { m.tri(W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, a); } }, Tw = (a, b, c) => m.tri(W3(a), W3(b), W3(c), COL.wallx, pid);
       if (rsp.roof_shape === 'datar') { if (cover) m.prism(G.poly, zb, zb + sp.plat.t, COL.slab, pid); return; }
       const roofRect = ([rx0, ry0, rx1, ry1], gable) => {   // perisai / pelana satu persegi (kemiringan sama -> perpotongan = jurai dalam)
         const aX = rx1 - rx0 >= ry1 - ry0, Wr = aX ? ry1 - ry0 : rx1 - rx0, zr = zb + Wr / 2 * Math.tan(th);
         if (Engine.PROF_SHAPES.has(rsp.roof_shape)) {   // v1.20.7: miring / jengki / custom — ekstrusi profil sepanjang sisi panjang + dinding ujung
           const P = Engine.roofProfile(rsp, Wr, th), u0 = aX ? rx0 : ry0, u1 = aX ? rx1 : ry1, v0 = aX ? ry0 : rx0, P3 = (u, v, z) => aX ? [u, v, z] : [v, u, z];
           const QQ = (ua, ub, va, za, vb, zb_, c) => aX ? m.quad(W3(P3(ua, va, za)), W3(P3(ub, va, za)), W3(P3(ub, vb, zb_)), W3(P3(ua, vb, zb_)), c, pid, glassRoof && c === col) : m.quad(W3(P3(ub, va, za)), W3(P3(ua, va, za)), W3(P3(ua, vb, zb_)), W3(P3(ub, vb, zb_)), c, pid, glassRoof && c === col);
-          for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; QQ(u0, u1, v0 + a[0], zb + a[1], v0 + b[0], zb + b[1], b[0] - a[0] < 1e-6 ? COL.wallx : col); }
+          for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], vert = b[0] - a[0] < 1e-6; QQ(u0, u1, v0 + a[0], zb + a[1], v0 + b[0], zb + b[1], vert ? COL.wallx : col); if (!vert && tR > 0.005) { const A_ = P3(u0, v0 + a[0], zb + a[1]), B_ = P3(u1, v0 + a[0], zb + a[1]), C_ = P3(u1, v0 + b[0], zb + b[1]), D_ = P3(u0, v0 + b[0], zb + b[1]); const pts = aX ? [A_, B_, C_, D_] : [B_, A_, D_, C_]; m.quad(W3(dn(pts[3])), W3(dn(pts[2])), W3(dn(pts[1])), W3(dn(pts[0])), cb, pid, glassRoof); side_(pts[0], pts[1]); side_(pts[1], pts[2]); side_(pts[2], pts[3]); side_(pts[3], pts[0]); } }
           if (gable) { const g0 = aX ? gable[0] : gable[1], g1 = aX ? gable[2] : gable[3], gv0 = aX ? gable[1] : gable[0], gv1 = aX ? gable[3] : gable[2], z0g = Math.min(Engine.roofProfAt(P, gv0 - v0), Engine.roofProfAt(P, gv1 - v0));
             const ds = [gv0, ...P.map(q => v0 + q[0]).filter(v => v > gv0 + 1e-6 && v < gv1 - 1e-6), gv1], zg = v => zb + Math.max(0, Engine.roofProfAt(P, v - v0) - z0g);
             [g0, g1].forEach(gu => { for (let i = 0; i < ds.length - 1; i++) { const va = ds[i], vb = ds[i + 1], za = zg(va + 1e-6), zbb = zg(vb - 1e-6); if (za < zb + 1e-4 && zbb < zb + 1e-4) continue; Tw(P3(gu, va, zb), P3(gu, vb, zb), P3(gu, vb, zbb)); Tw(P3(gu, va, zb), P3(gu, vb, zbb), P3(gu, va, za)); } }); }
@@ -2388,9 +2403,12 @@ const View3D = (() => {
         const bl = G.baseL, gb = [Math.min(...bl.map(q => q[0])), Math.min(...bl.map(q => q[1])), Math.max(...bl.map(q => q[0])), Math.max(...bl.map(q => q[1]))];
         drawRoof(G, rsp, zb, roofCol(rsp, sel.has(o.l.id + ':' + r.id)), pickColor(o.l.id, r.id), gb); } catch (e) { console.warn('atap ' + r.id, e); } }));
     else if (String(sp.roof_auto) !== 'false' && top && lv.indexOf(top) <= upto && !hideLv.has(top.l.id)) {   // atap otomatis di atas lantai teratas yang berisi dinding
-      const p = top.l.plan, pts = p.walls.filter(w => !w.ignored).flatMap(w => w.axis); if (pts.length) {
+      const p = top.l.plan; let pts = p.walls.filter(w => !w.ignored).flatMap(w => w.axis), useBelow = false;
+      { const WL = lv.filter(o => (o.l.plan.walls || []).some(w => !w.ignored)), bA = P_ => { const xs = P_.map(q => q[0]), ys = P_.map(q => q[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };   // v1.20.35: dinding atas = penopang atap
+        if (WL.length > 1 && pts.length) { const below = WL[WL.length - 2].l.plan.walls.filter(w => !w.ignored).flatMap(w => w.axis); if (below.length && bA(pts) < 0.6 * bA(below)) { pts = pts.concat(below); useBelow = true; } } }
+      if (pts.length) {
         const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), ab = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; let G;
-        try { const fg = (sp.roof_form === 'ikut_denah') ? Engine.floorGeo(Engine.planFrom(top.l, sp)) : null; G = Engine.roofGeom(ab, sp, fg && fg.loop, 0); }
+        try { const fg = (sp.roof_form === 'ikut_denah' && !useBelow) ? Engine.floorGeo(Engine.planFrom(top.l, sp)) : null; G = Engine.roofGeom(ab, sp, fg && fg.loop, 0); }
         catch (e) { G = Engine.roofGeom(ab, { ...sp, roof_form: 'rectangle' }); }
         const bl = G.baseL, gb = G.custom ? [Math.min(...bl.map(q => q[0])), Math.min(...bl.map(q => q[1])), Math.max(...bl.map(q => q[0])), Math.max(...bl.map(q => q[1]))] : ab;
         drawRoof(G, sp, top.z0 + +top.l.wall_height + sp.ring_balk.h + G.zOff, roofCol(sp, sel.has('null:roof')), pickColor(null, 'roof'), gb);
@@ -4524,7 +4542,7 @@ const pSpec = {
             <td><input class="cell num" type="number" step="0.05" data-os="${esc(c)}" data-k="height" value="${os.height ?? ''}" placeholder="${o.kind === 'door' ? '2,10' : o.kind === 'bv' ? '0,40' : '1,20'}"></td><td><input class="cell num" type="number" step="0.05" data-os="${esc(c)}" data-k="sill" value="${os.sill ?? ''}" placeholder="${o.kind === 'door' ? '0' : o.kind === 'bv' ? '1,80' : '0,90'}"></td></tr>`; }).join('') || '<tr><td colspan="9" class="hint">Belum ada pintu/jendela.</td></tr>'}</tbody></table></div></div>
         <div class="card span6" id="sec-sanitair"><h3>Sanitair & MEP</h3><div class="cardBody"><div class="form2">${sS('toilet_type', 'Kloset', C.toilet)}${sS('shower_type', 'Mandi', C.shower)}${sF('occupants', 'Jumlah penghuni', 'number', '1')}${sF('cctv_points', 'Titik CCTV', 'number', '1')}${sF('lamp_area_m2', '1 titik lampu per … m²', 'number', '0.5')}${sF('ac_btu_per_m2', 'Kebutuhan AC (BTU/m²)', 'number', '50')}</div>
           ${sF('km_washbasin', 'Wastafel di setiap KM', 'check')}${sF('water_heater', 'Water heater', 'check')}${sF('garden_tap', 'Kran taman', 'check')}<p class="note">Jumlah titik dihitung dari jenis & luas ruang (nama ruang menentukan jenis).</p></div></div>
-        <div class="card span6" id="sec-atap"><h3>Atap</h3><div class="cardBody"><div class="form2">${sS('roof_auto', 'Atap otomatis', { true: 'Ya — hitung dari spesifikasi di atas lantai teratas', false: 'Tidak — atap dari model IFC / digambar manual' })}${sS('roof_shape', 'Bentuk', { pelana: 'Pelana', perisai: 'Perisai / limasan', miring: 'Miring (satu arah / shed)', jengki: 'Jengki (pelana beda tinggi)', custom: 'Custom (profil bebas)', datar: 'Dak beton datar' })}${['miring', 'jengki', 'custom'].includes(sp.roof_shape) ? `<div class="field"><label>Parameter bentuk</label><button class="btn sm" onclick="roofModal(null)">Atur atap…</button></div>` : ''}${sF('roof_slope_deg', 'Kemiringan (°)', 'number', '1')}${sF('roof_overhang', 'Overstek (m)', 'number', '0.05')}${sS('roof_form', 'Bentuk base', { rectangle: 'Persegi panjang', ikut_denah: 'Ikut denah', l_shape: 'Bentuk L', t_shape: 'Bentuk T', u_shape: 'Bentuk U', polygon: 'Custom polygon' })}${sS('roof_base_mode', 'Penempatan', { auto: 'Otomatis', custom: 'Custom (atur di Properti Atap)' })}${sS('roof_frame', 'Rangka', C.roofFrame)}${sS('roof_cover', 'Penutup', C.roofCover)}${sp.roof_frame === 'baja_wf' ? sF('steel_kg_per_m2_roof', 'Baja WF (kg/m² proyeksi)', 'number', '1') : ''}</div>
+        <div class="card span6" id="sec-atap"><h3>Atap</h3><div class="cardBody"><div class="form2">${sS('roof_auto', 'Atap otomatis', { true: 'Ya — hitung dari spesifikasi di atas lantai teratas', false: 'Tidak — atap dari model IFC / digambar manual' })}${sF('roof_t', 'Tebal atap di 3D / potongan (m, penutup + reng/usuk)', 'number', '0.01')}${sS('roof_shape', 'Bentuk', { pelana: 'Pelana', perisai: 'Perisai / limasan', miring: 'Miring (satu arah / shed)', jengki: 'Jengki (pelana beda tinggi)', custom: 'Custom (profil bebas)', datar: 'Dak beton datar' })}${['miring', 'jengki', 'custom'].includes(sp.roof_shape) ? `<div class="field"><label>Parameter bentuk</label><button class="btn sm" onclick="roofModal(null)">Atur atap…</button></div>` : ''}${sF('roof_slope_deg', 'Kemiringan (°)', 'number', '1')}${sF('roof_overhang', 'Overstek (m)', 'number', '0.05')}${sS('roof_form', 'Bentuk base', { rectangle: 'Persegi panjang', ikut_denah: 'Ikut denah', l_shape: 'Bentuk L', t_shape: 'Bentuk T', u_shape: 'Bentuk U', polygon: 'Custom polygon' })}${sS('roof_base_mode', 'Penempatan', { auto: 'Otomatis', custom: 'Custom (atur di Properti Atap)' })}${sS('roof_frame', 'Rangka', C.roofFrame)}${sS('roof_cover', 'Penutup', C.roofCover)}${sp.roof_frame === 'baja_wf' ? sF('steel_kg_per_m2_roof', 'Baja WF (kg/m² proyeksi)', 'number', '1') : ''}</div>
           <p class="note">Dihitung dari lantai teratas (${esc(S.levels[S.levels.length - 1].name)}).</p>
           ${typeof Sheets !== 'undefined' && Sheets.trussSpec && Sheets.trussSpec() ? `<details class="rtDet"><summary><b>Rangka atap diajukan</b> — profil & jarak untuk gambar S-08a/S-08b (denah rangka, potongan, detail)</summary><div class="form2">${sF('roof_truss.kk', 'Kuda-kuda (profil)', 'text')}${sF('roof_truss.kk_s', 'Jarak kuda-kuda (m)', 'number', '0.05')}${sF('roof_truss.gd', 'Gording (profil)', 'text')}${sF('roof_truss.gd_s', 'Jarak gording miring (m, 0 = tanpa)', 'number', '0.05')}${sF('roof_truss.us', 'Usuk (profil)', 'text')}${sF('roof_truss.us_s', 'Jarak usuk (m, 0 = tanpa)', 'number', '0.05')}${sF('roof_truss.rg', 'Reng (profil)', 'text')}${sF('roof_truss.rg_s', 'Jarak reng (m, 0 = tanpa)', 'number', '0.01')}${sF('roof_truss.nok', 'Nok', 'text')}${sF('roof_truss.jurai', 'Jurai', 'text')}${sF('roof_truss.talang', 'Talang', 'text')}${sF('roof_truss.lis', 'Lisplang', 'text')}${sF('roof_truss.plo', 'Plafon overstek', 'text')}${sF('roof_truss.angkur', 'Angkur tumpuan', 'text')}${sF('roof_truss.baut', 'Alat sambung', 'text')}</div><p class="note">Bawaan mengikuti jenis rangka (${esc(C.roofFrame[sp.roof_frame] || sp.roof_frame)}); ganti jenis rangka → bawaan disusun ulang. Hanya untuk gambar kerja, tidak mengubah RAB.</p></details>` : ''}</div></div>
         <div class="card span12" id="sec-pondasi"><h3>Pondasi <button class="btn sm" style="float:right" onclick="fndModal()">Atur pondasi… (jendela)</button></h3><div class="cardBody"><div class="form4">${sS('foundation_type', 'Tipe pondasi', C.foundation)}${sF('bk_top', 'Batu kali lebar atas (m)', 'number', '0.05')}${sF('bk_bottom', 'Batu kali lebar bawah (m)', 'number', '0.05')}${sF('bk_height', 'Batu kali tinggi (m)', 'number', '0.05')}
@@ -4939,7 +4957,8 @@ const CAD = (() => {
   const GS = () => Math.max(.05, +((A.state.annStyles || {}).gridSpacing) || 1);
   const WCLS = t => /^beton/.test(t) ? 'beton' : /ringan|alc|batako|roster/.test(t) ? 'hebel' : /gypsum|kalsi|grc|kaca/.test(t) ? 'gypsum' : 'bata';
   const HDEF = { bata: 'ansi31', hebel: 'dots', beton: 'beton', gypsum: 'none' };
-  function wallPat(w) { if ((Engine.CAT.wall[w.type] || {}).noPlaster && !/beton/.test(w.type)) return 'var(--cad-bg)'; const N = ((A.state.notation || {}).wall || {}).hatch || {}, h = N[WCLS(w.type)] || HDEF[WCLS(w.type)];
+  function wallPat(w) { if (/roster/.test(w.type || '')) return 'url(#hatchR)';   // v1.20.35: roster — kisi berlubang
+    if ((Engine.CAT.wall[w.type] || {}).noPlaster && !/beton/.test(w.type)) return 'var(--cad-bg)'; const N = ((A.state.notation || {}).wall || {}).hatch || {}, h = N[WCLS(w.type)] || HDEF[WCLS(w.type)];
     return h === 'none' ? 'var(--cad-bg)' : h === 'solid' ? 'var(--cad-hatch)' : h === 'dots' ? 'url(#hatchD)' : h === 'cross' ? 'url(#hatchX)' : h === 'beton' ? 'url(#hatchB)' : 'url(#hatchW)'; }
   function printSvg(levelId, opt = {}) {
     const sv = { act: A.active, vb: T.vb, vbl: T.vbLevel, sel: T.sel, tool: T.tool, cmd: T.cmd, pts: T.pts, cp: T.cmdPts, gs: T.gridScreen, ul: T.vis.underlay, ov: typeof UI !== 'undefined' && UI.stageOverlay };
@@ -5112,6 +5131,7 @@ const CAD = (() => {
     return `<svg id="plan" class="${T.tool === 'select' && !T.cmd ? '' : 'tool'} ${T.style !== 'warna' ? 'rv' : ''}" viewBox="${T.vb.x} ${T.vb.y} ${T.vb.w} ${T.vb.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Denah ${esc(lv.name)}">
       <defs><pattern id="hatchW" width=".12" height=".12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".12" height=".12" fill="var(--cad-wall)"/><line x1="0" y1="0" x2="0" y2=".12" stroke="var(--cad-hatch)" stroke-width=".018"/></pattern>
       <pattern id="hatchB" width=".08" height=".08" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".08" height=".08" fill="var(--cad-wall)"/><line x1="0" y1="0" x2="0" y2=".08" stroke="var(--cad-ink)" stroke-width=".012"/><circle cx=".05" cy=".04" r=".008" fill="var(--cad-ink)"/></pattern>
+      <pattern id="hatchR" width=".2" height=".2" patternUnits="userSpaceOnUse"><rect width=".2" height=".2" fill="var(--cad-wall)"/><rect x=".04" y=".04" width=".12" height=".12" fill="var(--cad-bg)" stroke="var(--cad-hatch)" stroke-width=".006"/></pattern>
       <pattern id="hatchD" width=".1" height=".1" patternUnits="userSpaceOnUse"><rect width=".1" height=".1" fill="var(--cad-wall)"/><circle cx=".03" cy=".03" r=".008" fill="var(--cad-hatch)"/><circle cx=".08" cy=".08" r=".008" fill="var(--cad-hatch)"/></pattern><pattern id="hatchX" width=".12" height=".12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".12" height=".12" fill="var(--cad-wall)"/><path d="M0 0V.12M0 0H.12" stroke="var(--cad-hatch)" stroke-width=".014"/></pattern>
       <pattern id="gridMinor" width="${GS()}" height="${GS()}" patternUnits="userSpaceOnUse"><path d="M ${GS()} 0 L 0 0 0 ${GS()}" fill="none" stroke="var(--gridline)" stroke-width="${Math.max(.006, SCALE * .8)}"/></pattern></defs>${g}<g id="pv" pointer-events="none"></g><rect id="boxsel" x="0" y="0" width="0" height="0" fill="var(--sel)" fill-opacity=".08" stroke="var(--sel)" stroke-width="${SCALE * 1.2}" visibility="hidden" pointer-events="none"/></svg>`;
   }
@@ -9198,7 +9218,7 @@ const COLCATS = ['kolom_utama', 'kolom_praktis'], BEAMCATS = ['balok_induk', 'ba
 /* ---------------------------------------------------------------- ribbon (dengan daftar tipe ▾) */
 function ribbonExt() {
   const S = App.state, sp = S.spec, sel = T8.sel.size, C = Engine.CAT, D = UI_RIB_BASE();
-  const wallMenu = [['Dinding: Arsitektural', () => tool('wall')], ['Dinding: Struktural (beton)', () => tool('wallbeton')], ['Curtain wall', () => tool('curtain')], ['— Pilih garis (dinding dari grid / garis) —', () => { T8.opt.wallDraw = 'pick'; tool('wall'); }]].concat(Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)).map(([k, w]) => ['Tipe: ' + w.label, () => tool('wall', { wallType: k, wallT: w.t })]));
+  const wallMenu = [['Dinding: Arsitektural', () => tool('wall')], ['Dinding: Struktural (beton)', () => tool('wallbeton')], ['Curtain wall', () => tool('curtain')], ['Dinding: Roster (ventilasi berlubang)', () => tool('wall', { wallType: 'roster', wallT: (C.wall.roster || {}).t || .12 })], ['— Pilih garis (dinding dari grid / garis) —', () => { T8.opt.wallDraw = 'pick'; tool('wall'); }]].concat(Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)).map(([k, w]) => ['Tipe: ' + w.label, () => tool('wall', { wallType: k, wallT: w.t })]));
   const winMenu = Object.entries(WINPRE).map(([k, t]) => [t, () => tool('window', { winPreset: k })]).concat([['Atur jendela / pintu terpilih… (manual / otomatis)', () => opCfgModal()]]);
   const floorMenu = Object.entries(C.floor).map(([k, t]) => [t, () => { T8.paintKey = 'finish'; tool('paint', { finish: k }); }]);
   const ceilMenu = Object.entries(C.ceiling).map(([k, t]) => [t, () => { T8.paintKey = 'ceiling'; tool('paint', { ceiling: k }); }]);
