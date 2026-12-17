@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.30</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.31</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -438,7 +438,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.30</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.31</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -11174,16 +11174,17 @@ Draft.init();
    - Lembar S-06b "Shop drawing penulangan": kartu yang sama, posisi/skala/keterangan diatur lewat Edit layout lembar.
    - secHeadSvg(): notasi potongan gaya Revit (lingkaran + segitiga arah pandang menempel; isi 1 atau 2 baris) dipakai denah,
      lembar, dan shop drawing. viewTitleSvg(): judul tampilan gaya Revit (lingkaran nomor + nama bergaris bawah + skala). */
-function secHeadSvg(cx, cy, r, dir, col, l1, l2, lw, bg, two) {   // v1.20.25: bentuk Revit — sayap segitiga melewati lingkaran, teks tipis, garis pembagi
+function secHeadSvg(cx, cy, r, dir, col, l1, l2, lw, bg, two) {   // v1.20.31: bentuk sesuai contoh Mas Gun — segitiga beralas di diameter (lebar 1,54 r, tinggi 1,76 r), lingkaran ganda, huruf tebal
   const L = Math.hypot(dir[0], dir[1]) || 1, u = [dir[0] / L, dir[1] / L], nn = [-u[1], u[0]], E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const w = r * 1.25, b = 0, tip = w * Math.sqrt(3)   /* v1.20.30: segitiga sama sisi, alas di diameter lingkaran; jarak sisi miring ke pusat = 1,08 r (sedikit di luar lingkaran) */, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
-  const tri = `<path d="M${P(b, w)}L${P(tip, 0)}L${P(b, -w)}Z" fill="${col}"/>`;
-  const circ = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg || '#fff'}" stroke="${col}" stroke-width="${lw}"/>`;
-  if (two && (l2 == null || String(l2).trim() === '')) l2 = '–';
-  const isTwo = l2 != null && String(l2).trim() !== '';
-  const txt = isTwo ? `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${col}" stroke-width="${lw * .8}"/><text x="${cx}" y="${cy - r * .2}" font-size="${r * Math.min(.62, 2.2 / Math.max(2.5, String(l1).length))}" text-anchor="middle" fill="${col}">${E(l1)}</text><text x="${cx}" y="${cy + r * .62}" font-size="${r * Math.min(.5, 2.4 / Math.max(3, String(l2).length))}" text-anchor="middle" fill="${col}">${E(l2)}</text>`
-    : `<text x="${cx}" y="${cy + r * .3}" font-size="${r * (String(l1).length > 2 ? .62 : .82)}" text-anchor="middle" fill="${col}">${E(l1)}</text>`;
-  return tri + circ + txt;
+  const w = r * 1.54, tip = r * 1.755, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
+  const ring = `<circle cx="${cx}" cy="${cy}" r="${r * 1.08}" fill="none" stroke="${col}" stroke-width="${lw * .7}"/>`;
+  const tri = `<path d="M${P(0, w)}L${P(tip, 0)}L${P(0, -w)}Z" fill="${col}"/>`;
+  const circ = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg || '#fff'}" stroke="${col}" stroke-width="${lw * .7}"/>`;
+  const hasL2 = l2 != null && String(l2).trim() !== '' && String(l2).trim() !== '–', isTwo = two || hasL2;
+  const t1 = String(l1 == null ? '' : l1), f1 = r * (t1.length > 2 ? .58 : t1.length > 1 ? .72 : .9);
+  const txt = isTwo ? `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${col}" stroke-width="${lw * .6}"/><text x="${cx}" y="${cy - r * .14}" font-size="${f1}" text-anchor="middle" font-weight="800" fill="${col}">${E(t1)}</text>${hasL2 ? `<text x="${cx}" y="${cy + r * .62}" font-size="${r * Math.min(.48, 2.4 / Math.max(3, String(l2).length))}" text-anchor="middle" font-weight="600" fill="${col}">${E(l2)}</text>` : ''}`
+    : `<text x="${cx}" y="${cy + f1 * .36}" font-size="${f1}" text-anchor="middle" font-weight="800" fill="${col}">${E(t1)}</text>`;
+  return ring + tri + circ + txt;
 }
 function viewTitleSvg(x, y, num, name, scaleTxt, K, ink, l2) {   // y = garis bawah judul (koordinat svg)
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), r = (l2 ? 3.8 : 3.2) * K, len = Math.max(28 * K, String(name).length * 2.1 * K + 10 * K);

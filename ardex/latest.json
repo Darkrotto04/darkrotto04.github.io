@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.30",
+  "version": "1.20.31",
   "date": "2026-12-17",
-  "notes": "Notasi potongan: segitiga sama sisi beralas di diameter lingkaran, sisi miring sedikit di luar lingkaran.",
+  "notes": "Notasi potongan: segitiga beralas di diameter, lingkaran ganda, huruf kode tebal (sesuai contoh).",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3671366,
-      "sha256": "1f96cce9756d11f822a0ebda804722baf35cebe14f3f2d0176c3e84d5309bfdb"
+      "size": 3671470,
+      "sha256": "bc8167ee5aba1e64a657d0be9f7d3fb4a4642d85e42c1428058766a65e12bbf7"
     },
     {
       "name": "pdfjs.mjs",
