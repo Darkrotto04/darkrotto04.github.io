@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.32</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.33</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -437,10 +437,30 @@ body:not(.noXh) #plan{cursor:none}
 .gdo details{border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:6px 10px;margin:0 0 8px}.gdo summary{font-weight:600;cursor:pointer}.gdo output{font-weight:400;color:var(--muted,#64748b);margin-left:4px}
 
 .lvTag{position:absolute;z-index:2;transform:translateY(-50%);font:11px/1.2 system-ui,sans-serif;color:#334155;background:#ffffffcc;border:1px solid #94a3b8;border-radius:3px;padding:1px 5px;pointer-events:none;white-space:nowrap}.lvTag b{font-weight:600;margin-right:4px}
+/* v1.20.33: dock kiri gaya Revit — Properti (atas) + Project Browser (bawah), splitter tinggi */
+.layout.dockL{grid-template-columns:var(--lw,300px) minmax(0,1fr)!important;grid-template-rows:var(--prRows,minmax(120px,55%) minmax(80px,1fr))}
+.layout.dockL>.side.right{grid-column:1;grid-row:1;order:0;border-left:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.layout.dockL>.side.left{grid-column:1;grid-row:2}
+.layout.dockL>.center{grid-column:2;grid-row:1 / span 2;min-height:0}
+.layout.dockL .side.right .sideGrip{left:auto;right:-3px}
+.sideGripH{display:none}
+.layout.dockL .sideGripH{display:block;position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:4}.layout.dockL .sideGripH:hover{background:var(--blue2)}
+.layout.dockL.prClosed .sideGripH,.layout.dockL.brClosed .sideGripH{display:none}
+.layout.dockL.brClosed .side.left>:not(.palT),.layout.dockL.prClosed .side.right>:not(.palT){display:none!important}
+.layout.dockL.brClosed .side.left .palT span,.layout.dockL.prClosed .side.right .palT span{display:inline}
+.layout.dockL.brClosed .side.left .palT,.layout.dockL.prClosed .side.right .palT{justify-content:space-between;padding:4px 8px}
+.layout.dockL.brClosed.prClosed{grid-template-columns:30px minmax(0,1fr)!important}
+@media(max-width:900px){.layout.dockL{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}.layout.dockL>.center{grid-column:1;grid-row:1}.layout.dockL .sideGripH{display:none}}
+.tsFind{margin-left:4px;padding:2px 6px}
+.tsPop{position:fixed;z-index:9999;background:var(--panel,#fff);border:1px solid var(--line,#cbd5e1);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;max-height:60vh;display:flex;flex-direction:column;gap:4px}
+.tsPop .tsQ{padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font:inherit}
+.tsPop .tsL,.tsPop .tsR{overflow:auto;display:flex;flex-direction:column}.tsPop .tsL{max-height:36vh}
+.tsPop button{all:unset;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:12.5px}.tsPop button:hover{background:#eff6ff}.tsPop button.on{font-weight:600;background:#dbeafe}
+.tsPop .tsH{font-weight:700;font-size:11px;color:var(--muted,#64748b);padding:4px 8px 0;border-top:1px solid var(--line,#e5e7eb);margin-top:2px}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.32</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.33</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -449,7 +469,7 @@ body:not(.noXh) #plan{cursor:none}
   <div class="layout">
     <aside class="side left" id="sideL" aria-label="Project Browser"><div class="palT"><span>Project Browser</span><button class="sideX" id="brX" aria-label="Sembunyikan Project Browser" title="Sembunyikan">«</button></div><div class="tree" id="tree"></div><div class="sideGrip" id="gripL" title="Seret untuk mengubah lebar"></div></aside>
     <main class="center"><div class="vtabs" id="vtabs" role="tablist" aria-label="Tampilan terbuka"></div><div class="view" id="view"></div></main>
-    <aside class="side right" id="sideR" aria-label="Properti"><div class="palT"><span>Properti</span><button class="sideX" id="prX" aria-label="Sembunyikan Properti" title="Sembunyikan">»</button></div><div class="typeSel" id="typeSel"></div><div class="props" id="props"></div><div class="sideGrip" id="gripR" title="Seret untuk mengubah lebar"></div></aside>
+    <aside class="side right" id="sideR" aria-label="Properti"><div class="palT"><span>Properti</span><button class="sideX" id="prX" aria-label="Sembunyikan Properti" title="Sembunyikan">»</button></div><div class="typeSel" id="typeSel"></div><div class="props" id="props"></div><div class="sideGrip" id="gripR" title="Seret untuk mengubah lebar"></div><div class="sideGripH" id="gripH" title="Seret untuk mengubah tinggi Properti / Project Browser"></div></aside>
   </div>
   <div class="cmdline" id="cmdline" aria-label="Command line"><div class="cmdLog mono" id="cmdLog" aria-live="polite"></div><div class="cmdSug" id="cmdSug" role="listbox" aria-label="Saran perintah"></div>
     <div class="cmdRow"><span class="cmdK mono" aria-hidden="true">⌨</span><span class="cmdPrompt" id="cmdPrompt">Perintah:</span><input id="cmdIn" class="mono" autocomplete="off" spellcheck="false" aria-label="Ketik perintah atau nilai" placeholder="ketik perintah / nilai…">
@@ -5119,7 +5139,8 @@ const CAD = (() => {
           + `<path d="M${n[0] - mk} ${-n[1] - mk}L${n[0] + mk} ${-n[1] + mk}M${n[0] - mk} ${-n[1] + mk}L${n[0] + mk} ${-n[1] - mk}" stroke="var(--track,#3fb950)" stroke-width="1.5" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
     }
     const last = T.pts[T.pts.length - 1];
-    if (last && cur && LINE_TOOLS.has(T.tool)) { const L = dist(last, cur); h += `<line x1="${last[0]}" y1="${-last[1]}" x2="${cur[0]}" y2="${-cur[1]}" stroke="var(--sel)" stroke-opacity=".7" stroke-width="${T.tool === 'wall' ? T.opt.wallT : T.tool === 'beam' ? T.opt.beamB : .04}"/><text x="${(last[0] + cur[0]) / 2}" y="${-(last[1] + cur[1]) / 2 - .25}" font-size="${Math.max(.18, 11 * SCALE)}" text-anchor="middle" fill="var(--sel)" class="mono">${L.toFixed(2).replace('.', ',')} m</text>`; }
+    if (cur && T.pts.length && ['wall', 'curtain', 'wallbeton'].includes(T.tool) && ['persegi', 'lingkaran', 'busur'].includes(T.opt.wallDraw) && (T.opt.wallDraw !== 'busur' || T.pts.length === 2)) { const S_ = wallShape(T.opt.wallDraw, T.pts, cur); h += `<polyline points="${S_.pts.concat(S_.closed ? [S_.pts[0]] : []).map(q => q[0] + ',' + -q[1]).join(' ')}" fill="none" stroke="var(--sel)" stroke-opacity=".7" stroke-width="${+T.opt.wallT || .15}"/>${S_.R != null ? `<text x="${cur[0]}" y="${-cur[1] - .3}" font-size="${Math.max(.18, 11 * SCALE)}" fill="var(--sel)" class="mono">R ${S_.R.toFixed(2).replace('.', ',')} m</text>` : ''}`; }
+    else if (last && cur && LINE_TOOLS.has(T.tool)) { const L = dist(last, cur); h += `<line x1="${last[0]}" y1="${-last[1]}" x2="${cur[0]}" y2="${-cur[1]}" stroke="var(--sel)" stroke-opacity=".7" stroke-width="${T.tool === 'wall' ? T.opt.wallT : T.tool === 'beam' ? T.opt.beamB : .04}"/><text x="${(last[0] + cur[0]) / 2}" y="${-(last[1] + cur[1]) / 2 - .25}" font-size="${Math.max(.18, 11 * SCALE)}" text-anchor="middle" fill="var(--sel)" class="mono">${L.toFixed(2).replace('.', ',')} m</text>`; }
     if (T.pts.length && cur && RECT_TOOLS.has(T.tool) && (T.tool !== 'area' || T.opt.areaMode === 'persegi') && (T.tool !== 'slab' || T.opt.slabMode === 'persegi') && (T.tool !== 'roof' || T.opt.roofMode !== 'poligon')) { const a = T.pts[0]; h += `<rect x="${Math.min(a[0], cur[0])}" y="${-Math.max(a[1], cur[1])}" width="${Math.abs(cur[0] - a[0])}" height="${Math.abs(cur[1] - a[1])}" fill="var(--sel)" fill-opacity=".1" stroke="var(--sel)" stroke-width=".03"/><text x="${(a[0] + cur[0]) / 2}" y="${-(a[1] + cur[1]) / 2}" font-size="${Math.max(.18, 11 * SCALE)}" text-anchor="middle" fill="var(--sel)" class="mono">${Math.abs(cur[0] - a[0]).toFixed(2)} × ${Math.abs(cur[1] - a[1]).toFixed(2)}</text>`; }
     if (T.tool === 'dim' && cur && T.pts.length) { const a = T.pts[0], b = T.pts[1] || cur, kind = T.opt.dimKind || 'al', G0 = dimGeo({ a, b, kind, off: 0 }), off = T.pts.length === 2 ? (cur[0] - a[0]) * G0.n[0] + (cur[1] - a[1]) * G0.n[1] : 0;
       if (G0.L > 1e-3) h += `<g opacity=".8">${dimSvg({ a, b, kind, off }, 'var(--sel)', .2 * (+T.annScale || 1), 1)}</g>`; }
@@ -5146,6 +5167,53 @@ const CAD = (() => {
 
   /* ---------------------------------------------------------------- alat gambar */
   function rectMode(t) { const o = T.opt; t = t || T.tool; return t === 'stair' || (t === 'roof' && o.roofMode === 'persegi') || ((t === 'area' || t === 'mass') && o.areaMode === 'persegi') || (t === 'slab' && o.slabMode === 'persegi') || (t === 'site' && o.areaMode === 'persegi'); }
+  /* ---------------------------------------------------------------- v1.20.33: Modify | Place Wall gaya Revit
+     o.wallDraw: garis | poligon | persegi | lingkaran | busur | pick ; o.wallLoc: as | luar | dalam (garis lokasi = as / muka luar / muka dalam)
+     o.wallOff: offset sejajar (m) ; o.wallDepth: 'tinggi' | 'kedalaman' ; o.wallTop: pasangan | lantai_atas | bebas | lv:<id> */
+  function wallExtra(t) { const o = T.opt, H = +o.wallH || 3; let x = {};
+    if (String(o.wallTop || '').startsWith('lv:')) x = { top: 'level', top_lv: o.wallTop.slice(3) }; else if (o.wallTop && o.wallTop !== 'pasangan') x.top = o.wallTop;
+    if (o.wallTop === 'bebas') x.h_free = H; if (+o.wallBase) x.base_off = +o.wallBase;
+    if (o.wallDepth === 'kedalaman') { x = { top: 'bebas', h_free: H, base_off: -H + (+o.wallBase || 0) }; }
+    if (t === 'curtain') x.cw = { vs: +o.cwVs, hs: +o.cwHs, mb: 0.05, md: 0.12, gt: 8, panel: 'kaca' };
+    if (o.wallLoc && o.wallLoc !== 'as') x.loc = o.wallLoc; if (o.wallStruct && t !== 'curtain') x.structural = true; return x; }
+  function shiftOf(a, b, th) { const o = T.opt, L = dist(a, b) || 1, n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], d = (o.wallLoc === 'luar' ? -th / 2 : o.wallLoc === 'dalam' ? th / 2 : 0) + (+o.wallOff || 0); return [n[0] * d, n[1] * d]; }
+  const r3_ = v => Math.round(v * 1000) / 1000;
+  function lineXw(a1, b1, a2, b2) { const d1 = [b1[0] - a1[0], b1[1] - a1[1]], d2 = [b2[0] - a2[0], b2[1] - a2[1]], den = d1[0] * d2[1] - d1[1] * d2[0]; if (Math.abs(den) < 1e-9) return null; const t = ((a2[0] - a1[0]) * d2[1] - (a2[1] - a1[1]) * d2[0]) / den; return [a1[0] + d1[0] * t, a1[1] + d1[1] * t]; }
+  function joinAxes(w1, w2) { const X = lineXw(w1.axis[0], w1.axis[1], w2.axis[0], w2.axis[1]); if (!X || !isFinite(X[0]) || !isFinite(X[1]) || dist(X, w1.axis[1]) > 2 || dist(X, w2.axis[0]) > 2) return; w1.axis[1] = [r3_(X[0]), r3_(X[1])]; w2.axis[0] = [r3_(X[0]), r3_(X[1])]; }
+  function mkWall(a, b, prevW) {
+    const pl = P(), t = T.tool, o = T.opt, type = t === 'curtain' ? 'curtain' : t === 'wallbeton' ? 'beton' : o.wallType, th = t === 'curtain' ? .1 : +o.wallT, id = nextId('w', pl.walls), sh = shiftOf(a, b, th);
+    const w = { id, axis: [[r3_(a[0] + sh[0]), r3_(a[1] + sh[1])], [r3_(b[0] + sh[0]), r3_(b[1] + sh[1])]], thickness: th, type, exterior: false, manual: true, ...wallExtra(t) };
+    pl.walls.push(w); if (prevW && (sh[0] || sh[1])) joinAxes(prevW, w); return w;
+  }
+  function wallShape(md, P0, cur) {
+    if (md === 'persegi') { const a = P0[0], x0 = Math.min(a[0], cur[0]), x1 = Math.max(a[0], cur[0]), y0 = Math.min(a[1], cur[1]), y1 = Math.max(a[1], cur[1]); return { pts: [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], closed: true }; }   // searah jarum jam → sisi kiri = luar
+    if (md === 'lingkaran') { const c = P0[0], R = dist(c, cur), n = Math.max(12, Math.min(32, Math.round(R * 4))), a0 = Math.atan2(cur[1] - c[1], cur[0] - c[0]); return { pts: Array.from({ length: n }, (_, i) => [c[0] + R * Math.cos(a0 - i * 2 * Math.PI / n), c[1] + R * Math.sin(a0 - i * 2 * Math.PI / n)]), closed: true, R }; }
+    if (md === 'busur') { const [a, b] = P0, m = cur, ax = a[0], ay = a[1], bx = b[0], by = b[1], mx = m[0], my = m[1], D = 2 * (ax * (by - my) + bx * (my - ay) + mx * (ay - by)); if (Math.abs(D) < 1e-9) return { pts: [a, b], closed: false };
+      const ux = ((ax * ax + ay * ay) * (by - my) + (bx * bx + by * by) * (my - ay) + (mx * mx + my * my) * (ay - by)) / D, uy = ((ax * ax + ay * ay) * (mx - bx) + (bx * bx + by * by) * (ax - mx) + (mx * mx + my * my) * (bx - ax)) / D, R = Math.hypot(ax - ux, ay - uy);
+      const A0 = Math.atan2(ay - uy, ax - ux), A1 = Math.atan2(by - uy, bx - ux), Am = Math.atan2(my - uy, mx - ux), norm = v => ((v % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); let sw = norm(A1 - A0); if (norm(Am - A0) > sw) sw = sw - 2 * Math.PI;
+      const n = Math.max(4, Math.min(24, Math.round(Math.abs(sw) * R * 2))); return { pts: Array.from({ length: n + 1 }, (_, i) => [ux + R * Math.cos(A0 + sw * i / n), uy + R * Math.sin(A0 + sw * i / n)]), closed: false, R }; }
+    return { pts: [P0[0], cur], closed: false };
+  }
+  function wallShapeClick(q) {
+    const o = T.opt, md = o.wallDraw, need = md === 'busur' ? 2 : 1;
+    if (T.pts.length < need) { if (T.pts.length && dist(T.pts[T.pts.length - 1], q) < .05) return; T.pts.push(q); return A.renderViewOnly(); }
+    const S = wallShape(md, T.pts, q); T.pts = [];
+    if (md === 'persegi' && (Math.abs(S.pts[0][0] - S.pts[2][0]) < .3 || Math.abs(S.pts[0][1] - S.pts[2][1]) < .3)) { A.toast('Persegi terlalu kecil (min. 0,30 m tiap sisi)'); return A.renderViewOnly(); }
+    if (S.R != null && S.R < .3) { A.toast('Jari-jari terlalu kecil (min. 0,30 m)'); return A.renderViewOnly(); }
+    snapshot(); const ws = [], n = S.pts.length, segs = S.closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) ws.push(mkWall(S.pts[i], S.pts[(i + 1) % n], ws[ws.length - 1]));
+    if (S.closed && ws.length > 2) joinAxes(ws[ws.length - 1], ws[0]);
+    T.sel = new Set(ws.map(w => w.id)); return A.commit('add', `${ws.length} dinding (${{ persegi: 'persegi', lingkaran: 'lingkaran', busur: 'busur' }[md]})`);
+  }
+  function wallPick(p) {   // Pick Lines: dinding di sepanjang grid / garis referensi / garis model / tepi plat / batas tapak yang diklik
+    const pl = P(), segs = [], add = (a, b, src) => a && b && segs.push({ a, b, src });
+    (A.state.grids || []).forEach(g => add(g.a, g.b, 'grid ' + g.label)); (pl.refs || []).forEach(r => r.path ? r.path.forEach((q, i) => i && add(r.path[i - 1], q, 'garis referensi')) : add(r.a, r.b, 'garis referensi'));
+    (pl.lines || []).forEach(r => (r.path || []).forEach((q, i) => i && add(r.path[i - 1], q, 'garis'))); ['slabs', 'areas', 'masses'].forEach(k => (pl[k] || []).forEach(x => (x.polygon || []).forEach((q, i, A_) => add(q, A_[(i + 1) % A_.length], 'tepi ' + k))));
+    if (pl.site && pl.site.polygon) pl.site.polygon.forEach((q, i, A_) => add(q, A_[(i + 1) % A_.length], 'batas tapak'));
+    let best = null; segs.forEach(sg => { const L = dist(sg.a, sg.b); if (L < .05) return; const t = Math.max(0, Math.min(1, ((p[0] - sg.a[0]) * (sg.b[0] - sg.a[0]) + (p[1] - sg.a[1]) * (sg.b[1] - sg.a[1])) / (L * L))), d = dist(p, [sg.a[0] + (sg.b[0] - sg.a[0]) * t, sg.a[1] + (sg.b[1] - sg.a[1]) * t]); if (!best || d < best.d) best = { ...sg, d }; });
+    if (!best || best.d > Math.max(.3, 10 * SCALE)) return A.toast('Pick Lines: klik dekat grid, garis referensi, garis, tepi plat/area, atau batas tapak');
+    snapshot(); const w = mkWall(best.a, best.b, null); T.sel = new Set([w.id]); return A.commit('add', `${w.id.toUpperCase()} dari ${best.src} (${dist(best.a, best.b).toFixed(2).replace('.', ',')} m)`);
+  }
   function finishPoly() {
     const pl = P(), t = T.tool, pts = T.pts.slice(); T.pts = [];
     if (pts.length < 2) return A.render();
@@ -5169,18 +5237,21 @@ const CAD = (() => {
     const pl = P(), t = T.tool, o = T.opt;
     if (PICK_TOOLS.has(t)) return pickClick(p);
     if (LINE_TOOLS.has(t)) {
+      if ((t === 'wall' || t === 'curtain' || t === 'wallbeton') && o.wallDraw === 'pick') return wallPick(p);   // v1.20.33: Pick Lines (Revit)
       const s = t === 'calib' ? { p } : snapPt(p, T.pts[T.pts.length - 1]);
+      if ((t === 'wall' || t === 'curtain' || t === 'wallbeton') && ['persegi', 'lingkaran', 'busur'].includes(o.wallDraw)) return wallShapeClick(s.p);
       if (POLY_TOOLS.has(t)) { const last = T.pts[T.pts.length - 1]; if (last && dist(last, s.p) < .05) return finishPoly(); T.pts.push(s.p); return A.renderViewOnly(); }
-      if (!T.pts.length) { T.pts = [s.p]; return A.renderViewOnly(); }
+      if (!T.pts.length) { T.pts = [s.p]; T._wStart = s.p; T._prevW = null; return A.renderViewOnly(); }
       const a = T.pts[0], b = s.p; if (dist(a, b) < .05) { T.pts = []; return A.renderViewOnly(); }
       if (t === 'calib') { T.pts = []; return calibrate(a, b); }
       snapshot();
       if (t === 'section') { const vert = Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]), ax = vert ? 'B' : 'A', c = Math.round((vert ? (a[0] + b[0]) / 2 : (a[1] + b[1]) / 2) * 100) / 100, id = Sheets.addSection(ax, c, !!o.secRev); T.pts = []; T.secSel = id; A.commit('section', `Garis potong ${id}-${id} (${ax === 'A' ? 'melintang' : 'memanjang'}) di ${ax === 'A' ? 'Y' : 'X'} = ${String(c).replace('.', ',')} m`); if (typeof secEdit === 'function') setTimeout(() => secEdit(id), 50); return; }
       if (t === 'sep') { (pl.separators = pl.separators || []).push([a, b]); T.pts = o.chain ? [b] : []; return A.commit('add', 'Garis batas ruang ditambahkan'); }
       if (t === 'grid') { const G = A.state.grids = A.state.grids || [], vert = Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]); const label = o.gridNext || nextGridLabel(vert); const id = nextId('gr', G); G.push({ id, a, b, label }); o.gridNext = null; T.pts = []; T.sel = new Set([id]); return A.commit('add', `Grid ${label}`); }
-      if (t === 'wall' || t === 'curtain' || t === 'wallbeton') { const type = t === 'curtain' ? 'curtain' : t === 'wallbeton' ? 'beton' : o.wallType, th = t === 'curtain' ? .1 : +o.wallT, id = nextId('w', pl.walls);
-        const extra = { ...(o.wallTop !== 'pasangan' ? { top: o.wallTop } : {}), ...(o.wallTop === 'bebas' ? { h_free: +o.wallH } : {}), ...(+o.wallBase ? { base_off: +o.wallBase } : {}), ...(t === 'curtain' ? { cw: { vs: +o.cwVs, hs: +o.cwHs, mb: 0.05, md: 0.12, gt: 8, panel: 'kaca' } } : {}) };
-        pl.walls.push({ id, axis: [a, b], thickness: th, type, exterior: false, manual: true, ...extra }); T.pts = o.chain ? [b] : []; T.sel = new Set([id]); return A.commit('add', `${id.toUpperCase()} ${(Engine.CAT.wall[type] || {}).label || type} ${dist(a, b).toFixed(2).replace('.', ',')} m`); }
+      if (t === 'wall' || t === 'curtain' || t === 'wallbeton') { const md = o.wallDraw || 'garis', prev = T._prevW && el(T._prevW), w = mkWall(a, b, prev);
+        const closeP = md === 'poligon' && T._wStart && dist(b, T._wStart) < .05; if (closeP) { const first = pl.walls.find(x => x.id === T._wFirst); if (first) joinAxes(w, first); }
+        T.pts = (o.chain || md === 'poligon') && !closeP ? [b] : []; T._prevW = T.pts.length ? w.id : null; if (!prev) T._wFirst = w.id; if (!T.pts.length) { T._wFirst = null; T._wStart = null; }
+        T.sel = new Set([w.id]); return A.commit('add', `${w.id.toUpperCase()} ${(Engine.CAT.wall[w.type] || {}).label || w.type} ${dist(a, b).toFixed(2).replace('.', ',')} m`); }
       if (t === 'beam') { const id = nextId('b', pl.beams = pl.beams || []); pl.beams.push({ id, axis: [a, b], b: +o.beamB, h: +o.beamH, kind: o.beamKind, manual: true, ...(o.beamType ? { stype: o.beamType } : {}) }); T.pts = o.chain ? [b] : []; T.sel = new Set([id]); return A.commit('add', `${Engine.CAT.beamKind[o.beamKind]} ${Math.round(o.beamB * 100)}/${Math.round(o.beamH * 100)} · ${dist(a, b).toFixed(2).replace('.', ',')} m`); }
       if (t === 'steel') { const id = nextId('st', pl.steel = pl.steel || []); pl.steel.push({ id, axis: [a, b], profile: o.steel, manual: true }); T.pts = o.chain ? [b] : []; T.sel = new Set([id]); return A.commit('add', `${o.steel} ${dist(a, b).toFixed(2).replace('.', ',')} m`); }
     }
@@ -5550,7 +5621,7 @@ const CAD = (() => {
   }
   document.addEventListener('keyup', ev => { if (ev.key === ' ') T.space = false; if (ev.key === 'Shift' && T.shiftK) { T.shiftK = false; if (T.cur && (T.cmd || T.tool !== 'select')) { try { A.renderViewOnly(); } catch (e) { } } } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Shift' && !T.shiftK) T.shiftK = true; }, true);
-  return { init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
+  return { wallExtra: t => { const tt = T.tool; T.tool = t || tt; try { return wallExtra(t || tt); } finally { T.tool = tt; } }, init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
     inputPoint(p) { T.exact = true; try { if (T.cmd) cmdClick(p); else if (T.tool !== 'select' && T.tool !== 'img' && T.tool !== 'pan') toolClick(p, {}); } finally { T.exact = false; } },
     LINE_TOOLS, POLY_TOOLS, RECT_TOOLS, PICK_TOOLS };
 })();
@@ -9096,8 +9167,8 @@ document.addEventListener('keydown', ev => {
    panel samping ber-tab, properti parametrik + PIM/AIM untuk semua elemen, tipe struktur & tulangan, ribbon dengan daftar tipe,
    Trim/Extend/Offset, tangga L/U/spiral, jendela kustom, curtain wall, massa/custom, lapisan 3D + rangka atap, simpan/buka yang tahan blokir. */
 UI.side = 'props'; UI.sideOpen = true; UI.sideW = 300; UI.hide3d = new Set(); UI.hideLv3d = new Set(); UI.truss = false; UI.roofSel = false; UI.pgClosed = new Set(['AIM']);
-function uiSave() { try { localStorage.setItem(UIKEY, JSON.stringify({ tabs: UI.tabs, cur: UI.cur, rib: UI.rib, split: UI.split, ortho: T8.ortho, snap: T8.snap, grid: T8.gridScreen, opt: T8.opt, theme: document.documentElement.dataset.theme || '', brOpen: UI.brOpen, prOpen: UI.prOpen, brW: UI.brW, prW: UI.prW, truss: UI.truss, hide3d: [...UI.hide3d], pg: [...UI.pgClosed] })); } catch (e) { } }
-function uiLoad() { try { const j = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (!j) return; Object.assign(UI, { tabs: j.tabs || UI.tabs, cur: j.cur || UI.cur, rib: j.rib || UI.rib, split: j.split !== false, brOpen: j.brOpen !== false, prOpen: j.prOpen !== false, brW: j.brW || 240, prW: j.prW || 310, truss: !!j.truss }); UI.hide3d = new Set(j.hide3d || []); UI.pgClosed = new Set(j.pg || ['AIM']); T8.ortho = !!j.ortho; T8.snap = j.snap !== false; T8.gridScreen = j.grid !== false; Object.assign(T8.opt, j.opt || {}); if (j.theme) document.documentElement.dataset.theme = j.theme; } catch (e) { } }
+function uiSave() { try { localStorage.setItem(UIKEY, JSON.stringify({ tabs: UI.tabs, cur: UI.cur, rib: UI.rib, split: UI.split, ortho: T8.ortho, snap: T8.snap, grid: T8.gridScreen, opt: T8.opt, theme: document.documentElement.dataset.theme || '', brOpen: UI.brOpen, prOpen: UI.prOpen, brW: UI.brW, prW: UI.prW, dock: UI.dock, prH: UI.prH, truss: UI.truss, hide3d: [...UI.hide3d], pg: [...UI.pgClosed] })); } catch (e) { } }
+function uiLoad() { try { const j = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (!j) return; Object.assign(UI, { tabs: j.tabs || UI.tabs, cur: j.cur || UI.cur, rib: j.rib || UI.rib, split: j.split !== false, brOpen: j.brOpen !== false, prOpen: j.prOpen !== false, brW: j.brW || 240, prW: j.prW || 310, dock: j.dock || 'left', prH: j.prH || 0.55, truss: !!j.truss }); UI.hide3d = new Set(j.hide3d || []); UI.pgClosed = new Set(j.pg || ['AIM']); T8.ortho = !!j.ortho; T8.snap = j.snap !== false; T8.gridScreen = j.grid !== false; Object.assign(T8.opt, j.opt || {}); if (j.theme) document.documentElement.dataset.theme = j.theme; } catch (e) { } }
 Object.assign(KIND, { masses: 'mass' });
 Object.assign(IC, {
   trim: '<path d="M4 20V8h12"/><path d="M16 4v16" stroke-dasharray="2 2"/><path d="M4 8l4-4"/>', extend: '<path d="M3 12h11"/><path d="M14 12h5" stroke-dasharray="2 2"/><path d="M20 4v16"/>', offset: '<path d="M4 8h16M4 16h16"/><path d="M12 9v6M10 13l2 2 2-2"/>',
@@ -9124,7 +9195,7 @@ const COLCATS = ['kolom_utama', 'kolom_praktis'], BEAMCATS = ['balok_induk', 'ba
 /* ---------------------------------------------------------------- ribbon (dengan daftar tipe ▾) */
 function ribbonExt() {
   const S = App.state, sp = S.spec, sel = T8.sel.size, C = Engine.CAT, D = UI_RIB_BASE();
-  const wallMenu = Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)).map(([k, w]) => [w.label, () => tool('wall', { wallType: k, wallT: w.t })]);
+  const wallMenu = [['Dinding: Arsitektural', () => tool('wall')], ['Dinding: Struktural (beton)', () => tool('wallbeton')], ['Curtain wall', () => tool('curtain')], ['— Pilih garis (dinding dari grid / garis) —', () => { T8.opt.wallDraw = 'pick'; tool('wall'); }]].concat(Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)).map(([k, w]) => ['Tipe: ' + w.label, () => tool('wall', { wallType: k, wallT: w.t })]));
   const winMenu = Object.entries(WINPRE).map(([k, t]) => [t, () => tool('window', { winPreset: k })]).concat([['Atur jendela / pintu terpilih… (manual / otomatis)', () => opCfgModal()]]);
   const floorMenu = Object.entries(C.floor).map(([k, t]) => [t, () => { T8.paintKey = 'finish'; tool('paint', { finish: k }); }]);
   const ceilMenu = Object.entries(C.ceiling).map(([k, t]) => [t, () => { T8.paintKey = 'ceiling'; tool('paint', { ceiling: k }); }]);
@@ -9173,9 +9244,26 @@ function ribbonExt() {
   return D;
 }
 const UI_RIB_BASE = () => ribbonBase();
+/* v1.20.33: gaya Revit — panel Modify (Ubah + Properti) di kiri tiap tab; tab kontekstual "Ubah | Tempatkan Dinding" saat menggambar dinding */
+const WALLT = new Set(['wall', 'wallbeton', 'curtain']);
+function placeTab(D) {
+  const o = T8.opt, dm = (k, l, i) => ({ k: 'wd_' + k, l, i, on: () => (o.wallDraw || 'garis') === k, a: () => { o.wallDraw = k; if (k === 'poligon') o.chain = true; T8.pts = []; uiSave(); App.render(); } });
+  const sub = (tab, name, keys) => { const g = (D[tab] || []).find(x => x[0] === name); return g ? (keys ? g[1].filter(x => keys.includes(x.k)) : g[1]) : []; };
+  const nm = { wall: 'dinding', wallbeton: 'dinding struktural', curtain: 'curtain wall' }[T8.tool] || 'dinding';
+  return [['Clipboard', sub('ubah', 'Clipboard')], ['Ubah', sub('ubah', 'Ubah', ['umove', 'ucopy2', 'urot', 'umir', 'udel'])],
+    ['Gambar', [dm('garis', 'Garis', 'wall'), dm('poligon', 'Poligon', 'mass'), dm('persegi', 'Persegi', 'slab'), dm('lingkaran', 'Lingkaran', 'fd'), dm('busur', 'Busur 3 titik', 'fillet'), dm('pick', 'Pilih garis', 'grid')]],
+    ['Jenis dinding', [{ k: 'pw_a', l: 'Arsitektural', i: 'wall', on: () => T8.tool === 'wall', a: () => tool('wall') }, { k: 'pw_s', l: 'Struktural', i: 'beton', on: () => T8.tool === 'wallbeton', a: () => tool('wallbeton') }, { k: 'pw_c', l: 'Curtain wall', i: 'curtain', on: () => T8.tool === 'curtain', a: () => tool('curtain') }]],
+    ['Opsi ' + nm, [{ k: 'pw_ch', l: 'Berantai', i: 'ring', on: () => !!o.chain, a: () => { o.chain = !o.chain; uiSave(); App.render(); } }, { k: 'pw_dp', l: o.wallDepth === 'kedalaman' ? 'Kedalaman' : 'Tinggi', i: 'slopew', on: () => o.wallDepth === 'kedalaman', a: () => { o.wallDepth = o.wallDepth === 'kedalaman' ? 'tinggi' : 'kedalaman'; uiSave(); App.render(); } }, { k: 'pw_x', l: 'Selesai (Esc)', i: 'close', a: () => tool('select') }]]].filter(g => g[1].length);
+}
 function renderRibbon() {
-  const D = ribbonDef(), ctx = T8.sel.size ? 'Ubah | ' + selKindLabel() : 'Ubah';
-  $('#ribTabs').innerHTML = RIBTABS.map(([k, t]) => `<button role="tab" aria-selected="${UI.rib === k}" class="${UI.rib === k ? 'on' : ''} ${k === 'file' ? 'file' : ''} ${k === 'ubah' && T8.sel.size ? 'ctx' : ''}" data-rt="${k}">${k === 'ubah' ? esc(ctx) : t}</button>`).join('');
+  const D = ribbonDef(), placing = WALLT.has(T8.tool);
+  if (placing && UI._placeTool !== T8.tool) { if (UI.rib !== 'place') UI._ribBack = UI.rib; UI.rib = 'place'; UI._placeTool = T8.tool; }
+  if (!placing) { UI._placeTool = null; if (UI.rib === 'place') UI.rib = UI._ribBack || 'ars'; }
+  if (placing) D.place = placeTab(D);
+  const modP = ['Pilih', [{ k: 'm_sel', l: 'Ubah', i: 'select', on: () => T8.tool === 'select' && !T8.cmd, a: () => { if (typeof clearSelLock === 'function') clearSelLock(); tool('select'); } }, { k: 'm_pr', l: 'Properti', i: 'spec', on: () => !!UI.prOpen, a: () => { UI.prOpen = !UI.prOpen; uiSave(); App.render(); } }]];
+  Object.keys(D).forEach(k => { if (k !== 'ubah' && Array.isArray(D[k])) D[k] = [modP, ...D[k]]; });
+  const ctx = T8.sel.size ? 'Ubah | ' + selKindLabel() : 'Ubah', TABS = placing ? [...RIBTABS, ['place', 'Ubah | Tempatkan ' + ({ wall: 'Dinding', wallbeton: 'Dinding Struktural', curtain: 'Curtain Wall' }[T8.tool])]] : RIBTABS;
+  $('#ribTabs').innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${UI.rib === k}" class="${UI.rib === k ? 'on' : ''} ${k === 'file' ? 'file' : ''} ${(k === 'ubah' && T8.sel.size) || k === 'place' ? 'ctx' : ''}" data-rt="${k}">${k === 'ubah' ? esc(ctx) : esc(t)}</button>`).join('');
   $$('#ribTabs [data-rt]').forEach(b => b.onclick = () => { if (b.dataset.rt === 'file') return fileMenu(); UI.rib = b.dataset.rt; UI.prevRib = null; uiSave(); renderRibbon(); });
   const G = D[UI.rib] || D.ars; let n = 0; const fns = {};
   $('#ribbon').innerHTML = G.map(([t, items]) => `<div class="rg"><div class="rgi">${items.map(it => { const id = 'rb' + (n++); fns[id] = it; const on = it.on && it.on();
@@ -9196,7 +9284,9 @@ function closePop() { const p = $('#pop'); if (p) p.remove(); }
 function optbarTools() {
   const o = T8.opt, t = T8.tool, C = Engine.CAT, std = Object.fromEntries(Engine.STD_T.map(v => [v, v.toFixed(2)])); let h = '';
   const wallTypes = Object.fromEntries(Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)));
-  const top = sel_('wallTop', { pasangan: 'Tinggi pasangan lantai', lantai_atas: 'Sampai lantai atas', bebas: 'Tinggi bebas' }, o.wallTop, 'Atas') + (o.wallTop === 'bebas' ? num_('wallH', o.wallH, 'T (m)') : '') + num_('wallBase', o.wallBase, 'Offset dasar');
+  const LSo = App.state.levels, iL = LSo.indexOf(App.level()), lvTop = Object.fromEntries(LSo.filter((l, i) => i > iL).map(l => ['lv:' + l.id, 'Sampai ' + l.name]));
+  const top = sel_('wallDepth', { tinggi: 'Tinggi', kedalaman: 'Kedalaman' }, o.wallDepth || 'tinggi', '') + (o.wallDepth === 'kedalaman' ? num_('wallH', o.wallH, 'Dalam (m)') : sel_('wallTop', { pasangan: 'Tinggi pasangan lantai', lantai_atas: 'Sampai lantai atas', ...lvTop, bebas: 'Unconnected (tinggi bebas)' }, o.wallTop, 'Atas') + (o.wallTop === 'bebas' ? num_('wallH', o.wallH, 'T (m)') : ''))
+    + num_('wallBase', o.wallBase, 'Offset dasar') + sel_('wallLoc', { as: 'As dinding', luar: 'Muka luar (kiri arah gambar)', dalam: 'Muka dalam (kanan arah gambar)' }, o.wallLoc || 'as', 'Garis lokasi') + num_('wallOff', o.wallOff || 0, 'Offset', .05, 56);
   if (T8.cmd) { h = `<b class="obT">${{ move: 'Pindah', copy: 'Salin', rotate: 'Putar', mirror: 'Cermin' }[T8.cmd]}</b><span class="obH">${T8.cmdPts.length ? 'klik titik kedua' : 'klik titik dasar'}</span>`;
     if (T8.cmd === 'rotate') h += num_('rotAngle', o.rotAngle, 'Sudut (°)', 1) + `<button class="btn sm" id="obRot">Putar ${esc(o.rotAngle)}° di pusat seleksi</button>`;
     if (T8.cmd === 'copy') h += chk_('copyMulti', o.copyMulti, 'Berulang');
@@ -9207,7 +9297,7 @@ function optbarTools() {
     + num_('roofSlope', o.roofSlope === '' ? sp.roof_slope_deg : o.roofSlope, 'Kemiringan (°)', 1, 52) + num_('roofOh', o.roofOh === '' ? sp.roof_overhang : o.roofOh, 'Overstek (m)', .05, 56)
     + sel_('roofBase', { top_wall: 'Base: atas dinding lantai ini (lantai tanpa dinding → elevasi lantai)', level: 'Base: dari lantai ini', absolute: 'Base: elevasi absolut' }, o.roofBase, '') + num_('roofBaseZ', o.roofBaseZ, o.roofBase === 'absolute' ? 'Elevasi (m)' : 'Offset (m)', .05, 56)
     + `<span class="obH">${o.roofMode === 'poligon' ? 'klik titik-titik sudut, klik titik awal / Enter untuk selesai' : o.roofMode === 'auto' ? 'klik di dalam bangunan: atap mengikuti batas dinding' : 'klik 2 sudut berlawanan'} · semua nilai bisa diubah lagi di Properti</span>`; }
-  else if (t === 'wall') h = `<b class="obT">Dinding</b>` + sel_('wallType', wallTypes, o.wallType, 'Tipe') + sel_('wallT', std, o.wallT, 'Tebal') + top + chk_('chain', o.chain, 'Berantai');
+  else if (t === 'wall') h = `<b class="obT">Dinding</b>` + sel_('wallType', wallTypes, o.wallType, 'Tipe') + sel_('wallT', std, o.wallT, 'Tebal') + top + chk_('chain', o.chain, 'Berantai') + chk_('wallStruct', o.wallStruct, 'Struktural') + `<span class="obH">${({ garis: 'klik titik awal lalu titik berikutnya', poligon: 'klik titik-titik, klik titik awal untuk menutup', persegi: 'klik 2 sudut berseberangan', lingkaran: 'klik pusat lalu titik jari-jari', busur: 'klik titik awal, titik akhir, lalu titik di busur', pick: 'klik grid / garis referensi / tepi plat / batas tapak' })[o.wallDraw || 'garis']}</span>`;
   else if (t === 'curtain') h = `<b class="obT">Curtain wall</b>` + num_('cwVs', o.cwVs, 'Jarak mullion (m)') + num_('cwHs', o.cwHs, 'Jarak transom (m)') + top + chk_('chain', o.chain, 'Berantai');
   else if (t === 'wallbeton') h = `<b class="obT">Dinding beton</b>` + sel_('wallT', std, o.wallT, 'Tebal') + top + chk_('chain', o.chain, 'Berantai');
   else if (t === 'window') h = `<b class="obT">Jendela</b>` + sel_('winPreset', WINPRE, o.winPreset, 'Preset') + `<span class="obH">rangka, pembagi, daun & kaca diatur di Properti setelah ditempatkan</span>`;
@@ -9239,17 +9329,22 @@ function bindOpt() {
 }
 /* ---------------------------------------------------------------- panel samping ber-tab */
 /* ---------------------------------------------------------------- tata letak permanen: Project Browser | Workspace 2D/3D | Properti */
-UI.brOpen = true; UI.prOpen = true; UI.brW = 240; UI.prW = 310;
+UI.brOpen = true; UI.prOpen = true; UI.brW = 240; UI.prW = 310; UI.dock = 'left'; UI.prH = 0.55;   /* v1.20.33: dock 'left' = gaya Revit (Properti di atas, Project Browser di bawah, keduanya di kiri) */
 function renderBrowser() {
-  const L = $('.layout'); L.style.setProperty('--lw', (UI.brOpen ? UI.brW : 30) + 'px'); L.style.setProperty('--rw', (UI.prOpen ? UI.prW : 30) + 'px');
+  const L = $('.layout'), dk = UI.dock !== 'split'; L.classList.toggle('dockL', dk);
+  if (dk) { const both = UI.brOpen || UI.prOpen; L.style.setProperty('--lw', (both ? Math.max(UI.brW, 260) : 30) + 'px'); L.style.setProperty('--prRows', !UI.prOpen ? '30px minmax(0,1fr)' : !UI.brOpen ? 'minmax(0,1fr) 30px' : `minmax(120px,${Math.round(UI.prH * 1000) / 10}%) minmax(80px,1fr)`); }
+  else { L.style.setProperty('--lw', (UI.brOpen ? UI.brW : 30) + 'px'); L.style.setProperty('--rw', (UI.prOpen ? UI.prW : 30) + 'px'); }
   L.classList.toggle('brClosed', !UI.brOpen); L.classList.toggle('prClosed', !UI.prOpen);
-  $('#brX').textContent = UI.brOpen ? '«' : '»'; $('#prX').textContent = UI.prOpen ? '»' : '«';
+  $('#brX').textContent = dk ? (UI.brOpen ? '▾' : '▸') : UI.brOpen ? '«' : '»'; $('#prX').textContent = dk ? (UI.prOpen ? '▾' : '▸') : UI.prOpen ? '»' : '«';
   $('#brX').onclick = () => { UI.brOpen = !UI.brOpen; uiSave(); App.render(); }; $('#prX').onclick = () => { UI.prOpen = !UI.prOpen; uiSave(); App.render(); };
   renderProjectTree();
 }
 function initSideResize() {
+  { const h = $('#gripH'); if (h) { let y0 = 0, f0 = 0, H = 1; h.onpointerdown = ev => { y0 = ev.clientY; f0 = UI.prH; H = $('.layout').getBoundingClientRect().height || 1; h.setPointerCapture(ev.pointerId);
+      h.onpointermove = e => { UI.prH = Math.max(.15, Math.min(.85, f0 + (e.clientY - y0) / H)); $('.layout').style.setProperty('--prRows', `minmax(120px,${Math.round(UI.prH * 1000) / 10}%) minmax(80px,1fr)`); }; };
+    h.onpointerup = () => { h.onpointermove = null; uiSave(); if (App.isPlan()) App.render(); }; } }
   [['gripL', 'brW', 1], ['gripR', 'prW', -1]].forEach(([gid, key, dir]) => { const h = $('#' + gid); if (!h) return; let x0 = 0, w0 = 0;
-    h.onpointerdown = ev => { x0 = ev.clientX; w0 = UI[key]; h.setPointerCapture(ev.pointerId); h.onpointermove = e => { UI[key] = Math.max(200, Math.min(560, w0 + dir * (e.clientX - x0))); $('.layout').style.setProperty(key === 'brW' ? '--lw' : '--rw', UI[key] + 'px'); }; };
+    h.onpointerdown = ev => { x0 = ev.clientX; w0 = UI[key]; h.setPointerCapture(ev.pointerId); h.onpointermove = e => { const dk = UI.dock !== 'split', k = dk ? 'brW' : key, d = dk ? 1 : dir; UI[k] = Math.max(dk ? 260 : 200, Math.min(640, (dk ? (key === 'brW' ? w0 : UI.brW) : w0) + d * (e.clientX - x0))); if (dk) x0 = e.clientX; $('.layout').style.setProperty(dk || key === 'brW' ? '--lw' : '--rw', UI[k] + 'px'); }; };
     h.onpointerup = () => { h.onpointermove = null; uiSave(); if (App.isPlan()) App.render(); }; });
 }
 /* ---------------------------------------------------------------- 3D: lapisan per lantai & kategori, rangka atap */
@@ -9283,6 +9378,7 @@ function fieldsFor(k, e, lv) {
     { const PF = Engine.wallProf(e); if (PF) { const zs = PF.map(q => q[1]), mx = Math.max(...zs); add('Batasan', 'Profil atas', '_prof', 'ro', { v: `awal +${fmt(zs[0], 2)} → akhir +${fmt(zs[zs.length - 1], 2)} m${mx > Math.max(zs[0], zs[zs.length - 1]) + .005 ? ' · puncak +' + fmt(mx, 2) : ''}${e.top === 'auto' && e.auto_src ? ' · ikut ' + e.auto_src.map(x => x ? x.toUpperCase() : 'default').join(' / ') : ''}${e.top === 'atap' && e.roof_hit != null && e.roof_hit < .999 ? ' · ' + Math.round((1 - e.roof_hit) * 100) + '% panjang tidak di bawah atap' : ''}` }); } }
     add('Batasan', 'Tinggi efektif', '_h', 'ro', { v: fmt(zt - zb, 2) + ' m (dasar +' + fmt(zb, 2) + ' → atas +' + fmt(zt, 2) + ')' });
     add('Dimensi', 'Panjang as (m)', '_len', 'num', { v: Ln.toFixed(3), set: (e, v) => { if (!(v > .05)) return; const u = [(e.axis[1][0] - e.axis[0][0]) / Ln, (e.axis[1][1] - e.axis[0][1]) / Ln]; e.axis[1] = [Math.round((e.axis[0][0] + u[0] * v) * 1000) / 1000, Math.round((e.axis[0][1] + u[1] * v) * 1000) / 1000]; } });
+    add('Konstruksi', 'Garis lokasi (saat digambar)', 'loc', 'sel', { o: { '': 'As dinding', luar: 'Muka luar', dalam: 'Muka dalam' } }); add('Konstruksi', 'Struktural', 'structural', 'chk');
     add('Dimensi', 'Tebal (m)', 'thickness', 'num', { step: .01 }); add('Dimensi', 'Posisi', 'exterior', 'sel', { o: { '0': 'Dinding dalam', '1': 'Dinding luar' }, get: e => e.exterior ? '1' : '0', set: (e, v) => { e.exterior = v === '1'; } });
     add('Dimensi', 'Luas bersih / muka', '_A', 'ro', { v: fmt(Math.max(0, Ln * (zt - zb) - ops.reduce((s, o) => s + o.width * 1.5, 0)), 2) + ' m² (kira-kira)' }); add('Dimensi', 'Bukaan', '_ops', 'ro', { v: ops.map(o => o.code).join(', ') || '–' });
     if (!cw) { const fo = { '': 'Plester + aci + cat (bawaan)', ...optsOf(C.wallFinish) }; delete fo.pac; add('Finishing', e.exterior ? 'Sisi dalam' : 'Sisi 1', 'fin_in', 'sel', { o: fo }); add('Finishing', e.exterior ? 'Sisi luar' : 'Sisi 2', 'fin_out', 'sel', { o: fo }); add('Finishing', 'Warna cat / finishing', 'pim.warna', 'txt'); }
@@ -9776,7 +9872,7 @@ function tplOf(tool) {
 }
 function tplToOpt(tool) {   // template -> Options Bar / alat gambar
   const t = UI.tpl[tool], o = T8.opt; if (!t) return;
-  if (TPLKIND[tool] === 'wall') { if (tool === 'wall') { o.wallType = t.type; } o.wallT = +t.thickness; o.wallTop = t.top || 'pasangan'; o.wallH = +t.h_free || o.wallH; o.wallBase = +t.base_off || 0; if (t.cw) { o.cwVs = +t.cw.vs || o.cwVs; o.cwHs = +t.cw.hs || o.cwHs; } }
+  if (TPLKIND[tool] === 'wall') { if (tool === 'wall') { o.wallType = t.type; } o.wallT = +t.thickness; o.wallTop = t.top === 'level' && t.top_lv ? 'lv:' + t.top_lv : (t.top || 'pasangan'); o.wallLoc = t.loc || o.wallLoc || 'as'; o.wallStruct = !!t.structural; o.wallH = +t.h_free || o.wallH; o.wallBase = +t.base_off || 0; if (t.cw) { o.cwVs = +t.cw.vs || o.cwVs; o.cwHs = +t.cw.hs || o.cwHs; } }
   if (tool === 'col') { o.colKind = t.kind; o.colB = +t.size[0]; o.colH = +t.size[1]; o.colType = t.stype || ''; }
   if (tool === 'beam') { o.beamKind = t.kind; o.beamB = +t.b; o.beamH = +t.h; o.beamType = t.stype || ''; }
   if (tool === 'slab') { o.slabT = +t.t; o.slabType = t.stype || ''; }
@@ -9786,7 +9882,7 @@ function tplToOpt(tool) {   // template -> Options Bar / alat gambar
 }
 function optToTpl(tool) {  // Options Bar -> template
   const t = tplOf(tool), o = T8.opt; if (!t) return;
-  if (tool === 'wall') { t.type = o.wallType; t.thickness = +o.wallT; } if (TPLKIND[tool] === 'wall') { if (o.wallTop && o.wallTop !== 'pasangan') t.top = o.wallTop; else delete t.top; if (o.wallTop === 'bebas') t.h_free = +o.wallH; if (+o.wallBase) t.base_off = +o.wallBase; else delete t.base_off; if (tool === 'wallbeton') t.thickness = +o.wallT; }
+  if (tool === 'wall') { t.type = o.wallType; t.thickness = +o.wallT; } if (TPLKIND[tool] === 'wall') { ['top', 'top_lv', 'h_free', 'base_off', 'loc', 'structural'].forEach(k => delete t[k]); const x = CAD.wallExtra(tool); delete x.cw; Object.assign(t, x); if (tool === 'wallbeton') t.thickness = +o.wallT; }
   if (tool === 'curtain') t.cw = { ...(t.cw || {}), vs: +o.cwVs, hs: +o.cwHs };
   if (tool === 'col') { t.kind = o.colKind; t.size = [+o.colB, +o.colH]; if (o.colType) t.stype = o.colType; else delete t.stype; }
   if (tool === 'beam') { t.kind = o.beamKind; t.b = +o.beamB; t.h = +o.beamH; if (o.beamType) t.stype = o.beamType; else delete t.stype; }
@@ -10096,6 +10192,7 @@ function ribbonDef() {
   D.ubah[0][1].splice(1, 0, sAll);
   D.tam[0][1] = [act('v3d', '3D', 'cube', () => UI.open('3d')), act('vplan', 'Denah', 'plan', () => UI.openPlan(App.level().id)),
     { k: 'vm2', l: 'Hanya 2D', i: 'plan', on: () => App.isPlan() && UI.vmode === '2d', a: () => setVmode('2d') }, { k: 'vmb', l: '2D + 3D', i: 'splitv', on: () => App.isPlan() && UI.vmode === 'both', a: () => setVmode('both') }, { k: 'vm3', l: 'Hanya 3D', i: 'cube', on: () => App.isPlan() && UI.vmode === '3d', a: () => setVmode('3d') }, act('vclose', 'Tutup tab', 'close', () => UI.close(UI.cur))];
+  D.tam[0][1].push({ k: 'vdock', l: UI.dock === 'split' ? 'Panel: kiri & kanan' : 'Panel: kiri (Revit)', i: 'splitv', on: () => UI.dock !== 'split', a: () => { UI.dock = UI.dock === 'split' ? 'left' : 'split'; uiSave(); App.render(); } });
   D.tam[1][1].unshift({ k: 'vstyle', l: T8.style === 'warna' ? 'Gaya: Warna' : 'Gaya: Revit', i: 'plan', on: () => T8.style !== 'warna', a: () => { T8.style = T8.style === 'warna' ? 'revit' : 'warna'; ui3Save(); App.render(); } }, { k: 'vtray', l: 'Panel lapisan 3D', i: 'layers', on: () => UI.tray, a: () => { UI.tray = !UI.tray; ui3Save(); App.render(); } });
   D.tam.splice(2, 0, ['3D view', [act('vcam', 'Kamera', 'eye', () => V3.camTool()), act('vdup', 'Duplikat view', 'cube', () => V3.dup()), act('vgdo', 'Opsi grafis…', 'setup', () => V3.gdo()), { k: 'vsbx', l: 'Section box', i: 'cube', on: () => !!(V3 && V3.cur().box && V3.cur().box.on), a: () => V3.toggleBox() }]]);
   return D;
@@ -10104,7 +10201,7 @@ function setVmode(m) { UI.vmode = m; UI.split = m === 'both'; if (!App.isPlan())
 function renderOptbar() {
   optbarTools();
   const t = T8.tool;
-  if (TPLKIND[t] && !T8.cmd) {   // pengaturan elemen tersentralisasi di Properti; Options Bar hanya bantuan menggambar
+  if (TPLKIND[t] && !T8.cmd && !WALLT.has(t)) {   // v1.20.33: dinding pakai Options Bar gaya Revit (Modify | Place Wall). pengaturan elemen tersentralisasi di Properti; Options Bar hanya bantuan menggambar
     const names = { wall: 'Dinding', curtain: 'Curtain wall', wallbeton: 'Dinding beton', col: 'Kolom', beam: 'Balok', slab: 'Plat lantai', door: 'Pintu', window: 'Jendela', stair: 'Tangga', mass: 'Massa / custom' }, tp = UI.tpl[t] || {};
     const chain = ['wall', 'curtain', 'wallbeton', 'beam'].includes(t), mode = t === 'slab' ? sel_('slabMode', { poligon: 'Poligon', persegi: 'Persegi', auto: 'Otomatis (klik di dalam)' }, T8.opt.slabMode, 'Cara gambar') : t === 'mass' ? sel_('areaMode', { persegi: 'Persegi', poligon: 'Poligon' }, T8.opt.areaMode, 'Cara gambar') : '';
     $('#optbar').innerHTML = `<b class="obT">${names[t]}</b><span class="obH">${tp.family ? 'family: <b>' + esc(tp.family) + '</b> · ' : ''}${esc(HINTS[t] || '')}</span>${mode}${chain ? chk_('chain', T8.opt.chain, 'Berantai') : ''}<span class="obH">Family, parameter & tulangan → panel Properti</span><button class="btn sm" id="obEsc">Selesai / Pilih (Esc)</button>`;
@@ -10119,7 +10216,24 @@ function renderOptbar() {
   $$('#optbar [data-o]').forEach(i => { const f = i.onchange; i.onchange = ev => { f && f(ev); if (TPLKIND[T8.tool]) { optToTpl(T8.tool); ui3Save(); renderPalette(); } }; });
 }
 /* ---------------------------------------------------------------- properti */
-function renderPalette() {
+/* v1.20.33: Type Selector gaya Revit — cari tipe + daftar "paling sering dipakai" untuk pilihan tipe utama di Properti */
+UI.recent = UI.recent || {};
+function enhanceTypeSel() {
+  const sel = document.querySelector('#typeSel select[data-fi]'); if (!sel || sel.options.length < 5 || sel.dataset.ts) return; sel.dataset.ts = 1;
+  const b = document.createElement('button'); b.className = 'btn sm tsFind'; b.type = 'button'; b.title = 'Cari tipe'; b.textContent = '🔍'; sel.after(b);
+  const key = (document.querySelector('#typeSel small') || {}).textContent || 'tipe';
+  b.onclick = () => { document.querySelectorAll('.tsPop').forEach(p => p.remove()); const p = document.createElement('div'); p.className = 'tsPop'; const opts = [...sel.options].filter(o => o.value !== '');
+    const rec = (UI.recent[key] || []).filter(v => opts.some(o => o.value === v));
+    p.innerHTML = `<input class="tsQ" placeholder="Cari tipe…" aria-label="Cari tipe"><div class="tsL"></div>${rec.length ? `<div class="tsH">Paling sering dipakai</div><div class="tsR">${rec.map(v => `<button data-v="${esc(v)}">${esc((opts.find(o => o.value === v) || {}).text || v)}</button>`).join('')}</div>` : ''}`;
+    document.body.appendChild(p); const r = sel.getBoundingClientRect(); p.style.left = r.left + 'px'; p.style.top = (r.bottom + 2) + 'px'; p.style.width = Math.max(280, r.width + 40) + 'px';
+    const L = p.querySelector('.tsL'), q = p.querySelector('.tsQ'), pick = v => { p.remove(); const R = UI.recent[key] = [v, ...(UI.recent[key] || []).filter(x => x !== v)].slice(0, 8); sel.value = v; sel.dispatchEvent(new Event('change')); };
+    const draw = () => { const t = q.value.trim().toLowerCase(); L.innerHTML = opts.filter(o => !t || o.text.toLowerCase().includes(t)).map(o => `<button data-v="${esc(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${esc(o.text)}</button>`).join('') || '<div class="hint">Tidak ada tipe yang cocok</div>'; L.querySelectorAll('[data-v]').forEach(x => x.onclick = () => pick(x.dataset.v)); };
+    q.oninput = draw; draw(); p.querySelectorAll('.tsR [data-v]').forEach(x => x.onclick = () => pick(x.dataset.v)); q.focus();
+    setTimeout(() => { const off = e => { if (!p.contains(e.target) && e.target !== b) { p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0); };
+  sel.addEventListener('change', () => { const v = sel.value; if (v) UI.recent[key] = [v, ...(UI.recent[key] || []).filter(x => x !== v)].slice(0, 8); });
+}
+function renderPalette() { try { renderPalette0(); } finally { try { enhanceTypeSel(); } catch (e) { } } }
+function renderPalette0() {
   if (!T8.sel.size && !UI.roofSel && TPLKIND[T8.tool]) return draftPanel(T8.tool);
   if (!T8.sel.size && !UI.roofSel && V3 && (UI.cur || '').startsWith('3d')) return V3.panel();   // v1.20.26: properti view 3D
   if (!T8.sel.size && !UI.roofSel) return levelPanel();

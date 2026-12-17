@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.32",
+  "version": "1.20.33",
   "date": "2026-12-17",
-  "notes": "Garis level lantai di 3D (tombol Level). Footplat tepi mengikuti batas tapak dari lantai mana pun; rumah memanjang tanpa tapak juga tepi di sisi belakang.",
+  "notes": "Tata letak Revit (Properti + Project Browser di kiri, bisa diubah tinggi), panel Pilih di tiap tab, tab Ubah | Tempatkan Dinding (garis/poligon/persegi/lingkaran/busur/pilih garis), opsi dinding Revit (garis lokasi, offset, tinggi/kedalaman, level atas), Type Selector dengan pencarian.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3675747,
-      "sha256": "4fb3abc115f0f49d93f003cbe1feff366e51bfe312057202bba06881635957b8"
+      "size": 3694486,
+      "sha256": "2314c1f9a899807211db8a7835fc15579cea68e7deebb9ce4425594a527048c8"
     },
     {
       "name": "pdfjs.mjs",
