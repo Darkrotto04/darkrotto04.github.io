@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.43",
+  "version": "1.20.44",
   "date": "2026-12-18",
-  "notes": "Potongan: opsi bidang terpotong blok hitam atau notasi material (bata, beton, kaca, kayu, baja)",
+  "notes": "Lembar gaya Revit: viewport (geser, crop, skala, geser isi), tempatkan view dari model, ribbon Anotasi lembar lengkap",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3728914,
-      "sha256": "35c062dc46aa42f570082cf29d5a2ce2e4883364ff9ed3c8cdb8c529f2395924"
+      "size": 3747904,
+      "sha256": "d85851b141634255dd5ce2cf1ee955dc10fe2e271e8ddea4a39ca002ac8b4f07"
     },
     {
       "name": "pdfjs.mjs",
