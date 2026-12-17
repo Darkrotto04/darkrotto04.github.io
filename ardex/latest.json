@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.42",
+  "version": "1.20.43",
   "date": "2026-12-18",
-  "notes": "Arah kemiringan atap: panah = arah air turun; 3D atap kini ikut arah kemiringan",
+  "notes": "Potongan: opsi bidang terpotong blok hitam atau notasi material (bata, beton, kaca, kayu, baja)",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3722454,
-      "sha256": "4ea769d395d555946040ab5d3302143655c879cd172704ececfa9da28994bab6"
+      "size": 3728914,
+      "sha256": "35c062dc46aa42f570082cf29d5a2ce2e4883364ff9ed3c8cdb8c529f2395924"
     },
     {
       "name": "pdfjs.mjs",
