@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.24",
+  "version": "1.20.25",
   "date": "2026-12-17",
-  "notes": "Footplat tepi (eksentris) otomatis untuk kolom di batas tapak / dinding tetangga; atur di Spesifikasi > Pondasi atau per kolom (Posisi footplat). Kartu detail baru di S-04.",
+  "notes": "Notasi potongan gaya Revit: segitiga menempel lingkaran, 2 baris dengan garis pembagi, ujung garis potong tebal. Atur di Anotasi > Pengaturan anotasi & gaya > Garis potong.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3620691,
-      "sha256": "de818ce2865093a6d48fa01da2da3e147b2325025cf57abb378acc18694c55ed"
+      "size": 3621592,
+      "sha256": "fc3a56cad171d97cc90e250f0dd3b82dc0579321c0ed4752930709c879ed00fa"
     },
     {
       "name": "pdfjs.mjs",
