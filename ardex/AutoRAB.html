@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.44</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.45</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -488,10 +488,11 @@ body:not(.noXh) #plan{cursor:none}
 /* v1.20.41: pemilih arah kemiringan atap */
 .rmDir{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.rmDir button{border:0;border-right:1px solid var(--line);background:var(--panel);padding:4px 10px;font-size:13px;cursor:pointer;min-width:34px}.rmDir button:last-child{border-right:0}.rmDir button.on{background:#dbeafe;color:#1d4ed8;font-weight:600}
 .glStage .vsH{bottom:0}.glStage .vsH,.glStage .vsV{z-index:4}
+.pvLeg{position:absolute;right:16px;top:10px;background:#fffffff0;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;z-index:4;pointer-events:none}.pvLeg b{display:block;margin-bottom:2px}.pvLeg svg{width:46mm;height:auto;display:block}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.44</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.45</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6801,7 +6802,7 @@ const Proj = (() => {
     let s = '';
     if (opt && opt.mat) { const D = (L) => L.map(L_ => 'M' + L_.map(q => `${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}`).join('L') + 'Z').join(''), by = {};
       cuts.forEach(c => { const m = c.gl ? 'kaca' : opt.mat(c) || 'lain'; (by[m] = by[m] || { d: '', o: '' }); if (c.loops.length) by[m].d += D(c.loops); if (c.open.length) by[m].o += c.open.map(q => `M${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}L${q[2].toFixed(3)} ${(-q[3]).toFixed(3)}`).join(''); });
-      ['tanah', 'beton', 'ringan', 'bata', 'gypsum', 'kayu', 'lain', 'kaca', 'baja'].forEach(m => { const B = by[m]; if (!B) return; const fill = m === 'baja' ? ink : m === 'lain' ? '#9ca3af' : `url(#sx_${m}${opt.sfx || ''})`, sw = m === 'kaca' ? lw * .6 : lw;
+      ['tanah', 'beton', 'ringan', 'bata', 'gypsum', 'kayu', 'upvc', 'lain', 'kaca', 'baja'].forEach(m => { const B = by[m]; if (!B) return; const fill = m === 'baja' ? ink : m === 'lain' ? '#9ca3af' : `url(#sx_${m}${opt.sfx || ''})`, sw = m === 'kaca' ? lw * .6 : lw;
         if (B.d) s += `<path d="${B.d}" fill="${fill}" fill-rule="evenodd" stroke="${ink}" stroke-width="${sw}"/>`; if (B.o) s += `<path d="${B.o}" fill="none" stroke="${ink}" stroke-width="${m === 'kaca' ? lw : lw * 2}"/>`; });
       return s; }
     cuts.forEach(c => { if (c.gl) return; if (c.loops.length) s += `<path d="${c.loops.map(L => 'M' + L.map(q => `${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}`).join('L') + 'Z').join('')}" fill="${ink}" fill-rule="evenodd" stroke="${ink}" stroke-width="${lw}"/>`;
@@ -7124,8 +7125,14 @@ const Sheets = (() => {
     const f = k => { for (const l of Lv ? [Lv, ...lvs] : lvs) { const e = ((l.plan || {})[k] || []).find(x => x && x.id === id); if (e) return e; } return null; };
     let e = f('walls'); if (e) { const t = String(e.type || ''); return /kaca|curtain/.test(t) ? 'kaca' : /beton/.test(t) ? 'beton' : /ringan|hebel|alc|batako/.test(t) ? 'ringan' : /gypsum|kalsi|grc/.test(t) ? 'gypsum' : 'bata'; }
     if (f('columns') || f('beams') || f('slabs') || f('stairs') || f('footings') || f('pilecaps')) return 'beton';
-    if (f('steel')) return 'baja'; if ((e = f('openings'))) return e.kind === 'door' ? 'kayu' : 'baja'; if ((e = f('roofs'))) return (e.shape || App.state.spec.roof_shape) === 'datar' ? 'beton' : 'baja'; if (f('railings')) return 'baja';
+    if (f('steel')) return 'baja'; if ((e = f('openings'))) { const sp = App.state.spec, fr = ((sp.opening_spec || {})[e.code] || {}).frame || e.frame || sp.frame_default || 'aluminium'; return fr === 'kayu' ? 'kayu' : fr === 'upvc' ? 'upvc' : 'baja'; }   // v1.20.45: kusen ikut material kusen if ((e = f('roofs'))) return (e.shape || App.state.spec.roof_shape) === 'datar' ? 'beton' : 'baja'; if (f('railings')) return 'baja';
     return 'lain'; }
+  const MATS = new Map();   // v1.20.45: material terpotong per potongan (untuk legenda)
+  const SECLEG = [['bata', 'Bata merah'], ['ringan', 'Bata ringan / batako'], ['beton', 'Beton'], ['gypsum', 'Gypsum / partisi'], ['kayu', 'Kayu'], ['upvc', 'uPVC'], ['kaca', 'Kaca'], ['baja', 'Baja / aluminium'], ['lain', 'Lain-lain']];
+  function secLegSvg(mats, mod) { const ik = mod ? '#334155' : '#111', L = SECLEG.filter(([k]) => mats.includes(k)); if (!L.length) return null; const rh = 6, H = L.length * rh;
+    return { h: H, svg: `<svg width="46mm" height="${H}mm" viewBox="0 0 46 ${H}" style="font-family:Inter,Arial,sans-serif">${secPatDefs('_leg', 1, ik, mod)}${L.map(([k, t], i) => `<rect x="1" y="${i * rh + .8}" width="11" height="4.2" fill="${k === 'baja' ? ik : k === 'lain' ? '#9ca3af' : `url(#sx_${k}_leg)`}" stroke="${ik}" stroke-width=".2"/><text x="14" y="${i * rh + 4}" font-size="2.6" fill="${ik}">${t}</text>`).join('')}</svg>` }; }
+  function secLegend(ids, A, mod) { if (st().secFill !== 'mat') return ''; const all = new Set(); ids.forEach(id => (MATS.get(id) || []).forEach(m => all.add(m))); const g = secLegSvg([...all], mod); if (!g) return ''; const w = 50, h = g.h + 26;
+    return vpBox(g.svg, 'Legenda material', 'notasi bidang terpotong', 0, A.x + A.w - w, A.y + 2, w, h, ''); }
   function secPatDefs(sfx, K, ink, mod) {   // ukuran arsir dalam mm kertas × K
     const h = 1.6 * K, w = .1 * K, b = 2.4 * K, g = 1.1 * K;
     return `<defs>
@@ -7135,20 +7142,21 @@ const Sheets = (() => {
       <pattern id="sx_gypsum${sfx}" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><rect width="${g}" height="${g}" fill="#fff"/><circle cx="${g / 2}" cy="${g / 2}" r="${w * .7}" fill="${ink}"/></pattern>
       <pattern id="sx_kayu${sfx}" width="${h * 2}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${h * 2}" height="${h}" fill="${mod ? '#fde68a' : '#fff'}"/><path d="M0 ${h * .5}q${h * .5} ${-h * .35} ${h} 0t${h} 0" fill="none" stroke="${ink}" stroke-width="${w * .8}"/></pattern>
       <pattern id="sx_kaca${sfx}" width="${h}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${h}" height="${h}" fill="${mod ? '#bfdbfe' : '#e0f2fe'}"/></pattern>
+      <pattern id="sx_upvc${sfx}" width="${h}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${h}" height="${h}" fill="#fff"/><line x1="0" y1="${h / 2}" x2="${h}" y2="${h / 2}" stroke="${ink}" stroke-width="${w * .5}"/></pattern>
       <pattern id="sx_tanah${sfx}" width="${h * 1.5}" height="${h * 1.5}" patternUnits="userSpaceOnUse"><path d="M0 ${h * 1.5}L${h * 1.5} 0" stroke="${ink}" stroke-width="${w}"/></pattern></defs>`; }
   function projView(dk, n, mod, isSect) {   // tampak / potongan dari model 3D → {svg, box}; potongan: dk = id potongan
-    const sc = isSect ? secOf(dk) : null, vk = isSect ? secView(sc) : dk, ck = [dk, vk, n, mod, isSect, isSect ? secCut(sc) : '', st().secFill || ''].join('|'); if (PCACHE[ck]) return PCACHE[ck];
+    const sc = isSect ? secOf(dk) : null, vk = isSect ? secView(sc) : dk, ck = [dk, vk, n, mod, isSect, isSect ? secCut(sc) : '', st().secFill || ''].join('|'); if (PCACHE[ck]) { if (PCACHE[ck].mats) MATS.set(dk, PCACHE[ck].mats); return PCACHE[ck]; }
     const K = n / 1000, V = Proj.VIEWS[vk], c = isSect ? (sc.rev ? -secCut(sc) : secCut(sc)) : null, ink = mod ? '#0f172a' : '#111', lw = .25 * K, zG = zGround();
     const r = Proj.render({ view: vk, cut: c, ppm: 9 * 1000 / n, n, mod, lw: .1 }), b = r.box; let s = '';
     if (isSect) s += `<defs><pattern id="earth2" width="${2 * K}" height="${2 * K}" patternUnits="userSpaceOnUse"><path d="M0 ${2 * K}L${2 * K} 0" stroke="#666" stroke-width="${.15 * K}"/></pattern></defs><rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="url(#earth2)"/>`;
     s += Proj.img(r);
     if (!isSect && b.v0 < zG) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${zG - b.v0 + 2}" fill="#fff"/>`;
-    if (isSect) { const ik = mod ? '#334155' : '#111'; if (st().secFill === 'mat') { const sfx = '_' + n; s += secPatDefs(sfx, K, ik, mod); s += Proj.cutSvg(r.cuts, ik, .12 * K, { sfx, mat: c => secMat(r.info && r.info.get(c.g)) }); } else s += Proj.cutSvg(r.cuts, ik, .12 * K); }
+    if (isSect) { const ik = mod ? '#334155' : '#111'; if (st().secFill === 'mat') { const sfx = '_' + n; s += secPatDefs(sfx, K, ik, mod); const ms = new Set(); s += Proj.cutSvg(r.cuts, ik, .12 * K, { sfx, mat: c => { const m_ = c.gl ? 'kaca' : secMat(r.info && r.info.get(c.g)); ms.add(m_); return m_; } }); MATS.set(dk, [...ms]); } else s += Proj.cutSvg(r.cuts, ik, .12 * K); }
     s += `<line x1="${b.u0 - 4}" y1="${-zG}" x2="${b.u1 + 4}" y2="${-zG}" stroke="${ink}" stroke-width="${.7 * K}"/>`;
     if (isSect) s += roomsInSection(sc.ax, secCut(sc), V, K, ink, lw);
     const GU = gridsU(V, b.u0, b.u1), base = isSect ? Math.min(zG, b.v0) : zG, ga = gridAnnElev(GU, b.v1, base, K, ink, lw); s += ga.s;
     s += levelAnn(b.u0 - 6 * K, K, ink, lw, b.v1, b.u0, isSect ? -Infinity : zG);
-    const out = { svg: s, box: { x0: b.u0 - 34 * K, x1: b.u1 + 5 * K, z0: ga.zMin - 2 * K, z1: b.v1 + 6 * K } }; PCACHE[ck] = out; return out;
+    const out = { svg: s, box: { x0: b.u0 - 34 * K, x1: b.u1 + 5 * K, z0: ga.zMin - 2 * K, z1: b.v1 + 6 * K }, mats: isSect && st().secFill === 'mat' ? MATS.get(dk) : null }; PCACHE[ck] = out; return out;
   }
   /* denah: grid + gelembung + rantai dimensi, tag ruang tanpa tumpang tindih, panah utara, penanda tampak */
   function gridPlan(n, ink) {
@@ -7461,8 +7469,8 @@ const Sheets = (() => {
       const EH = new Set(App.state.elevHide || []), pairs = (k === 'elevFB' ? [['depan', 'TAMPAK 1 — ' + ELN.depan.replace(/^Tampak\s+/i, '').toUpperCase()], ['belakang', 'TAMPAK 3 — ' + ELN.belakang.replace(/^Tampak\s+/i, '').toUpperCase()]] : k === 'elevLR' ? [['kiri', 'TAMPAK 4 — ' + ELN.kiri.replace(/^Tampak\s+/i, '').toUpperCase()], ['kanan', 'TAMPAK 2 — ' + ELN.kanan.replace(/^Tampak\s+/i, '').toUpperCase()]] : sections().map(sc => [sc.id, `POTONGAN ${sc.id}-${sc.id}`])).filter(p_ => k === 'sect' || !EH.has(p_[0])), isS = k === 'sect';
       const sub = isS ? 'garis potong lihat denah · dari model 3D' : 'dari model 3D', boxes = pairs.map(([dk]) => projBox(dk, isS)), my = (App.state.grids || []).length ? 52 : 20;
       const n2 = Math.max(...boxes.map(b => fitN(b.w, b.h, A.w - 4, (A.h - 4) / 2 - 11, 40, my))), n1 = Math.max(...boxes.map(b => fitN(b.w, b.h, A.w - 4, A.h - 11, 40, my)));
-      if (small || n2 > 200 && n1 < n2) return pairs.map(([dk, t], i) => { const g = projView(dk, n1, mod, isS); return { inner: vpBox(svgView(g, A.w - 2, A.h - 11, n1), t, sub, n1, A.x, A.y, A.w, A.h, isS ? dk : t.match(/\d/)[0]), scale: '1:' + n1, sub: ' — ' + t.toLowerCase() }; });
-      const ch = (A.h - 4) / 2; return [{ inner: pairs.map(([dk, t], i) => vpBox(svgView(projView(dk, n2, mod, isS), A.w - 2, ch - 11, n2), t, sub, n2, A.x, A.y + i * (ch + 4), A.w, ch, isS ? dk : t.match(/\d/)[0])).join(''), scale: '1:' + n2 }]; }
+      if (small || n2 > 200 && n1 < n2) return pairs.map(([dk, t], i) => { const g = projView(dk, n1, mod, isS); return { inner: vpBox(svgView(g, A.w - 2, A.h - 11, n1), t, sub, n1, A.x, A.y, A.w, A.h, isS ? dk : t.match(/\d/)[0]) + (isS ? secLegend([dk], A, mod) : ''), scale: '1:' + n1, sub: ' — ' + t.toLowerCase() }; });
+      const ch = (A.h - 4) / 2; return [{ inner: pairs.map(([dk, t], i) => vpBox(svgView(projView(dk, n2, mod, isS), A.w - 2, ch - 11, n2), t, sub, n2, A.x, A.y + i * (ch + 4), A.w, ch, isS ? dk : t.match(/\d/)[0])).join('') + (isS ? secLegend(pairs.map(p_ => p_[0]), A, mod) : ''), scale: '1:' + n2 }]; }
     if (k === 'elevFB' || k === 'elevLR' || k === 'sect') {
       const EH = new Set(App.state.elevHide || []), pairs = (k === 'elevFB' ? [['depan', ELN.depan.toUpperCase()], ['belakang', ELN.belakang.toUpperCase()]] : k === 'elevLR' ? [['kiri', ELN.kiri.toUpperCase()], ['kanan', ELN.kanan.toUpperCase()]] : [['A', 'POTONGAN A-A'], ['B', 'POTONGAN B-B']].filter(p_ => sections().some(sc => sc.id === p_[0]))).filter(p_ => k === 'sect' || !EH.has(p_[0]));
       const gen = (dk, n) => k === 'sect' ? sectSvg(dk, n, mod) : elevSvg(dk, n, mod), sub = k === 'sect' ? 'garis potong lihat denah' : 'otomatis dari model';
@@ -8332,6 +8340,7 @@ const Sheets = (() => {
       const mod = st().style === 'modern', b = projBox(id, isS), n = fitN(b.w, b.h, 380, 250, 40, 50), g = projView(id, n, mod, isS), hostEl = host.querySelector('#pvHost');
       let vb = [g.box.x0, -g.box.z1, g.box.x1 - g.box.x0, g.box.z1 - g.box.z0]; PV.box = { x0: g.box.x0 - 3, x1: g.box.x1 + 3, y0: -g.box.z1 - 3, y1: -g.box.z0 + 3 }; if (isS) { const sc = secOf(id); if (sc.e0 != null && sc.e1 != null) { const ua = sc.ax === 'A' ? +sc.e0 : -sc.e1, ub = sc.ax === 'A' ? +sc.e1 : -sc.e0, x0 = Math.max(g.box.x0, ua), x1 = Math.min(g.box.x1, ub); if (x1 - x0 > 1) vb = [x0, vb[1], x1 - x0, vb[3]]; } }   // v1.20.18: crop region ikut panjang garis potong
       hostEl.innerHTML = `<svg id="pvSvg" viewBox="${vb.join(' ')}" style="width:100%;height:100%;background:#fff;font-family:Inter,Arial,sans-serif">${g.svg}</svg>`;
+      if (isS && st().secFill === 'mat') { const lg = secLegSvg(g.mats || MATS.get(id) || [], mod); if (lg) hostEl.insertAdjacentHTML('beforeend', `<div class="pvLeg"><b>Legenda material</b>${lg.svg}</div>`); }   // v1.20.45
       const sv = hostEl.querySelector('svg'), set = () => sv.setAttribute('viewBox', vb.join(' ')); PV.vb = () => vb; PV.setVb = v => { vb = v; set(); }; PV.sv = sv;
       if (typeof attachScroll === 'function') attachScroll(hostEl, { get: () => ({ x: vb[0], y: vb[1], w: vb[2], h: vb[3] }), ext: () => PV.box, set: (x, y) => { vb[0] = x; vb[1] = y; set(); } });
       if (PVS[key]) setTimeout(() => PV.scale(PVS[key]), 0);

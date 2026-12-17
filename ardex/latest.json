@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.44",
+  "version": "1.20.45",
   "date": "2026-12-18",
-  "notes": "Lembar gaya Revit: viewport (geser, crop, skala, geser isi), tempatkan view dari model, ribbon Anotasi lembar lengkap",
+  "notes": "Legenda material di potongan (lembar & view); notasi kusen ikut material kusen",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3747904,
-      "sha256": "d85851b141634255dd5ce2cf1ee955dc10fe2e271e8ddea4a39ca002ac8b4f07"
+      "size": 3750453,
+      "sha256": "7842884edde2deb9aee4d65b9037dd7ec8b6e1f626fe2b474b7c0c2ae42e4d8d"
     },
     {
       "name": "pdfjs.mjs",
