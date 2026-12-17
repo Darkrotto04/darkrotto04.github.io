@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.35",
+  "version": "1.20.36",
   "date": "2026-12-18",
-  "notes": "Family dinding Roster (kisi berlubang di 3D & denah). Atap bertebal di 3D. Atap otomatis menutup seluruh denah bila dinding lantai teratas hanya penopang atap.",
+  "notes": "Ribbon ringkas gaya Revit: ikon kecil di tab Ubah (nama saat kursor diarahkan); Sanitair jadi 1 tombol dengan menu ▾.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3701574,
-      "sha256": "6459476a9882f9608c210ffcac5b8b7a1af8b927b60da0fef475db8f70742ac8"
+      "size": 3702808,
+      "sha256": "874d70d7c2793e2459baa835a465d2aed51737ab15fd5d26c5daf989450b0784"
     },
     {
       "name": "pdfjs.mjs",

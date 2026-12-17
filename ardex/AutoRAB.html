@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.35</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.36</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -457,10 +457,14 @@ body:not(.noXh) #plan{cursor:none}
 .tsPop .tsL,.tsPop .tsR{overflow:auto;display:flex;flex-direction:column}.tsPop .tsL{max-height:36vh}
 .tsPop button{all:unset;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:12.5px}.tsPop button:hover{background:#eff6ff}.tsPop button.on{font-weight:600;background:#dbeafe}
 .tsPop .tsH{font-weight:700;font-size:11px;color:var(--muted,#64748b);padding:4px 8px 0;border-top:1px solid var(--line,#e5e7eb);margin-top:2px}
+/* v1.20.36: grup ribbon ringkas (ikon kecil 3 baris seperti panel Modify Revit) */
+.rgi.compact{display:grid;grid-template-rows:repeat(3,24px);grid-auto-flow:column;gap:2px 2px;align-content:center;padding:2px 2px 0}
+.rgi.compact .rbw{display:block}.rgi.compact .rb{min-width:0;width:26px;max-width:26px;height:24px;padding:3px;gap:0;justify-content:center;align-items:center}
+.rgi.compact .rb span{display:none}.rgi.compact .rbm{display:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.35</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.36</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9288,9 +9292,15 @@ function renderRibbon() {
   const ctx = T8.sel.size ? 'Ubah | ' + selKindLabel() : 'Ubah', TABS = placing ? [...RIBTABS, ['place', 'Ubah | Tempatkan ' + ({ wall: 'Dinding', wallbeton: 'Dinding Struktural', curtain: 'Curtain Wall' }[T8.tool])]] : RIBTABS;
   $('#ribTabs').innerHTML = TABS.map(([k, t]) => `<button role="tab" aria-selected="${UI.rib === k}" class="${UI.rib === k ? 'on' : ''} ${k === 'file' ? 'file' : ''} ${(k === 'ubah' && T8.sel.size) || k === 'place' ? 'ctx' : ''}" data-rt="${k}">${k === 'ubah' ? esc(ctx) : esc(t)}</button>`).join('');
   $$('#ribTabs [data-rt]').forEach(b => b.onclick = () => { if (b.dataset.rt === 'file') return fileMenu(); UI.rib = b.dataset.rt; UI.prevRib = null; uiSave(); renderRibbon(); });
-  const G = D[UI.rib] || D.ars; let n = 0; const fns = {};
-  $('#ribbon').innerHTML = G.map(([t, items]) => `<div class="rg"><div class="rgi">${items.map(it => { const id = 'rb' + (n++); fns[id] = it; const on = it.on && it.on();
-    return `<div class="rbw"><button class="rb ${on ? 'on' : ''}" id="${id}" ${it.dis ? 'disabled' : ''} title="${esc(it.l)}" aria-pressed="${!!on}">${ic(it.i, 22)}<span>${esc(it.l)}</span></button>${it.menu ? `<button class="rbm" data-menu="${id}" aria-label="Pilih tipe ${esc(it.l)}" title="Pilih tipe">▾</button>` : ''}</div>`; }).join('')}</div><div class="rgt">${esc(t)}</div></div>`).join('');
+  /* v1.20.36: gaya Revit — grup Ubah/Clipboard/… jadi ikon kecil 3 baris (nama muncul saat kursor diarahkan); Sanitair jadi 1 tombol + ▾ */
+  const COMPACT = new Set(['Clipboard', 'Ubah', 'Tinggi dinding', 'Status AI', 'Riwayat']), COLLAPSE = { Sanitair: 'Sanitair' };
+  let G = (D[UI.rib] || D.ars).map(([t, items]) => { if (!COLLAPSE[t] || items.length < 3) return [t, items];
+    const last = items.find(x => x.k === (UI.lastPick || {})[t]) || items[0];
+    return [t, [{ k: 'grp_' + t, l: last.l, i: last.i, on: () => items.some(x => x.on && x.on()), a: () => last.a(), menu: items.map(x => [x.l, () => { (UI.lastPick = UI.lastPick || {})[t] = x.k; x.a(); }]) }]]; });
+  const compactOf = t => (UI.rib === 'ubah' || UI.rib === 'place') && COMPACT.has(t);
+  let n = 0; const fns = {};
+  $('#ribbon').innerHTML = G.map(([t, items]) => `<div class="rg"><div class="rgi ${compactOf(t) ? 'compact' : ''}">${items.map(it => { const id = 'rb' + (n++); fns[id] = it; const on = it.on && it.on();
+    return `<div class="rbw"><button class="rb ${on ? 'on' : ''}" id="${id}" ${it.dis ? 'disabled' : ''} title="${esc(it.l)}" aria-pressed="${!!on}">${ic(it.i, compactOf(t) ? 16 : 22)}<span>${esc(it.l)}</span></button>${it.menu ? `<button class="rbm" data-menu="${id}" aria-label="Pilih tipe ${esc(it.l)}" title="Pilih tipe">▾</button>` : ''}</div>`; }).join('')}</div><div class="rgt">${esc(t)}</div></div>`).join('');
   Object.entries(fns).forEach(([id, it]) => { const b = document.getElementById(id); if (b) b.onclick = () => it.a(); });
   $$('#ribbon [data-menu]').forEach(b => b.onclick = ev => { ev.stopPropagation(); popMenu(b, fns[b.dataset.menu].menu); });
 }
