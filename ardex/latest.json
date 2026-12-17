@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.36",
+  "version": "1.20.37",
   "date": "2026-12-18",
-  "notes": "Ribbon ringkas gaya Revit: ikon kecil di tab Ubah (nama saat kursor diarahkan); Sanitair jadi 1 tombol dengan menu ▾.",
+  "notes": "Family library di Properti jadi dropdown dan bisa dilipat (semua kategori).",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3702808,
-      "sha256": "874d70d7c2793e2459baa835a465d2aed51737ab15fd5d26c5daf989450b0784"
+      "size": 3703341,
+      "sha256": "3e71d10c9c970719f6dbd0d34cd08ac520f699d59d9e4195d826ecda4119963f"
     },
     {
       "name": "pdfjs.mjs",

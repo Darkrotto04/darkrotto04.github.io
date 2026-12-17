@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.36</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.37</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -461,10 +461,11 @@ body:not(.noXh) #plan{cursor:none}
 .rgi.compact{display:grid;grid-template-rows:repeat(3,24px);grid-auto-flow:column;gap:2px 2px;align-content:center;padding:2px 2px 0}
 .rgi.compact .rbw{display:block}.rgi.compact .rb{min-width:0;width:26px;max-width:26px;height:24px;padding:3px;gap:0;justify-content:center;align-items:center}
 .rgi.compact .rb span{display:none}.rgi.compact .rbm{display:none}
+.famBox summary .famCur{font-weight:400;color:var(--muted);margin-left:6px}.famRow select{width:100%;margin:4px 0}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.36</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.37</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9593,8 +9594,9 @@ function renderFieldPanel(P) {
   const grpHtml = g => `<details class="pg" data-pg="${esc(g.g)}" ${UI.pgClosed.has(g.g) ? '' : 'open'}><summary>${esc(nm(g.g))}</summary><div class="pgrid">${g.rows.map(i => { const f = fields[i]; return `<label for="pf${i}">${esc(f.l)}</label>${fieldInput(f, i, valOf(f))}`; }).join('')}</div></details>`;
   const status = P.kind && P.kind !== 'grid' ? `<details class="pg" open><summary>Status & lantai</summary><div class="pgrid"><label for="pf-st">Status</label><select id="pf-st"><option value="ai" ${!e.verified && !e.ignored ? 'selected' : ''}>${e.manual ? 'Manual' : 'Dapat diedit'}</option><option value="verified" ${e.verified && !e.ignored ? 'selected' : ''}>Terverifikasi</option><option value="ignored" ${e.ignored ? 'selected' : ''}>Diabaikan (tidak dihitung)</option></select>
       <label for="pf-lv">Lantai</label><select id="pf-lv" ${P.kind === 'opening' ? 'disabled' : ''}><option value="">${esc(P.lv.name)}</option>${others.map(l => `<option value="${l.id}">→ pindah ke ${esc(l.name)}</option>`).join('')}</select></div></details>` : '';
-  const famHtml = fams ? `<div class="secH">Family library</div><div class="famList" role="listbox" aria-label="Family ${esc(fk)}">${fams.map((f, i) => `<button role="option" aria-selected="${e.family === f.name}" class="famItem ${e.family === f.name ? 'on' : ''}" data-fam="${i}">${esc(f.name)}</button>`).join('') || '<div class="hint">Belum ada family.</div>'}<button class="famItem ${!e.family ? 'on' : ''}" data-fam="-1">Custom (tanpa family)</button></div>
-    <div class="miniActions famAct"><button class="btn sm" id="famAdd">＋ Tambah family dari nilai ini</button>${e.family ? '<button class="btn sm" id="famUpd">Perbarui family (semua instance)</button><button class="btn sm danger" id="famDel">Hapus family</button>' : ''}</div>` : '';
+  /* v1.20.37: Family library ringkas — dropdown + bisa dilipat (berlaku di semua kategori) */
+  const famHtml = fams ? `<details class="pg famBox" data-pg="__fam" ${UI.pgClosed.has('__fam') ? '' : 'open'}><summary>Family library <small class="famCur">${esc(e.family || 'Custom')}</small></summary><div class="famRow"><select id="famSel" aria-label="Family ${esc(fk)}">${fams.map((f, i) => `<option value="${i}" ${e.family === f.name ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="-1" ${!e.family ? 'selected' : ''}>Custom (tanpa family)</option></select></div>
+    <div class="miniActions famAct"><button class="btn sm" id="famAdd">＋ Tambah family dari nilai ini</button>${e.family ? '<button class="btn sm" id="famUpd">Perbarui family (semua instance)</button><button class="btn sm danger" id="famDel">Hapus family</button>' : ''}</div></details>` : '';
   const bySec = Object.fromEntries(SECT.map(([k]) => [k, groups.filter(g => secOfGroup(g.g) === k)]));
   const secs = SECT.map(([k, t]) => { const inner = (k === 'inst' ? status : '') + bySec[k].map(grpHtml).join(''); return inner ? `<div class="secH">${t}</div>${inner}` : ''; }).join('');
   box.innerHTML = `<div class="propTitle"><b>${esc(P.title)}</b><small>${esc(P.sub)}</small></div><div class="content pf">${famHtml}${secs}
@@ -9612,6 +9614,7 @@ function renderFieldPanel(P) {
     App.commit(P.kind ? 'edit' : 'spec', `${P.id === 'roof' ? 'Atap' : P.id.toUpperCase()}: ${f.l} = ${inp.type === 'checkbox' ? (inp.checked ? 'ya' : 'tidak') : (inp.selectedOptions ? inp.selectedOptions[0].text : v) || '(kosong)'}`);
   });
   if (fams) {
+    { const fs_ = $('#famSel'); if (fs_) fs_.onchange = () => { const i = +fs_.value; if (P.kind) CAD.snapshot(); if (i < 0) delete e.family; else applyFamily(e, fams[i]); done(`${P.id === 'baru' ? 'Elemen baru' : P.id.toUpperCase()}: family ${i < 0 ? 'custom' : fams[i].name}`); }; }
     $$('#props [data-fam]').forEach(b => b.onclick = () => { const i = +b.dataset.fam; if (P.kind) CAD.snapshot(); if (i < 0) delete e.family; else applyFamily(e, fams[i]); done(`${P.id === 'baru' ? 'Elemen baru' : P.id.toUpperCase()}: family ${i < 0 ? 'custom' : fams[i].name}`); });
     $('#famAdd').onclick = () => modalInput('Tambah family', 'Nama family / tipe', e.family ? e.family + ' (salinan)' : '', n => { if (fams.some(f => f.name === n)) return App.toast('Nama family sudah ada'); fams.push({ name: n, params: famParams(e) }); e.family = n; done(`Family ${n} ditambahkan`); });
     const up = $('#famUpd'); if (up) up.onclick = () => { const f = fams.find(x => x.name === e.family); if (!f) return; f.params = famParams(e); let n = 0; if (P.kind) CAD.snapshot(); eachInstance(fk, x => { if (x.family === f.name && x !== e) { applyFamily(x, f); n++; } }); done(`Family ${f.name} diperbarui: ${n + (P.draft ? 0 : 1)} instance`); };
