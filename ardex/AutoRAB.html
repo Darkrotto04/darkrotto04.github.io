@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.29</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.30</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -438,7 +438,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.29</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.30</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -11176,7 +11176,7 @@ Draft.init();
      lembar, dan shop drawing. viewTitleSvg(): judul tampilan gaya Revit (lingkaran nomor + nama bergaris bawah + skala). */
 function secHeadSvg(cx, cy, r, dir, col, l1, l2, lw, bg, two) {   // v1.20.25: bentuk Revit — sayap segitiga melewati lingkaran, teks tipis, garis pembagi
   const L = Math.hypot(dir[0], dir[1]) || 1, u = [dir[0] / L, dir[1] / L], nn = [-u[1], u[0]], E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const w = r * 1.42, b = r * .22, tip = r * 1.52, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
+  const w = r * 1.25, b = 0, tip = w * Math.sqrt(3)   /* v1.20.30: segitiga sama sisi, alas di diameter lingkaran; jarak sisi miring ke pusat = 1,08 r (sedikit di luar lingkaran) */, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
   const tri = `<path d="M${P(b, w)}L${P(tip, 0)}L${P(b, -w)}Z" fill="${col}"/>`;
   const circ = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg || '#fff'}" stroke="${col}" stroke-width="${lw}"/>`;
   if (two && (l2 == null || String(l2).trim() === '')) l2 = '–';

@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.29",
+  "version": "1.20.30",
   "date": "2026-12-17",
-  "notes": "Notasi potongan: proporsi segitiga dan lingkaran seperti Revit.",
+  "notes": "Notasi potongan: segitiga sama sisi beralas di diameter lingkaran, sisi miring sedikit di luar lingkaran.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3671234,
-      "sha256": "a9db8a8e349269d59d695e02d9642cf506585b972fce882bc1b78c18ec606325"
+      "size": 3671366,
+      "sha256": "1f96cce9756d11f822a0ebda804722baf35cebe14f3f2d0176c3e84d5309bfdb"
     },
     {
       "name": "pdfjs.mjs",
