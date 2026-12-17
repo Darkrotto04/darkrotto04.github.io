@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.39",
+  "version": "1.20.40",
   "date": "2026-12-18",
-  "notes": "Dinding attach ke atap tidak lagi menembus atap di 3D (puncak dinding di bawah tebal atap).",
+  "notes": "View Control Bar ikon gaya Revit seragam di denah/3D/tampak/potongan; skala di semua view; scrollbar geser; tampak tanpa pondasi; log command line disembunyikan",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3705071,
-      "sha256": "e4b28c2a200a7bcf6ae2b095cc096f6503490b247925bff94af6bb3aa41787a1"
+      "size": 3714445,
+      "sha256": "84e100df86dcdc5787c8778c46727cc359a86758d5236d6d5f6c09ca2a788230"
     },
     {
       "name": "pdfjs.mjs",

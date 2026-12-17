@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.39</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.40</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -469,10 +469,26 @@ body:not(.noXh) #plan{cursor:none}
 .typeSel .tsIcon{flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:6px;background:var(--panel2,#f8fafc);display:flex;align-items:center;justify-content:center}
 .typeSel .tsx small{font-size:12px;margin-bottom:3px}.typeSel .tsRow{display:flex;gap:4px;align-items:center}.typeSel .tsRow select{flex:1;min-width:0;margin-top:0}.typeSel .tsRow .tsFind{margin:0;flex:none}
 .typeSel .tsx{text-align:left}.typeSel .tsHead{justify-content:flex-start;text-align:left}
+
+/* v1.20.40: log command line disembunyikan — cukup bar Perintah (buka log dengan F2 / tombol ▴) */
+.cmdLog{display:none}.cmdline.open .cmdLog{display:block}
+/* v1.20.40: View Control Bar ringkas + scrollbar view */
+.vcb .vi{width:26px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.vcb select.vsc{height:24px;padding:0 4px;font:11.5px/1 var(--mono,monospace);border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.vsH,.vsV{position:absolute;z-index:3;background:transparent}.vsH{left:0;right:12px;bottom:0;height:11px}.vsV{top:0;bottom:11px;right:0;width:11px}
+.vsH i,.vsV i{position:absolute;display:block;background:#94a3b8aa;border-radius:6px;cursor:grab}.vsH i{top:2px;bottom:2px}.vsV i{left:2px;right:2px}.vsH i:hover,.vsV i:hover{background:#64748b}
+.vsH.full,.vsV.full{opacity:.25}
+.planPane,.pvHost{position:relative}
+.vcb .v3bar.inVcb{position:static;display:inline-flex;gap:2px;align-items:center;flex-wrap:nowrap;max-width:none}
+.v3bar .vi{width:26px;height:24px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.v3bar .vi.warn{background:#fef3c7;border-color:#f59e0b}
+.glStage .v3bar select.vsc{padding:2px 4px}
+.view.v3d .glPane.full{bottom:29px}.vcb.dv3{left:0;right:0;bottom:0;border-top:1px solid var(--line)}
+.projView .pvVcb .grow{flex:1}.projView .pvBar{padding:4px 10px}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.39</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.40</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5568,6 +5584,8 @@ const CAD = (() => {
     const upd = () => { const r = svgEl.getBoundingClientRect(); SCALE = Math.max(T.vb.w / r.width, T.vb.h / r.height); };
     const zoom = (f, cx, cy) => { if (cx == null) { cx = T.vb.x + T.vb.w / 2; cy = T.vb.y + T.vb.h / 2; } T.vb.x = cx - (cx - T.vb.x) * f; T.vb.y = cy - (cy - T.vb.y) * f; T.vb.w *= f; T.vb.h *= f; setVB(); upd(); };
     CAD.zoom = zoom;
+    CAD.pan = (x, y) => { T.vb.x = x; T.vb.y = y; setVB(); upd(); };   // v1.20.40: scrollbar
+    CAD.zoomScale = n => { const r = svgEl.getBoundingClientRect(), pxm = 96 / 25.4 * 1000 / n, cx = T.vb.x + T.vb.w / 2, cy = T.vb.y + T.vb.h / 2; T.vb.w = r.width / pxm; T.vb.h = r.height / pxm; T.vb.x = cx - T.vb.w / 2; T.vb.y = cy - T.vb.h / 2; setVB(); upd(); };
     const svgPt = ev => { const pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svgEl.getScreenCTM().inverse()); return [q.x, -q.y]; };
     upd();
     svgEl.addEventListener('wheel', ev => { ev.preventDefault(); const [x, y] = svgPt(ev); zoom(ev.deltaY > 0 ? 1.12 : .89, x, -y); }, { passive: false });
@@ -5657,7 +5675,7 @@ const CAD = (() => {
   }
   document.addEventListener('keyup', ev => { if (ev.key === ' ') T.space = false; if (ev.key === 'Shift' && T.shiftK) { T.shiftK = false; if (T.cur && (T.cmd || T.tool !== 'select')) { try { A.renderViewOnly(); } catch (e) { } } } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Shift' && !T.shiftK) T.shiftK = true; }, true);
-  return { wallExtra: t => { const tt = T.tool; T.tool = t || tt; try { return wallExtra(t || tt); } finally { T.tool = tt; } }, init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
+  return { bounds: () => bounds(), wallExtra: t => { const tt = T.tool; T.tool = t || tt; try { return wallExtra(t || tt); } finally { T.tool = tt; } }, init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
     inputPoint(p) { T.exact = true; try { if (T.cmd) cmdClick(p); else if (T.tool !== 'select' && T.tool !== 'img' && T.tool !== 'pan') toolClick(p, {}); } finally { T.exact = false; } },
     LINE_TOOLS, POLY_TOOLS, RECT_TOOLS, PICK_TOOLS };
 })();
@@ -7084,7 +7102,7 @@ const Sheets = (() => {
     const r = Proj.render({ view: vk, cut: c, ppm: 9 * 1000 / n, n, mod, lw: .1 }), b = r.box; let s = '';
     if (isSect) s += `<defs><pattern id="earth2" width="${2 * K}" height="${2 * K}" patternUnits="userSpaceOnUse"><path d="M0 ${2 * K}L${2 * K} 0" stroke="#666" stroke-width="${.15 * K}"/></pattern></defs><rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="url(#earth2)"/>`;
     s += Proj.img(r);
-    if (!isSect && zG > 0) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${zG - b.v0 + 2}" fill="#fff"/>`;
+    if (!isSect && b.v0 < zG) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${zG - b.v0 + 2}" fill="#fff"/>`;
     if (isSect) s += Proj.cutSvg(r.cuts, mod ? '#334155' : '#111', .12 * K);
     s += `<line x1="${b.u0 - 4}" y1="${-zG}" x2="${b.u1 + 4}" y2="${-zG}" stroke="${ink}" stroke-width="${.7 * K}"/>`;
     if (isSect) s += roomsInSection(sc.ax, secCut(sc), V, K, ink, lw);
@@ -8254,17 +8272,26 @@ const Sheets = (() => {
   const COMPASS = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'];
   function compassOf(k) { const a = northDeg() * Math.PI / 180, d = FACE[k], nv = [Math.sin(a), Math.cos(a)], ev = [Math.cos(a), -Math.sin(a)], b = (Math.atan2(d[0] * ev[0] + d[1] * ev[1], d[0] * nv[0] + d[1] * nv[1]) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(b / 45) % 8]; }
   const ELN = {}; Object.keys(ELN0).forEach(k => Object.defineProperty(ELN, k, { enumerable: true, get() { const N = App.state && App.state.north, m = N && N.names; return m === 'compass' ? 'Tampak ' + compassOf(k) : m === 'both' ? `${ELN0[k]} (${compassOf(k)})` : ELN0[k]; } }));
+  const PVS = {};   // v1.20.40: skala per tampak/potongan (sesi)
   function renderProjView(host, key) {   // key: 'elev:depan' | 'sect:A'
     const [t, id] = key.split(':'), isS = t === 'sect', title = isS ? `Potongan ${id}-${id}` : ELN[id] || id; host.className = 'view page projView';
-    host.innerHTML = `<div class="pvBar"><b>${E_(title)}</b><span class="hint">dari model 3D · roda = zoom · seret = geser</span><span class="grow"></span>${isS ? `<label>Posisi (m) <input id="pvC" type="number" step="0.1" value="${F(secCut(secOf(id)), 2).replace(',', '.')}" style="width:80px"></label><label class="chk"><input type="checkbox" id="pvRev" ${secOf(id).rev ? 'checked' : ''}> balik arah</label>` : ''}<button class="btn sm" id="pvRe">Muat ulang</button></div><div class="pvHost" id="pvHost"><div class="hint" style="padding:20px">Membuat ${E_(title.toLowerCase())}…</div></div>`;
+    host.innerHTML = `<div class="pvBar"><b>${E_(title)}</b><span class="grow"></span>${isS ? `<label>Posisi (m) <input id="pvC" type="number" step="0.1" value="${F(secCut(secOf(id)), 2).replace(',', '.')}" style="width:80px"></label><label class="chk"><input type="checkbox" id="pvRev" ${secOf(id).rev ? 'checked' : ''}> balik arah</label>` : ''}</div><div class="pvHost" id="pvHost"><div class="hint" style="padding:20px">Membuat ${E_(title.toLowerCase())}…</div></div>
+      <div class="vcb pvVcb">${typeof vScaleSel === 'function' ? vScaleSel(PVS[key] || 100) : ''}${['fit:vfit:Pas layar', 'zi:vzi:Perbesar', 'zo:vzo:Perkecil'].map(x => { const [k, i, t] = x.split(':'); return `<button data-pv="${k}" class="vi" title="${t}" aria-label="${t}">${ic(i, 15)}</button>`; }).join('')}<span class="sepv"></span><button data-pv="sty" class="vi ${st().style === 'modern' ? 'on' : ''}" title="Gaya gambar: ${st().style === 'modern' ? 'Modern' : 'Kantor'} (klik untuk ganti)">${ic('vstyle', 15)}</button><button data-pv="fnd" class="vi ${isS ? 'on' : ''}" disabled title="${isS ? 'Pondasi & bawah tanah tampil (potongan)' : 'Pondasi & bawah tanah disembunyikan (tampak) — terlihat di potongan'}">${ic('vlevel', 15)}</button><button data-pv="re" id="pvRe" class="vi" title="Muat ulang dari model 3D">${ic('vreload', 15)}</button><span class="grow"></span><span class="hint" style="font-size:10.5px">roda = zoom · seret = geser</span></div>`;
+    const PV = { vb: null, box: null, set: null };
     const draw = () => { const sig = App.state.levels.map(l => JSON.stringify(l.plan).length).join(',') + '|' + (App.state.grids || []).length; if (sig !== LSIG) { Proj.reset(); Object.keys(PCACHE).forEach(k => delete PCACHE[k]); LSIG = sig; }
       const mod = st().style === 'modern', b = projBox(id, isS), n = fitN(b.w, b.h, 380, 250, 40, 50), g = projView(id, n, mod, isS), hostEl = host.querySelector('#pvHost');
-      let vb = [g.box.x0, -g.box.z1, g.box.x1 - g.box.x0, g.box.z1 - g.box.z0]; if (isS) { const sc = secOf(id); if (sc.e0 != null && sc.e1 != null) { const ua = sc.ax === 'A' ? +sc.e0 : -sc.e1, ub = sc.ax === 'A' ? +sc.e1 : -sc.e0, x0 = Math.max(g.box.x0, ua), x1 = Math.min(g.box.x1, ub); if (x1 - x0 > 1) vb = [x0, vb[1], x1 - x0, vb[3]]; } }   // v1.20.18: crop region ikut panjang garis potong
+      let vb = [g.box.x0, -g.box.z1, g.box.x1 - g.box.x0, g.box.z1 - g.box.z0]; PV.box = { x0: g.box.x0 - 3, x1: g.box.x1 + 3, y0: -g.box.z1 - 3, y1: -g.box.z0 + 3 }; if (isS) { const sc = secOf(id); if (sc.e0 != null && sc.e1 != null) { const ua = sc.ax === 'A' ? +sc.e0 : -sc.e1, ub = sc.ax === 'A' ? +sc.e1 : -sc.e0, x0 = Math.max(g.box.x0, ua), x1 = Math.min(g.box.x1, ub); if (x1 - x0 > 1) vb = [x0, vb[1], x1 - x0, vb[3]]; } }   // v1.20.18: crop region ikut panjang garis potong
       hostEl.innerHTML = `<svg id="pvSvg" viewBox="${vb.join(' ')}" style="width:100%;height:100%;background:#fff;font-family:Inter,Arial,sans-serif">${g.svg}</svg>`;
-      const sv = hostEl.querySelector('svg'), set = () => sv.setAttribute('viewBox', vb.join(' '));
+      const sv = hostEl.querySelector('svg'), set = () => sv.setAttribute('viewBox', vb.join(' ')); PV.vb = () => vb; PV.setVb = v => { vb = v; set(); }; PV.sv = sv;
+      if (typeof attachScroll === 'function') attachScroll(hostEl, { get: () => ({ x: vb[0], y: vb[1], w: vb[2], h: vb[3] }), ext: () => PV.box, set: (x, y) => { vb[0] = x; vb[1] = y; set(); } });
+      if (PVS[key]) setTimeout(() => PV.scale(PVS[key]), 0);
       sv.onwheel = ev => { ev.preventDefault(); const r = sv.getBoundingClientRect(), f = ev.deltaY > 0 ? 1.15 : 1 / 1.15, mx = vb[0] + (ev.clientX - r.left) / r.width * vb[2], my = vb[1] + (ev.clientY - r.top) / r.height * vb[3]; vb = [mx - (mx - vb[0]) * f, my - (my - vb[1]) * f, vb[2] * f, vb[3] * f]; set(); };
       let drag = null; sv.onpointerdown = ev => { drag = [ev.clientX, ev.clientY, vb[0], vb[1]]; sv.setPointerCapture(ev.pointerId); }; sv.onpointermove = ev => { if (!drag) return; const r = sv.getBoundingClientRect(); vb[0] = drag[2] - (ev.clientX - drag[0]) / r.width * vb[2]; vb[1] = drag[3] - (ev.clientY - drag[1]) / r.height * vb[3]; set(); }; sv.onpointerup = () => { drag = null; }; };
     setTimeout(() => { try { draw(); } catch (e) { host.querySelector('#pvHost').innerHTML = `<p class="warnTxt" style="padding:20px">Gagal membuat gambar: ${E_(e.message)}</p>`; } }, 30);
+    PV.scale = n => { if (!PV.sv) return; const r = PV.sv.getBoundingClientRect(), pxm = 96 / 25.4 * 1000 / n, v = PV.vb(), cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2, w = r.width / pxm, h = r.height / pxm; PV.setVb([cx - w / 2, cy - h / 2, w, h]); };
+    const zf = f => { const v = PV.vb && PV.vb(); if (!v) return; const cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2; PV.setVb([cx - v[2] * f / 2, cy - v[3] * f / 2, v[2] * f, v[3] * f]); };
+    host.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const k = b.dataset.pv; if (k === 'fit') { delete PVS[key]; return renderProjView(host, key); } if (k === 'zi') return zf(.8); if (k === 'zo') return zf(1.25); if (k === 'sty') { st().style = st().style === 'modern' ? 'kantor' : 'modern'; App.save(); Object.keys(PCACHE).forEach(k2 => delete PCACHE[k2]); return renderProjView(host, key); } });
+    if (typeof bindScaleSel === 'function') bindScaleSel(host.querySelector('.pvVcb'), n => { PVS[key] = n; PV.scale(n); });
     const re = host.querySelector('#pvRe'); re.onclick = () => { Proj.reset(); Object.keys(PCACHE).forEach(k => delete PCACHE[k]); renderProjView(host, key); };
     if (isS) { host.querySelector('#pvC').onchange = ev => { const sc = secOf(id); sc.c = +ev.target.value; App.save(); renderProjView(host, key); }; host.querySelector('#pvRev').onchange = ev => { secOf(id).rev = ev.target.checked; App.save(); renderProjView(host, key); }; }
   }
@@ -9206,7 +9233,15 @@ UI.side = 'props'; UI.sideOpen = true; UI.sideW = 300; UI.hide3d = new Set(); UI
 function uiSave() { try { localStorage.setItem(UIKEY, JSON.stringify({ tabs: UI.tabs, cur: UI.cur, rib: UI.rib, split: UI.split, ortho: T8.ortho, snap: T8.snap, grid: T8.gridScreen, opt: T8.opt, theme: document.documentElement.dataset.theme || '', brOpen: UI.brOpen, prOpen: UI.prOpen, brW: UI.brW, prW: UI.prW, dock: UI.dock, prH: UI.prH, truss: UI.truss, hide3d: [...UI.hide3d], pg: [...UI.pgClosed] })); } catch (e) { } }
 function uiLoad() { try { const j = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (!j) return; Object.assign(UI, { tabs: j.tabs || UI.tabs, cur: j.cur || UI.cur, rib: j.rib || UI.rib, split: j.split !== false, brOpen: j.brOpen !== false, prOpen: j.prOpen !== false, brW: j.brW || 240, prW: j.prW || 310, dock: j.dock || 'left', prH: j.prH || 0.55, truss: !!j.truss }); UI.hide3d = new Set(j.hide3d || []); UI.pgClosed = new Set(j.pg || ['AIM']); T8.ortho = !!j.ortho; T8.snap = j.snap !== false; T8.gridScreen = j.grid !== false; Object.assign(T8.opt, j.opt || {}); if (j.theme) document.documentElement.dataset.theme = j.theme; } catch (e) { } }
 Object.assign(KIND, { masses: 'mass' });
-Object.assign(IC, {
+Object.assign(IC, {   /* v1.20.40: ikon View Control Bar */
+  vfit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', vzi: '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20M7 10h6M10 7v6"/>', vzo: '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20M7 10h6"/>',
+  vgrid: '<path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>', vsnap: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/>', vortho: '<path d="M5 19V5M5 19h14"/><path d="M9 15l3-3"/>',
+  vlatar: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 16l5-5 4 4 3-3 6 6"/>', vul: '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5" stroke-dasharray="2 2"/>', vlink: '<path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/>',
+  vstyle: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/><path d="M12 11l8-4v10l-8 4z" fill="currentColor" fill-opacity=".25"/>', veye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  vdet: '<rect x="4" y="4" width="16" height="16"/><path d="M4 9h16M4 14h16M9 4v16"/>', vsun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', vbox: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z" stroke-dasharray="3 2"/><rect x="9" y="9" width="6" height="6"/>',
+  vpersp: '<path d="M3 20L9 4h6l6 16z"/><path d="M6 12h12"/>', vlevel: '<path d="M3 8h13M3 16h13"/><path d="M17 6l3 2-3 2M17 14l3 2-3 2"/>', vnav: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>',
+  vgdo: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', vmore: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  vreload: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>', vunh: '<path d="M2 12s3.6-7 10-7c2 0 3.7.7 5 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5-1.6"/><path d="M4 20L20 4"/>',
   trim: '<path d="M4 20V8h12"/><path d="M16 4v16" stroke-dasharray="2 2"/><path d="M4 8l4-4"/>', extend: '<path d="M3 12h11"/><path d="M14 12h5" stroke-dasharray="2 2"/><path d="M20 4v16"/>', offset: '<path d="M4 8h16M4 16h16"/><path d="M12 9v6M10 13l2 2 2-2"/>',
   mass: '<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>', types: '<rect x="3" y="4" width="8" height="7"/><rect x="13" y="4" width="8" height="7"/><rect x="3" y="13" width="8" height="7"/><path d="M15 16h4M17 14v4"/>', layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
   asset: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><circle cx="17" cy="17" r="2"/>', disk: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
@@ -9322,6 +9357,22 @@ function popMenu(anchor, items) {
 }
 function closePopOut(ev) { const p = $('#pop'); if (p && !p.contains(ev.target)) closePop(); else if (p) document.addEventListener('pointerdown', closePopOut, { once: true }); }
 function closePop() { const p = $('#pop'); if (p) p.remove(); }
+/* ---------------------------------------------------------------- v1.20.40: View Control Bar seragam + scrollbar */
+const VSCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000];
+const vScaleSel = (cur, dis) => `<select class="vsc" data-vsc title="Skala view" ${dis ? 'disabled' : ''}>${VSCALES.map(n => `<option value="${n}" ${+cur === n ? 'selected' : ''}>1:${n}</option>`).join('')}${VSCALES.includes(+cur) ? '' : `<option value="${cur}" selected>1:${cur}</option>`}<option value="custom">Custom…</option></select>`;
+const vBtn = (k, icn, title, on, dis, attr = 'data-v') => `<button ${attr}="${k}" class="vi ${on ? 'on' : ''}" title="${esc(title)}" aria-label="${esc(title)}" ${dis ? 'disabled' : ''}>${ic(icn, 15)}</button>`;
+function bindScaleSel(root, cb) { const s = root.querySelector('[data-vsc]'); if (s) s.onchange = () => { if (s.value === 'custom') return modalInput('Skala custom', 'Skala 1 : n', 100, v => cb(Math.max(1, Math.round(+v || 100)))); cb(+s.value); }; }
+function attachScroll(host, api) {   // api: get() -> {x,y,w,h}; ext() -> {x0,y0,x1,y1}; set(x,y)
+  host.querySelectorAll(':scope > .vsH, :scope > .vsV').forEach(e => e.remove());
+  const mk = c => { const d = document.createElement('div'); d.className = c; d.innerHTML = '<i></i>'; host.appendChild(d); return d; }, H = mk('vsH'), V = mk('vsV');
+  const span = (v, e, ax) => { const a0 = ax ? e.y0 : e.x0, a1 = ax ? e.y1 : e.x1, p = ax ? v.y : v.x, w = ax ? v.h : v.w; const lo = Math.min(a0, p), hi = Math.max(a1, p + w); return { lo, hi, p, w }; };
+  const upd = () => { const v = api.get(), e = api.ext(); if (!v || !e) return; [[H, 0], [V, 1]].forEach(([bar, ax]) => { const q = span(v, e, ax), L = q.hi - q.lo || 1, t = bar.firstChild; t.style[ax ? 'top' : 'left'] = ((q.p - q.lo) / L * 100) + '%'; t.style[ax ? 'height' : 'width'] = Math.max(6, q.w / L * 100) + '%'; bar.classList.toggle('full', q.w >= L * .999); }); };
+  [[H, 0], [V, 1]].forEach(([bar, ax]) => { const t = bar.firstChild;
+    t.onpointerdown = ev => { ev.stopPropagation(); t.setPointerCapture(ev.pointerId); const v0 = api.get(), e = api.ext(), q = span(v0, e, ax), R = bar.getBoundingClientRect(), px0 = ax ? ev.clientY : ev.clientX, per = (q.hi - q.lo) / (ax ? R.height : R.width);
+      t.onpointermove = e2 => { const d = ((ax ? e2.clientY : e2.clientX) - px0) * per; api.set(ax ? v0.x : v0.x + d, ax ? v0.y + d : v0.y); upd(); }; t.onpointerup = () => { t.onpointermove = null; }; };
+    bar.onpointerdown = ev => { if (ev.target !== bar) return; const v = api.get(), R = bar.getBoundingClientRect(), tr = t.getBoundingClientRect(), before = ax ? ev.clientY < tr.top : ev.clientX < tr.left, step = (ax ? v.h : v.w) * .8 * (before ? -1 : 1); api.set(ax ? v.x : v.x + step, ax ? v.y + step : v.y); upd(); }; });
+  upd(); const tm = setInterval(() => { if (!host.isConnected) return clearInterval(tm); upd(); }, 150);
+}
 /* ---------------------------------------------------------------- Options Bar */
 function optbarTools() {
   const o = T8.opt, t = T8.tool, C = Engine.CAT, std = Object.fromEntries(Engine.STD_T.map(v => [v, v.toFixed(2)])); let h = '';
@@ -10340,11 +10391,11 @@ function renderView() {
     const lv = App.level(), narrow = innerWidth <= 760, mode = narrow && UI.vmode === 'both' ? '2d' : UI.vmode, show2 = mode !== '3d', show3 = mode !== '2d';
     host.className = 'view plan';
     host.innerHTML = `<div class="planWrap vm-${mode}" style="${mode === 'both' ? `grid-template-columns:minmax(0,${UI.splitR}fr) 6px minmax(0,${1 - UI.splitR}fr)` : ''}">${show2 ? `<div class="planPane ${T8.style !== 'warna' ? 'rv' : ''}">${CAD.svg()}<div class="vlabel">${esc(lv.name)} · elevasi +${fmt(lv.elevation || 0, 2)}${lv.underlay ? ' · gambar latar' : ''}</div>${(() => { const a_ = typeof Sheets !== 'undefined' ? Sheets.northDeg() : 0; return `<button class="northBadge" title="Arah utara (klik untuk mengatur)" onclick="northModal()"><svg viewBox="-12 -12 24 24" width="34" height="34" style="transform:rotate(${a_}deg)"><circle r="11" fill="#fff" stroke="#0f172a" stroke-width="1"/><path d="M0 -10L3.6 5L0 3L-3.6 5Z" fill="#0f172a"/></svg><b>U</b></button>`; })()}${UI.stageOverlay && lv.staging ? `<div class="stageBan"><b>Overlay deteksi</b> <i style="color:var(--red)">■ target</i> <i style="color:var(--green)">■ verified</i> <i style="color:#8a94a2">■ pending</i> <button class="btn sm" id="sbBack">Kembali ke Review</button> <button class="btn sm ghost" id="sbOff">Tutup overlay</button></div>` : ''}</div>` : ''}${mode === 'both' ? '<div class="vSplit" id="vSplit" role="separator" aria-orientation="vertical" title="Seret untuk mengubah ukuran"></div>' : ''}${show3 ? '<div class="glPane" id="glHost"></div>' : ''}</div>
-      <div class="vcb"><span class="mono">1:100</span><button data-v="fit" title="Pas layar">${ic('fit', 14)}</button><button data-v="zi" title="Perbesar">${ic('zin', 14)}</button><button data-v="zo" title="Perkecil">${ic('zout', 14)}</button>
-      <span class="sepv"></span><span class="seg"><button data-m="2d" class="${mode === '2d' ? 'on' : ''}">2D</button><button data-m="both" class="${mode === 'both' ? 'on' : ''}" ${narrow ? 'disabled' : ''}>2D+3D</button><button data-m="3d" class="${mode === '3d' ? 'on' : ''}">3D</button></span>
-      <span class="sepv"></span><button data-v="grid" class="${T8.gridScreen ? 'on' : ''}" title="Grid layar">Grid</button><button data-v="snap" class="${T8.snap ? 'on' : ''}" title="Snap (F3)">Snap</button><button data-v="ortho" class="${T8.ortho ? 'on' : ''}" title="Ortho (F8)">Ortho</button>
-      <button data-v="ul" class="${T8.vis.underlay ? 'on' : ''}" ${lv.underlay ? '' : 'disabled'} title="Gambar latar">Latar</button><button data-v="ulv" class="${Draft.ulCfg(lv) ? 'on' : ''}" title="Underlay: tampilkan lantai lain (mis. lantai bawah) abu-abu sebagai acuan">Underlay${(App.state.ulay || {})[lv.id] && typeof Draft !== 'undefined' && Draft.ulSrc(lv) ? ': ' + esc(Draft.ulSrc(lv).name) : ''}</button><button data-v="lnk" class="${T8.vis.link !== false && (App.state.links || []).length ? 'on' : ''}" ${(App.state.links || []).length ? '' : 'disabled'} title="File link (acuan)">Link</button><button data-v="style" title="Gaya grafis">${T8.style === 'warna' ? 'Warna' : 'Revit'}</button><button data-v="vg" title="Visibilitas">VG</button>${Disc.bar()}</div>`;
-    if (show2) CAD.bind(host); Disc.bindBar(host, () => App.render());
+      <div class="vcb">${vScaleSel(UI.planScale || 100)}${vBtn('fit', 'vfit', 'Pas layar')}${vBtn('zi', 'vzi', 'Perbesar')}${vBtn('zo', 'vzo', 'Perkecil')}
+      <span class="sepv"></span><span class="seg"><button data-m="2d" class="${mode === '2d' ? 'on' : ''}" title="Hanya denah">2D</button><button data-m="both" class="${mode === 'both' ? 'on' : ''}" ${narrow ? 'disabled' : ''} title="Denah + 3D">2D+3D</button><button data-m="3d" class="${mode === '3d' ? 'on' : ''}" title="Hanya 3D">3D</button></span>
+      <span class="sepv"></span>${vBtn('grid', 'vgrid', 'Grid layar', T8.gridScreen)}${vBtn('snap', 'vsnap', 'Snap (F3)', T8.snap)}${vBtn('ortho', 'vortho', 'Ortho (F8)', T8.ortho)}${vBtn('ul', 'vlatar', 'Gambar latar', T8.vis.underlay, !lv.underlay)}${vBtn('ulv', 'vul', 'Underlay: lantai lain sebagai acuan' + ((App.state.ulay || {})[lv.id] && typeof Draft !== 'undefined' && Draft.ulSrc(lv) ? ' (' + Draft.ulSrc(lv).name + ')' : ''), Draft.ulCfg(lv))}${vBtn('lnk', 'vlink', 'File link (acuan)', T8.vis.link !== false && (App.state.links || []).length, !(App.state.links || []).length)}${vBtn('style', 'vstyle', 'Gaya grafis: ' + (T8.style === 'warna' ? 'Warna' : 'Revit'), T8.style !== 'warna')}${vBtn('vg', 'veye', 'Visibilitas / Grafis (VG)')}<span class="sepv"></span>${Disc.bar()}</div>`;
+    if (show2) { CAD.bind(host); const pp = host.querySelector('.planPane'); if (pp && CAD.pan) attachScroll(pp, { get: () => CAD.T.vb, ext: () => { const B = CAD.bounds(), m = 4; return { x0: B.x0 - m, x1: B.x1 + m, y0: -B.y1 - m, y1: -B.y0 + m }; }, set: (x, y) => CAD.pan(x, y) }); }
+    Disc.bindBar(host, () => App.render()); bindScaleSel(host.querySelector('.vcb'), n => { UI.planScale = n; uiSave(); if (CAD.zoomScale) CAD.zoomScale(n); });
     $$('.vcb [data-m]', host).forEach(b => b.onclick = () => setVmode(b.dataset.m));
     if ($('#sbOff', host)) { $('#sbOff', host).onclick = () => { UI.stageOverlay = false; App.render(); }; $('#sbBack', host).onclick = () => { UI.stageOverlay = false; UI.open('page:staging'); }; }
     $$('.vcb [data-v]', host).forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === 'fit') { CAD.resetView(); if (UI.gl && UI.gl.v) UI.gl.v.fit(); return App.render(); } if (v === 'zi') return CAD.zoom && CAD.zoom(.8); if (v === 'zo') return CAD.zoom && CAD.zoom(1.25);
@@ -11627,19 +11678,15 @@ var V3 = (() => {
   /* ---------- bar tampilan (gaya View Control Bar Revit) */
   function bar(g) {
     if (!g || !g.wrap || !g.v) return; if (g._needFit) { g._needFit = false; g.v.fit(); }
-    const st = g.wrap.querySelector('.glStage'); if (!st) return; let b = st.querySelector('.v3bar'); if (!b) { b = document.createElement('div'); b.className = 'v3bar'; st.appendChild(b); }
+    const st = g.wrap.querySelector('.glStage'); if (!st) return; const vcb = (g.wrap.closest('.view') || document).querySelector('.vcb.dv3'); if (vcb) st.querySelectorAll('.v3bar').forEach(e => e.remove()); let b = (vcb || st).querySelector('.v3bar');   // v1.20.40: kontrol 3D masuk View Control Bar bawah
+    if (!b) { b = document.createElement('span'); b.className = 'v3bar' + (vcb ? ' inVcb' : ''); if (vcb) { const sp = document.createElement('span'); sp.className = 'sepv v3sep'; vcb.insertBefore(sp, vcb.firstChild); vcb.insertBefore(b, vcb.firstChild); } else st.appendChild(b); }
     const V = cur(), O = optsOf(V), nh = (V.hideEl || []).length + (V.hideCat || []).length, ortho = O.persp === false, bx = !!(V.box && V.box.on);
-    b.innerHTML = `<select data-b="scale" title="Skala view${ortho ? '' : ' (aktif pada proyeksi ortho)'}" ${ortho ? '' : 'disabled'}>${SCALES.map(n => `<option value="${n}" ${+V.scale === n ? 'selected' : ''}>1 : ${n}</option>`).join('')}${SCALES.includes(+V.scale) ? '' : `<option value="${V.scale}" selected>1 : ${V.scale}</option>`}<option value="custom">Custom…</option></select>
-      <button data-b="det" title="Detail level">${{ coarse: '▭', medium: '▤', fine: '▦' }[V.detail || 'medium']} ${(DET.find(d => d[0] === (V.detail || 'medium')) || DET[1])[1].split(' ')[0]}</button>
-      <button data-b="sty" title="Gaya visual">${(STY.find(s => s[0] === O.style) || STY[2])[1]}</button>
-      <button data-b="sh" class="${O.shadows ? 'on' : ''}" title="Bayangan matahari">☀ Bayangan</button>
-      <button data-b="box" class="${bx ? 'on' : ''}" title="Section box">▣ Section box</button>
-      <button data-b="pr" title="Perspektif / ortografik">${ortho ? 'Ortho' : 'Perspektif'}</button>
-      <button data-b="lvl" class="${V.showLv !== false ? 'on' : ''}" title="Garis level lantai">☰ Level</button>
-      <button data-b="wh" class="${V.wheel ? 'on' : ''}" title="Roda navigasi (SteeringWheel)">◎ Navigasi</button>
-      ${nh ? `<button data-b="unh" class="warn" title="Tampilkan kembali semua yang disembunyikan di view ini">👁 ${nh} tersembunyi</button>` : ''}
-      ${(() => { const nl = UI.hideLv3d ? UI.hideLv3d.size : 0, hr = UI.hide3d && UI.hide3d.has('roof'); return nl || hr ? `<button data-b="lv" class="warn" title="Ada lantai / atap yang disembunyikan lewat panel Lapisan">⚠ ${[nl ? nl + ' lantai' : '', hr ? 'atap' : ''].filter(Boolean).join(' + ')} disembunyikan</button>` : ''; })()}
-      <button data-b="gdo" title="Graphic Display Options">⚙ Opsi grafis</button><button data-b="more" title="View">⋯</button>`;
+    const vb_ = (k, icn, t, on, cls = '') => `<button data-b="${k}" class="vi ${on ? 'on' : ''} ${cls}" title="${t}" aria-label="${t}">${ic(icn, 15)}</button>`, detT = (DET.find(d => d[0] === (V.detail || 'medium')) || DET[1])[1], styT = (STY.find(s => s[0] === O.style) || STY[2])[1];
+    b.innerHTML = `<select class="vsc" data-b="scale" title="Skala view${ortho ? '' : ' (aktif pada proyeksi ortho)'}" ${ortho ? '' : 'disabled'}>${SCALES.map(n => `<option value="${n}" ${+V.scale === n ? 'selected' : ''}>1:${n}</option>`).join('')}${SCALES.includes(+V.scale) ? '' : `<option value="${V.scale}" selected>1:${V.scale}</option>`}<option value="custom">Custom…</option></select>`
+      + vb_('det', 'vdet', 'Detail level: ' + detT) + vb_('sty', 'vstyle', 'Gaya visual: ' + styT) + vb_('sh', 'vsun', 'Bayangan matahari', O.shadows) + vb_('box', 'vbox', 'Section box', bx) + vb_('pr', 'vpersp', ortho ? 'Proyeksi: Ortho (klik → perspektif)' : 'Proyeksi: Perspektif (klik → ortho)', !ortho) + vb_('lvl', 'vlevel', 'Garis level lantai', V.showLv !== false) + vb_('wh', 'vnav', 'Roda navigasi (SteeringWheel)', V.wheel)
+      + (nh ? vb_('unh', 'vunh', `Tampilkan kembali ${nh} elemen tersembunyi`, false, 'warn') : '')
+      + (() => { const nl = UI.hideLv3d ? UI.hideLv3d.size : 0, hr = UI.hide3d && UI.hide3d.has('roof'); return nl || hr ? vb_('lv', 'veye', [nl ? nl + ' lantai' : '', hr ? 'atap' : ''].filter(Boolean).join(' + ') + ' disembunyikan (klik untuk tampilkan)', false, 'warn') : ''; })()
+      + vb_('gdo', 'vgdo', 'Graphic Display Options') + vb_('more', 'vmore', 'View: duplikat, ganti nama, PNG, pas layar');
     b.querySelectorAll('[data-b]').forEach(x => { const k = x.dataset.b;
       if (k === 'scale') return x.onchange = () => { if (x.value === 'custom') return modalInput('Skala custom', 'Skala 1 : n', V.scale || 100, v => { const n = Math.max(1, Math.round(+v || 100)); V.scale = n; g.v.setScale(n); App.save(); bar(g); }); V.scale = +x.value; g.v.setScale(V.scale); App.save(); bar(g); };
       x.onclick = e => {
