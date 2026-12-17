@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.41",
+  "version": "1.20.42",
   "date": "2026-12-18",
-  "notes": "Arah kemiringan atap (panah gaya Revit) + tombol balik/putar arah; scrollbar 3D; skala live di bar view",
+  "notes": "Arah kemiringan atap: panah = arah air turun; 3D atap kini ikut arah kemiringan",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3722021,
-      "sha256": "9c51f176d4c5daca48fdb25b1661a22f92ed924981842e448699a1f0c7ab875a"
+      "size": 3722454,
+      "sha256": "4ea769d395d555946040ab5d3302143655c879cd172704ececfa9da28994bab6"
     },
     {
       "name": "pdfjs.mjs",

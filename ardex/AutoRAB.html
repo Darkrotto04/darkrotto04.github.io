@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.41</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.42</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -491,7 +491,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.41</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.42</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1231,9 +1231,9 @@ const Engine = (() => {
   }
   /* v1.20.7: profil penampang atap (melintang sisi pendek, d = 0..W dari sisi "a"/depan, z relatif tepi teritis) — pelana, miring (shed), jengki, custom */
   const PROF_SHAPES = new Set(['miring', 'jengki', 'custom']);
-  /* v1.20.41: arah kemiringan (roof_dir) — panah naik seperti slope arrow Revit. up/down = turun-naik sepanjang Y (nok mendatar), left/right = sepanjang X (nok tegak).
+  /* v1.20.41: arah kemiringan (roof_dir) — panah = arah air turun (menuju sisi rendah). up/down = turun-naik sepanjang Y (nok mendatar), left/right = sepanjang X (nok tegak).
      Kosong = otomatis (melintang sisi pendek). Untuk miring juga menentukan sisi tinggi; untuk pelana/jengki/custom menentukan arah nok (perisai diabaikan). */
-  const RDIR = { up: [true, 'b'], down: [true, 'a'], right: [false, 'b'], left: [false, 'a'] };
+  const RDIR = { up: [true, 'a'], down: [true, 'b'], right: [false, 'a'], left: [false, 'b'] };   // v1.20.42: panah = arah air turun (sisi rendah)
   const roofAX = (rsp, x0, y0, x1, y1) => { const d = rsp && rsp.roof_shape !== 'perisai' && RDIR[rsp.roof_dir]; return d ? d[0] : x1 - x0 >= y1 - y0; };
   const roofHigh = rsp => { const d = RDIR[rsp && rsp.roof_dir]; return d ? d[1] : rsp.roof_high; };
   function parseProfile(str) { const P = String(str || '').split(/[;\n]+/).map(t => t.trim()).filter(Boolean).map(t => t.split(/[:=\s]+/).map(x => +String(x).replace(',', '.'))).filter(q => q.length >= 2 && isFinite(q[0]) && isFinite(q[1])).map(q => [Math.max(0, Math.min(1, q[0] > 1.0001 ? q[0] / 100 : q[0])), Math.max(0, q[1])]);
@@ -1770,6 +1770,7 @@ const Canon = (() => {
   function normalizePlan(plan) {
     plan = plan || {}; const rep = { fixed: 0, rejected: [], refs: 0, points: 0 };
     ARRS.forEach(k => { if (!Array.isArray(plan[k])) plan[k] = []; }); if (!Array.isArray(plan.separators)) plan.separators = []; if (!Array.isArray(plan.rejected)) plan.rejected = [];
+    (plan.roofs || []).forEach(r => { if (!r || r.dirv === 2) return; if (r.dir) r.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[r.dir] || r.dir; r.dirv = 2; });   // v1.20.42: makna panah arah atap dibalik (kini = arah air turun) — migrasi data v1.20.41
     const used = new Set(); ARRS.forEach(k => plan[k].forEach(e => { if (e && e.id) used.add(e.id); }));
     // garis referensi -> refs (dari kategori garis apa pun)
     ['lines', 'pipes', 'railings', 'walls', 'beams', 'steel'].forEach(k => { const keep = []; plan[k].forEach(e => { if (isRef(e)) { const r = { ...e, path: e.path || e.points || e.axis, type: 'dxf_reference', status: 'reference', requiresVerification: false, includeInQTO: false, includeInBOQ: false }; plan.refs.push(r); rep.refs++; } else keep.push(e); }); plan[k] = keep; });
@@ -2363,7 +2364,7 @@ const View3D = (() => {
         Tr = (a, b, c) => { m.tri(W3(a), W3(b), W3(c), col, pid, glassRoof); if (tR > 0.005) { m.tri(W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, a); } }, Tw = (a, b, c) => m.tri(W3(a), W3(b), W3(c), COL.wallx, pid);
       if (rsp.roof_shape === 'datar') { if (cover) m.prism(G.poly, zb, zb + sp.plat.t, COL.slab, pid); return; }
       const roofRect = ([rx0, ry0, rx1, ry1], gable) => {   // perisai / pelana satu persegi (kemiringan sama -> perpotongan = jurai dalam)
-        const aX = rx1 - rx0 >= ry1 - ry0, Wr = aX ? ry1 - ry0 : rx1 - rx0, zr = zb + Wr / 2 * Math.tan(th);
+        const aX = Engine.roofAX(rsp, rx0, ry0, rx1, ry1), Wr = aX ? ry1 - ry0 : rx1 - rx0, zr = zb + Wr / 2 * Math.tan(th);
         if (Engine.PROF_SHAPES.has(rsp.roof_shape)) {   // v1.20.7: miring / jengki / custom — ekstrusi profil sepanjang sisi panjang + dinding ujung
           const P = Engine.roofProfile(rsp, Wr, th), u0 = aX ? rx0 : ry0, u1 = aX ? rx1 : ry1, v0 = aX ? ry0 : rx0, P3 = (u, v, z) => aX ? [u, v, z] : [v, u, z];
           const QQ = (ua, ub, va, za, vb, zb_, c) => aX ? m.quad(W3(P3(ua, va, za)), W3(P3(ub, va, za)), W3(P3(ub, vb, zb_)), W3(P3(ua, vb, zb_)), c, pid, glassRoof && c === col) : m.quad(W3(P3(ub, va, za)), W3(P3(ua, va, za)), W3(P3(ua, vb, zb_)), W3(P3(ub, vb, zb_)), c, pid, glassRoof && c === col);
@@ -5145,7 +5146,7 @@ const CAD = (() => {
       h += `<polygon points="${r.polygon.map(q => `${q[0]},${-q[1]}`).join(' ')}" fill="none" stroke="${col}" stroke-width=".8" vector-effect="non-scaling-stroke" stroke-opacity=".7" pointer-events="none"/>`;
       if (sp.roof_shape !== 'datar') (G.kind === 'rect' ? [G.bbox] : G.rects || []).forEach(([x0, y0, x1, y1]) => { const aX = Engine.roofAX(sp, x0, y0, x1, y1), w = aX ? y1 - y0 : x1 - x0, m = aX ? (y0 + y1) / 2 : (x0 + x1) / 2;
         if (Engine.PROF_SHAPES.has(sp.roof_shape)) { const v0 = aX ? y0 : x0, P = Engine.roofProfile(sp, w, G.th), st = Engine.profStats(P); P.forEach((q, i) => { if (i === 0 || i === P.length - 1) return; const v = v0 + q[0], pk = st.peaks.includes(q); h += aX ? L2([x0, v], [x1, v], pk ? '' : 'stroke-dasharray="4 3"') : L2([v, y0], [v, y1], pk ? '' : 'stroke-dasharray="4 3"'); });
-          if (sp.roof_shape === 'miring') { const hi = Engine.roofHigh(sp) === 'a' ? v0 : v0 + w, lo = Engine.roofHigh(sp) === 'a' ? v0 + w : v0, mid = aX ? (x0 + x1) / 2 : (y0 + y1) / 2, A_ = aX ? [mid, lo + (hi - lo) * .25] : [lo + (hi - lo) * .25, mid], B_ = aX ? [mid, lo + (hi - lo) * .75] : [lo + (hi - lo) * .75, mid]; h += L2(A_, B_) + L2(B_, aX ? [mid - w * .06, B_[1] - (hi - lo) * .08] : [B_[0] - (hi - lo) * .08, mid - w * .06]) + L2(B_, aX ? [mid + w * .06, B_[1] - (hi - lo) * .08] : [B_[0] - (hi - lo) * .08, mid + w * .06]); } }
+          if (sp.roof_shape === 'miring') { const lo = Engine.roofHigh(sp) === 'a' ? v0 : v0 + w, hi = Engine.roofHigh(sp) === 'a' ? v0 + w : v0,   /* v1.20.42: panah = arah air turun (tinggi → rendah) */ mid = aX ? (x0 + x1) / 2 : (y0 + y1) / 2, A_ = aX ? [mid, lo + (hi - lo) * .25] : [lo + (hi - lo) * .25, mid], B_ = aX ? [mid, lo + (hi - lo) * .75] : [lo + (hi - lo) * .75, mid]; h += L2(A_, B_) + L2(B_, aX ? [mid - w * .06, B_[1] - (hi - lo) * .08] : [B_[0] - (hi - lo) * .08, mid - w * .06]) + L2(B_, aX ? [mid + w * .06, B_[1] - (hi - lo) * .08] : [B_[0] - (hi - lo) * .08, mid + w * .06]); } }
         else if (sp.roof_shape === 'pelana') h += aX ? L2([x0, m], [x1, m]) : L2([m, y0], [m, y1]);
         else { const a = aX ? [x0 + w / 2, m] : [m, y0 + w / 2], b = aX ? [x1 - w / 2, m] : [m, y1 - w / 2]; h += L2(a, b) + (aX ? L2([x0, y0], a) + L2([x0, y1], a) + L2([x1, y0], b) + L2([x1, y1], b) : L2([x0, y0], a) + L2([x1, y0], a) + L2([x0, y1], b) + L2([x1, y1], b)); } });
       const c = G.poly.reduce((a, q) => [a[0] + q[0] / G.poly.length, a[1] + q[1] / G.poly.length], [0, 0]), lab = `${r.id.toUpperCase()} · ${({ pelana: 'Pelana', perisai: 'Perisai', datar: 'Dak', miring: 'Miring', jengki: 'Jengki', custom: 'Custom' })[sp.roof_shape] || ''}${sp.roof_shape !== 'datar' ? ' ' + (Math.round(G.slopeDeg * 10) / 10) + '°' : ''}`;
@@ -5295,7 +5296,7 @@ const CAD = (() => {
     if (t === 'slab') { const id = nextId('sl', pl.slabs = pl.slabs || []); pl.slabs.push({ id, polygon: poly, t: +T.opt.slabT, manual: true, ...(T.opt.slabType ? { stype: T.opt.slabType } : {}) }); T.sel = new Set([id]); return A.commit('add', `Plat ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² t=${T.opt.slabT}`); }
     if (t === 'mass') { const id = nextId('ms', pl.masses = pl.masses || []); pl.masses.push({ id, polygon: poly, base: 0, height: +T.opt.massH, name: T.opt.massName || 'Elemen custom', qty: T.opt.massQty, ch: 'XVI', manual: true }); T.sel = new Set([id]); return A.commit('add', `Massa ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² × ${T.opt.massH} m`); }
     if (t === 'roof') { const o = T.opt, id = nextId('ra', pl.roofs = pl.roofs || []), r = { id, polygon: poly, shape: o.roofShape || A.state.spec.roof_shape, slope: +o.roofSlope || A.state.spec.roof_slope_deg, overhang: o.roofOh === '' || o.roofOh == null ? A.state.spec.roof_overhang : +o.roofOh, base: o.roofBase || 'top_wall', base_z: +o.roofBaseZ || 0, manual: true };
-      pl.roofs.push(r); T.sel = new Set([id]); const [G] = Engine.roofOfElement(r, A.state.spec); return A.commit('add', `Atap ${id.toUpperCase()} ${({ pelana: 'pelana', perisai: 'perisai', datar: 'dak datar' })[r.shape] || r.shape} · proyeksi ${G.Ap.toFixed(2).replace('.', ',')} m² (overstek ${r.overhang} m, ${r.slope}°)`); }
+      r.dirv = 2; pl.roofs.push(r); T.sel = new Set([id]); const [G] = Engine.roofOfElement(r, A.state.spec); return A.commit('add', `Atap ${id.toUpperCase()} ${({ pelana: 'pelana', perisai: 'perisai', datar: 'dak datar' })[r.shape] || r.shape} · proyeksi ${G.Ap.toFixed(2).replace('.', ',')} m² (overstek ${r.overhang} m, ${r.slope}°)`); }
     if (t === 'site') { const l1 = A.state.levels[0]; l1.plan.site = { polygon: poly, front_edge: 0 }; return A.commit('add', `Tapak ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² (sisi depan = sisi pertama)`, l1); }
   }
   function toolClick(p, ev) {
@@ -7753,7 +7754,7 @@ const Sheets = (() => {
   /* ---- potongan kuda-kuda tipikal (koordinat svg lokal: s ke kanan, -z ke atas) */
   function trussSectGeo(R) {
     const sp = App.state.spec, T = trussSpec(); let main = R.rects[0]; R.rects.forEach(r => { if ((r[2] - r[0]) * (r[3] - r[1]) > (main[2] - main[0]) * (main[3] - main[1])) main = r; });
-    const aX = main[2] - main[0] >= main[3] - main[1], ohA = (aX ? R.oh.f : R.oh.l) ?? R.o, ohB = (aX ? R.oh.b : R.oh.r) ?? R.o, Wt = aX ? main[3] - main[1] : main[2] - main[0], B = Math.max(1.5, Wt - ohA - ohB);
+    const aX = Engine.roofAX(R.rsp, ...main), ohA = (aX ? R.oh.f : R.oh.l) ?? R.o, ohB = (aX ? R.oh.b : R.oh.r) ?? R.o, Wt = aX ? main[3] - main[1] : main[2] - main[0], B = Math.max(1.5, Wt - ohA - ohB);
     const PS = Engine.PROF_SHAPES.has(R.shape), PP = PS ? Engine.roofProfile(R.rsp || { roof_shape: R.shape }, Wt, R.th) : null, z00 = PS ? Engine.roofProfAt(PP, ohA) : 0, Hps = PS ? Math.max(...PP.map(q => q[1])) - z00 : 0;
     return { PS, PP, z00, shape: R.shape, B, oh0: ohA, oh1: ohB, th: R.th, H: PS ? Hps : B / 2 * Math.tan(R.th), T, wf: R.frame === 'baja_wf', cover: R.cover || sp.roof_cover, frame: R.frame || sp.roof_frame, L: aX ? main[2] - main[0] : main[3] - main[1], hip: R.shape === 'perisai' };
   }
@@ -8960,7 +8961,7 @@ function optbarBase() {
   else if (t === 'paint') h = `<b class="obT">${T8.paintKey === 'ceiling' ? 'Plafond' : 'Finishing lantai'} per ruang</b>` + (T8.paintKey === 'ceiling' ? sel_('ceiling', C.ceiling, o.ceiling, 'Material') : sel_('finish', C.floor, o.finish, 'Material'));
   else if (t === 'grid') h = `<b class="obT">Grid</b><label class="ob"><span>Label berikut</span><input data-o="gridNext" value="${esc(o.gridNext || '')}" placeholder="otomatis" style="width:80px"></label>`;
   else if (t === 'sep') h = `<b class="obT">Batas ruang</b>` + chk_('chain', o.chain, 'Berantai');
-  else if (t === 'select') { const n = T8.sel.size; h = n ? `<b class="obT">${n} dipilih</b><span class="obH">${esc(selKindLabel())}</span>` + `<button class="btn sm" data-c="move">Pindah</button><button class="btn sm" data-c="copy">Salin</button><button class="btn sm" data-c="rotate">Putar</button><button class="btn sm" data-c="mirror">Cermin</button><button class="btn sm danger" id="obDel">Hapus</button>` + (roofSelDir() ? `<span class="sepv"></span><span class="obH">Arah lereng: <b>${esc(roofSelDir())}</b></span><button class="btn sm" id="obRfFlip" title="Balik arah kemiringan (naik ↔ turun)">⇅ Balik arah</button><button class="btn sm" id="obRfRot" title="Putar arah kemiringan 90°">↻ Putar 90°</button>` : '') : `<b class="obT">Pilih</b><span class="obH">Seret kotak: kiri→kanan = window (harus di dalam), kanan→kiri = crossing (tersentuh)</span>`; }
+  else if (t === 'select') { const n = T8.sel.size; h = n ? `<b class="obT">${n} dipilih</b><span class="obH">${esc(selKindLabel())}</span>` + `<button class="btn sm" data-c="move">Pindah</button><button class="btn sm" data-c="copy">Salin</button><button class="btn sm" data-c="rotate">Putar</button><button class="btn sm" data-c="mirror">Cermin</button><button class="btn sm danger" id="obDel">Hapus</button>` + (roofSelDir() ? `<span class="sepv"></span><span class="obH">Air turun: <b>${esc(roofSelDir())}</b></span><button class="btn sm" id="obRfFlip" title="Balik arah kemiringan (sisi tinggi ↔ rendah)">⇅ Balik arah</button><button class="btn sm" id="obRfRot" title="Putar arah kemiringan 90°">↻ Putar 90°</button>` : '') : `<b class="obT">Pilih</b><span class="obH">Seret kotak: kiri→kanan = window (harus di dalam), kanan→kiri = crossing (tersentuh)</span>`; }
   else h = `<b class="obT">${esc(t)}</b>`;
   if (t !== 'select' && !T8.cmd) h += `<button class="btn sm" id="obEsc">Selesai / Pilih (Esc)</button>`;
   $('#optbar').innerHTML = h;
@@ -10176,9 +10177,9 @@ function fndModal() {
 }
 /* v1.20.7 — jendela atur atap: bentuk (pelana, perisai, miring, jengki, custom, datar) + parameter + pratinjau penampang */
 /* v1.20.41: arah kemiringan atap (panah naik, gaya slope arrow Revit) */
-const ROOFDIR = shp => shp === 'pelana' ? { up: '─ Nok mendatar (lereng ↑↓)', right: '│ Nok tegak (lereng ←→)' } : { up: '↑ Naik ke atas / belakang', down: '↓ Naik ke bawah / depan', right: '→ Naik ke kanan', left: '← Naik ke kiri' };
+const ROOFDIR = shp => shp === 'pelana' ? { up: '─ Nok mendatar (lereng ↑↓)', right: '│ Nok tegak (lereng ←→)' } : { up: '↑ Turun ke atas / belakang', down: '↓ Turun ke bawah / depan', right: '→ Turun ke kanan', left: '← Turun ke kiri' };
 const ROOFDIR_NEXT = { up: 'right', right: 'down', down: 'left', left: 'up' }, ROOFDIR_FLIP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-function roofDirNow(r) { const sp = App.state.spec, d = r.dir || sp.roof_dir; if (d) return d; let G; try { G = Engine.roofOfElement(r, sp)[0]; } catch (e) { return 'up'; } const b = G.bbox, aX = b[2] - b[0] >= b[3] - b[1], hi = r.high || sp.roof_high; return aX ? (hi === 'a' ? 'down' : 'up') : (hi === 'a' ? 'left' : 'right'); }
+function roofDirNow(r) { const sp = App.state.spec, d = r.dir || sp.roof_dir; if (d) return d; let G; try { G = Engine.roofOfElement(r, sp)[0]; } catch (e) { return 'up'; } const b = G.bbox, aX = b[2] - b[0] >= b[3] - b[1], hi = r.high || sp.roof_high; return aX ? (hi === 'a' ? 'up' : 'down') : (hi === 'a' ? 'right' : 'left'); }
 function roofSelDir() { try { const r = (App.level().plan.roofs || []).find(x => T8.sel.has(x.id)); if (!r) return ''; const shp = r.shape || App.state.spec.roof_shape; if (shp === 'datar' || shp === 'perisai') return ''; const d = roofDirNow(r); return ROOFDIR(shp)[shp === 'pelana' ? (d === 'up' || d === 'down' ? 'up' : 'right') : d] || 'otomatis'; } catch (e) { return ''; } }
 function roofDirSet(how) { const lv = App.level(), R = (lv.plan.roofs || []).filter(x => T8.sel.has(x.id)); if (!R.length) return; CAD.snapshot();
   R.forEach(r => { const shp = r.shape || App.state.spec.roof_shape, d = roofDirNow(r); let n = how === 'flip' ? ROOFDIR_FLIP[d] : ROOFDIR_NEXT[d]; if (shp === 'pelana') n = d === 'up' || d === 'down' ? 'right' : 'up'; r.dir = n; r.high = ''; });
@@ -10202,7 +10203,7 @@ function roofModal(el) {
     return `<svg viewBox="0 ${Math.min(0, Y(H) - 30)} 560 ${250 - Math.min(0, Y(H) - 30)}" style="width:100%;max-height:260px;background:#f8fafc;border-radius:8px">${g}</svg>`; };
   const fld = (id, lab, v, stp, extra = '') => `<div class="field"><label for="${id}">${lab}</label><input id="${id}" type="number" step="${stp}" value="${v}" ${extra}></div>`;
   const params = () => { const s = st.shape; let h = `<div class="form2">${s !== 'datar' && s !== 'custom' ? fld('rmS', 'Kemiringan (°)', st.slope, 1) : ''}${fld('rmO', 'Overstek (m)', st.oh, .05)}${s === 'pelana' || s === 'perisai' ? fld('rmH', 'Tinggi nok (m, 0 = dari kemiringan)', st.h, .1) : ''}`;
-    if (s !== 'datar' && s !== 'perisai') { const O = ROOFDIR(s), ar = { up: '↑', down: '↓', left: '←', right: '→' }; h += `<div class="field"><label>Arah kemiringan (panah = naik)</label><span class="seg rmDir"><button type="button" data-rd="" class="${!st.dir ? 'on' : ''}" title="Otomatis: melintang sisi pendek">Auto</button>${Object.keys(O).map(k => `<button type="button" data-rd="${k}" class="${st.dir === k ? 'on' : ''}" title="${O[k]}">${s === 'pelana' ? O[k].slice(0, 1) : ar[k]}</button>`).join('')}</span></div>`; }
+    if (s !== 'datar' && s !== 'perisai') { const O = ROOFDIR(s), ar = { up: '↑', down: '↓', left: '←', right: '→' }; h += `<div class="field"><label>Arah kemiringan (panah = arah air turun)</label><span class="seg rmDir"><button type="button" data-rd="" class="${!st.dir ? 'on' : ''}" title="Otomatis: melintang sisi pendek">Auto</button>${Object.keys(O).map(k => `<button type="button" data-rd="${k}" class="${st.dir === k ? 'on' : ''}" title="${O[k]}">${s === 'pelana' ? O[k].slice(0, 1) : ar[k]}</button>`).join('')}</span></div>`; }
     if (s === 'miring' && !st.dir) h += `<div class="field"><label for="rmHi">Sisi tinggi</label><select id="rmHi"><option value="a" ${st.high === 'a' ? 'selected' : ''}>Sisi depan / kiri (a)</option><option value="b" ${st.high !== 'a' ? 'selected' : ''}>Sisi belakang / kanan (b)</option></select></div>`;
     if (s === 'jengki') h += fld('rmRp', 'Posisi nok (0,15–0,85 × lebar)', st.rp, .05) + fld('rmS2', 'Kemiringan sisi 2 (°, kosong = sama)', st.s2, 1);
     h += '</div>'; if (s === 'custom') h += `<div class="field"><label for="rmP">Profil: posisi melintang (0–1 dari sisi a) : tinggi (m), dipisah ;</label><input id="rmP" value="${esc(st.prof)}"></div><p class="note">Contoh mansard: <code>0:0; 0.2:1.4; 0.8:1.4; 1:0</code> · pelana patah: <code>0:0; 0.3:0.8; 0.5:1.6; 0.7:0.8; 1:0</code> · miring patah: <code>0:0; 0.6:1.2; 1:1.5</code>. Titik di posisi sama = bidang tegak (seperti jengki).</p>`;
