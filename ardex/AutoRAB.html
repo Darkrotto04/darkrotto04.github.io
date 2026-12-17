@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.23</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.24</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -420,7 +420,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.23</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.24</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1479,6 +1479,30 @@ const Engine = (() => {
     XII: 'Pekerjaan Lain-lain', XIII: 'Pekerjaan Mekanikal', XIV: 'Pekerjaan Elektronik (ELV)', XV: 'Pekerjaan Lansekap & Luar', XVI: 'Pekerjaan Tambahan (manual)' };
   const CH = Object.keys(CHAPTERS);
   /* v1.20.8: lantai tempat pondasi & sloof = pilihan spec.foundation_level, atau lantai terbawah yang berisi dinding (bukan level tapak kosong) */
+  /* v1.20.24: footplat TEPI / eksentris (kolom di batas tapak / dinding tetangga): pondasi digeser ke dalam sehingga muka luar kolom rata dengan tepi footplat.
+     c.fp_pos: 'auto' (bawaan) | 'tengah' | 'tepi'.  spec.footplat.edge: 'auto' | 'none' | daftar sisi 'L,R,D,B' (kiri/kanan/depan=bawah denah/belakang).
+     auto: bila batas tapak ada -> sisi yang muka luar kolomnya <= 0,30 m dari batas tapak; tanpa tapak -> dua sisi panjang bila bangunan memanjang (P/L >= 2, rumah petak/deret).
+     Mengembalikan { dx, dy, sides } = geser pusat footplat terhadap pusat kolom. Volume RAB tidak berubah (ukuran sama). */
+  function fpOff(c, state, P) {
+    const sp = (state && state.spec) || {}, fp = sp.footplat || {}, B = +fp.B || .8, pos = c.fp_pos || 'auto', Z = { dx: 0, dy: 0, sides: '' };
+    if (pos === 'tengah' || !c.center || !c.size) return Z;
+    P = P || fndLevel(state).plan; const SC = (P.columns || []).filter(k => !k.ignored && k.kind === 'struktur' && k.center); if (!SC.length) return Z;
+    const xs = SC.map(k => k.center[0]), ys = SC.map(k => k.center[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), tol = .12;
+    const on = { L: Math.abs(c.center[0] - x0) < tol, R: Math.abs(c.center[0] - x1) < tol, D: Math.abs(c.center[1] - y0) < tol, B: Math.abs(c.center[1] - y1) < tol };
+    const hx = c.size[0] / 2, hy = c.size[1] / 2; let ed = fp.edge == null ? 'auto' : fp.edge, use = {};
+    if (pos === 'tepi') use = on;
+    else if (ed === 'none' || ed === '') return Z;
+    else if (ed !== 'auto') String(ed).split(/[ ,;]+/).forEach(k => { if (on[k]) use[k] = true; });
+    else { const site = (P.site && P.site.polygon && P.site.polygon.length >= 3) ? P.site.polygon : (sp.site_polygon && sp.site_polygon.length >= 3 ? sp.site_polygon : null);
+      if (site) { const dSeg = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2)); return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
+        const dS = p => Math.min(...site.map((a, i) => dSeg(p, a, site[(i + 1) % site.length])));
+        const face = { L: [c.center[0] - hx, c.center[1]], R: [c.center[0] + hx, c.center[1]], D: [c.center[0], c.center[1] - hy], B: [c.center[0], c.center[1] + hy] };
+        Object.keys(on).forEach(k => { if (on[k] && dS(face[k]) <= .3) use[k] = true; }); }
+      else { const W = x1 - x0, H = y1 - y0; if (W > .5 && H > .5) { if (H / W >= 2) { if (on.L) use.L = true; if (on.R) use.R = true; } else if (W / H >= 2) { if (on.D) use.D = true; if (on.B) use.B = true; } } } }
+    const ex = Math.max(0, B / 2 - hx), ey = Math.max(0, B / 2 - hy); let dx = 0, dy = 0;
+    if (use.L && !use.R) dx = ex; if (use.R && !use.L) dx = -ex; if (use.D && !use.B) dy = ey; if (use.B && !use.D) dy = -ey;
+    return { dx, dy, sides: Object.keys(use).filter(k => use[k]).join('') };
+  }
   function fndLevel(state) { const L = state.levels, sp = state.spec || {}, f = sp.foundation_level && L.find(l => l.id === sp.foundation_level); if (f) return f; return L.find(l => (l.plan && (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd'))) || L.find(l => l.plan && ((l.plan.columns || []).length || (l.plan.walls || []).length)) || L[0]; }
   function computeProject(levels, spec, extra = []) {
     let el = 0; levels.forEach(l => { l.elevation = l.elevation ?? el; el += +l.floor_to_floor || 0; });
@@ -1581,7 +1605,7 @@ const Engine = (() => {
       rounded: rounding ? Math.ceil(total / rounding - 1e-9) * rounding : total, byCh } };
   }
 
-  return { pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -2116,7 +2140,7 @@ const View3D = (() => {
       W.forEach(w => { m.sweep(w.axis[0], w.axis[1], [[-at / 2, zs], [-ab / 2, zs - h], [ab / 2, zs - h], [at / 2, zs]], COL.stone, pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta, zs - h, [0.45, 0.42, 0.38], pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta - ts, zs - h - ta, COL.sand, pid); }); }
     const SC = (p.columns || []).filter(c => !c.ignored && c.kind === 'struktur');
     if ((ft === 'footplat' || ft === 'footplat_batu_kali') && SC.length) { const fp = sp.footplat;
-      SC.forEach(c => { const [x, y] = c.center; m.box(x, y, fp.B, fp.B, z0 - fp.D, z0 - fp.D + fp.t, COL.fnd, pid); m.box(x, y, fp.B + .1, fp.B + .1, z0 - fp.D - (fp.lean || .05), z0 - fp.D, [0.75, 0.74, 0.7], pid); m.box(x, y, c.size[0], c.size[1], z0 - fp.D + fp.t, z0 + (+c.z_base || 0), COL.col, pid); }); }   // v1.20.13: pedestal menerus s/d dasar kolom (tidak putus di sloof)
+      SC.forEach(c => { const [x, y] = c.center, o = Engine.fpOff(c, { spec: sp, levels: [{ plan: p }] }, p); m.box(x + o.dx, y + o.dy, fp.B, fp.B, z0 - fp.D, z0 - fp.D + fp.t, COL.fnd, pid); m.box(x + o.dx, y + o.dy, fp.B + .1, fp.B + .1, z0 - fp.D - (fp.lean || .05), z0 - fp.D, [0.75, 0.74, 0.7], pid); m.box(x, y, c.size[0], c.size[1], z0 - fp.D + fp.t, z0 + (+c.z_base || 0), COL.col, pid); }); }   // v1.20.13: pedestal menerus s/d dasar kolom (tidak putus di sloof)
     if (ft === 'strauss_pile' && SC.length) { const pl = sp.pile || { count: 2, dia: .3, length: 3, cap: [.6, 1.2, .4] }, [cb, cl, ct] = pl.cap || [.6, 1.2, .4], r = pl.dia / 2;
       const lay = { 1: [[0, 0]], 2: [[0, -cl / 2 + r + .1], [0, cl / 2 - r - .1]], 3: [[0, cl / 3], [-cb / 3, -cl / 4], [cb / 3, -cl / 4]], 4: [[-cb / 4, -cl / 4], [cb / 4, -cl / 4], [cb / 4, cl / 4], [-cb / 4, cl / 4]] }[pl.count] || [[0, 0]];
       SC.forEach(c => { const [x, y] = c.center; m.box(x, y, cb, cl, zs - ct, zs, COL.fnd, pid); lay.forEach(([dx, dy]) => { const P = Array.from({ length: 14 }, (_, i) => [x + dx + r * Math.cos(i / 14 * 2 * Math.PI), y + dy + r * Math.sin(i / 14 * 2 * Math.PI)]); m.prism(P, zs - ct - pl.length, zs - ct, [0.6, 0.6, 0.58], pid); }); }); }
@@ -4216,7 +4240,7 @@ function propsLegacy() {
   } else if (k === 'column') {
     f = `<div class="field"><label for="pf-ck">Jenis</label><select id="pf-ck" data-pf="kind">${opt({ praktis: 'Kolom praktis', struktur: 'Kolom struktur (pakai footplat)' }, e.kind)}</select></div>
       <div class="form2"><div class="field"><label for="pf-cb">b (m)</label><input id="pf-cb" data-pf="size0" type="number" step="0.01" value="${e.size[0]}"></div><div class="field"><label for="pf-ch">h (m)</label><input id="pf-ch" data-pf="size1" type="number" step="0.01" value="${e.size[1]}"></div></div>
-      <p class="note">Tulangan mengikuti Spesifikasi → ${e.kind === 'struktur' ? 'Kolom struktur' : 'Kolom praktis'} (${esc(secTxt(e.kind === 'struktur' ? S.spec.kolom_struktur : S.spec.kolom_praktis))}).</p>`;
+      ${e.kind === 'struktur' ? (() => { const o = Engine.fpOff(e, S); return `<div class="field"><label for="pf-fpp">Posisi footplat</label><select id="pf-fpp" data-pf="fp_pos">${opt({ auto: 'Otomatis (tepi di batas tapak)', tengah: 'Tengah (konsentris)', tepi: 'Tepi / sudut (eksentris)' }, e.fp_pos || 'auto')}</select></div><p class="note">Sekarang: ${o.sides ? `<b>tepi ${o.sides.split('').map(k => ({ L: 'kiri', R: 'kanan', D: 'depan', B: 'belakang' })[k]).join(' + ')}</b> (geser ${Math.round(Math.hypot(o.dx, o.dy) * 100)} cm ke dalam)` : 'tengah'}.</p>`; })() : ''}<p class="note">Tulangan mengikuti Spesifikasi → ${e.kind === 'struktur' ? 'Kolom struktur' : 'Kolom praktis'} (${esc(secTxt(e.kind === 'struktur' ? S.spec.kolom_struktur : S.spec.kolom_praktis))}).</p>`;
   } else if (k === 'room') {
     f = `<div class="field"><label for="pf-name">Nama ruang</label><input id="pf-name" data-pf="name" value="${esc(e.name)}" list="roomNames"></div>
       <datalist id="roomNames">${['R.Tamu', 'R.Keluarga', 'R.Makan', 'Dapur', 'KM/WC', 'R.Tidur Utama', 'R.Tidur Anak', 'Teras', 'Carport', 'Musholla', 'R.Kerja', 'Balkon', 'Gudang', 'Tangga', 'Area Cuci', 'R.Multifungsi'].map(n => `<option value="${n}">`).join('')}</datalist>
@@ -4302,7 +4326,7 @@ const pSpec = {
           ${typeof Sheets !== 'undefined' && Sheets.trussSpec && Sheets.trussSpec() ? `<details class="rtDet"><summary><b>Rangka atap diajukan</b> — profil & jarak untuk gambar S-08a/S-08b (denah rangka, potongan, detail)</summary><div class="form2">${sF('roof_truss.kk', 'Kuda-kuda (profil)', 'text')}${sF('roof_truss.kk_s', 'Jarak kuda-kuda (m)', 'number', '0.05')}${sF('roof_truss.gd', 'Gording (profil)', 'text')}${sF('roof_truss.gd_s', 'Jarak gording miring (m, 0 = tanpa)', 'number', '0.05')}${sF('roof_truss.us', 'Usuk (profil)', 'text')}${sF('roof_truss.us_s', 'Jarak usuk (m, 0 = tanpa)', 'number', '0.05')}${sF('roof_truss.rg', 'Reng (profil)', 'text')}${sF('roof_truss.rg_s', 'Jarak reng (m, 0 = tanpa)', 'number', '0.01')}${sF('roof_truss.nok', 'Nok', 'text')}${sF('roof_truss.jurai', 'Jurai', 'text')}${sF('roof_truss.talang', 'Talang', 'text')}${sF('roof_truss.lis', 'Lisplang', 'text')}${sF('roof_truss.plo', 'Plafon overstek', 'text')}${sF('roof_truss.angkur', 'Angkur tumpuan', 'text')}${sF('roof_truss.baut', 'Alat sambung', 'text')}</div><p class="note">Bawaan mengikuti jenis rangka (${esc(C.roofFrame[sp.roof_frame] || sp.roof_frame)}); ganti jenis rangka → bawaan disusun ulang. Hanya untuk gambar kerja, tidak mengubah RAB.</p></details>` : ''}</div></div>
         <div class="card span12" id="sec-pondasi"><h3>Pondasi <button class="btn sm" style="float:right" onclick="fndModal()">Atur pondasi… (jendela)</button></h3><div class="cardBody"><div class="form4">${sS('foundation_type', 'Tipe pondasi', C.foundation)}${sF('bk_top', 'Batu kali lebar atas (m)', 'number', '0.05')}${sF('bk_bottom', 'Batu kali lebar bawah (m)', 'number', '0.05')}${sF('bk_height', 'Batu kali tinggi (m)', 'number', '0.05')}
           ${sF('aanstamping_t', 'Aanstamping tebal (m)', 'number', '0.05')}${sF('sand_bed_t', 'Pasir urug tebal (m)', 'number', '0.01')}${sF('footplat.B', 'Footplat B×B (m)', 'number', '0.05')}${sF('footplat.t', 'Footplat tebal (m)', 'number', '0.05')}
-          ${sF('footplat.D', 'Kedalaman dasar (m)', 'number', '0.05')}<div class="field"><label>Tulangan footplat</label>${dSel('footplat.mesh_d', sp.footplat.mesh_d)}</div>${sF('footplat.mesh_s', 'Jarak tulangan (m)', 'number', '0.025')}${sF('pile.count', 'Strauss: tiang per kolom', 'number', '1')}</div>
+          ${sF('footplat.D', 'Kedalaman dasar (m)', 'number', '0.05')}<div class="field"><label>Tulangan footplat</label>${dSel('footplat.mesh_d', sp.footplat.mesh_d)}</div>${sF('footplat.mesh_s', 'Jarak tulangan (m)', 'number', '0.025')}<div class="field"><label for="sp-fpedge">Footplat tepi (eksentris)</label><select id="sp-fpedge" data-sp="footplat.edge" data-t="text">${[['auto', 'Otomatis: batas tapak / sisi panjang rumah deret'], ['none', 'Tidak ada (semua di tengah kolom)'], ['L,R', 'Sisi kiri + kanan'], ['D,B', 'Sisi depan + belakang'], ['L', 'Kiri'], ['R', 'Kanan'], ['L,R,B', 'Kiri + kanan + belakang']].map(([k, t]) => `<option value="${k}" ${(sp.footplat.edge ?? 'auto') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${sF('pile.count', 'Strauss: tiang per kolom', 'number', '1')}</div>
           <p class="note">Footplat & strauss pile dipasang di kolom berjenis <b>struktur</b> di LT1 (ubah jenis kolom di panel Properti).</p></div></div>
         <div class="card span12" id="sec-struktur"><h3>Struktur beton & pembesian</h3><div class="cardBody"><div class="form4">${sS('concrete_grade', 'Mutu beton', { "fc' 20 MPa": "fc' 20 MPa (K-250)", "fc' 25 MPa": "fc' 25 MPa (K-300)", "fc' 30 MPa": "fc' 30 MPa (K-350)", 'K-225': 'K-225 (site mix)' })}${sS('rebar_method', 'Metode pembesian', { detail: 'Detail: tulangan utama + sengkang', rasio: 'Rasio kg/m³ (estimasi cepat)' })}${sF('cover', 'Selimut beton (m)', 'number', '0.005')}${sF('lap_factor', 'Faktor sambungan/lewatan', 'number', '0.01')}</div></div>
           <div class="tableWrap"><table class="table secTable"><thead><tr><th>Elemen</th><th>b (m)</th><th>h (m)</th><th>n tul.</th><th>Tul. utama</th><th>Sengkang</th><th>Jarak (m)</th><th class="right">kg/m</th><th class="right">kg/m³</th></tr></thead><tbody>
@@ -4684,7 +4708,7 @@ const CAD = (() => {
     if (ft === 'batu_kali' || ft === 'footplat_batu_kali') W.forEach(w => { const [a, b] = w.axis, L = dist(a, b) || 1, n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], h = sp.bk_bottom / 2;
       [1, -1].forEach(k => g += `<line x1="${a[0] + n[0] * h * k}" y1="${-(a[1] + n[1] * h * k)}" x2="${b[0] + n[0] * h * k}" y2="${-(b[1] + n[1] * h * k)}" ${st}/>`); });
     const SC = live(p.columns).filter(c => c.kind === 'struktur');
-    if (ft === 'footplat' || ft === 'footplat_batu_kali') SC.forEach(c => { const B = sp.footplat.B; g += `<rect x="${c.center[0] - B / 2}" y="${-c.center[1] - B / 2}" width="${B}" height="${B}" ${st}/>`; });
+    if (ft === 'footplat' || ft === 'footplat_batu_kali') SC.forEach(c => { const B = sp.footplat.B, o = Engine.fpOff(c, App.state, p); g += `<rect x="${c.center[0] + o.dx - B / 2}" y="${-(c.center[1] + o.dy) - B / 2}" width="${B}" height="${B}" ${st}/>`; });
     if (ft === 'strauss_pile') SC.forEach(c => { const [cb, cl] = (sp.pile && sp.pile.cap) || [.6, 1.2]; g += `<rect x="${c.center[0] - cb / 2}" y="${-c.center[1] - cl / 2}" width="${cb}" height="${cl}" ${st}/>`; });
     return `<g class="fnd2d">${g}</g>`;
   }
@@ -6900,7 +6924,7 @@ const Sheets = (() => {
     const S = App.state, sp = S.spec, P = lv.plan, mod = st().style === 'modern', col = mod ? '#b91c1c' : '#111', w = .02 * n / 100; let s = '';
     (P.walls || []).filter(x => !x.ignored && x.type !== 'curtain').forEach(x => { const [a, b] = x.axis, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nn = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], bw = sp.foundation_type === 'batu_kali' || sp.foundation_type === 'footplat_batukali' ? .35 : (sp.sloof && sp.sloof.b) || .15;
       [1, -1].forEach(k => { s += `<line x1="${a[0] + nn[0] * bw * k}" y1="${-(a[1] + nn[1] * bw * k)}" x2="${b[0] + nn[0] * bw * k}" y2="${-(b[1] + nn[1] * bw * k)}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${.15 * n / 100} ${.08 * n / 100}"/>`; }); });
-    (P.columns || []).filter(c => !c.ignored && c.kind === 'struktur').forEach(c => { const B = (sp.footplat && sp.footplat.B) || .8; s += `<rect x="${c.center[0] - B / 2}" y="${-(c.center[1] + B / 2)}" width="${B}" height="${B}" fill="${mod ? '#fecaca' : 'none'}" fill-opacity=".5" stroke="${col}" stroke-width="${w * 1.4}" stroke-dasharray="${.12 * n / 100} ${.06 * n / 100}"/><text x="${c.center[0]}" y="${-(c.center[1] - B / 2 - .25 * n / 100)}" font-size="${.16 * n / 100}" text-anchor="middle" fill="${col}">FP ${F(B, 2)}</text>`; });
+    (P.columns || []).filter(c => !c.ignored && c.kind === 'struktur').forEach(c => { const B = (sp.footplat && sp.footplat.B) || .8, o = Engine.fpOff(c, App.state, P); s += `<rect x="${c.center[0] + o.dx - B / 2}" y="${-(c.center[1] + o.dy + B / 2)}" width="${B}" height="${B}" fill="${mod ? '#fecaca' : 'none'}" fill-opacity=".5" stroke="${col}" stroke-width="${w * 1.4}" stroke-dasharray="${.12 * n / 100} ${.06 * n / 100}"/><text x="${c.center[0]}" y="${-(c.center[1] - B / 2 - .25 * n / 100)}" font-size="${.16 * n / 100}" text-anchor="middle" fill="${col}">FP ${F(B, 2)}</text>`; });
     return s;
   }
   /* ---------------------------------------------------------------- denah → HTML viewport */
@@ -7224,12 +7248,24 @@ const Sheets = (() => {
           [-1, 1].forEach(k => { g += `<path d="M${k * (ks.b / 2 - c)} -.5V${D - c - .02}H${k * (ks.b / 2 - c + .25)}" fill="none" stroke="${rc}" stroke-width="${lw * 1.3}"/>`; });
           g += `<line x1="${-B / 2 - .4}" y1="0" x2="${B / 2 + .4}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/><text x="${B / 2 + .05}" y="-.03" font-size="${ts * .8}" fill="${ink}">±0,00</text>`;
           return g + dimL(-B / 2, D + lc, B / 2, D + lc, .12, cm(B), ts, lw, ink) + dimL(B / 2 + .2, D - t, B / 2 + .2, D, 0, cm(t), ts, lw, ink) + dimL(B / 2 + .4, 0, B / 2 + .4, D, 0, cm(D), ts, lw, ink); } }); }
+    /* v1.20.24: footplat TEPI (eksentris) bila ada kolom di batas tapak / dinding tetangga */
+    if ((ft === 'footplat' || ft === 'footplat_batu_kali') && (() => { const FP = Engine.fndLevel(S).plan; return (FP.columns || []).some(k => !k.ignored && k.kind === 'struktur' && Engine.fpOff(k, S, FP).sides); })()) {
+      const fp = sp.footplat, B = fp.B, t = fp.t, D = fp.D, lc = fp.lean || .05, ks = sp.kolom_struktur, nb = Math.ceil((B - 2 * c) / fp.mesh_s) + 1, xL = -ks.b / 2, xR = xL + B;
+      cards.push({ t: 'POTONGAN FOOTPLAT TEPI (EKSENTRIS)', sub: `kolom di batas tapak · ${cm(B)}×${cm(B)}×${cm(t)} cm · D${fp.mesh_d}-${Math.round(fp.mesh_s * 1000)} · muka luar kolom rata tepi footplat`, n: 25, box: { x0: xL - .5, y0: -.6, x1: xR + .6, y1: D + lc + .25 },
+        svg: nn => { const ts = 2.6 * nn / 1000, lw = nn / 100 * .02, rc = mod ? '#b91c1c' : ink; let g = earth + `<rect x="${xL}" y="0" width="${B + .35}" height="${D + lc + .15}" fill="url(#ear)"/>`;
+          g += `<line x1="${xL}" y1="-.55" x2="${xL}" y2="${D + lc + .15}" stroke="${ink}" stroke-width="${lw * 1.2}" stroke-dasharray="${ts * .8} ${ts * .3} ${ts * .15} ${ts * .3}"/><text x="${xL - .04}" y="-.35" font-size="${ts * .7}" text-anchor="end" fill="${ink}">batas tapak</text>`;
+          g += `<rect x="${xL}" y="${D}" width="${B + .05}" height="${lc}" fill="${mod ? '#d6d3d1' : '#fff'}" stroke="${ink}" stroke-width="${lw}"/><rect x="${xL}" y="${D - t}" width="${B}" height="${t}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.8}"/>`;
+          g += `<rect x="${xL}" y="-.5" width="${ks.b}" height="${D - t + .5}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/><rect x="${xL}" y="0" width="${sl.b * 3.2}" height="${sl.h}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-dasharray="${ts * .4} ${ts * .3}"/>`;
+          g += `<line x1="${xL + c}" y1="${D - c - fp.mesh_d / 1000}" x2="${xR - c}" y2="${D - c - fp.mesh_d / 1000}" stroke="${rc}" stroke-width="${lw * 1.4}"/>`; for (let i = 0; i < nb; i++) g += `<circle cx="${xL + c + (B - 2 * c) * i / Math.max(1, nb - 1)}" cy="${D - c - fp.mesh_d / 2000}" r="${fp.mesh_d / 2000 * 1.1}" fill="${rc}"/>`;
+          [0, 1].forEach(k => { const x = k ? xL + ks.b - c : xL + c; g += `<path d="M${x} -.5V${D - c - .02}H${x + .25}" fill="none" stroke="${rc}" stroke-width="${lw * 1.3}"/>`; });
+          g += `<line x1="${xL - .4}" y1="0" x2="${xR + .4}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/><text x="${xR + .05}" y="-.03" font-size="${ts * .8}" fill="${ink}">±0,00</text>`;
+          return g + dimL(xL, D + lc, xR, D + lc, .12, cm(B), ts, lw, ink) + dimL(xR + .2, D - t, xR + .2, D, 0, cm(t), ts, lw, ink) + dimL(xR + .4, 0, xR + .4, D, 0, cm(D), ts, lw, ink); } }); }
     if (ft === 'strauss_pile') { const pl = sp.pile || {}, [cb, , ct] = pl.cap || [.6, 1.2, .4];
       cards.push({ t: 'POTONGAN STRAUSS PILE + PILE CAP', sub: `${pl.count || 2} tiang Ø${cm(pl.dia || .3)} cm · L ${F(pl.length || 3, 2)} m · cap ${cm(cb)}×${cm(ct)} cm`, box: { x0: -cb / 2 - .5, y0: -.4, x1: cb / 2 + .6, y1: sl.h + ct + (pl.length || 3) + .3 },
         svg: nn => { const ts = 2.6 * nn / 1000, lw = nn / 100 * .02, L = pl.length || 3, r = (pl.dia || .3) / 2; let g = earth + `<rect x="${-cb / 2 - .4}" y="0" width="${cb + .8}" height="${sl.h + ct + L + .2}" fill="url(#ear)"/>`;
           g += `<rect x="${-cb / 2}" y="${sl.h}" width="${cb}" height="${ct}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.8}"/><rect x="${-r}" y="${sl.h + ct}" width="${2 * r}" height="${L}" fill="${mod ? '#d6d3d1' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.4}"/><rect x="${-sl.b / 2}" y="0" width="${sl.b}" height="${sl.h}" fill="none" stroke="${ink}" stroke-width="${lw * 1.4}"/>`;
           return g + `<line x1="${-cb / 2 - .4}" y1="0" x2="${cb / 2 + .4}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/>` + dimL(cb / 2 + .25, sl.h + ct, cb / 2 + .25, sl.h + ct + L, 0, cm(L), ts, lw, ink) + dimL(-cb / 2, sl.h + ct, cb / 2, sl.h + ct, -.0, '', ts, lw, ink).slice(0, 0); } }); }
-    return viewCards(A, cards, small ? 2 : 2, 1, 'pondasi', 'lihat gambar');
+    return viewCards(A, cards, Math.min(3, Math.max(2, cards.length)), 1, 'pondasi', 'lihat gambar');
   }
   function stairStruct(A, d) {   // S-07: potongan memanjang tangga parametrik (anak tangga + pelat tangga) dari spesifikasi
     const S = App.state, sp = S.spec, tg = sp.tangga || { riser: .18, tread: .25, waist: .12, d: 12 }, ink = INK(), mod = d.style === 'modern', cards = [];
@@ -8147,7 +8183,7 @@ const Disc = (() => {
         add('fixtures', f, lab, box(pos[0], pos[1], sz[0], sz[1]), zz[0], zz[1], `${lab} ${f.id.toUpperCase()}`); });
       z += Hf; });
     // pondasi (footplat) di bawah kolom struktur lantai 1
-    if (/footplat/.test(sp.foundation_type || '') && S.levels[0]) { const fp = sp.footplat || {}; (Engine.fndLevel(S).plan.columns || []).filter(c => !c.ignored && c.kind === 'struktur').forEach(c => out.push({ arr: 'columns', id: c.id, li: 0, d: 'str', kind: 'footplat', poly: box(c.center[0], c.center[1], fp.B || .8, fp.B || .8), z0: -(fp.D || 1), z1: -(fp.D || 1) + (fp.t || .2), name: `Footplat ${c.id.toUpperCase()}`, lv: S.levels[0].name, fnd: true })); }
+    if (/footplat/.test(sp.foundation_type || '') && S.levels[0]) { const fp = sp.footplat || {}; (Engine.fndLevel(S).plan.columns || []).filter(c => !c.ignored && c.kind === 'struktur').forEach(c => { const o = Engine.fpOff(c, S); out.push({ arr: 'columns', id: c.id, li: 0, d: 'str', kind: 'footplat', poly: box(c.center[0] + o.dx, c.center[1] + o.dy, fp.B || .8, fp.B || .8), z0: -(fp.D || 1), z1: -(fp.D || 1) + (fp.t || .2), name: `Footplat ${c.id.toUpperCase()}`, lv: S.levels[0].name, fnd: true }); }); }
     return out;
   }
   // SAT poligon cembung 2D → kedalaman tembus minimum (m), <0 bila terpisah

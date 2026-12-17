@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.23",
+  "version": "1.20.24",
   "date": "2026-12-17",
-  "notes": "Underlay otomatis: denah lantai atas menampilkan lantai di bawahnya (tombol Underlay di bar bawah denah untuk memilih lantai lain / mematikan).",
+  "notes": "Footplat tepi (eksentris) otomatis untuk kolom di batas tapak / dinding tetangga; atur di Spesifikasi > Pondasi atau per kolom (Posisi footplat). Kartu detail baru di S-04.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3613611,
-      "sha256": "40bae303f15d38e8376d926bb5d9ac69922f9f43a49193c9b9dc9c31674f135c"
+      "size": 3620691,
+      "sha256": "de818ce2865093a6d48fa01da2da3e147b2325025cf57abb378acc18694c55ed"
     },
     {
       "name": "pdfjs.mjs",
