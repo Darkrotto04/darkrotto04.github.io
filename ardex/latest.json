@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.27",
+  "version": "1.20.28",
   "date": "2026-12-17",
-  "notes": "Atap gambar di denah lantai tanpa dinding kini duduk di elevasi lantai itu (tidak melayang). Peringatan di 3D bila lantai / atap disembunyikan.",
+  "notes": "Notasi potongan: ujung segitiga arah pandang dipendekkan.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
       "size": 3671235,
-      "sha256": "3b619a3468560dd53d8209f3ab1d6a3916604d0154132c9ef5bcb31e00c21cd2"
+      "sha256": "f5872931a6b1e901a7ad69317719148a4ddcc757b39a2e7a77a1186603c75799"
     },
     {
       "name": "pdfjs.mjs",
