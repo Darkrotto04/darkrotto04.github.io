@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.40",
+  "version": "1.20.41",
   "date": "2026-12-18",
-  "notes": "View Control Bar ikon gaya Revit seragam di denah/3D/tampak/potongan; skala di semua view; scrollbar geser; tampak tanpa pondasi; log command line disembunyikan",
+  "notes": "Arah kemiringan atap (panah gaya Revit) + tombol balik/putar arah; scrollbar 3D; skala live di bar view",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3714445,
-      "sha256": "84e100df86dcdc5787c8778c46727cc359a86758d5236d6d5f6c09ca2a788230"
+      "size": 3722021,
+      "sha256": "9c51f176d4c5daca48fdb25b1661a22f92ed924981842e448699a1f0c7ab875a"
     },
     {
       "name": "pdfjs.mjs",
