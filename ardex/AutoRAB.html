@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.31</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.32</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -435,10 +435,12 @@ body:not(.noXh) #plan{cursor:none}
 .navWheel .nw-center,.navWheel .nw-walk,.navWheel .nw-look,.navWheel .nw-updown{font-size:8.5px;width:48px;text-align:center;padding:5px 0}.navWheel .nw-center{left:34px;top:50px}.navWheel .nw-walk{right:34px;top:50px}.navWheel .nw-look{left:34px;bottom:50px}.navWheel .nw-updown{right:34px;bottom:50px}
 .navWheel .nwX{right:6px;top:6px;font-size:14px;color:#64748b}
 .gdo details{border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:6px 10px;margin:0 0 8px}.gdo summary{font-weight:600;cursor:pointer}.gdo output{font-weight:400;color:var(--muted,#64748b);margin-left:4px}
+
+.lvTag{position:absolute;z-index:2;transform:translateY(-50%);font:11px/1.2 system-ui,sans-serif;color:#334155;background:#ffffffcc;border:1px solid #94a3b8;border-radius:3px;padding:1px 5px;pointer-events:none;white-space:nowrap}.lvTag b{font-weight:600;margin-right:4px}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.31</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.32</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1503,7 +1505,7 @@ const Engine = (() => {
   /* v1.20.8: lantai tempat pondasi & sloof = pilihan spec.foundation_level, atau lantai terbawah yang berisi dinding (bukan level tapak kosong) */
   /* v1.20.24: footplat TEPI / eksentris (kolom di batas tapak / dinding tetangga): pondasi digeser ke dalam sehingga muka luar kolom rata dengan tepi footplat.
      c.fp_pos: 'auto' (bawaan) | 'tengah' | 'tepi'.  spec.footplat.edge: 'auto' | 'none' | daftar sisi 'L,R,D,B' (kiri/kanan/depan=bawah denah/belakang).
-     auto: bila batas tapak ada -> sisi yang muka luar kolomnya <= 0,30 m dari batas tapak; tanpa tapak -> dua sisi panjang bila bangunan memanjang (P/L >= 2, rumah petak/deret).
+     auto: bila batas tapak ada -> sisi yang muka luar kolomnya <= 0,30 m dari batas tapak; tanpa tapak -> dua sisi panjang bila bangunan memanjang (P/L >= 2, rumah petak/deret) + sisi belakang (ujung tanpa pintu luar, v1.20.32).
      Mengembalikan { dx, dy, sides } = geser pusat footplat terhadap pusat kolom. Volume RAB tidak berubah (ukuran sama). */
   function fpOff(c, state, P) {
     const sp = (state && state.spec) || {}, fp = sp.footplat || {}, B = +fp.B || .8, pos = c.fp_pos || 'auto', Z = { dx: 0, dy: 0, sides: '' };
@@ -1515,12 +1517,16 @@ const Engine = (() => {
     if (pos === 'tepi') use = on;
     else if (ed === 'none' || ed === '') return Z;
     else if (ed !== 'auto') String(ed).split(/[ ,;]+/).forEach(k => { if (on[k]) use[k] = true; });
-    else { const site = (P.site && P.site.polygon && P.site.polygon.length >= 3) ? P.site.polygon : (sp.site_polygon && sp.site_polygon.length >= 3 ? sp.site_polygon : null);
+    else { const anyL = ((state && state.levels) || []).map(l => l.plan && l.plan.site && l.plan.site.polygon).find(q => q && q.length >= 3), site = (P.site && P.site.polygon && P.site.polygon.length >= 3) ? P.site.polygon : anyL || (sp.site_polygon && sp.site_polygon.length >= 3 ? sp.site_polygon : null);   // v1.20.32: tapak dari lantai mana pun
       if (site) { const dSeg = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2)); return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
         const dS = p => Math.min(...site.map((a, i) => dSeg(p, a, site[(i + 1) % site.length])));
         const face = { L: [c.center[0] - hx, c.center[1]], R: [c.center[0] + hx, c.center[1]], D: [c.center[0], c.center[1] - hy], B: [c.center[0], c.center[1] + hy] };
         Object.keys(on).forEach(k => { if (on[k] && dS(face[k]) <= .3) use[k] = true; }); }
-      else { const W = x1 - x0, H = y1 - y0; if (W > .5 && H > .5) { if (H / W >= 2) { if (on.L) use.L = true; if (on.R) use.R = true; } else if (W / H >= 2) { if (on.D) use.D = true; if (on.B) use.B = true; } } } }
+      else { const W = x1 - x0, H = y1 - y0; if (W > .5 && H > .5) {
+        /* v1.20.32: rumah deret / petak tanpa tapak — dua sisi panjang + sisi BELAKANG (ujung yang tidak punya pintu luar) di batas lahan */
+        const doorsAt = (ax, v) => (P.openings || []).filter(o => !o.ignored && o.kind === 'door').some(o => { const w = (P.walls || []).find(x => x.id === o.wall_id); if (!w || !w.axis) return false; const m = [(w.axis[0][0] + w.axis[1][0]) / 2, (w.axis[0][1] + w.axis[1][1]) / 2]; return Math.abs(m[ax] - v) < 1.6; });
+        if (H / W >= 2) { if (on.L) use.L = true; if (on.R) use.R = true; const fD = doorsAt(1, y0), fB = doorsAt(1, y1); if (fD && !fB && on.B) use.B = true; if (fB && !fD && on.D) use.D = true; }
+        else if (W / H >= 2) { if (on.D) use.D = true; if (on.B) use.B = true; const fL = doorsAt(0, x0), fR = doorsAt(0, x1); if (fL && !fR && on.R) use.R = true; if (fR && !fL && on.L) use.L = true; } } } }
     const ex = Math.max(0, B / 2 - hx), ey = Math.max(0, B / 2 - hy); let dx = 0, dy = 0;
     if (use.L && !use.R) dx = ex; if (use.R && !use.L) dx = -ex; if (use.D && !use.B) dy = ey; if (use.B && !use.D) dy = -ey;
     return { dx, dy, sides: Object.keys(use).filter(k => use[k]).join('') };
@@ -2162,7 +2168,7 @@ const View3D = (() => {
       W.forEach(w => { m.sweep(w.axis[0], w.axis[1], [[-at / 2, zs], [-ab / 2, zs - h], [ab / 2, zs - h], [at / 2, zs]], COL.stone, pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta, zs - h, [0.45, 0.42, 0.38], pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta - ts, zs - h - ta, COL.sand, pid); }); }
     const SC = (p.columns || []).filter(c => !c.ignored && c.kind === 'struktur');
     if ((ft === 'footplat' || ft === 'footplat_batu_kali') && SC.length) { const fp = sp.footplat;
-      SC.forEach(c => { const [x, y] = c.center, o = Engine.fpOff(c, { spec: sp, levels: [{ plan: p }] }, p); m.box(x + o.dx, y + o.dy, fp.B, fp.B, z0 - fp.D, z0 - fp.D + fp.t, COL.fnd, pid); m.box(x + o.dx, y + o.dy, fp.B + .1, fp.B + .1, z0 - fp.D - (fp.lean || .05), z0 - fp.D, [0.75, 0.74, 0.7], pid); m.box(x, y, c.size[0], c.size[1], z0 - fp.D + fp.t, z0 + (+c.z_base || 0), COL.col, pid); }); }   // v1.20.13: pedestal menerus s/d dasar kolom (tidak putus di sloof)
+      SC.forEach(c => { const [x, y] = c.center, o = Engine.fpOff(c, foundation3d.state || { spec: sp, levels: [{ plan: p }] }, p); m.box(x + o.dx, y + o.dy, fp.B, fp.B, z0 - fp.D, z0 - fp.D + fp.t, COL.fnd, pid); m.box(x + o.dx, y + o.dy, fp.B + .1, fp.B + .1, z0 - fp.D - (fp.lean || .05), z0 - fp.D, [0.75, 0.74, 0.7], pid); m.box(x, y, c.size[0], c.size[1], z0 - fp.D + fp.t, z0 + (+c.z_base || 0), COL.col, pid); }); }   // v1.20.13: pedestal menerus s/d dasar kolom (tidak putus di sloof)
     if (ft === 'strauss_pile' && SC.length) { const pl = sp.pile || { count: 2, dia: .3, length: 3, cap: [.6, 1.2, .4] }, [cb, cl, ct] = pl.cap || [.6, 1.2, .4], r = pl.dia / 2;
       const lay = { 1: [[0, 0]], 2: [[0, -cl / 2 + r + .1], [0, cl / 2 - r - .1]], 3: [[0, cl / 3], [-cb / 3, -cl / 4], [cb / 3, -cl / 4]], 4: [[-cb / 4, -cl / 4], [cb / 4, -cl / 4], [cb / 4, cl / 4], [-cb / 4, cl / 4]] }[pl.count] || [[0, 0]];
       SC.forEach(c => { const [x, y] = c.center; m.box(x, y, cb, cl, zs - ct, zs, COL.fnd, pid); lay.forEach(([dx, dy]) => { const P = Array.from({ length: 14 }, (_, i) => [x + dx + r * Math.cos(i / 14 * 2 * Math.PI), y + dy + r * Math.sin(i / 14 * 2 * Math.PI)]); m.prism(P, zs - ct - pl.length, zs - ct, [0.6, 0.6, 0.58], pid); }); }); }
@@ -2173,7 +2179,7 @@ const View3D = (() => {
   function pickColor(level, id) { PICK.push({ level, id }); const k = PICK.length; return [(k & 255) / 255, ((k >> 8) & 255) / 255, ((k >> 16) & 255) / 255]; }
   const sp0 = (x, d) => (x == null || x === '' || isNaN(+x)) ? d : +x;
   function build(state, opt) {
-    PICK = []; const m = new Mesh(), sp = state.spec, sel = new Set(opt.sel || []), hide = new Set(opt.hide || []), hideLv = new Set(opt.hideLv || []), DK = { wall: 'ars', open: 'ars', floor: 'ars', stair: 'ars', rail: 'ars', mass: 'ars', roof: 'ars', ceil: 'ars', col: 'str', beam: 'str', steel: 'str', slab: 'str', fnd: 'str', truss: 'str', mep: 'mep', lsk: 'lnd', site: 'lnd' },
+    foundation3d.state = state; PICK = []; const m = new Mesh(), sp = state.spec, sel = new Set(opt.sel || []), hide = new Set(opt.hide || []), hideLv = new Set(opt.hideLv || []), DK = { wall: 'ars', open: 'ars', floor: 'ars', stair: 'ars', rail: 'ars', mass: 'ars', roof: 'ars', ceil: 'ars', col: 'str', beam: 'str', steel: 'str', slab: 'str', fnd: 'str', truss: 'str', mep: 'mep', lsk: 'lnd', site: 'lnd' },
       dv = opt.dv || null, dm = d => (dv && dv[d]) || 'on', show = k => { if (hide.has(k)) return false; if (opt.coarse && (k === 'mep' || k === 'rail' || k === 'truss')) return false; const md = dm(DK[k]); if (md === 'off') return false; m.ghostOn = md === 'half'; return true; },
       dz = (arr, e) => { if (!dv || typeof Disc === 'undefined') return true; const md = dm(Disc.of(arr, e)); if (md === 'off') return false; m.ghostOn = md === 'half'; return true; };
     let z = 0; const lv = state.levels.map(l => { const o = { l, z0: z }; z += +l.floor_to_floor; return o; });
@@ -2509,7 +2515,21 @@ const View3D = (() => {
         attrs([[loc.p, eb.b]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, eb.count); gl.enable(gl.DEPTH_TEST); } }
       if (!pick && boxOn()) { const a = O.box.mn, b = O.box.mx, C = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]], I = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7], L = I.flatMap(i => C[i]);
         const lb = mk(L); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform3fv(loc.ucol, [0.15, 0.39, 0.92]); gl.uniform1f(loc.alpha, 1); attrs([[loc.p, lb]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, L.length / 3); gl.deleteBuffer(lb); }
+      if (!pick && O.showLv !== false && O.levels && O.levels.length && bbox) drawLevels(M);
+      else if (lvTags) { lvTags.forEach(t => t.remove()); lvTags = null; }
       if (!pick) posGrips(M);
+    }
+    /* v1.20.32: garis level (seperti level datum di 3D Revit) — persegi tipis di elevasi tiap lantai + label nama & elevasi */
+    let lvTags = null;
+    function drawLevels(M) {
+      const pad = .8, x0 = bbox.mn[0] - pad, x1 = bbox.mx[0] + pad, z0 = bbox.mn[2] - pad, z1 = bbox.mx[2] + pad, L = [], host = canvas.parentElement, r = canvas.getBoundingClientRect(), hr = host ? host.getBoundingClientRect() : r;
+      O.levels.forEach(l => { const y = l.z; L.push(x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0); });
+      const lb = mk(L); gl.useProgram(pr); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform3fv(loc.ucol, hex3(O.lvCol || '#7c8aa5')); gl.uniform1f(loc.alpha, 1); gl.disable(gl.BLEND);
+      attrs([[loc.p, lb]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, L.length / 3); gl.deleteBuffer(lb);
+      if (!host) return; if (!lvTags || lvTags.length !== O.levels.length) { if (lvTags) lvTags.forEach(t => t.remove()); lvTags = O.levels.map(() => { const d = document.createElement('div'); d.className = 'lvTag'; host.appendChild(d); return d; }); }
+      O.levels.forEach((l, i) => { const C = [[x0, l.z, z0], [x1, l.z, z0], [x1, l.z, z1], [x0, l.z, z1]].map(p => xf(M, p)).filter(q => q[3] > 0); const d = lvTags[i]; if (!C.length) { d.style.display = 'none'; return; }
+        const q = C.reduce((a, b) => b[0] > a[0] ? b : a); d.style.display = ''; d.innerHTML = `<b>${l.n}</b> ${l.el}`; d.style.left = (r.left - hr.left + (q[0] * 0.5 + 0.5) * r.width + 6) + 'px'; d.style.top = (r.top - hr.top + (0.5 - q[1] * 0.5) * r.height) + 'px'; });
+      const vis = lvTags.filter(d => d.style.display !== 'none').sort((a, b) => parseFloat(b.style.top) - parseFloat(a.style.top)); for (let i = 1; i < vis.length; i++) { const lo = parseFloat(vis[i - 1].style.top), t = parseFloat(vis[i].style.top); if (lo - t < 17) vis[i].style.top = (lo - 17) + 'px'; }   // label tidak bertumpuk
     }
     /* section box: 6 grip seret di tengah tiap muka */
     function posGrips(M) {
@@ -2586,7 +2606,7 @@ const View3D = (() => {
     function setCam(c) { if (!c) return; if (c.eye && c.tgt) { const d = [c.eye[0] - c.tgt[0], c.eye[1] - c.tgt[1], c.eye[2] - c.tgt[2]], r = Math.hypot(...d) || 1; cam.t = c.tgt.slice(); cam.r = r; cam.ph = Math.asin(d[1] / r); cam.th = Math.atan2(d[0], d[2]); } else Object.assign(cam, { th: c.th, ph: c.ph, r: c.r, t: (c.t || cam.t).slice() }); draw(); }
     const pxPerM = () => { const r = canvas.getBoundingClientRect(); return r.height / (2 * cam.r * Math.tan((O.fov || .75) / 2)); };
     function setScale(n) { const r = canvas.getBoundingClientRect(), want = 96 / 25.4 * 1000 / n; cam.r = r.height / (2 * want * Math.tan((O.fov || .75) / 2)); draw(); hooks.onCam && hooks.onCam(snapCam()); }
-    return { setModel, draw, fit, preset, cam, setOpts, opts: () => ({ ...O }), getCam: snapCam, setCam, nav, rewind, setScale, pxPerM, bbox: () => bbox, destroy() { ro.disconnect(); wheel(false); if (grips) grips.forEach(g => g.remove()); } };
+    return { setModel, draw, fit, preset, cam, setOpts, opts: () => ({ ...O }), getCam: snapCam, setCam, nav, rewind, setScale, pxPerM, bbox: () => bbox, destroy() { ro.disconnect(); wheel(false); if (grips) grips.forEach(g => g.remove()); if (lvTags) lvTags.forEach(t => t.remove()); } };
   }
   return { build, create, COL, wallJoins, pickInfo: k => PICK[k - 1] };
 })();
@@ -11423,7 +11443,8 @@ var V3 = (() => {
   const isCam = id => (all()[id] || {}).kind === 'camera';
   const key = id => id === '3d' ? '3d' : '3d:' + id;
   const uid = () => 'v' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
-  const optsOf = V => ({ style: 'shaded', persp: true, ...(V.opts || {}), box: V.box || null, wheel: !!V.wheel });
+  const lvList = () => { const S = App.state; let z = 0; return S.levels.map((l, i) => { const o = { n: esc(l.name), z, el: (typeof lvElev === 'function' ? lvElev(l, i, S.levels) : z) }; z += +l.floor_to_floor || 0; o.el = (o.el >= 0 ? '+' : '') + o.el.toFixed(2).replace('.', ','); return o; }).filter((o, i) => !(UI.hideLv3d && UI.hideLv3d.has(S.levels[i].id))); };
+  const optsOf = V => ({ style: 'shaded', persp: true, ...(V.opts || {}), box: V.box || null, wheel: !!V.wheel, levels: lvList(), showLv: V.showLv !== false });
   const G = () => UI.gl;
   function redraw(rebuild) { const g = G(); if (!g || !g.v) return; g.v.setOpts(optsOf(cur())); if (rebuild) refresh3d(true); bar(g); }
 
@@ -11445,6 +11466,7 @@ var V3 = (() => {
       <button data-b="sh" class="${O.shadows ? 'on' : ''}" title="Bayangan matahari">☀ Bayangan</button>
       <button data-b="box" class="${bx ? 'on' : ''}" title="Section box">▣ Section box</button>
       <button data-b="pr" title="Perspektif / ortografik">${ortho ? 'Ortho' : 'Perspektif'}</button>
+      <button data-b="lvl" class="${V.showLv !== false ? 'on' : ''}" title="Garis level lantai">☰ Level</button>
       <button data-b="wh" class="${V.wheel ? 'on' : ''}" title="Roda navigasi (SteeringWheel)">◎ Navigasi</button>
       ${nh ? `<button data-b="unh" class="warn" title="Tampilkan kembali semua yang disembunyikan di view ini">👁 ${nh} tersembunyi</button>` : ''}
       ${(() => { const nl = UI.hideLv3d ? UI.hideLv3d.size : 0, hr = UI.hide3d && UI.hide3d.has('roof'); return nl || hr ? `<button data-b="lv" class="warn" title="Ada lantai / atap yang disembunyikan lewat panel Lapisan">⚠ ${[nl ? nl + ' lantai' : '', hr ? 'atap' : ''].filter(Boolean).join(' + ')} disembunyikan</button>` : ''; })()}
@@ -11457,6 +11479,7 @@ var V3 = (() => {
         if (k === 'sh') return setO({ shadows: !O.shadows });
         if (k === 'box') return toggleBox();
         if (k === 'pr') { setO({ persp: ortho }); if (!ortho && V.scale) g.v.setScale(+V.scale); return; }
+        if (k === 'lvl') { V.showLv = V.showLv === false; App.save(); return redraw(); }
         if (k === 'wh') { V.wheel = !V.wheel; App.save(); return redraw(); }
         if (k === 'unh') { V.hideEl = []; V.hideCat = []; App.save(); App.status('Semua elemen tersembunyi ditampilkan lagi di view ini'); return redraw(true); }
         if (k === 'lv') { UI.hideLv3d.clear(); UI.upto = null; UI.hide3d.delete('roof'); try { ui3Save(); uiSave(); } catch (e) { } App.status('Semua lantai & atap ditampilkan lagi di 3D'); return App.render(); }
@@ -11569,6 +11592,7 @@ var V3 = (() => {
       Fd('Grafis', 'Tampilkan tepi', '_ed', 'chk', { get: () => !!O.edges, set: (e, v) => { V.opts = { ...(V.opts || {}), edges: !!v }; } }),
       Fd('Grafis', 'Bayangan matahari', '_sh', 'chk', { get: () => !!O.shadows, set: (e, v) => { V.opts = { ...(V.opts || {}), shadows: !!v }; } }),
       Fd('Grafis', 'Disiplin', '_dc', 'sel', { o: { all: 'Semua (koordinasi)', ...Object.fromEntries((typeof Disc !== 'undefined' ? Disc.LIST : []).map(d => [d[0], d[1]])) }, get: () => (typeof Disc !== 'undefined' && Disc.DV.main) || 'all', set: (e, v) => { if (typeof Disc !== 'undefined') Disc.setMain(v); } }),
+      Fd('Grafis', 'Garis level lantai', '_lv', 'chk', { get: () => V.showLv !== false, set: (e, v) => { V.showLv = !!v; } }),
       Fd('Batas (Extents)', 'Section box', '_sb', 'chk', { get: () => !!(V.box && V.box.on), set: (e, v) => { V.box = { ...(V.box || {}), on: !!v }; } }),
       Fd('Kamera', 'Perspektif', '_pp', 'chk', { get: () => O.persp !== false, set: (e, v) => { V.opts = { ...(V.opts || {}), persp: !!v }; if (!v && g && g.v) setTimeout(() => g.v.setScale(+V.scale || 100), 0); } }),
       Fd('Kamera', 'Sudut pandang (°)', '_fov', 'num', { step: 1, get: () => Math.round((O.fov || .75) * 180 / Math.PI), set: (e, v) => { V.opts = { ...(V.opts || {}), fov: Math.max(15, Math.min(120, +v || 43)) * Math.PI / 180 }; } }),

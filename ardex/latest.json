@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.31",
+  "version": "1.20.32",
   "date": "2026-12-17",
-  "notes": "Notasi potongan: segitiga beralas di diameter, lingkaran ganda, huruf kode tebal (sesuai contoh).",
+  "notes": "Garis level lantai di 3D (tombol Level). Footplat tepi mengikuti batas tapak dari lantai mana pun; rumah memanjang tanpa tapak juga tepi di sisi belakang.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3671470,
-      "sha256": "bc8167ee5aba1e64a657d0be9f7d3fb4a4642d85e42c1428058766a65e12bbf7"
+      "size": 3675747,
+      "sha256": "4fb3abc115f0f49d93f003cbe1feff366e51bfe312057202bba06881635957b8"
     },
     {
       "name": "pdfjs.mjs",
