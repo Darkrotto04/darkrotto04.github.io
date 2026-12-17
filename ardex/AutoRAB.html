@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.33</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.34</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -460,7 +460,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.33</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.34</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1091,7 +1091,7 @@ const Engine = (() => {
       if (!drawnK(g, 'balok').length && !drawnK(geos[i - 1], 'balok').length) items.push(...concreteSet('III', `STR-BALOK-${tag}`, `balok lantai ${tag} ${Math.round(fb.b * 100)}/${Math.round(fb.h * 100)}`, Lb * fb.b * (fb.h - t), (fb.b + 2 * (fb.h - t)) * Lb, 'balok', spec, 'L_as_dinding_atas x b x (h - t_plat)', { L_as: V(Lb, 'm'), b: V(fb.b, 'm'), h: V(fb.h, 'm'), t_plat: V(t, 'm') }, g.segs.flatMap(x => x.ids), 60, tag, linRebar(fb, Lb, spec, g.segs.length)));
       const voidA = geos[i - 1].plan.stairs.reduce((a, s) => a + s.area, 0), A = g.gross - voidA;
       const kgm2 = pl.layers * 2 * (1 / pl.s) * kgPerM(pl.d) * spec.lap_factor;
-      if (!g.plan.slabs.length) items.push(...concreteSet('III', `STR-PLAT-${tag}`, `plat lantai ${tag} tebal ${Math.round(t * 100)} cm`, A * t, A, 'plat', spec, '(A_bruto - A_void_tangga) x t', { A_bruto: V(g.gross, 'm2'), A_void: V(voidA, 'm2'), t: V(t, 'm') }, [], 63, tag,
+      if (!g.plan.slabs.length && pl.auto !== false) items.push(...concreteSet('III', `STR-PLAT-${tag}`, `plat lantai ${tag} tebal ${Math.round(t * 100)} cm`, A * t, A, 'plat', spec, '(A_bruto - A_void_tangga) x t', { A_bruto: V(g.gross, 'm2'), A_void: V(voidA, 'm2'), t: V(t, 'm') }, [], 63, tag,
         { kg: A * kgm2, label: `D${pl.d}-${pl.s * 1000} ${pl.layers} lapis`, formula: 'A x lapis x 2 arah x (1/s) x berat(D) x lap', inputs: { A: V(A, 'm2'), kg_per_m2: V(kgm2, 'kg/m2') } }));
     });
     // plat gambar (semua lantai): menggantikan plat otomatis lantai itu
@@ -2269,7 +2269,7 @@ const View3D = (() => {
       if (show('floor')) (p.rooms || []).filter(act).forEach(r => { const out = /teras|carport|garasi|balkon|jemur|taman/i.test(r.name || ''); m.prism(r.polygon, z0, z0 + 0.02, C(r.wet ? 'floorwet' : out ? 'floorout' : 'floor', r.id, L), pickColor(L, r.id)); });
       const t = sp.plat.t;
       if (show('slab')) { if ((p.slabs || []).filter(act).length) (p.slabs || []).filter(act).forEach(x => m.prism(x.polygon, (x.z_top != null ? +x.z_top : z0) - (x.t || t), x.z_top != null ? +x.z_top : z0, C('slab', x.id, L), pickColor(L, x.id)));
-        else if (li > 0 && (p.walls || []).length) { const pts = p.walls.flatMap(w => w.axis), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), d = 0.1; m.prism([[Math.min(...xs) - d, Math.min(...ys) - d], [Math.max(...xs) + d, Math.min(...ys) - d], [Math.max(...xs) + d, Math.max(...ys) + d], [Math.min(...xs) - d, Math.max(...ys) + d]], z0 - t, z0 - 0.0, COL.slab, pickColor(L, 'plat')); } }
+        else if (li > 0 && (p.walls || []).length && !(sp.plat && sp.plat.auto === false)) {   /* plat OTOMATIS dari spesifikasi (bukan elemen denah) */ const pts = p.walls.flatMap(w => w.axis), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), d = 0.1; m.prism([[Math.min(...xs) - d, Math.min(...ys) - d], [Math.max(...xs) + d, Math.min(...ys) - d], [Math.max(...xs) + d, Math.max(...ys) + d], [Math.min(...xs) - d, Math.max(...ys) + d]], z0 - t, z0 - 0.0, COL.slab, pickColor(L, 'autoslab')); } }
       // tangga per tipe
       if (show('stair')) (p.stairs || []).filter(act).forEach(s => {
         const Ly = Engine.stairLayout(s, Hf, sp), pid = pickColor(L, s.id), c = C(s.mat === 'besi' ? 'steel' : 'stair', s.id, L), besi = s.mat === 'besi';
@@ -4534,7 +4534,7 @@ const pSpec = {
         <div class="card span12" id="sec-struktur"><h3>Struktur beton & pembesian</h3><div class="cardBody"><div class="form4">${sS('concrete_grade', 'Mutu beton', { "fc' 20 MPa": "fc' 20 MPa (K-250)", "fc' 25 MPa": "fc' 25 MPa (K-300)", "fc' 30 MPa": "fc' 30 MPa (K-350)", 'K-225': 'K-225 (site mix)' })}${sS('rebar_method', 'Metode pembesian', { detail: 'Detail: tulangan utama + sengkang', rasio: 'Rasio kg/m³ (estimasi cepat)' })}${sF('cover', 'Selimut beton (m)', 'number', '0.005')}${sF('lap_factor', 'Faktor sambungan/lewatan', 'number', '0.01')}</div></div>
           <div class="tableWrap"><table class="table secTable"><thead><tr><th>Elemen</th><th>b (m)</th><th>h (m)</th><th>n tul.</th><th>Tul. utama</th><th>Sengkang</th><th>Jarak (m)</th><th class="right">kg/m</th><th class="right">kg/m³</th></tr></thead><tbody>
             ${sec('sloof', 'Sloof')}${sec('ring_balk', 'Ring balk')}${sec('floor_beam', 'Balok lantai')}${sec('kolom_praktis', 'Kolom praktis')}${sec('kolom_struktur', 'Kolom struktur')}</tbody></table></div>
-          <div class="cardBody"><div class="form4">${sF('plat.t', 'Tebal plat lantai (m)', 'number', '0.01')}<div class="field"><label>Tulangan plat</label>${dSel('plat.d', sp.plat.d)}</div>${sF('plat.s', 'Jarak tulangan plat (m)', 'number', '0.025')}${sS('plat.layers', 'Lapis tulangan plat', { 1: '1 lapis', 2: '2 lapis (atas + bawah)' })}
+          <div class="cardBody"><div class="form4"><div class="field"><label for="sp-platauto">Plat otomatis</label><select id="sp-platauto" data-sp="plat.auto" data-t="text"><option value="" ${sp.plat.auto === false || sp.plat.auto === 'false' ? '' : 'selected'}>Ya — lantai atas tanpa plat gambar</option><option value="false" ${sp.plat.auto === false || sp.plat.auto === 'false' ? 'selected' : ''}>Tidak — hanya plat gambar</option></select></div>${sF('plat.t', 'Tebal plat lantai (m)', 'number', '0.01')}<div class="field"><label>Tulangan plat</label>${dSel('plat.d', sp.plat.d)}</div>${sF('plat.s', 'Jarak tulangan plat (m)', 'number', '0.025')}${sS('plat.layers', 'Lapis tulangan plat', { 1: '1 lapis', 2: '2 lapis (atas + bawah)' })}
             ${sF('tangga.riser', 'Tangga: optrede maks (m)', 'number', '0.01')}${sF('tangga.tread', 'Tangga: antrede (m)', 'number', '0.01')}${sF('tangga.waist', 'Tangga: tebal plat (m)', 'number', '0.01')}<div class="field"><label>Tulangan tangga</label>${dSel('tangga.d', sp.tangga.d)}</div></div>
             ${sp.rebar_method === 'rasio' ? `<div class="form4">${Object.keys(sp.rebar_ratio).map(k => sF('rebar_ratio.' + k, 'Rasio ' + k.replace('_', ' ') + ' (kg/m³)', 'number', '5')).join('')}</div>` : ''}
             <p class="note">Ukuran kolom per elemen mengikuti gambar (panel Properti); tulangan mengikuti tabel ini. Harga beton memakai analisa SE 182 untuk beton f'c 20–21 MPa; mutu lain isi harga manual di RAB bila perlu.</p></div></div>
@@ -4542,7 +4542,7 @@ const pSpec = {
   },
   bind() {
     const S = App.state;
-    $$('[data-sp]').forEach(i => i.onchange = () => { const t = i.dataset.t; let v = t === 'check' ? i.checked : t === 'number' ? +i.value : i.value; if (i.dataset.sp === 'plat.layers') v = +v; setP(S.spec, i.dataset.sp, v); App.commit('spec', `Spesifikasi ${i.dataset.sp} diubah`); });
+    $$('[data-sp]').forEach(i => i.onchange = () => { const t = i.dataset.t; let v = t === 'check' ? i.checked : t === 'number' ? +i.value : i.value; if (i.dataset.sp === 'plat.layers') v = +v; if (i.dataset.sp === 'plat.auto') v = v !== 'false'; setP(S.spec, i.dataset.sp, v); App.commit('spec', `Spesifikasi ${i.dataset.sp} diubah`); });
     $$('[data-os]').forEach(i => i.onchange = () => { const c = i.dataset.os, k = i.dataset.k, o = { ...(S.spec.opening_spec[c] || {}) }; if (i.value === '') delete o[k]; else o[k] = i.type === 'number' ? +i.value : i.value; S.spec.opening_spec[c] = o; App.commit('spec', `${c}: ${k} diubah`); });
     $('#spReset').onclick = () => App.modal('Kembalikan spesifikasi bawaan', '<p>Semua pilihan material, struktur, dan pengecualian per ruang/pintu dikembalikan ke bawaan.</p>', 'Kembalikan', () => { S.spec = Engine.defaultSpec(); App.commit('spec', 'Spesifikasi dikembalikan ke bawaan'); });
   },
@@ -5004,7 +5004,10 @@ const CAD = (() => {
           : `<circle cx="${q[0]}" cy="${-q[1]}" r="${rr}" fill="var(--cad-bg,#fff)" stroke="${col}" stroke-width="${lwS}" vector-effect="non-scaling-stroke"/>${lab(q)}` + tri(q, 1.1);
         g += `<g data-sec="${esc(sc.id)}" class="secLine" style="cursor:${on ? 'move' : 'pointer'}"><line x1="${P1[0]}" y1="${-P1[1]}" x2="${P2[0]}" y2="${-P2[1]}" stroke="transparent" stroke-width="14" vector-effect="non-scaling-stroke"/><line x1="${P1[0]}" y1="${-P1[1]}" x2="${P2[0]}" y2="${-P2[1]}" stroke="${col}" stroke-width="${on ? lwS + 1 : lwS}" vector-effect="non-scaling-stroke" ${dash ? `stroke-dasharray="${dash}"` : ''}/>${(AS.head || 'circle') === 'circle' && AS.endseg !== false ? [[P1, P2], [P2, P1]].map(([q, o]) => { const Ls = Math.hypot(o[0] - q[0], o[1] - q[1]) || 1, k = Math.min(rr * 2.6, Ls / 3) / Ls; return `<line x1="${q[0]}" y1="${-q[1]}" x2="${q[0] + (o[0] - q[0]) * k}" y2="${-(q[1] + (o[1] - q[1]) * k)}" stroke="${on ? 'var(--sel)' : 'var(--ink)'}" stroke-width="${lwS * 3}" vector-effect="non-scaling-stroke"/>`; }).join('') : ''}${head(P1)}${head(P2)}</g>`;
         if (on) [P1, P2].forEach((q, k) => { const t = sc.ax === 'A' ? [k ? 1 : -1, 0] : [0, k ? 1 : -1], gq = [q[0] + t[0] * rr * 1.6, q[1] + t[1] * rr * 1.6]; g += `<rect data-secgrip="${esc(sc.id)}:${k}" x="${gq[0] - rr * .4}" y="${-gq[1] - rr * .4}" width="${rr * .8}" height="${rr * .8}" fill="#2563eb" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" style="cursor:${sc.ax === 'A' ? 'ew-resize' : 'ns-resize'}"/>`; }); }); } }
-    if (!T._prn && typeof V3 !== 'undefined' && V3) g += V3.planSvg(lv, +T.annScale || 1);   // v1.20.26: kamera 3D di denah
+    if (!T._prn && typeof V3 !== 'undefined' && V3) g += V3.planSvg(lv, +T.annScale || 1);
+    { const S_ = A.state, li_ = S_.levels.indexOf(lv), pl_ = lv.plan, spP = S_.spec.plat || {}, W_ = (pl_.walls || []).filter(w => !w.ignored);   // v1.20.34: tanda plat OTOMATIS (dari spesifikasi, bukan elemen)
+      if (!T._prn && li_ > 0 && W_.length && !(pl_.slabs || []).some(x => !x.ignored) && spP.auto !== false) { const P_ = W_.flatMap(w => w.axis), x0 = Math.min(...P_.map(q => q[0])) - .1, x1 = Math.max(...P_.map(q => q[0])) + .1, y0 = Math.min(...P_.map(q => q[1])) - .1, y1 = Math.max(...P_.map(q => q[1])) + .1, fs = Math.max(.16, 10 * SCALE);
+        g += `<g class="autoSlab" pointer-events="none"><rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="10 5" vector-effect="non-scaling-stroke"/><text x="${x0 + fs * .4}" y="${-y1 + fs * 1.3}" font-size="${fs}" fill="#7c3aed">PLAT OTOMATIS t=${Math.round((+spP.t || .12) * 100)} cm (Spesifikasi) — gambar Plat lantai untuk mengganti</text></g>`; } }   // v1.20.26: kamera 3D di denah
     MK('base'); if (T.vis.grid) (A.state.grids || []).forEach(gr => { const s = S(gr.id), rr = Math.max(.25, fs * 1.2), dx = gr.b[0] - gr.a[0], dy = gr.b[1] - gr.a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       g += `<g data-id="${gr.id}"><line x1="${gr.a[0]}" y1="${-gr.a[1]}" x2="${gr.b[0]}" y2="${-gr.b[1]}" stroke="${s ? 'var(--sel)' : 'var(--grid)'}" stroke-width=".025" stroke-dasharray=".6 .12 .08 .12"/>
       ${[[gr.a, -1], [gr.b, 1]].map(([q, d]) => `<circle cx="${q[0] + ux * rr * d}" cy="${-(q[1] + uy * rr * d)}" r="${rr}" fill="var(--panel)" stroke="${s ? 'var(--sel)' : 'var(--grid)'}" stroke-width=".035"/><text x="${q[0] + ux * rr * d}" y="${-(q[1] + uy * rr * d) + rr * .38}" font-size="${rr * 1.05}" text-anchor="middle" fill="var(--ink)">${esc(gr.label)}</text>`).join('')}</g>`; });
@@ -9349,10 +9352,20 @@ function initSideResize() {
 }
 /* ---------------------------------------------------------------- 3D: lapisan per lantai & kategori, rangka atap */
 const L3D = [['wall', 'Dinding & curtain wall'], ['open', 'Pintu & jendela'], ['col', 'Kolom'], ['beam', 'Balok / sloof / ring'], ['slab', 'Plat'], ['floor', 'Lantai ruang'], ['stair', 'Tangga'], ['rail', 'Railing'], ['steel', 'Baja'], ['mep', 'MEP'], ['lsk', 'Lansekap'], ['mass', 'Massa / custom'], ['roof', 'Penutup atap'], ['truss', 'Rangka atap'], ['site', 'Tapak']];
+/* v1.20.34: plat lantai OTOMATIS — dibuat dari Spesifikasi untuk lantai di atas lantai pertama yang punya dinding tetapi belum punya plat gambar.
+   Tidak ada di denah sebagai elemen; dihitung di RAB (STR-PLAT-…). Begitu ada plat gambar di lantai itu, plat otomatis tidak dipakai (tidak dobel). */
+function autoSlabInfo(lvId) {
+  const S = App.state, L = S.levels.find(l => l.id === lvId) || App.level(), sp = S.spec.plat || {};
+  App.modal('Plat lantai otomatis', `<p>Plat di <b>${esc(L.name)}</b> ini <b>bukan elemen denah</b>. ARDex membuatnya otomatis dari <b>Spesifikasi → Plat lantai</b> (tebal ${Math.round((+sp.t || .12) * 100)} cm) karena lantai ini punya dinding tetapi belum ada plat yang digambar. Kotaknya mengikuti batas luar dinding.</p>
+    <p>Volume & besi plat ini <b>ikut RAB</b> (item STR-PLAT). Tidak dobel: begitu Mas menggambar <b>Plat lantai</b> di lantai ini, plat otomatis langsung tidak dipakai lagi — di 3D maupun RAB.</p>
+    <p class="hint">Di denah, plat otomatis ditandai garis putus-putus “PLAT OTOMATIS”.</p><button class="btn" id="asOff">Matikan plat otomatis (semua lantai)</button>`, 'Gambar plat lantai di sini', () => { UI.openPlan(L.id, true); tool('slab'); App.status('Gambar plat lantai — plat otomatis lantai ini akan diganti'); });
+  const b = document.getElementById('asOff'); if (b) b.onclick = () => { $('#modal').classList.remove('on'); sp.auto = false; App.commit('spec', 'Plat lantai otomatis dimatikan — hanya plat gambar yang dihitung'); };
+}
 function pick3d(hit, ev) {
   if (ev && ev.button === 2 && V3) return V3.ctx(hit, ev);
   if (hit && hit.id === 'roof') { T8.sel.clear(); UI.roofSel = true; UI.side = 'props'; UI._hintTool = T8.tool; App.status('Atap dipilih dari 3D — ubah bentuk, kemiringan, rangka & penutup di Properti'); return App.render(); }
   UI.roofSel = false;
+  if (hit && (hit.id === 'autoslab' || hit.id === 'plat')) return autoSlabInfo(hit.level);   // v1.20.34: plat otomatis (bukan elemen denah)
   if (!hit || !hit.level || !hit.id) { if (T8.sel.size) { T8.sel.clear(); App.render(); } return; }
   if (hit.level !== App.active) { if (App.isPlan()) UI.openPlan(hit.level, true); else switchLevel(hit.level); }
   T8.sel = new Set([hit.id]); T8.tool = 'select'; UI.side = 'props'; UI._hintTool = 'select'; App.status(`${CAD.kindLabel(hit.id)} ${hit.id.toUpperCase()} dipilih dari 3D (${App.level().name})`); App.render();

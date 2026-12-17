@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.33",
-  "date": "2026-12-17",
-  "notes": "Tata letak Revit (Properti + Project Browser di kiri, bisa diubah tinggi), panel Pilih di tiap tab, tab Ubah | Tempatkan Dinding (garis/poligon/persegi/lingkaran/busur/pilih garis), opsi dinding Revit (garis lokasi, offset, tinggi/kedalaman, level atas), Type Selector dengan pencarian.",
+  "version": "1.20.34",
+  "date": "2026-12-18",
+  "notes": "Plat lantai otomatis ditandai di denah, bisa diklik di 3D untuk penjelasan, dan bisa dimatikan di Spesifikasi (Plat otomatis: Tidak). Tidak dobel dengan plat gambar.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3694486,
-      "sha256": "2314c1f9a899807211db8a7835fc15579cea68e7deebb9ce4425594a527048c8"
+      "size": 3697716,
+      "sha256": "df92e71f74f92cb4042f6e799d9578f604b5b1008e74dbe80e995a5ee9b1f0e6"
     },
     {
       "name": "pdfjs.mjs",
