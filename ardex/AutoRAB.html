@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.26</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.27</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -438,7 +438,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.26</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.27</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1193,13 +1193,17 @@ const Engine = (() => {
   function roofSpec(r, spec) { const v = (a, b) => a === '' || a == null ? b : a;
     return { ...spec, roof_shape: v(r.shape, spec.roof_shape), roof_slope_deg: v(r.slope, spec.roof_slope_deg), roof_overhang: v(r.overhang, spec.roof_overhang), roof_overhang_left: r.oh_l, roof_overhang_right: r.oh_r, roof_overhang_front: r.oh_f, roof_overhang_back: r.oh_b,
       roof_height: r.height, roof_base_mode: 'auto', roof_form: 'rectangle', roof_cover: v(r.cover, spec.roof_cover), _baseCover: spec.roof_cover, roof_frame: v(r.frame, spec.roof_frame), roof_base_z_offset: 0, roof_high: v(r.high, spec.roof_high), roof_ridge_pos: v(r.ridge_pos, spec.roof_ridge_pos), roof_slope2_deg: v(r.slope2, spec.roof_slope2_deg), roof_profile: v(r.profile, spec.roof_profile) }; }
+  /* v1.20.27: dasar atap gambar. top_wall = puncak dinding lantai tempat atap digambar; bila lantai itu tidak punya dinding
+     (atap digambar di denah lantai di atasnya, seperti Revit) → atap duduk di elevasi lantai itu sendiri. */
+  function roofBaseZ(o, r, sp) { const bz = r.base || 'top_wall', v = +r.base_z || 0; if (bz === 'absolute') return v; if (bz === 'level') return o.z0 + v;
+    const hasW = ((o.l.plan && o.l.plan.walls) || []).some(w => !w.ignored); return hasW ? o.z0 + +o.l.wall_height + ((sp.ring_balk && sp.ring_balk.h) || 0) + v : o.z0 + v; }
   function roofOfElement(r, spec) { const xs = r.polygon.map(p => p[0]), ys = r.polygon.map(p => p[1]), sp = roofSpec(r, spec); return [roofGeom([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], sp, null, 0, r.polygon), sp]; }
   /* ---- v1.4: permukaan atap (untuk attach dinding ke atap) ---- */
   function roofSurfaces(state) {
     const sp = state.spec, out = []; let z = 0; const lv = state.levels.map(l => { const o = { l, z0: z }; z += +l.floor_to_floor; return o; });
     const man = []; lv.forEach(o => (o.l.plan.roofs || []).filter(r => !r.ignored && r.polygon && r.polygon.length >= 3).forEach(r => man.push([o, r])));
     if (man.length) man.forEach(([o, r]) => { try { const [G, rsp] = roofOfElement(r, sp), bz = r.base || 'top_wall', v = +r.base_z || 0;
-      out.push({ G, rsp, id: r.id, zb: bz === 'absolute' ? v : bz === 'level' ? o.z0 + v : o.z0 + +o.l.wall_height + sp.ring_balk.h + v }); } catch (e) { } });
+      out.push({ G, rsp, id: r.id, zb: roofBaseZ(o, r, sp) }); } catch (e) { } });
     else if (String(sp.roof_auto) !== 'false') { const top = lv.filter(o => (o.l.plan.walls || []).some(w => !w.ignored)).pop(); if (top) { const pts = top.l.plan.walls.filter(w => !w.ignored).flatMap(w => w.axis); if (pts.length) {
       const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), ab = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; let G;
       try { const fg = sp.roof_form === 'ikut_denah' ? floorGeo(planFrom(top.l, sp)) : null; G = roofGeom(ab, sp, fg && fg.loop, 0); } catch (e) { G = roofGeom(ab, { ...sp, roof_form: 'rectangle' }); }
@@ -1623,7 +1627,7 @@ const Engine = (() => {
       rounded: rounding ? Math.ceil(total / rounding - 1e-9) * rounding : total, byCh } };
   }
 
-  return { fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -2354,7 +2358,7 @@ const View3D = (() => {
     const manual = lv.filter((o, li) => li <= upto && !hideLv.has(o.l.id) && (o.l.plan.roofs || []).some(r => !r.ignored));
     if (manual.length) manual.forEach(o => (o.l.plan.roofs || []).filter(r => !r.ignored && r.polygon && r.polygon.length >= 3).forEach(r => {
       try { const [G, rsp] = Engine.roofOfElement(r, sp), bz = r.base || 'top_wall', v = +r.base_z || 0;
-        const zb = bz === 'absolute' ? v : bz === 'level' ? o.z0 + v : o.z0 + +o.l.wall_height + sp.ring_balk.h + v;
+        const zb = Engine.roofBaseZ(o, r, sp);
         const bl = G.baseL, gb = [Math.min(...bl.map(q => q[0])), Math.min(...bl.map(q => q[1])), Math.max(...bl.map(q => q[0])), Math.max(...bl.map(q => q[1]))];
         drawRoof(G, rsp, zb, roofCol(rsp, sel.has(o.l.id + ':' + r.id)), pickColor(o.l.id, r.id), gb); } catch (e) { console.warn('atap ' + r.id, e); } }));
     else if (String(sp.roof_auto) !== 'false' && top && lv.indexOf(top) <= upto && !hideLv.has(top.l.id)) {   // atap otomatis di atas lantai teratas yang berisi dinding
@@ -9181,7 +9185,7 @@ function optbarTools() {
   else if (t === 'roof') { const sp = App.state.spec; h = `<b class="obT">Atap (gambar)</b>` + sel_('roofMode', { persegi: 'Persegi (2 sudut)', poligon: 'Titik per titik', auto: 'Otomatis (klik di dalam bangunan)' }, o.roofMode, 'Cara gambar')
     + sel_('roofShape', { '': 'Ikut spesifikasi (' + ({ pelana: 'pelana', perisai: 'perisai', datar: 'dak', miring: 'miring', jengki: 'jengki', custom: 'custom' })[sp.roof_shape] + ')', pelana: 'Pelana', perisai: 'Perisai / limasan', miring: 'Miring (shed)', jengki: 'Jengki', custom: 'Custom (profil)', datar: 'Dak datar' }, o.roofShape, 'Bentuk')
     + num_('roofSlope', o.roofSlope === '' ? sp.roof_slope_deg : o.roofSlope, 'Kemiringan (°)', 1, 52) + num_('roofOh', o.roofOh === '' ? sp.roof_overhang : o.roofOh, 'Overstek (m)', .05, 56)
-    + sel_('roofBase', { top_wall: 'Base: atas dinding lantai ini', level: 'Base: dari lantai ini', absolute: 'Base: elevasi absolut' }, o.roofBase, '') + num_('roofBaseZ', o.roofBaseZ, o.roofBase === 'absolute' ? 'Elevasi (m)' : 'Offset (m)', .05, 56)
+    + sel_('roofBase', { top_wall: 'Base: atas dinding lantai ini (lantai tanpa dinding → elevasi lantai)', level: 'Base: dari lantai ini', absolute: 'Base: elevasi absolut' }, o.roofBase, '') + num_('roofBaseZ', o.roofBaseZ, o.roofBase === 'absolute' ? 'Elevasi (m)' : 'Offset (m)', .05, 56)
     + `<span class="obH">${o.roofMode === 'poligon' ? 'klik titik-titik sudut, klik titik awal / Enter untuk selesai' : o.roofMode === 'auto' ? 'klik di dalam bangunan: atap mengikuti batas dinding' : 'klik 2 sudut berlawanan'} · semua nilai bisa diubah lagi di Properti</span>`; }
   else if (t === 'wall') h = `<b class="obT">Dinding</b>` + sel_('wallType', wallTypes, o.wallType, 'Tipe') + sel_('wallT', std, o.wallT, 'Tebal') + top + chk_('chain', o.chain, 'Berantai');
   else if (t === 'curtain') h = `<b class="obT">Curtain wall</b>` + num_('cwVs', o.cwVs, 'Jarak mullion (m)') + num_('cwHs', o.cwHs, 'Jarak transom (m)') + top + chk_('chain', o.chain, 'Berantai');
@@ -11442,6 +11446,7 @@ var V3 = (() => {
       <button data-b="pr" title="Perspektif / ortografik">${ortho ? 'Ortho' : 'Perspektif'}</button>
       <button data-b="wh" class="${V.wheel ? 'on' : ''}" title="Roda navigasi (SteeringWheel)">◎ Navigasi</button>
       ${nh ? `<button data-b="unh" class="warn" title="Tampilkan kembali semua yang disembunyikan di view ini">👁 ${nh} tersembunyi</button>` : ''}
+      ${(() => { const nl = UI.hideLv3d ? UI.hideLv3d.size : 0, hr = UI.hide3d && UI.hide3d.has('roof'); return nl || hr ? `<button data-b="lv" class="warn" title="Ada lantai / atap yang disembunyikan lewat panel Lapisan">⚠ ${[nl ? nl + ' lantai' : '', hr ? 'atap' : ''].filter(Boolean).join(' + ')} disembunyikan</button>` : ''; })()}
       <button data-b="gdo" title="Graphic Display Options">⚙ Opsi grafis</button><button data-b="more" title="View">⋯</button>`;
     b.querySelectorAll('[data-b]').forEach(x => { const k = x.dataset.b;
       if (k === 'scale') return x.onchange = () => { if (x.value === 'custom') return modalInput('Skala custom', 'Skala 1 : n', V.scale || 100, v => { const n = Math.max(1, Math.round(+v || 100)); V.scale = n; g.v.setScale(n); App.save(); bar(g); }); V.scale = +x.value; g.v.setScale(V.scale); App.save(); bar(g); };
@@ -11453,6 +11458,7 @@ var V3 = (() => {
         if (k === 'pr') { setO({ persp: ortho }); if (!ortho && V.scale) g.v.setScale(+V.scale); return; }
         if (k === 'wh') { V.wheel = !V.wheel; App.save(); return redraw(); }
         if (k === 'unh') { V.hideEl = []; V.hideCat = []; App.save(); App.status('Semua elemen tersembunyi ditampilkan lagi di view ini'); return redraw(true); }
+        if (k === 'lv') { UI.hideLv3d.clear(); UI.upto = null; UI.hide3d.delete('roof'); try { ui3Save(); uiSave(); } catch (e) { } App.status('Semua lantai & atap ditampilkan lagi di 3D'); return App.render(); }
         if (k === 'gdo') return gdo();
         if (k === 'more') return pop(x, [['Duplikat view', dup], ['Ganti nama view…', () => rename(idOf())], ...(idOf() !== '3d' ? [['Hapus view', () => del(idOf())]] : []), null, ['Simpan gambar (PNG)', png], ['Pas layar', () => g.v.fit()]]);
       }; });
