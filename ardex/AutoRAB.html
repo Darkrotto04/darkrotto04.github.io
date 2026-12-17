@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.37</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.38</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -462,10 +462,17 @@ body:not(.noXh) #plan{cursor:none}
 .rgi.compact .rbw{display:block}.rgi.compact .rb{min-width:0;width:26px;max-width:26px;height:24px;padding:3px;gap:0;justify-content:center;align-items:center}
 .rgi.compact .rb span{display:none}.rgi.compact .rbm{display:none}
 .famBox summary .famCur{font-weight:400;color:var(--muted);margin-left:6px}.famRow select{width:100%;margin:4px 0}
+/* v1.20.38: Type Selector gaya Revit — judul di atas, ikon besar, nama family + dropdown */
+.typeSel{flex-direction:column;align-items:stretch;gap:6px}
+.typeSel .tsHead{padding:0 0 6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.typeSel .tsHead b{display:inline;font-size:14px}.typeSel .tsHead small{display:inline;font-size:11.5px}
+.typeSel .tsBody{display:flex;gap:10px;align-items:center}
+.typeSel .tsIcon{flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:6px;background:var(--panel2,#f8fafc);display:flex;align-items:center;justify-content:center}
+.typeSel .tsx small{font-size:12px;margin-bottom:3px}.typeSel .tsRow{display:flex;gap:4px;align-items:center}.typeSel .tsRow select{flex:1;min-width:0;margin-top:0}.typeSel .tsRow .tsFind{margin:0;flex:none}
+.typeSel .tsx{text-align:left}.typeSel .tsHead{justify-content:flex-start;text-align:left}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.37</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.38</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9553,7 +9560,7 @@ function paletteSelected() {
   const k = Editor.kindOf(id), lv = App.level();
   renderFieldPanel({ id, target: e, title: id.toUpperCase() + ' · ' + CAD.kindLabel(id), sub: `${lv.name} · ${e.manual ? 'manual' : e.source === 'ifc' ? 'impor model' : 'hasil AI (dapat diedit)'}${e.confidence != null ? ' · keyakinan ' + fmt(e.confidence * 100) + '%' : ''}${e.ignored ? ' · diabaikan' : ''}`, fields: fieldsFor(k, e, lv), kind: k, lv });
 }
-function typeSelBox(fam, typ, icon, mainHtml) { $('#typeSel').innerHTML = `${ic(icon, 28)}<div class="tsx"><small>${esc(fam)}</small>${mainHtml || `<b>${esc(typ)}</b>`}</div>`; }
+function typeSelBox(fam, typ, icon, mainHtml) { $('#typeSel').innerHTML = `<div class="tsBody"><div class="tsIcon">${ic(icon, 44)}</div><div class="tsx"><small>${esc(fam)}</small><div class="tsRow">${mainHtml || `<b>${esc(typ)}</b>`}</div></div></div>`; }   // v1.20.38: ikon besar seperti Type Selector Revit
 function fieldInput(f, i, val) {
   const id = 'pf' + i, base = `id="${id}" data-fi="${i}"`;
   if (f.t === 'ro') return `<output id="${id}">${esc(f.v)}</output>`;
@@ -10265,6 +10272,7 @@ function renderOptbar() {
 /* v1.20.33: Type Selector gaya Revit — cari tipe + daftar "paling sering dipakai" untuk pilihan tipe utama di Properti */
 UI.recent = UI.recent || {};
 function enhanceTypeSel() {
+  { const ts = document.getElementById('typeSel'), pt = document.querySelector('#props .propTitle'); if (ts && pt) { ts.querySelectorAll('.tsHead').forEach(x => x.remove()); pt.classList.add('tsHead'); ts.prepend(pt); } }   // v1.20.38: judul elemen terpilih (W04 · Dinding) di paling atas
   const sel = document.querySelector('#typeSel select[data-fi]'); if (!sel || sel.options.length < 5 || sel.dataset.ts) return; sel.dataset.ts = 1;
   const b = document.createElement('button'); b.className = 'btn sm tsFind'; b.type = 'button'; b.title = 'Cari tipe'; b.textContent = '🔍'; sel.after(b);
   const key = (document.querySelector('#typeSel small') || {}).textContent || 'tipe';

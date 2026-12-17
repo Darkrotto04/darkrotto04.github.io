@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.37",
+  "version": "1.20.38",
   "date": "2026-12-18",
-  "notes": "Family library di Properti jadi dropdown dan bisa dilipat (semua kategori).",
+  "notes": "Properti: judul elemen di paling atas, Type Selector dengan ikon besar seperti Revit.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3703341,
-      "sha256": "3e71d10c9c970719f6dbd0d34cd08ac520f699d59d9e4195d826ecda4119963f"
+      "size": 3704693,
+      "sha256": "48783c7af5f86a47e7e595edd8e67383b07cbd31ce49268daaf2ab9d7b63c417"
     },
     {
       "name": "pdfjs.mjs",
