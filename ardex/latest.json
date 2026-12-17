@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.25",
+  "version": "1.20.26",
   "date": "2026-12-17",
-  "notes": "Notasi potongan gaya Revit: segitiga menempel lingkaran, 2 baris dengan garis pembagi, ujung garis potong tebal. Atur di Anotasi > Pengaturan anotasi & gaya > Garis potong.",
+  "notes": "View 3D gaya Revit: skala, detail level, gaya visual (Wireframe/Hidden Line/Shaded/Consistent/Realistic), opsi grafis (tepi, bayangan, cahaya, latar), section box, Hide in View (klik kanan), duplikat view, kamera dari denah, roda navigasi, panel Properti view 3D. Segitiga notasi potongan diperbesar.",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3621592,
-      "sha256": "fc3a56cad171d97cc90e250f0dd3b82dc0579321c0ed4752930709c879ed00fa"
+      "size": 3670210,
+      "sha256": "726da8b69e72d2a7abd9ab8825b123769a5876e52efb2108e35c7b5042794255"
     },
     {
       "name": "pdfjs.mjs",

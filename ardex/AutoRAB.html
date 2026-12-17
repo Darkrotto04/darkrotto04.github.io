@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.25</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.26</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -417,10 +417,28 @@ body:not(.noXh) #plan{cursor:none}
 .shopF{display:grid;gap:6px;margin:8px 0}.shopF label{display:grid;grid-template-columns:1fr 78px 26px;align-items:center;gap:6px}.shopF label.foc{background:rgba(37,99,235,.08);border-radius:4px}.shopF input{width:100%}.shopF em{font-style:normal;color:var(--muted);font-size:11px}
 .shopCanvas [data-hit]:hover{fill:rgba(37,99,235,.08)}.vp.rvt .vpt.rvtT{display:block;padding-top:1mm}
 @media (max-width:760px){.shopWrap{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+/* v1.20.26: view 3D gaya Revit */
+.glStage .v3bar{position:absolute;right:8px;bottom:52px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;align-items:center;z-index:3;max-width:calc(100% - 16px)}
+.glStage .v3bar button,.glStage .v3bar select{font:12px/1.2 inherit;padding:4px 8px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:var(--ink,#111);border-radius:6px;cursor:pointer}
+.glStage .v3bar button.on{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8}.glStage .v3bar button.warn{background:#fef3c7;border-color:#f59e0b}
+.glStage .v3bar select:disabled{opacity:.55;cursor:default}
+.glStage .glHint{bottom:6px}
+.v3pop{position:fixed;z-index:9999;min-width:190px;background:var(--panel,#fff);color:var(--ink,#111);border:1px solid var(--line,#cbd5e1);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column}
+.v3pop button{all:unset;padding:6px 10px;border-radius:5px;font-size:13px;cursor:pointer;white-space:nowrap}.v3pop button:hover{background:#eff6ff}.v3pop button.on{font-weight:600}
+.v3pop hr{border:0;border-top:1px solid var(--line,#e5e7eb);margin:3px 0}
+.sbGrip{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#2563eb;border:2px solid #fff;transform:rotate(45deg);z-index:3;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.35);touch-action:none}
+.navWheel{position:absolute;right:16px;top:44px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle,#f8fafc 0 30%,#e2e8f0 31% 100%);border:1px solid #94a3b8;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4;user-select:none;touch-action:none}
+.navWheel button{position:absolute;font:600 10px/1 system-ui,sans-serif;color:#334155;background:transparent;border:0;padding:4px;cursor:pointer;border-radius:6px;touch-action:none}
+.navWheel button:hover,.navWheel button.on{background:#bbf7d0}
+.navWheel .nw-zoom{top:6px;left:50%;transform:translateX(-50%)}.navWheel .nw-pan{bottom:6px;left:50%;transform:translateX(-50%)}
+.navWheel .nw-orbit{left:2px;top:50%;transform:translateY(-50%) rotate(-90deg)}.navWheel .nw-rewind{right:-6px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.navWheel .nw-center,.navWheel .nw-walk,.navWheel .nw-look,.navWheel .nw-updown{font-size:8.5px;width:48px;text-align:center;padding:5px 0}.navWheel .nw-center{left:34px;top:50px}.navWheel .nw-walk{right:34px;top:50px}.navWheel .nw-look{left:34px;bottom:50px}.navWheel .nw-updown{right:34px;bottom:50px}
+.navWheel .nwX{right:6px;top:6px;font-size:14px;color:#64748b}
+.gdo details{border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:6px 10px;margin:0 0 8px}.gdo summary{font-weight:600;cursor:pointer}.gdo output{font-weight:400;color:var(--muted,#64748b);margin-left:4px}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.25</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.26</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2152,7 +2170,7 @@ const View3D = (() => {
   const sp0 = (x, d) => (x == null || x === '' || isNaN(+x)) ? d : +x;
   function build(state, opt) {
     PICK = []; const m = new Mesh(), sp = state.spec, sel = new Set(opt.sel || []), hide = new Set(opt.hide || []), hideLv = new Set(opt.hideLv || []), DK = { wall: 'ars', open: 'ars', floor: 'ars', stair: 'ars', rail: 'ars', mass: 'ars', roof: 'ars', ceil: 'ars', col: 'str', beam: 'str', steel: 'str', slab: 'str', fnd: 'str', truss: 'str', mep: 'mep', lsk: 'lnd', site: 'lnd' },
-      dv = opt.dv || null, dm = d => (dv && dv[d]) || 'on', show = k => { if (hide.has(k)) return false; const md = dm(DK[k]); if (md === 'off') return false; m.ghostOn = md === 'half'; return true; },
+      dv = opt.dv || null, dm = d => (dv && dv[d]) || 'on', show = k => { if (hide.has(k)) return false; if (opt.coarse && (k === 'mep' || k === 'rail' || k === 'truss')) return false; const md = dm(DK[k]); if (md === 'off') return false; m.ghostOn = md === 'half'; return true; },
       dz = (arr, e) => { if (!dv || typeof Disc === 'undefined') return true; const md = dm(Disc.of(arr, e)); if (md === 'off') return false; m.ghostOn = md === 'half'; return true; };
     let z = 0; const lv = state.levels.map(l => { const o = { l, z0: z }; z += +l.floor_to_floor; return o; });
     const top = lv.filter(o => (o.l.plan.walls || []).length).pop();
@@ -2348,57 +2366,162 @@ const View3D = (() => {
         drawRoof(G, sp, top.z0 + +top.l.wall_height + sp.ring_balk.h + G.zOff, roofCol(sp, sel.has('null:roof')), pickColor(null, 'roof'), gb);
       }
     }
-    m.ghostOn = false; return m;
+    m.ghostOn = false; m.levelZ = lv.map(o => o.z0);
+    /* v1.20.26: Hide in View (elemen) — buang segitiga milik elemen tersembunyi */
+    if (opt.hideEl && opt.hideEl.length) { const H = new Set(opt.hideEl), keyOf = (T, i) => { const k = Math.round(T.id[i] * 255) + (Math.round(T.id[i + 1] * 255) << 8) + (Math.round(T.id[i + 2] * 255) << 16), q = PICK[k - 1]; return q ? q.level + ':' + q.id : ''; };
+      [m, m.glass, m.ghost].forEach(T => { const o = { p: [], n: [], c: [], id: [] }; for (let i = 0; i < T.p.length; i += 9) { if (H.has(keyOf(T, i))) continue; for (const a of ['p', 'n', 'c', 'id']) for (let j = 0; j < 9; j++) o[a].push(T[a][i + j]); } T.p = o.p; T.n = o.n; T.c = o.c; T.id = o.id; }); }
+    return m;
   }
   const hex = h => { const n = parseInt(String(h).replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
-  /* ---------------- WebGL */
-  const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute vec3 id;uniform mat4 M;uniform float pick;varying vec3 vc;varying vec3 vn;varying vec3 vid;
-    void main(){gl_Position=M*vec4(p,1.0);vc=c;vn=n;vid=id;}`;
-  const FS = `precision mediump float;varying vec3 vc;varying vec3 vn;varying vec3 vid;uniform float pick;uniform float alpha;uniform vec3 L;
-    void main(){if(pick>0.5){gl_FragColor=vec4(vid,1.0);return;}vec3 nn=normalize(vn);float d=max(dot(nn,normalize(L)),0.0);float h=0.5+0.5*nn.y;
-    vec3 col=vc*(0.38+0.22*h+0.55*d);gl_FragColor=vec4(col,alpha);}`;
+  /* ---------------- WebGL
+     v1.20.26 (gaya Revit): gaya visual Wireframe / Hidden Line / Shaded / Consistent Colors / Realistic, tepi (edges), transparansi,
+     bayangan matahari (shadow map), bayangan ambien (perkiraan), pencahayaan matahari/ambien, latar gradien langit-horizon-tanah,
+     proyeksi perspektif / ortografik, section box (klip + grip seret), roda navigasi (zoom/orbit/pan/look/walk/naik-turun/center/rewind). */
+  const HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+  const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute vec3 id;uniform mat4 M;varying vec3 vc;varying vec3 vn;varying vec3 vid;varying vec3 wp;
+    void main(){gl_Position=M*vec4(p,1.0);vc=c;vn=n;vid=id;wp=p;}`;
+  const FS = HP + `varying vec3 vc;varying vec3 vn;varying vec3 vid;varying vec3 wp;
+    uniform float pick;uniform float alpha;uniform vec3 L;uniform float mode;uniform vec3 ucol;
+    uniform float sunK;uniform float ambK;uniform float shK;uniform float shOn;uniform mat4 SM;uniform sampler2D shTex;uniform float shRes;
+    uniform float boxOn;uniform vec3 bmn;uniform vec3 bmx;uniform float aoOn;uniform float lz[8];uniform float nlz;
+    float unpack(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
+    float shadowVis(){vec4 s=SM*vec4(wp,1.0);vec3 q=s.xyz/s.w*0.5+0.5;if(q.x<0.0||q.x>1.0||q.y<0.0||q.y>1.0||q.z>1.0)return 1.0;float v=0.0;float t=1.0/shRes;
+      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float d=unpack(texture2D(shTex,q.xy+vec2(float(i),float(j))*t));v+=(q.z-0.003>d)?0.0:1.0;}return v/9.0;}
+    void main(){
+      if(boxOn>0.5&&(wp.x<bmn.x||wp.y<bmn.y||wp.z<bmn.z||wp.x>bmx.x||wp.y>bmx.y||wp.z>bmx.z))discard;
+      if(pick>0.5){gl_FragColor=vec4(vid,1.0);return;}
+      if(mode>3.5){gl_FragColor=vec4(ucol,alpha);return;}
+      if(mode>1.5&&mode<2.5){gl_FragColor=vec4(vec3(0.985),alpha);return;}
+      if(mode>0.5&&mode<1.5){gl_FragColor=vec4(vc,alpha);return;}
+      vec3 nn=normalize(vn);float d=max(dot(nn,normalize(L)),0.0);float h=0.5+0.5*nn.y;
+      float vis=1.0;if(shOn>0.5&&d>0.0)vis=shadowVis();float sh=1.0-shK*(1.0-vis);
+      float ao=1.0;if(aoOn>0.5){float best=100.0;for(int i=0;i<8;i++){if(float(i)<nlz){float dz=wp.y-lz[i];if(dz>-0.02)best=min(best,dz);}}ao=mix(0.6,1.0,smoothstep(0.0,0.7,best));if(abs(nn.y)>0.7)ao=mix(ao,1.0,0.65);}
+      vec3 col=vc*(ambK*(0.55+0.45*h)*ao+sunK*d*sh);if(mode>2.5)col=pow(col,vec3(0.92))*1.02;
+      gl_FragColor=vec4(col,alpha);}`;
+  const DVS = `attribute vec3 p;uniform mat4 M;varying vec3 wp;void main(){gl_Position=M*vec4(p,1.0);wp=p;}`;
+  const DFS = HP + `varying vec3 wp;uniform float boxOn;uniform vec3 bmn;uniform vec3 bmx;
+    void main(){if(boxOn>0.5&&(wp.x<bmn.x||wp.y<bmn.y||wp.z<bmn.z||wp.x>bmx.x||wp.y>bmx.y||wp.z>bmx.z))discard;
+      vec4 e=fract(vec4(1.0,255.0,65025.0,16581375.0)*gl_FragCoord.z);e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);gl_FragColor=e;}`;
+  const BVS = `attribute vec2 q;varying vec2 uv;void main(){uv=q*0.5+0.5;gl_Position=vec4(q,0.9999,1.0);}`;
+  const BFS = `precision mediump float;varying vec2 uv;uniform vec3 sky;uniform vec3 hor;uniform vec3 gnd;uniform float hz;uniform float solid;
+    void main(){if(solid>0.5){gl_FragColor=vec4(sky,1.0);return;}vec3 c=uv.y>hz?mix(hor,sky,clamp((uv.y-hz)/max(0.05,1.0-hz)*1.3,0.0,1.0)):mix(hor,gnd,clamp((hz-uv.y)/max(0.05,hz)*2.5,0.0,1.0));gl_FragColor=vec4(c,1.0);}`;
   function mat(p, v) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += p[k * 4 + j] * v[i * 4 + k]; o[i * 4 + j] = s; } return o; }
   function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  function ortho(l, r, b, t, n, f) { const o = new Float32Array(16); o[0] = 2 / (r - l); o[5] = 2 / (t - b); o[10] = -2 / (f - n); o[12] = -(r + l) / (r - l); o[13] = -(t + b) / (t - b); o[14] = -(f + n) / (f - n); o[15] = 1; return o; }
+  function xf(M, v) { const x = v[0], y = v[1], z = v[2], w = M[3] * x + M[7] * y + M[11] * z + M[15]; return [(M[0] * x + M[4] * y + M[8] * z + M[12]) / w, (M[1] * x + M[5] * y + M[9] * z + M[13]) / w, (M[2] * x + M[6] * y + M[10] * z + M[14]) / w, w]; }
   function lookAt(e, c, u) {
     let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], l = Math.hypot(...z); z = z.map(v => v / l);
     let x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]]; l = Math.hypot(...x) || 1; x = x.map(v => v / l);
     const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
     return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
   }
-  function create(canvas, onPick) {
+  function edgesOf(T, out) {   // tepi fitur: batas terbuka / sudut antar muka > ~20°
+    const P = T.p, N = T.n, map = new Map(), q = v => Math.round(v * 400), key = i => q(P[i]) + ',' + q(P[i + 1]) + ',' + q(P[i + 2]);
+    for (let t = 0; t < P.length; t += 9) { const ks = [key(t), key(t + 3), key(t + 6)], nx = N[t], ny = N[t + 1], nz = N[t + 2];
+      for (let e = 0; e < 3; e++) { const a = ks[e], b = ks[(e + 1) % 3]; if (a === b) continue; const k = a < b ? a + '|' + b : b + '|' + a, r = map.get(k);
+        if (!r) map.set(k, { i: t + e * 3, j: t + ((e + 1) % 3) * 3, nx, ny, nz, c: 1, f: false }); else { r.c++; if (!r.f && r.nx * nx + r.ny * ny + r.nz * nz < 0.94) r.f = true; } } }
+    map.forEach(r => { if (r.c === 1 || r.f) out.push(P[r.i], P[r.i + 1], P[r.i + 2], P[r.j], P[r.j + 1], P[r.j + 2]); });
+  }
+  const DEF = { style: 'shaded', edges: false, trans: 0, shadows: false, ambient: false, sunAz: 135, sunAlt: 45, sunI: 50, ambI: 20, shI: 70, bg: 'none', sky: '#bdd1d0', horizon: '#f2f2f2', ground: '#a5a5a5', persp: true, fov: 0.75, box: null, wheel: false, edgeCol: '#1f2328' };
+  function create(canvas, onPick, hooks) {
+    hooks = hooks || {};
     const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true }); if (!gl) return null;
     gl.getExtension('OES_element_index_uint');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const loc = { p: gl.getAttribLocation(pr, 'p'), n: gl.getAttribLocation(pr, 'n'), c: gl.getAttribLocation(pr, 'c'), id: gl.getAttribLocation(pr, 'id'), M: gl.getUniformLocation(pr, 'M'), pick: gl.getUniformLocation(pr, 'pick'), alpha: gl.getUniformLocation(pr, 'alpha'), L: gl.getUniformLocation(pr, 'L') };
-    const cam = { th: -0.75, ph: 0.62, r: 25, t: [0, 0, 0] };
-    let buf = null, gbuf = null, hbuf = null, bbox = null;
+    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+    const pr = prog(VS, FS), pd = prog(DVS, DFS), pb = prog(BVS, BFS);
+    const U = (p, names) => Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)]));
+    const loc = { p: gl.getAttribLocation(pr, 'p'), n: gl.getAttribLocation(pr, 'n'), c: gl.getAttribLocation(pr, 'c'), id: gl.getAttribLocation(pr, 'id'), ...U(pr, ['M', 'pick', 'alpha', 'L', 'mode', 'ucol', 'sunK', 'ambK', 'shK', 'shOn', 'SM', 'shTex', 'shRes', 'boxOn', 'bmn', 'bmx', 'aoOn', 'lz', 'nlz']) };
+    const dloc = { p: gl.getAttribLocation(pd, 'p'), ...U(pd, ['M', 'boxOn', 'bmn', 'bmx']) }, bloc = { q: gl.getAttribLocation(pb, 'q'), ...U(pb, ['sky', 'hor', 'gnd', 'hz', 'solid']) };
+    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const cam = { th: -0.75, ph: 0.62, r: 25, t: [0, 0, 0] }, O = { ...DEF };
+    let buf = null, gbuf = null, hbuf = null, ebuf = null, bbox = null, mesh = null, shDirty = true, SMx = null, hist = [];
     const fb = gl.createFramebuffer(), rb = gl.createRenderbuffer(), tx = gl.createTexture();
-    function upload(arr) { const mk = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; }; return { p: mk(arr.p), n: mk(arr.n), c: mk(arr.c), id: mk(arr.id), count: arr.p.length / 3 }; }
-    function setModel(mesh, keepCam) {
-      [buf, gbuf, hbuf].forEach(b => b && ['p', 'n', 'c', 'id'].forEach(k => gl.deleteBuffer(b[k])));
-      buf = upload(mesh); gbuf = upload(mesh.glass); hbuf = upload(mesh.ghost || { p: [], n: [], c: [], id: [] });
-      const P = mesh.p.concat(mesh.glass.p, (mesh.ghost || { p: [] }).p); if (!P.length) { bbox = null; draw(); return; }
+    const SR = 2048, sfb = gl.createFramebuffer(), srb = gl.createRenderbuffer(), stx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, stx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SR, SR, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+    gl.bindRenderbuffer(gl.RENDERBUFFER, srb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SR, SR); gl.bindFramebuffer(gl.FRAMEBUFFER, sfb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, stx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, srb); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const hex3 = h => { const n = parseInt(String(h || '#000').replace('#', ''), 16) || 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+    const mk = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
+    function upload(arr) { return { p: mk(arr.p), n: mk(arr.n), c: mk(arr.c), id: mk(arr.id), count: arr.p.length / 3 }; }
+    function free(b) { if (b) ['p', 'n', 'c', 'id'].forEach(k => b[k] && gl.deleteBuffer(b[k])); }
+    function setModel(m, keepCam) {
+      [buf, gbuf, hbuf].forEach(free); if (ebuf) { gl.deleteBuffer(ebuf.b); ebuf = null; } mesh = m;
+      buf = upload(m); gbuf = upload(m.glass); hbuf = upload(m.ghost || { p: [], n: [], c: [], id: [] }); shDirty = true;
+      const P = m.p.concat(m.glass.p, (m.ghost || { p: [] }).p); if (!P.length) { bbox = null; draw(); return; }
       const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i + k]); mx[k] = Math.max(mx[k], P[i + k]); }
       bbox = { mn, mx }; if (!keepCam) fit(); else draw();
     }
+    const needEdges = () => O.style === 'wire' || O.style === 'hidden' || ((O.style === 'shaded' || O.style === 'realistic' || O.style === 'consistent') && O.edges);
+    function edges() { if (ebuf || !mesh) return ebuf; const out = []; edgesOf(mesh, out); edgesOf(mesh.glass, out); ebuf = { b: mk(out), count: out.length / 3 }; return ebuf; }
     function fit() { if (!bbox) return; cam.t = [0, 1, 2].map(k => (bbox.mn[k] + bbox.mx[k]) / 2); cam.r = Math.max(8, Math.hypot(bbox.mx[0] - bbox.mn[0], bbox.mx[1] - bbox.mn[1], bbox.mx[2] - bbox.mn[2]) * 1.15); draw(); }
+    const dirOf = () => [Math.cos(cam.ph) * Math.sin(cam.th), Math.sin(cam.ph), Math.cos(cam.ph) * Math.cos(cam.th)];
+    const eye = () => { const d = dirOf(); return [cam.t[0] + cam.r * d[0], cam.t[1] + cam.r * d[1], cam.t[2] + cam.r * d[2]]; };
     function matrix() {
-      const w = canvas.width, h = canvas.height, e = [cam.t[0] + cam.r * Math.cos(cam.ph) * Math.sin(cam.th), cam.t[1] + cam.r * Math.sin(cam.ph), cam.t[2] + cam.r * Math.cos(cam.ph) * Math.cos(cam.th)];
-      return mat(persp(0.75, w / h, 0.1, 2000), lookAt(e, cam.t, [0, 1, 0]));
+      const w = canvas.width || 1, h = canvas.height || 1, V = lookAt(eye(), cam.t, Math.abs(Math.sin(cam.ph)) > 0.999 ? [0, 0, -1] : [0, 1, 0]), fov = O.fov || 0.75;
+      if (O.persp !== false) return mat(persp(fov, w / h, Math.max(0.05, Math.min(0.5, cam.r * 0.004)), 3000), V);
+      const hh = cam.r * Math.tan(fov / 2); return mat(ortho(-hh * w / h, hh * w / h, -hh, hh, -cam.r - 2000, cam.r + 2000), V);
     }
-    function bind(b) { for (const k of ['p', 'n', 'c', 'id']) { gl.bindBuffer(gl.ARRAY_BUFFER, b[k]); gl.enableVertexAttribArray(loc[k]); gl.vertexAttribPointer(loc[k], 3, gl.FLOAT, false, 0, 0); } }
+    const sunDir = () => { const az = (+O.sunAz || 0) * Math.PI / 180, al = Math.max(3, Math.min(89, +O.sunAlt || 45)) * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.sin(al), -Math.cos(az) * Math.cos(al)]; };
+    function attrs(list) { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); list.forEach(([l, b, n]) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n || 3, gl.FLOAT, false, 0, 0); }); }
+    function bind(b) { attrs([[loc.p, b.p], [loc.n, b.n], [loc.c, b.c], [loc.id, b.id]]); }
+    const boxOn = () => !!(O.box && O.box.on && O.box.mn);
+    function boxU(L) { const on = boxOn(); gl.uniform1f(L.boxOn, on ? 1 : 0); if (on) { gl.uniform3fv(L.bmn, O.box.mn); gl.uniform3fv(L.bmx, O.box.mx); } }
+    function renderShadow() {
+      if (!bbox) return; const c = [0, 1, 2].map(k => (bbox.mn[k] + bbox.mx[k]) / 2), R = Math.hypot(bbox.mx[0] - bbox.mn[0], bbox.mx[1] - bbox.mn[1], bbox.mx[2] - bbox.mn[2]) / 2 * 1.05 + 1, d = sunDir();
+      SMx = mat(ortho(-R, R, -R, R, 0.1, 4 * R), lookAt([c[0] + d[0] * 2 * R, c[1] + d[1] * 2 * R, c[2] + d[2] * 2 * R], c, Math.abs(d[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sfb); gl.viewport(0, 0, SR, SR); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+      gl.useProgram(pd); gl.uniformMatrix4fv(dloc.M, false, SMx); boxU(dloc); attrs([[dloc.p, buf.p]]); gl.drawArrays(gl.TRIANGLES, 0, buf.count);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); shDirty = false;
+    }
+    let grips = null;
     function draw(pick) {
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const shOn = !pick && buf && O.shadows && O.style !== 'wire' && O.style !== 'hidden' && O.style !== 'consistent';
+      if (shOn && (shDirty || !SMx)) renderShadow();
+      if (!pick) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, W, H); const th = document.documentElement.dataset.theme, dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      if (pick) gl.clearColor(0, 0, 0, 1); else if (dark) gl.clearColor(0.09, 0.11, 0.14, 1); else gl.clearColor(0.93, 0.95, 0.97, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); if (!buf) return;
-      gl.uniformMatrix4fv(loc.M, false, matrix()); gl.uniform1f(loc.pick, pick ? 1 : 0); gl.uniform3f(loc.L, 0.5, 0.85, 0.35);
-      gl.disable(gl.BLEND); gl.uniform1f(loc.alpha, 1); bind(buf); gl.drawArrays(gl.TRIANGLES, 0, buf.count);
-      if (gbuf.count) { if (pick) { bind(gbuf); gl.drawArrays(gl.TRIANGLES, 0, gbuf.count); } else { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(loc.alpha, 0.45); bind(gbuf); gl.drawArrays(gl.TRIANGLES, 0, gbuf.count); gl.depthMask(true); } }
-      if (hbuf && hbuf.count && !pick) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(loc.alpha, 0.24); bind(hbuf); gl.drawArrays(gl.TRIANGLES, 0, hbuf.count); gl.depthMask(true); gl.disable(gl.BLEND); }
+      const M = matrix();
+      if (pick) gl.clearColor(0, 0, 0, 1); else if (O.style === 'hidden' || O.style === 'wire') gl.clearColor(1, 1, 1, 1); else if (dark) gl.clearColor(0.09, 0.11, 0.14, 1); else gl.clearColor(0.93, 0.95, 0.97, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!pick && (O.bg === 'gradient' || O.bg === 'solid')) {
+        const f = dirOf(), hd = [-f[0], 0, -f[2]], hl = Math.hypot(hd[0], hd[2]) || 1, e = eye(), far = [e[0] + hd[0] / hl * 5000, e[1], e[2] + hd[2] / hl * 5000], q = xf(M, far), hz = O.persp !== false ? (q[3] > 0 ? Math.max(-0.5, Math.min(1.5, q[1] * 0.5 + 0.5)) : (cam.ph > 0 ? 1.5 : -0.5)) : Math.max(-0.5, Math.min(1.5, xf(M, [cam.t[0], 0, cam.t[2]])[1] * 0.5 + 0.5));
+        gl.useProgram(pb); gl.disable(gl.DEPTH_TEST); gl.uniform3fv(bloc.sky, hex3(O.sky)); gl.uniform3fv(bloc.hor, hex3(O.horizon)); gl.uniform3fv(bloc.gnd, hex3(O.ground)); gl.uniform1f(bloc.hz, hz); gl.uniform1f(bloc.solid, O.bg === 'solid' ? 1 : 0);
+        attrs([[bloc.q, quad, 2]]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); if (!buf) { posGrips(M); return; }
+      gl.useProgram(pr); gl.uniformMatrix4fv(loc.M, false, M); gl.uniform1f(loc.pick, pick ? 1 : 0); const sd = sunDir(); gl.uniform3f(loc.L, sd[0], sd[1], sd[2]); boxU(loc);
+      const md = { shaded: 0, consistent: 1, hidden: 2, realistic: 3, wire: 2 }[O.style] || 0; gl.uniform1f(loc.mode, md);
+      gl.uniform1f(loc.sunK, (+O.sunI || 0) / 50 * 0.72); gl.uniform1f(loc.ambK, 0.3 + (+O.ambI || 0) / 100 * 1.15); gl.uniform1f(loc.shK, (+O.shI || 0) / 100); gl.uniform1f(loc.shOn, shOn ? 1 : 0);
+      gl.uniform1f(loc.aoOn, !pick && O.ambient && md !== 2 && md !== 1 ? 1 : 0); const LZ = ((mesh && mesh.levelZ) || []).slice(0, 8); gl.uniform1fv(loc.lz, new Float32Array([...LZ, 0, 0, 0, 0, 0, 0, 0, 0].slice(0, 8))); gl.uniform1f(loc.nlz, LZ.length);
+      if (shOn) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, stx); gl.uniform1i(loc.shTex, 1); gl.uniformMatrix4fv(loc.SM, false, SMx); gl.uniform1f(loc.shRes, SR); gl.activeTexture(gl.TEXTURE0); }
+      const E = !pick && needEdges(), tr = Math.max(0, Math.min(.9, +O.trans || 0)), wire = O.style === 'wire' && !pick;
+      if (E) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); }
+      if (!wire) { if (tr > 0 && !pick) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); gl.uniform1f(loc.alpha, pick ? 1 : 1 - tr); bind(buf); gl.drawArrays(gl.TRIANGLES, 0, buf.count); }
+      if (gbuf.count) { if (pick) { bind(gbuf); gl.drawArrays(gl.TRIANGLES, 0, gbuf.count); } else if (!wire) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(loc.alpha, O.style === 'hidden' ? 0.25 : 0.45 * (1 - tr)); bind(gbuf); gl.drawArrays(gl.TRIANGLES, 0, gbuf.count); gl.depthMask(true); } }
+      if (hbuf && hbuf.count && !pick && !wire) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(loc.alpha, 0.24); bind(hbuf); gl.drawArrays(gl.TRIANGLES, 0, hbuf.count); gl.depthMask(true); gl.disable(gl.BLEND); }
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      if (E) { const eb = edges(); if (eb && eb.count) { gl.disable(gl.BLEND); gl.uniform1f(loc.mode, 4); gl.uniform1f(loc.alpha, 1); gl.uniform3fv(loc.ucol, wire ? hex3(dark && O.bg === 'none' && false ? '#e5e7eb' : '#202428') : hex3(O.edgeCol)); if (wire) gl.disable(gl.DEPTH_TEST);
+        attrs([[loc.p, eb.b]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, eb.count); gl.enable(gl.DEPTH_TEST); } }
+      if (!pick && boxOn()) { const a = O.box.mn, b = O.box.mx, C = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]], I = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7], L = I.flatMap(i => C[i]);
+        const lb = mk(L); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform3fv(loc.ucol, [0.15, 0.39, 0.92]); gl.uniform1f(loc.alpha, 1); attrs([[loc.p, lb]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, L.length / 3); gl.deleteBuffer(lb); }
+      if (!pick) posGrips(M);
+    }
+    /* section box: 6 grip seret di tengah tiap muka */
+    function posGrips(M) {
+      const host = canvas.parentElement; if (!host) return;
+      if (!boxOn()) { if (grips) { grips.forEach(g => g.remove()); grips = null; } return; }
+      if (!grips) grips = [0, 1, 2, 3, 4, 5].map(i => { const g = document.createElement('div'); g.className = 'sbGrip'; g.title = 'Seret untuk mengubah section box'; host.appendChild(g); gripDrag(g, i); return g; });
+      const a = O.box.mn, b = O.box.mx, c = [0, 1, 2].map(k => (a[k] + b[k]) / 2), r = canvas.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      grips.forEach((g, i) => { const ax = i >> 1, p = c.slice(); p[ax] = i & 1 ? b[ax] : a[ax]; const q = xf(M, p); if (q[3] <= 0) { g.style.display = 'none'; return; } g.style.display = '';
+        g.style.left = (r.left - hr.left + (q[0] * 0.5 + 0.5) * r.width) + 'px'; g.style.top = (r.top - hr.top + (0.5 - q[1] * 0.5) * r.height) + 'px'; });
+    }
+    function gripDrag(g, i) {
+      g.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); g.setPointerCapture(e.pointerId); const ax = i >> 1, M = matrix(), a = O.box.mn, b = O.box.mx, c = [0, 1, 2].map(k => (a[k] + b[k]) / 2), r = canvas.getBoundingClientRect();
+        const s0 = xf(M, c), c1 = c.slice(); c1[ax] += 1; const s1 = xf(M, c1), v = [(s1[0] - s0[0]) * 0.5 * r.width, -(s1[1] - s0[1]) * 0.5 * r.height], vv = v[0] * v[0] + v[1] * v[1] || 1, x0 = e.clientX, y0 = e.clientY, k = i & 1 ? 'mx' : 'mn', v0 = O.box[k][ax];
+        const mv = ev => { const d = ((ev.clientX - x0) * v[0] + (ev.clientY - y0) * v[1]) / vv; let nv = v0 + d; if (k === 'mn') nv = Math.min(nv, O.box.mx[ax] - 0.2); else nv = Math.max(nv, O.box.mn[ax] + 0.2); O.box[k][ax] = Math.round(nv * 100) / 100; shDirty = true; draw(); };
+        const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); hooks.onBox && hooks.onBox(O.box); };
+        g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
     }
     function pickAt(x, y) {
       const W = canvas.width, H = canvas.height; gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -2407,25 +2530,61 @@ const View3D = (() => {
       draw(true); const px = new Uint8Array(4), dpr = W / canvas.clientWidth; gl.readPixels(Math.round(x * dpr), Math.round(H - y * dpr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); draw(); const k = px[0] + (px[1] << 8) + (px[2] << 16); return k ? PICK[k - 1] : null;
     }
-    // interaksi
+    /* navigasi (dipakai mouse & roda navigasi) */
+    const snapCam = () => ({ th: cam.th, ph: cam.ph, r: cam.r, t: cam.t.slice() });
+    function pushHist() { hist.push(snapCam()); if (hist.length > 40) hist.shift(); }
+    function nav(mode, dx, dy) {
+      const s = cam.r * 0.0016;
+      if (mode === 'orbit') { cam.th -= dx * 0.008; cam.ph = Math.max(-0.2, Math.min(1.5, cam.ph + dy * 0.008)); }
+      else if (mode === 'pan') { const ct = Math.cos(cam.th), st = Math.sin(cam.th); cam.t[0] -= dx * ct * s; cam.t[2] -= -dx * st * s; cam.t[1] += dy * s; }
+      else if (mode === 'zoom') cam.r = Math.max(0.5, cam.r * Math.exp(dy * 0.005));
+      else if (mode === 'look') { const e = eye(); cam.th += dx * 0.004; cam.ph = Math.max(-1.3, Math.min(1.3, cam.ph - dy * 0.004)); const d = dirOf(); cam.t = [e[0] - cam.r * d[0], e[1] - cam.r * d[1], e[2] - cam.r * d[2]]; }
+      else if (mode === 'walk') { const f = [-Math.sin(cam.th), 0, -Math.cos(cam.th)], k = -dy * 0.02; cam.t[0] += f[0] * k; cam.t[2] += f[2] * k; }
+      else if (mode === 'updown') cam.t[1] -= dy * 0.01;
+      draw(); hooks.onCam && hooks.onCam(snapCam());
+    }
+    function rewind() { const c = hist.pop(); if (c) { Object.assign(cam, c); draw(); hooks.onCam && hooks.onCam(snapCam()); } }
+    // interaksi mouse
     let drag = null; const pts = new Map();
-    canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey, moved: false, d: pts.size === 2 ? null : undefined }; });
+    canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey, moved: false }; pushHist(); });
     canvas.addEventListener('pointermove', e => {
       if (!drag) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (drag.pd) cam.r = Math.max(2, cam.r * drag.pd / d); drag.pd = d; drag.moved = true; draw(); return; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (drag.pd) cam.r = Math.max(0.5, cam.r * drag.pd / d); drag.pd = d; drag.moved = true; draw(); return; }
       const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
-      if (drag.b === 2 || drag.b === 1 || drag.sh) { const s = cam.r * 0.0016, ct = Math.cos(cam.th), st = Math.sin(cam.th); cam.t[0] -= (dx * ct) * s; cam.t[2] -= (-dx * st) * s; cam.t[1] += dy * s; }
-      else { cam.th -= dx * 0.008; cam.ph = Math.max(-0.2, Math.min(1.5, cam.ph + dy * 0.008)); }
-      draw();
+      nav(drag.b === 2 || drag.b === 1 || drag.sh ? 'pan' : 'orbit', dx, dy);
     });
-    canvas.addEventListener('pointerup', e => { pts.delete(e.pointerId); if (drag && !drag.moved && onPick) { const r = canvas.getBoundingClientRect(); onPick(pickAt(e.clientX - r.left, e.clientY - r.top), e); } if (!pts.size) drag = null; });
+    canvas.addEventListener('pointerup', e => { pts.delete(e.pointerId); if (drag && !drag.moved) { hist.pop(); if (onPick) { const r = canvas.getBoundingClientRect(); onPick(pickAt(e.clientX - r.left, e.clientY - r.top), e); } } if (!pts.size) drag = null; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = Math.max(2, cam.r * (e.deltaY > 0 ? 1.1 : 0.9)); draw(); }, { passive: false });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = Math.max(0.5, cam.r * (e.deltaY > 0 ? 1.1 : 0.9)); draw(); hooks.onCam && hooks.onCam(snapCam()); }, { passive: false });
     const ro = new ResizeObserver(() => draw()); ro.observe(canvas);
-    function preset(k) { if (k === 'iso') { cam.th = -0.75; cam.ph = 0.62; } else if (k === 'top') { cam.th = 0; cam.ph = 1.5; } else if (k === 'front') { cam.th = 0; cam.ph = 0.05; } else if (k === 'right') { cam.th = Math.PI / 2; cam.ph = 0.05; } else if (k === 'back') { cam.th = Math.PI; cam.ph = 0.05; } draw(); }
-    return { setModel, draw, fit, preset, cam, destroy() { ro.disconnect(); } };
+    /* roda navigasi (SteeringWheel) */
+    let wheelEl = null;
+    function wheel(on) {
+      const host = canvas.parentElement; if (!on) { if (wheelEl) { wheelEl.remove(); wheelEl = null; } return; } if (wheelEl || !host) return;
+      wheelEl = document.createElement('div'); wheelEl.className = 'navWheel';
+      wheelEl.innerHTML = `<button class="nwX" data-w="x" title="Tutup roda navigasi">×</button>${[['zoom', 'ZOOM'], ['rewind', 'REWIND'], ['pan', 'PAN'], ['orbit', 'ORBIT'], ['center', 'CENTER'], ['walk', 'WALK'], ['updown', 'UP/DOWN'], ['look', 'LOOK']].map(([k, t]) => `<button class="nw-${k}" data-w="${k}">${t}</button>`).join('')}`;
+      host.appendChild(wheelEl);
+      wheelEl.querySelectorAll('[data-w]').forEach(b => { const k = b.dataset.w;
+        if (k === 'x') return b.onclick = () => { wheel(false); hooks.onWheel && hooks.onWheel(false); };
+        if (k === 'center') return b.onclick = () => { pushHist(); fit(); hooks.onCam && hooks.onCam(snapCam()); };
+        if (k === 'rewind') return b.onclick = rewind;
+        b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); pushHist(); let px = e.clientX, py = e.clientY; b.classList.add('on');
+          const mv = ev => { nav(k, ev.clientX - px, ev.clientY - py); px = ev.clientX; py = ev.clientY; }, up = () => { b.classList.remove('on'); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); };
+          b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); }); });
+    }
+    function setOpts(o) {
+      const prev = { ...O }; Object.assign(O, o || {});
+      if (['sunAz', 'sunAlt', 'shadows'].some(k => prev[k] !== O[k]) || JSON.stringify(prev.box) !== JSON.stringify(O.box)) shDirty = true;
+      if (O.box && O.box.on && !O.box.mn && bbox) { O.box.mn = bbox.mn.map(v => Math.floor((v - 0.3) * 100) / 100); O.box.mx = bbox.mx.map(v => Math.ceil((v + 0.3) * 100) / 100); hooks.onBox && hooks.onBox(O.box); }
+      wheel(!!O.wheel); draw();
+    }
+    function preset(k) { pushHist(); if (k === 'iso') { cam.th = -0.75; cam.ph = 0.62; } else if (k === 'top') { cam.th = 0; cam.ph = 1.5; } else if (k === 'front') { cam.th = 0; cam.ph = 0.05; } else if (k === 'right') { cam.th = Math.PI / 2; cam.ph = 0.05; } else if (k === 'back') { cam.th = Math.PI; cam.ph = 0.05; } draw(); hooks.onCam && hooks.onCam(snapCam()); }
+    function setCam(c) { if (!c) return; if (c.eye && c.tgt) { const d = [c.eye[0] - c.tgt[0], c.eye[1] - c.tgt[1], c.eye[2] - c.tgt[2]], r = Math.hypot(...d) || 1; cam.t = c.tgt.slice(); cam.r = r; cam.ph = Math.asin(d[1] / r); cam.th = Math.atan2(d[0], d[2]); } else Object.assign(cam, { th: c.th, ph: c.ph, r: c.r, t: (c.t || cam.t).slice() }); draw(); }
+    const pxPerM = () => { const r = canvas.getBoundingClientRect(); return r.height / (2 * cam.r * Math.tan((O.fov || .75) / 2)); };
+    function setScale(n) { const r = canvas.getBoundingClientRect(), want = 96 / 25.4 * 1000 / n; cam.r = r.height / (2 * want * Math.tan((O.fov || .75) / 2)); draw(); hooks.onCam && hooks.onCam(snapCam()); }
+    return { setModel, draw, fit, preset, cam, setOpts, opts: () => ({ ...O }), getCam: snapCam, setCam, nav, rewind, setScale, pxPerM, bbox: () => bbox, destroy() { ro.disconnect(); wheel(false); if (grips) grips.forEach(g => g.remove()); } };
   }
-  return { build, create, COL, wallJoins };
+  return { build, create, COL, wallJoins, pickInfo: k => PICK[k - 1] };
 })();
 
 /* ==== ifc.js ==== */
@@ -4801,6 +4960,7 @@ const CAD = (() => {
           : `<circle cx="${q[0]}" cy="${-q[1]}" r="${rr}" fill="var(--cad-bg,#fff)" stroke="${col}" stroke-width="${lwS}" vector-effect="non-scaling-stroke"/>${lab(q)}` + tri(q, 1.1);
         g += `<g data-sec="${esc(sc.id)}" class="secLine" style="cursor:${on ? 'move' : 'pointer'}"><line x1="${P1[0]}" y1="${-P1[1]}" x2="${P2[0]}" y2="${-P2[1]}" stroke="transparent" stroke-width="14" vector-effect="non-scaling-stroke"/><line x1="${P1[0]}" y1="${-P1[1]}" x2="${P2[0]}" y2="${-P2[1]}" stroke="${col}" stroke-width="${on ? lwS + 1 : lwS}" vector-effect="non-scaling-stroke" ${dash ? `stroke-dasharray="${dash}"` : ''}/>${(AS.head || 'circle') === 'circle' && AS.endseg !== false ? [[P1, P2], [P2, P1]].map(([q, o]) => { const Ls = Math.hypot(o[0] - q[0], o[1] - q[1]) || 1, k = Math.min(rr * 2.6, Ls / 3) / Ls; return `<line x1="${q[0]}" y1="${-q[1]}" x2="${q[0] + (o[0] - q[0]) * k}" y2="${-(q[1] + (o[1] - q[1]) * k)}" stroke="${on ? 'var(--sel)' : 'var(--ink)'}" stroke-width="${lwS * 3}" vector-effect="non-scaling-stroke"/>`; }).join('') : ''}${head(P1)}${head(P2)}</g>`;
         if (on) [P1, P2].forEach((q, k) => { const t = sc.ax === 'A' ? [k ? 1 : -1, 0] : [0, k ? 1 : -1], gq = [q[0] + t[0] * rr * 1.6, q[1] + t[1] * rr * 1.6]; g += `<rect data-secgrip="${esc(sc.id)}:${k}" x="${gq[0] - rr * .4}" y="${-gq[1] - rr * .4}" width="${rr * .8}" height="${rr * .8}" fill="#2563eb" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" style="cursor:${sc.ax === 'A' ? 'ew-resize' : 'ns-resize'}"/>`; }); }); } }
+    if (!T._prn && typeof V3 !== 'undefined' && V3) g += V3.planSvg(lv, +T.annScale || 1);   // v1.20.26: kamera 3D di denah
     MK('base'); if (T.vis.grid) (A.state.grids || []).forEach(gr => { const s = S(gr.id), rr = Math.max(.25, fs * 1.2), dx = gr.b[0] - gr.a[0], dy = gr.b[1] - gr.a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       g += `<g data-id="${gr.id}"><line x1="${gr.a[0]}" y1="${-gr.a[1]}" x2="${gr.b[0]}" y2="${-gr.b[1]}" stroke="${s ? 'var(--sel)' : 'var(--grid)'}" stroke-width=".025" stroke-dasharray=".6 .12 .08 .12"/>
       ${[[gr.a, -1], [gr.b, 1]].map(([q, d]) => `<circle cx="${q[0] + ux * rr * d}" cy="${-(q[1] + uy * rr * d)}" r="${rr}" fill="var(--panel)" stroke="${s ? 'var(--sel)' : 'var(--grid)'}" stroke-width=".035"/><text x="${q[0] + ux * rr * d}" y="${-(q[1] + uy * rr * d) + rr * .38}" font-size="${rr * 1.05}" text-anchor="middle" fill="var(--ink)">${esc(gr.label)}</text>`).join('')}</g>`; });
@@ -8571,7 +8731,7 @@ function vgModal() {
   const L = [['underlay', 'Gambar latar'], ['wall', 'Dinding'], ['open', 'Pintu & jendela'], ['col', 'Kolom'], ['beam', 'Balok / ring / sloof'], ['slab', 'Plat lantai'], ['room', 'Ruang'], ['stair', 'Tangga'], ['rail', 'Railing'], ['steel', 'Baja'], ['mep', 'MEP (pipa & titik)'], ['lsk', 'Lansekap'], ['grid', 'Grid as'], ['fnd', 'Pondasi & sloof (Lantai 1, garis putus)'], ['anno', 'Dimensi & teks']];
   App.modal('Visibilitas / Grafis (VG)', `<div class="form2">${L.map(([k, t]) => `<label class="chk"><input type="checkbox" data-vg="${k}" ${T8.vis[k] ? 'checked' : ''}> ${t}</label>`).join('')}</div>`, 'Terapkan', () => { $$('[data-vg]').forEach(i => T8.vis[i.dataset.vg] = i.checked); App.render(); });
 }
-function fitView() { if (UI.cur === '3d' || (UI.split && App.isPlan())) UI.gl && UI.gl.v && UI.gl.v.fit(); if (App.isPlan()) { CAD.resetView(); App.render(); } }
+function fitView() { if (UI.cur.startsWith('3d') || (UI.split && App.isPlan())) UI.gl && UI.gl.v && UI.gl.v.fit(); if (App.isPlan()) { CAD.resetView(); App.render(); } }
 function toggleTheme() { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; uiSave(); App.render(); }
 
 /* ---------------------------------------------------------------- tab tampilan */
@@ -8583,7 +8743,7 @@ function switchLevel(id) {
   if (T8.vb && T8.vbLevel) UI.vbs[T8.vbLevel] = T8.vb; App.active = id; T8.sel.clear(); T8.pts = []; T8.cmd = null; T8.cmdPts = [];
   const v = UI.vbs[id]; T8.vb = v || null; T8.vbLevel = v ? id : null;
 }
-function tabLabel(k) { if (k === '3d') return [ic('cube', 14), '{3D}']; if (k.startsWith('elev:')) return [ic('item', 14), (typeof Sheets !== 'undefined' && Sheets.ELN[k.slice(5)]) || 'Tampak']; if (k.startsWith('sect:')) return [ic('item', 14), `Potongan ${k.slice(5)}-${k.slice(5)}`]; if (k.startsWith('shop:')) return [ic('item', 14), typeof Shop !== 'undefined' ? Shop.label(k) : 'Shop drawing']; if (k === 'str') return [ic('spec', 14), 'Analisis struktur (SNI)']; if (k === 'clash') return [ic('check', 14), 'Clash detection']; if (k.startsWith('sheet:')) { if (typeof Sheets === 'undefined') return [ic('sheets', 14), 'Lembar']; const d = Sheets.st(), x = d.list.find(y => y.id === k.slice(6)), C = Sheets.codes(d); return [ic('sheets', 14), x ? `${C[x.id] || ''} ${x.title}` : 'Lembar']; } if (k.startsWith('plan:')) { const l = App.state.levels.find(x => x.id === k.slice(5)); return [ic('plan', 14), 'Denah: ' + (l ? l.name : '?')]; } const p = PAGES.find(([id]) => id === k.slice(5)); return [ic('item', 14), p ? p[1] : k]; }
+function tabLabel(k) { if (k === '3d') return [ic('cube', 14), V3 ? V3.name('3d') : '{3D}']; if (k.startsWith('3d:')) return [ic(V3 && V3.isCam(k.slice(3)) ? 'eye' : 'cube', 14), V3 ? V3.name(k.slice(3)) : k]; if (k.startsWith('elev:')) return [ic('item', 14), (typeof Sheets !== 'undefined' && Sheets.ELN[k.slice(5)]) || 'Tampak']; if (k.startsWith('sect:')) return [ic('item', 14), `Potongan ${k.slice(5)}-${k.slice(5)}`]; if (k.startsWith('shop:')) return [ic('item', 14), typeof Shop !== 'undefined' ? Shop.label(k) : 'Shop drawing']; if (k === 'str') return [ic('spec', 14), 'Analisis struktur (SNI)']; if (k === 'clash') return [ic('check', 14), 'Clash detection']; if (k.startsWith('sheet:')) { if (typeof Sheets === 'undefined') return [ic('sheets', 14), 'Lembar']; const d = Sheets.st(), x = d.list.find(y => y.id === k.slice(6)), C = Sheets.codes(d); return [ic('sheets', 14), x ? `${C[x.id] || ''} ${x.title}` : 'Lembar']; } if (k.startsWith('plan:')) { const l = App.state.levels.find(x => x.id === k.slice(5)); return [ic('plan', 14), 'Denah: ' + (l ? l.name : '?')]; } const p = PAGES.find(([id]) => id === k.slice(5)); return [ic('item', 14), p ? p[1] : k]; }
 
 /* ---------------------------------------------------------------- render */
 App.render = function () {
@@ -8642,7 +8802,7 @@ function optbarBase() {
 function renderProjectTree() {
   const S = App.state, cur = UI.cur, n = (k, label, icn, extra = '') => `<button class="node ${cur === k ? 'active' : ''}" data-tk="${k}">${ic(icn, 14)} ${label}${extra}</button>`;
   $('#tree').innerHTML = `<details open><summary>Denah lantai (Floor Plans)</summary>${S.levels.map(l => n('plan:' + l.id, esc(l.name), 'plan', ` <span class="count">${counts(l)}${reviewCount(l) ? ' · <span class="warnTxt">' + reviewCount(l) + '</span>' : ''}</span>`)).join('')}<button class="node add" id="brAddLv">＋ Tambah lantai</button><button class="node add" data-lm="lv">⚙ Atur / urut / hapus lantai…</button></details>
-    <details open><summary>Tampilan 3D</summary>${n('3d', '{3D}', 'cube')}</details>
+    <details open><summary>Tampilan 3D</summary>${V3 ? V3.tree(n) : n('3d', '{3D}', 'cube')}</details>
     <details ${UI.brElev === false ? '' : 'open'} id="brElev"><summary>Tampak (Elevations)</summary>${typeof Sheets !== 'undefined' ? ELV_ALL.filter(k => !elevHidden().has(k)).map(k => n('elev:' + k, Sheets.ELN[k], 'item')).join('') : ''}<button class="node add" data-lm="el">⚙ Atur / hapus tampak…</button></details>
     <details ${UI.brSect === false ? '' : 'open'} id="brSect"><summary>Potongan (Sections)</summary>${typeof Sheets !== 'undefined' ? Sheets.sections().map(sc => n('sect:' + sc.id, `Potongan ${sc.id}-${sc.id} <span class="count">${sc.ax === 'A' ? 'melintang' : 'memanjang'}</span>`, 'item')).join('') : ''}<button class="node add" id="brAddSect">＋ Tambah potongan</button><button class="node add" data-lm="sc">⚙ Atur / hapus potongan…</button></details>
     ${(() => { try { const d = Sheets.st(), C = Sheets.codes(d), on = d.list.filter(x => x.on), grp = {}; on.forEach(x => (grp[x.disc] = grp[x.disc] || []).push(x));
@@ -8653,6 +8813,7 @@ function renderProjectTree() {
     ${S.levels.some(l => l.file) || App.pdfs.length ? `<details><summary>Gambar terunggah</summary>${S.levels.filter(l => l.file).map(l => `<button class="node" data-tk="page:input">${ic('img', 14)} ${esc(l.file.name)}<span class="count">${esc(l.code)}</span></button>`).join('')}${App.pdfs.map(d => `<button class="node" data-tk="page:classification">${ic('img', 14)} ${esc(d.name)}<span class="count">${d.pages.length} hal</span></button>`).join('')}</details>` : ''}
     <details><summary>Grid as</summary>${(S.grids || []).map(g => `<button class="node" data-grid="${g.id}">${ic('grid', 14)} ${esc(g.label)}</button>`).join('') || '<div class="hint" style="padding:2px 10px">Belum ada grid.</div>'}</details>`;
   { const bs = $('#brSheets'); if (bs) bs.ontoggle = () => { UI.brSheets = bs.open; }; const st_ = $('#brSet'); if (st_) st_.onclick = () => Sheets.modal(); }
+  if (V3) V3.bindTree($('#tree'));
   $$('#tree [data-tk]').forEach(b => b.onclick = () => { const k = b.dataset.tk; if (k.startsWith('plan:')) UI.openPlan(k.slice(5)); else UI.open(k); closeDrawers(); });
   $$('#tree [data-grid]').forEach(b => b.onclick = () => { UI.openPlan(App.level().id, true); T8.sel = new Set([b.dataset.grid]); T8.tool = 'select'; App.render(); });
   $('#brAddLv').onclick = addLevelModal; $$('#tree [data-lm]').forEach(b => b.onclick = () => levelsModal(b.dataset.lm));
@@ -9069,7 +9230,8 @@ function initSideResize() {
 }
 /* ---------------------------------------------------------------- 3D: lapisan per lantai & kategori, rangka atap */
 const L3D = [['wall', 'Dinding & curtain wall'], ['open', 'Pintu & jendela'], ['col', 'Kolom'], ['beam', 'Balok / sloof / ring'], ['slab', 'Plat'], ['floor', 'Lantai ruang'], ['stair', 'Tangga'], ['rail', 'Railing'], ['steel', 'Baja'], ['mep', 'MEP'], ['lsk', 'Lansekap'], ['mass', 'Massa / custom'], ['roof', 'Penutup atap'], ['truss', 'Rangka atap'], ['site', 'Tapak']];
-function pick3d(hit) {
+function pick3d(hit, ev) {
+  if (ev && ev.button === 2 && V3) return V3.ctx(hit, ev);
   if (hit && hit.id === 'roof') { T8.sel.clear(); UI.roofSel = true; UI.side = 'props'; UI._hintTool = T8.tool; App.status('Atap dipilih dari 3D — ubah bentuk, kemiringan, rangka & penutup di Properti'); return App.render(); }
   UI.roofSel = false;
   if (!hit || !hit.level || !hit.id) { if (T8.sel.size) { T8.sel.clear(); App.render(); } return; }
@@ -9911,6 +10073,7 @@ function ribbonDef() {
   D.tam[0][1] = [act('v3d', '3D', 'cube', () => UI.open('3d')), act('vplan', 'Denah', 'plan', () => UI.openPlan(App.level().id)),
     { k: 'vm2', l: 'Hanya 2D', i: 'plan', on: () => App.isPlan() && UI.vmode === '2d', a: () => setVmode('2d') }, { k: 'vmb', l: '2D + 3D', i: 'splitv', on: () => App.isPlan() && UI.vmode === 'both', a: () => setVmode('both') }, { k: 'vm3', l: 'Hanya 3D', i: 'cube', on: () => App.isPlan() && UI.vmode === '3d', a: () => setVmode('3d') }, act('vclose', 'Tutup tab', 'close', () => UI.close(UI.cur))];
   D.tam[1][1].unshift({ k: 'vstyle', l: T8.style === 'warna' ? 'Gaya: Warna' : 'Gaya: Revit', i: 'plan', on: () => T8.style !== 'warna', a: () => { T8.style = T8.style === 'warna' ? 'revit' : 'warna'; ui3Save(); App.render(); } }, { k: 'vtray', l: 'Panel lapisan 3D', i: 'layers', on: () => UI.tray, a: () => { UI.tray = !UI.tray; ui3Save(); App.render(); } });
+  D.tam.splice(2, 0, ['3D view', [act('vcam', 'Kamera', 'eye', () => V3.camTool()), act('vdup', 'Duplikat view', 'cube', () => V3.dup()), act('vgdo', 'Opsi grafis…', 'setup', () => V3.gdo()), { k: 'vsbx', l: 'Section box', i: 'cube', on: () => !!(V3 && V3.cur().box && V3.cur().box.on), a: () => V3.toggleBox() }]]);
   return D;
 }
 function setVmode(m) { UI.vmode = m; UI.split = m === 'both'; if (!App.isPlan()) UI.openPlan(App.level().id, true); ui3Save(); uiSave(); App.render(); }
@@ -9934,6 +10097,7 @@ function renderOptbar() {
 /* ---------------------------------------------------------------- properti */
 function renderPalette() {
   if (!T8.sel.size && !UI.roofSel && TPLKIND[T8.tool]) return draftPanel(T8.tool);
+  if (!T8.sel.size && !UI.roofSel && V3 && (UI.cur || '').startsWith('3d')) return V3.panel();   // v1.20.26: properti view 3D
   if (!T8.sel.size && !UI.roofSel) return levelPanel();
   paletteSelected();
   const id = T8.sel.size === 1 ? [...T8.sel][0] : null, e = id && CAD.el(id);
@@ -10002,7 +10166,7 @@ function renderView() {
   if (k.startsWith('elev:') || k.startsWith('sect:')) return Sheets.renderProjView(host, k);
   if (k.startsWith('shop:')) return Shop.render(host, k);
   if (k === 'str') return Str.renderView(host);
-  if (k === '3d') { host.className = 'view v3d'; host.innerHTML = `<div class="glPane full" id="glHost"></div><div class="vcb dv3">${Disc.bar()}</div>`; Disc.bindBar(host, () => App.render()); mount3d($('#glHost')); return; }
+  if (k === '3d' || k.startsWith('3d:')) { host.className = 'view v3d'; host.innerHTML = `<div class="glPane full" id="glHost"></div><div class="vcb dv3">${Disc.bar()}</div>`; Disc.bindBar(host, () => App.render()); mount3d($('#glHost')); return; }
   if (k === 'clash') return Disc.renderClash(host);
   const fn = { dashboard: pDashboard, setup: pSetup, input: pInput, classification: pClass, detection: pDetection, staging: Stage.page, spec: pSpec, boq: pBoq, rab: pRab, validation: pValidation, export: pExport }[App.page] || pDashboard;
   const st = host.className === 'view page' && host.dataset.p === App.page ? host.scrollTop : 0;
@@ -10021,8 +10185,8 @@ function mount3d(h) {
     $$('.glBar [data-g]', wrap).forEach(b => b.onclick = () => { const v = UI.gl.v, g = b.dataset.g; if (g === 'tray') { UI.tray = !UI.tray; ui3Save(); return renderTray(); } if (!v) return; if (g === 'fit') v.fit(); else v.preset(g); });
   }
   h.appendChild(UI.gl.wrap);
-  if (!UI.gl.v) { try { UI.gl.v = View3D.create(UI.gl.canvas, pick3d); if (!UI.gl.v) throw new Error('WebGL tidak tersedia'); } catch (e) { $('.glStage', UI.gl.wrap).innerHTML = `<div class="glErr">3D tidak tersedia di browser ini (WebGL): ${esc(e.message)}</div>`; return; } }
-  renderTray(); refresh3d(!UI.gl.fresh); UI.gl.fresh = false;
+  if (!UI.gl.v) { try { UI.gl.v = View3D.create(UI.gl.canvas, pick3d, V3 ? V3.hooks() : null); if (!UI.gl.v) throw new Error('WebGL tidak tersedia'); } catch (e) { $('.glStage', UI.gl.wrap).innerHTML = `<div class="glErr">3D tidak tersedia di browser ini (WebGL): ${esc(e.message)}</div>`; return; } }
+  renderTray(); const vk = V3 ? V3.apply(UI.gl) : false; refresh3d(!UI.gl.fresh || vk); UI.gl.fresh = false; if (V3) V3.bar(UI.gl);
 }
 function renderTray() {
   const W = UI.gl && UI.gl.wrap; if (!W) return; const t = $('.tray', W), S = App.state, eye = on => `<span class="eye ${on ? 'on' : ''}" aria-hidden="true">${on ? '●' : '○'}</span>`;
@@ -10048,7 +10212,7 @@ function renderTray() {
 function refresh3d(keep) {
   const G = UI.gl; if (!G || !G.v) return; const S = App.state, lv = App.level();
   const sel = [...T8.sel].map(id => lv.id + ':' + id); if (UI.roofSel) sel.push('null:roof');
-  try { G.v.setModel(View3D.build(S, { sel, upto: UI.upto, roof: !UI.hide3d.has('roof'), site: !UI.hide3d.has('site'), truss: UI.truss && !UI.hide3d.has('truss'), hide: [...UI.hide3d], hideLv: [...UI.hideLv3d], xray: UI.xray, dv: Disc.DV.main === 'all' ? null : Disc.DV.m }), keep); } catch (e) { console.error(e); }
+  try { G.v.setModel(View3D.build(S, { sel, upto: UI.upto, roof: !UI.hide3d.has('roof'), site: !UI.hide3d.has('site'), truss: (UI.truss || (V3 && V3.cur().detail === 'fine')) && !UI.hide3d.has('truss'), hide: [...UI.hide3d, ...(V3 ? V3.cur().hideCat || [] : [])], hideLv: [...UI.hideLv3d], xray: UI.xray, hideEl: V3 ? V3.cur().hideEl || [] : [], coarse: V3 ? V3.cur().detail === 'coarse' : false, dv: Disc.DV.main === 'all' ? null : Disc.DV.m }), keep); } catch (e) { console.error(e); }
 }
 /* ---------------------------------------------------------------- Dashboard: ringkasan biaya (dipindah dari panel Properti) */
 { const h0 = pDashboard.html; pDashboard.html = function () { const html = h0.call(this), S = App.state, r = App.rab.summary, g = App.res.summary || {};
@@ -11008,7 +11172,7 @@ Draft.init();
      lembar, dan shop drawing. viewTitleSvg(): judul tampilan gaya Revit (lingkaran nomor + nama bergaris bawah + skala). */
 function secHeadSvg(cx, cy, r, dir, col, l1, l2, lw, bg, two) {   // v1.20.25: bentuk Revit — sayap segitiga melewati lingkaran, teks tipis, garis pembagi
   const L = Math.hypot(dir[0], dir[1]) || 1, u = [dir[0] / L, dir[1] / L], nn = [-u[1], u[0]], E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const w = r * 1.22, b = -r * .05, tip = r * 1.6, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
+  const w = r * 1.42, b = -r * .22, tip = r * 2.05, P = (a, n) => `${cx + u[0] * a + nn[0] * n} ${cy + u[1] * a + nn[1] * n}`;
   const tri = `<path d="M${P(b, w)}L${P(tip, 0)}L${P(b, -w)}Z" fill="${col}"/>`;
   const circ = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg || '#fff'}" stroke="${col}" stroke-width="${lw}"/>`;
   if (two && (l2 == null || String(l2).trim() === '')) l2 = '–';
@@ -11228,6 +11392,188 @@ const Shop = (() => {
   }
   function label(k) { const [, lid, bid] = k.split(':'), S = App.state, l = S.levels.find(x => x.id === lid), e = l && (l.plan.beams || []).find(b => b.id === bid); return 'Shop dwg ' + (e ? tOf(e, 'beam').name : 'balok') + (l ? ' · ' + l.name : ''); }
   return { openForColumn, secHeadSvg, viewTitleSvg, chain, beamElev, beamSecSvg, colSecSvg, sheetCards, render, open, label, tOf, codeOf };
+})();
+
+/* ==== v3views.js ==== */
+/* v1.20.26 — View 3D gaya Revit
+   - Beberapa view 3D per proyek (App.state.views3d): {3D} bawaan, Duplikat view, Kamera perspektif (klik titik mata + arah di denah).
+   - Bar tampilan di bawah view 3D: skala, detail level (Coarse / Medium / Fine), gaya visual (Wireframe / Hidden Line / Shaded /
+     Consistent Colors / Realistic), bayangan, section box, perspektif / ortho, roda navigasi, elemen tersembunyi, opsi grafis, simpan PNG.
+   - Graphic Display Options: tepi, transparansi, bayangan + bayangan ambien, pencahayaan (matahari / ambien / bayangan, arah matahari), latar.
+   - Klik kanan di 3D: Hide in View (elemen / kategori), tampilkan lagi, section box, duplikat.
+   Semua pengaturan disimpan per view di file proyek. Tidak mengubah model maupun RAB.
+   Dideklarasikan dengan var supaya ui.js aman memanggil `V3 ? … : …` sebelum file ini dimuat. */
+var V3 = (() => {
+  const SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000];
+  const STY = [['wire', 'Wireframe'], ['hidden', 'Hidden Line'], ['shaded', 'Shaded'], ['consistent', 'Consistent Colors'], ['realistic', 'Realistic']];
+  const DET = [['coarse', 'Coarse (kasar)'], ['medium', 'Medium'], ['fine', 'Fine (detail)']];
+  const CATN = { wall: 'Dinding', open: 'Pintu & jendela', floor: 'Lantai ruang', stair: 'Tangga', rail: 'Railing', mass: 'Massa', col: 'Kolom', beam: 'Balok', slab: 'Plat', steel: 'Baja', fnd: 'Pondasi', roof: 'Atap', truss: 'Rangka atap', mep: 'MEP', lsk: 'Lansekap', site: 'Tapak' };
+  const ARRC = { walls: 'wall', openings: 'open', rooms: 'floor', stairs: 'stair', railings: 'rail', masses: 'mass', columns: 'col', beams: 'beam', slabs: 'slab', steel: 'steel', fixtures: 'mep', pipes: 'mep', roofs: 'roof' };
+  let saveT = null; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { App.save(); } catch (e) { } }, 900); };
+  const all = () => { const S = App.state; S.views3d = S.views3d || {}; if (!S.views3d['3d']) S.views3d['3d'] = { name: '{3D}', kind: '3d', opts: {}, scale: 100, detail: 'medium' }; return S.views3d; };
+  const idOf = () => (UI.cur || '').startsWith('3d:') && all()[UI.cur.slice(3)] ? UI.cur.slice(3) : '3d';
+  const get = id => all()[id] || all()['3d'];
+  const cur = () => get(idOf());
+  const name = id => (all()[id] || {}).name || (id === '3d' ? '{3D}' : id);
+  const isCam = id => (all()[id] || {}).kind === 'camera';
+  const key = id => id === '3d' ? '3d' : '3d:' + id;
+  const uid = () => 'v' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+  const optsOf = V => ({ style: 'shaded', persp: true, ...(V.opts || {}), box: V.box || null, wheel: !!V.wheel });
+  const G = () => UI.gl;
+  function redraw(rebuild) { const g = G(); if (!g || !g.v) return; g.v.setOpts(optsOf(cur())); if (rebuild) refresh3d(true); bar(g); }
+
+  /* ---------- kaitan ke renderer */
+  function hooks() { return { onCam: c => { cur().cam = c; saveSoon(); }, onBox: b => { cur().box = JSON.parse(JSON.stringify(b)); saveSoon(); }, onWheel: on => { cur().wheel = on; saveSoon(); bar(G()); } }; }
+  function apply(g) {   // dipanggil tiap mount3d; kembalikan true bila kamera view harus dipertahankan
+    const id = idOf(), V = cur(), changed = g.vid !== id; g.vid = id; g.v.setOpts(optsOf(V));
+    if (changed) { if (V.cam) { g.v.setCam(V.cam); return true; } g._needFit = true; }
+    return false;
+  }
+  /* ---------- bar tampilan (gaya View Control Bar Revit) */
+  function bar(g) {
+    if (!g || !g.wrap || !g.v) return; if (g._needFit) { g._needFit = false; g.v.fit(); }
+    const st = g.wrap.querySelector('.glStage'); if (!st) return; let b = st.querySelector('.v3bar'); if (!b) { b = document.createElement('div'); b.className = 'v3bar'; st.appendChild(b); }
+    const V = cur(), O = optsOf(V), nh = (V.hideEl || []).length + (V.hideCat || []).length, ortho = O.persp === false, bx = !!(V.box && V.box.on);
+    b.innerHTML = `<select data-b="scale" title="Skala view${ortho ? '' : ' (aktif pada proyeksi ortho)'}" ${ortho ? '' : 'disabled'}>${SCALES.map(n => `<option value="${n}" ${+V.scale === n ? 'selected' : ''}>1 : ${n}</option>`).join('')}${SCALES.includes(+V.scale) ? '' : `<option value="${V.scale}" selected>1 : ${V.scale}</option>`}<option value="custom">Custom…</option></select>
+      <button data-b="det" title="Detail level">${{ coarse: '▭', medium: '▤', fine: '▦' }[V.detail || 'medium']} ${(DET.find(d => d[0] === (V.detail || 'medium')) || DET[1])[1].split(' ')[0]}</button>
+      <button data-b="sty" title="Gaya visual">${(STY.find(s => s[0] === O.style) || STY[2])[1]}</button>
+      <button data-b="sh" class="${O.shadows ? 'on' : ''}" title="Bayangan matahari">☀ Bayangan</button>
+      <button data-b="box" class="${bx ? 'on' : ''}" title="Section box">▣ Section box</button>
+      <button data-b="pr" title="Perspektif / ortografik">${ortho ? 'Ortho' : 'Perspektif'}</button>
+      <button data-b="wh" class="${V.wheel ? 'on' : ''}" title="Roda navigasi (SteeringWheel)">◎ Navigasi</button>
+      ${nh ? `<button data-b="unh" class="warn" title="Tampilkan kembali semua yang disembunyikan di view ini">👁 ${nh} tersembunyi</button>` : ''}
+      <button data-b="gdo" title="Graphic Display Options">⚙ Opsi grafis</button><button data-b="more" title="View">⋯</button>`;
+    b.querySelectorAll('[data-b]').forEach(x => { const k = x.dataset.b;
+      if (k === 'scale') return x.onchange = () => { if (x.value === 'custom') return modalInput('Skala custom', 'Skala 1 : n', V.scale || 100, v => { const n = Math.max(1, Math.round(+v || 100)); V.scale = n; g.v.setScale(n); App.save(); bar(g); }); V.scale = +x.value; g.v.setScale(V.scale); App.save(); bar(g); };
+      x.onclick = e => {
+        if (k === 'det') return pop(x, DET.map(([d, t]) => [t, () => { V.detail = d; App.save(); redraw(true); }, (V.detail || 'medium') === d]));
+        if (k === 'sty') return pop(x, [...STY.map(([s, t]) => [t, () => setO({ style: s }), O.style === s]), null, ['Opsi grafis…', gdo]]);
+        if (k === 'sh') return setO({ shadows: !O.shadows });
+        if (k === 'box') return toggleBox();
+        if (k === 'pr') { setO({ persp: ortho }); if (!ortho && V.scale) g.v.setScale(+V.scale); return; }
+        if (k === 'wh') { V.wheel = !V.wheel; App.save(); return redraw(); }
+        if (k === 'unh') { V.hideEl = []; V.hideCat = []; App.save(); App.status('Semua elemen tersembunyi ditampilkan lagi di view ini'); return redraw(true); }
+        if (k === 'gdo') return gdo();
+        if (k === 'more') return pop(x, [['Duplikat view', dup], ['Ganti nama view…', () => rename(idOf())], ...(idOf() !== '3d' ? [['Hapus view', () => del(idOf())]] : []), null, ['Simpan gambar (PNG)', png], ['Pas layar', () => g.v.fit()]]);
+      }; });
+  }
+  function setO(o) { const V = cur(); V.opts = { ...(V.opts || {}), ...o }; App.save(); redraw(); }
+  function pop(anchor, items, at) {
+    document.querySelectorAll('.v3pop').forEach(p => p.remove());
+    const p = document.createElement('div'); p.className = 'v3pop'; p.setAttribute('role', 'menu');
+    items.forEach(it => { if (!it) { const s = document.createElement('hr'); p.appendChild(s); return; } const [t, f, on] = it, bt = document.createElement('button'); bt.textContent = (on ? '✓ ' : '') + t; if (on) bt.className = 'on'; bt.onclick = () => { p.remove(); f(); }; p.appendChild(bt); });
+    document.body.appendChild(p); const r = at || anchor.getBoundingClientRect(), ph = p.offsetHeight, pw = p.offsetWidth;
+    let x = at ? at.x : r.left, y = at ? at.y : r.top - ph - 4; if (y < 4) y = (at ? at.y : r.bottom + 4); if (x + pw > innerWidth - 4) x = innerWidth - pw - 4; if (y + ph > innerHeight - 4) y = innerHeight - ph - 4;
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    setTimeout(() => { const off = e => { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
+  }
+  /* ---------- section box */
+  function toggleBox() { const V = cur(); V.box = V.box && V.box.on ? { ...V.box, on: false } : { on: true, mn: V.box && V.box.mn, mx: V.box && V.box.mx }; App.save(); if (!UI.cur.startsWith('3d') && !(UI.split && App.isPlan())) UI.open(key(idOf())); redraw(); App.status(V.box.on ? 'Section box aktif — seret grip biru untuk memotong model' : 'Section box mati'); }
+  /* ---------- klik kanan di 3D: Hide in View */
+  function catOf(hit) {
+    if (!hit) return null; if (hit.id === 'roof') return 'roof'; if (hit.id === 'site') return 'site'; if (hit.id === 'fnd') return 'fnd';
+    const l = App.state.levels.find(x => x.id === hit.level); if (!l) return null;
+    for (const [a, c] of Object.entries(ARRC)) if ((l.plan[a] || []).some(e => e && e.id === hit.id)) return c;
+    return null;
+  }
+  function ctx(hit, ev) {
+    const V = cur(), c = catOf(hit), items = [];
+    if (hit && hit.id) { const lab = (hit.id === 'roof' ? 'Atap' : hit.id.toUpperCase());
+      items.push(['Pilih ' + lab, () => pick3d(hit)], ['Sembunyikan elemen di view (' + lab + ')', () => { V.hideEl = [...new Set([...(V.hideEl || []), hit.level + ':' + hit.id])]; App.save(); redraw(true); App.status(`${lab} disembunyikan di ${V.name}`); }]);
+      if (c) items.push(['Sembunyikan kategori di view (' + (CATN[c] || c) + ')', () => { V.hideCat = [...new Set([...(V.hideCat || []), c])]; App.save(); redraw(true); App.status(`Kategori ${CATN[c] || c} disembunyikan di ${V.name}`); }]);
+      items.push(null); }
+    const nh = (V.hideEl || []).length + (V.hideCat || []).length;
+    if (nh) items.push([`Tampilkan semua yang disembunyikan (${nh})`, () => { V.hideEl = []; V.hideCat = []; App.save(); redraw(true); }]);
+    if ((V.hideCat || []).length) (V.hideCat || []).forEach(k => items.push([`Tampilkan kategori ${CATN[k] || k}`, () => { V.hideCat = V.hideCat.filter(x => x !== k); App.save(); redraw(true); }]));
+    items.push([V.box && V.box.on ? 'Matikan section box' : 'Section box', toggleBox], ['Pas layar', () => G().v.fit()], ['Duplikat view', dup], ['Opsi grafis…', gdo]);
+    pop(null, items, { x: ev.clientX + 2, y: ev.clientY + 2 });
+  }
+  /* ---------- view: duplikat / ganti nama / hapus */
+  function dup() { const src = cur(), V = JSON.parse(JSON.stringify(src)), base = src.name.replace(/ Copy \d+$/, ''); let n = 1; while (Object.values(all()).some(x => x.name === `${base} Copy ${n}`)) n++; V.name = `${base} Copy ${n}`; if (G() && G().v) V.cam = G().v.getCam(); const id = uid(); all()[id] = V; App.commit('view', `View 3D diduplikat: ${V.name}`); UI.open(key(id)); }
+  function rename(id) { const V = get(id); modalInput('Ganti nama view', 'Nama view', V.name, v => { V.name = v; App.commit('view', `View 3D diganti nama: ${v}`); }); }
+  function del(id) { if (id === '3d') return; const V = get(id); modalConfirm('Hapus view', `Hapus view <b>${esc(V.name)}</b>? Model tidak berubah.`, 'Hapus', () => { delete all()[id]; UI.tabs = UI.tabs.filter(k => k !== key(id)); if (UI.cur === key(id)) UI.cur = '3d'; if (!UI.tabs.includes(UI.cur)) UI.tabs.push(UI.cur); App.commit('view', `View 3D dihapus: ${V.name}`); }); }
+  function png() { const g = G(); if (!g || !g.v) return; g.v.draw(); const a = document.createElement('a'); a.href = g.canvas.toDataURL('image/png'); a.download = (App.state.name || 'ARDex') + ' - ' + cur().name.replace(/[{}\\/:*?"<>|]/g, '') + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+  /* ---------- kamera: klik titik mata lalu titik arah di denah */
+  function camTool() {
+    if (!App.isPlan()) UI.openPlan(App.level().id);
+    const lv = App.level(), S = App.state; let z0 = 0; for (const l of S.levels) { if (l === lv) break; z0 += +l.floor_to_floor || 0; }
+    let eye = null, ln = null; App.status('Kamera: klik titik posisi mata di denah, lalu klik titik arah pandang (Esc batal)');
+    const svgPt = e => { const svg = document.getElementById('plan'); if (!svg) return null; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, -q.y]; };
+    const blk = e => { const svg = document.getElementById('plan'), R = svg && svg.getBoundingClientRect(); if (R && e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom) { e.stopPropagation(); e.preventDefault(); } };
+    const end = () => { setTimeout(() => ['pointerup', 'mousedown', 'mouseup', 'click'].forEach(t => document.removeEventListener(t, blk, true)), 50); document.removeEventListener('pointerdown', down, true); document.removeEventListener('pointermove', move, true); document.removeEventListener('keydown', esc_, true); if (ln) ln.remove(); };
+    const esc_ = e => { if (e.key === 'Escape') { e.stopPropagation(); end(); App.status('Kamera dibatalkan'); } };
+    const move = e => { if (!eye) return; const q = svgPt(e), svg = document.getElementById('plan'); if (!q || !svg) return; if (!ln || !svg.contains(ln)) { ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('stroke', '#2563eb'); ln.setAttribute('stroke-width', '2'); ln.setAttribute('vector-effect', 'non-scaling-stroke'); ln.setAttribute('stroke-dasharray', '6 4'); svg.appendChild(ln); }
+      ln.setAttribute('x1', eye[0]); ln.setAttribute('y1', -eye[1]); ln.setAttribute('x2', q[0]); ln.setAttribute('y2', -q[1]); };
+    const down = e => { const svg = document.getElementById('plan'), R = svg && svg.getBoundingClientRect(); if (!R || e.button !== 0 || e.clientX < R.left || e.clientX > R.right || e.clientY < R.top || e.clientY > R.bottom || (e.target.closest && e.target.closest('.vcb,.ribbon,button,select,input'))) return; e.stopPropagation(); e.preventDefault(); const q = svgPt(e); if (!q) return;
+      if (!eye) { eye = q; App.status('Kamera: sekarang klik titik arah pandang'); return; }
+      if (Math.hypot(q[0] - eye[0], q[1] - eye[1]) < 0.3) return; end();
+      const h = z0 + 1.6, n = Object.values(all()).filter(v => v.kind === 'camera').length + 1, id = uid();
+      all()[id] = { name: `Kamera ${n}`, kind: 'camera', lv: lv.id, opts: { persp: true, fov: 0.9, style: 'shaded', edges: true, bg: 'gradient' }, scale: 100, detail: 'medium', cam: { eye: [eye[0], h, -eye[1]], tgt: [q[0], h, -q[1]] }, plan: { eye, tgt: q } };
+      App.commit('view', `Kamera ${n} dibuat dari ${lv.name}`); UI.open(key(id)); };
+    ['pointerup', 'mousedown', 'mouseup', 'click'].forEach(t => document.addEventListener(t, blk, true)); document.addEventListener('pointerdown', down, true); document.addEventListener('pointermove', move, true); document.addEventListener('keydown', esc_, true);
+  }
+  /* kamera tampil di denah lantai asalnya (ikon + arah pandang) */
+  function planSvg(lv, K) {
+    return Object.entries(all()).filter(([, v]) => v.kind === 'camera' && v.plan && v.lv === lv.id).map(([id, v]) => { const [a, b] = [v.plan.eye, v.plan.tgt], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], s = .35 * (K || 1), fov = (v.opts && v.opts.fov) || .9, L = Math.min(d, 4 * s / .35);
+      const r1 = [u[0] * Math.cos(fov / 2) - u[1] * Math.sin(fov / 2), u[0] * Math.sin(fov / 2) + u[1] * Math.cos(fov / 2)], r2 = [u[0] * Math.cos(-fov / 2) - u[1] * Math.sin(-fov / 2), u[0] * Math.sin(-fov / 2) + u[1] * Math.cos(-fov / 2)];
+      return `<g class="camMark" data-cam="${id}" pointer-events="visiblePainted" style="cursor:pointer"><path d="M${a[0]} ${-a[1]}L${a[0] + r1[0] * L} ${-(a[1] + r1[1] * L)}M${a[0]} ${-a[1]}L${a[0] + r2[0] * L} ${-(a[1] + r2[1] * L)}" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" fill="none"/><rect x="${a[0] - s}" y="${-a[1] - s * .7}" width="${s * 2}" height="${s * 1.4}" rx="${s * .2}" fill="#2563eb" transform="rotate(${-Math.atan2(u[1], u[0]) * 180 / Math.PI} ${a[0]} ${-a[1]})"/><text x="${a[0]}" y="${-a[1] - s * 1.2}" font-size="${s * .9}" text-anchor="middle" fill="#2563eb">${esc(v.name)}</text></g>`; }).join('');
+  }
+  /* ---------- Graphic Display Options */
+  function gdo() {
+    const V = cur(), O = optsOf(V), D = { sunAz: 135, sunAlt: 45, sunI: 50, ambI: 20, shI: 70, trans: 0, sky: '#bdd1d0', horizon: '#f2f2f2', ground: '#a5a5a5', bg: 'none', edgeCol: '#1f2328', fov: .75, ...O };
+    const rg = (id, lab, min, max, step, val) => `<div class="field"><label for="${id}">${lab} <output id="${id}o">${val}</output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" oninput="document.getElementById('${id}o').value=this.value"></div>`;
+    App.modal(`Opsi tampilan grafis — ${esc(V.name)}`, `<div class="gdo">
+      <details open><summary>Tampilan model</summary><div class="form2"><div class="field"><label for="gStyle">Gaya</label><select id="gStyle">${STY.map(([k, t]) => `<option value="${k}" ${D.style === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="gEdges" ${D.edges ? 'checked' : ''}> Tampilkan tepi (Show Edges)</label></div>
+        ${rg('gTrans', 'Transparansi (%)', 0, 90, 5, Math.round((D.trans || 0) * 100))}<div class="field"><label for="gEdgeC">Warna tepi</label><input id="gEdgeC" type="color" value="${D.edgeCol}"></div></div></details>
+      <details open><summary>Bayangan</summary><label class="chk"><input type="checkbox" id="gSh" ${D.shadows ? 'checked' : ''}> Bayangan matahari (Cast Shadows)</label> <label class="chk"><input type="checkbox" id="gAo" ${D.ambient ? 'checked' : ''}> Bayangan ambien (Ambient Shadows)</label></details>
+      <details open><summary>Pencahayaan</summary><div class="form2">${rg('gAz', 'Arah matahari (azimut °, 0 = utara)', 0, 360, 5, D.sunAz)}${rg('gAl', 'Tinggi matahari (°)', 5, 89, 1, D.sunAlt)}${rg('gSun', 'Matahari', 0, 100, 1, D.sunI)}${rg('gAmb', 'Cahaya ambien', 0, 100, 1, D.ambI)}${rg('gShI', 'Kegelapan bayangan', 0, 100, 1, D.shI)}</div></details>
+      <details open><summary>Kamera</summary><div class="form2"><div class="field"><label for="gPr">Proyeksi</label><select id="gPr"><option value="1" ${D.persp !== false ? 'selected' : ''}>Perspektif</option><option value="0" ${D.persp === false ? 'selected' : ''}>Ortografik (pakai skala)</option></select></div>${rg('gFov', 'Sudut pandang (°)', 20, 100, 1, Math.round((D.fov || .75) * 180 / Math.PI))}</div></details>
+      <details open><summary>Latar (Background)</summary><div class="form2"><div class="field"><label for="gBg">Latar</label><select id="gBg">${[['none', 'Bawaan (polos tema)'], ['gradient', 'Gradien langit – horizon – tanah'], ['solid', 'Warna solid (pakai warna langit)']].map(([k, t]) => `<option value="${k}" ${D.bg === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><label>Warna langit / horizon / tanah</label><div style="display:flex;gap:6px"><input id="gSky" type="color" value="${D.sky}"><input id="gHor" type="color" value="${D.horizon}"><input id="gGnd" type="color" value="${D.ground}"></div></div></div></details>
+      <label class="chk"><input type="checkbox" id="gAll"> Terapkan ke semua view 3D (seperti <i>Save as View Template</i>)</label>
+      <p class="hint">Hanya tampilan; model, kuantitas & RAB tidak berubah. Bayangan & transparansi memperlambat model besar.</p></div>`, 'Terapkan', () => {
+      const v = id => document.getElementById(id), o = { style: v('gStyle').value, edges: v('gEdges').checked, trans: +v('gTrans').value / 100, edgeCol: v('gEdgeC').value, shadows: v('gSh').checked, ambient: v('gAo').checked, sunAz: +v('gAz').value, sunAlt: +v('gAl').value, sunI: +v('gSun').value, ambI: +v('gAmb').value, shI: +v('gShI').value, persp: v('gPr').value === '1', fov: +v('gFov').value * Math.PI / 180, bg: v('gBg').value, sky: v('gSky').value, horizon: v('gHor').value, ground: v('gGnd').value };
+      (v('gAll').checked ? Object.values(all()) : [V]).forEach(x => { x.opts = { ...(x.opts || {}), ...o }; if (x.kind === 'camera') x.opts.persp = true; });
+      App.save(); redraw(); if (o.persp === false && V.scale && G() && G().v) G().v.setScale(+V.scale);
+    }, true);
+  }
+  /* ---------- Project Browser */
+  function tree(n) {
+    const A = all(); return n('3d', esc(A['3d'].name), 'cube') + Object.entries(A).filter(([id]) => id !== '3d').map(([id, v]) => n(key(id), esc(v.name), v.kind === 'camera' ? 'eye' : 'cube')).join('')
+      + `<button class="node add" data-v3t="dup">＋ Duplikat view 3D</button><button class="node add" data-v3t="cam">＋ Kamera (klik 2 titik di denah)</button>`;
+  }
+  function bindTree(root) {
+    if (!root) return; root.querySelectorAll('[data-v3t]').forEach(b => b.onclick = () => { if (b.dataset.v3t === 'dup') { if (!UI.cur.startsWith('3d')) UI.open('3d', true); dup(); } else camTool(); });
+    root.querySelectorAll('[data-tk^="3d"]').forEach(b => b.oncontextmenu = e => { e.preventDefault(); const k = b.dataset.tk, id = k === '3d' ? '3d' : k.slice(3);
+      pop(null, [['Buka', () => UI.open(k)], ['Duplikat', () => { UI.open(k, true); dup(); }], ['Ganti nama…', () => rename(id)], id !== '3d' ? ['Hapus', () => del(id)] : ['Hapus (view bawaan tidak bisa)', () => { }]], { x: e.clientX, y: e.clientY }); });
+  }
+
+  /* ---------- panel Properti view 3D (seperti Properties Revit saat tidak ada yang dipilih) */
+  function panel() {
+    const id = idOf(), V = cur(), O = optsOf(V), g = G(), S = App.state, L = S.levels.find(l => l.id === V.lv); let z0 = 0; if (L) for (const l of S.levels) { if (l === L) break; z0 += +l.floor_to_floor || 0; }
+    const camNow = () => (g && g.v ? g.v.getCam() : V.cam) || {}, eyeY = c => c.t ? c.t[1] + c.r * Math.sin(c.ph) : (c.eye ? c.eye[1] : 0);
+    const after = () => { App.save(); redraw(); };
+    const fields = [Fd('Identitas', 'Nama view', 'name', 'txt', { get: () => V.name, set: (e, v) => { V.name = String(v || '').trim() || V.name; } }),
+      Fd('Grafis', 'Skala view', '_sc', 'sel', { o: Object.fromEntries(SCALES.map(n => [n, '1 : ' + n])), get: () => String(V.scale || 100), set: (e, v) => { V.scale = +v; if (O.persp === false && g && g.v) g.v.setScale(V.scale); } }),
+      Fd('Grafis', 'Nilai skala', '_sv', 'ro', { v: String(V.scale || 100) }),
+      Fd('Grafis', 'Detail level', '_dl', 'sel', { o: Object.fromEntries(DET), get: () => V.detail || 'medium', set: (e, v) => { V.detail = v; } }),
+      Fd('Grafis', 'Gaya visual', '_vs', 'sel', { o: Object.fromEntries(STY), get: () => O.style, set: (e, v) => { V.opts = { ...(V.opts || {}), style: v }; } }),
+      Fd('Grafis', 'Tampilkan tepi', '_ed', 'chk', { get: () => !!O.edges, set: (e, v) => { V.opts = { ...(V.opts || {}), edges: !!v }; } }),
+      Fd('Grafis', 'Bayangan matahari', '_sh', 'chk', { get: () => !!O.shadows, set: (e, v) => { V.opts = { ...(V.opts || {}), shadows: !!v }; } }),
+      Fd('Grafis', 'Disiplin', '_dc', 'sel', { o: { all: 'Semua (koordinasi)', ...Object.fromEntries((typeof Disc !== 'undefined' ? Disc.LIST : []).map(d => [d[0], d[1]])) }, get: () => (typeof Disc !== 'undefined' && Disc.DV.main) || 'all', set: (e, v) => { if (typeof Disc !== 'undefined') Disc.setMain(v); } }),
+      Fd('Batas (Extents)', 'Section box', '_sb', 'chk', { get: () => !!(V.box && V.box.on), set: (e, v) => { V.box = { ...(V.box || {}), on: !!v }; } }),
+      Fd('Kamera', 'Perspektif', '_pp', 'chk', { get: () => O.persp !== false, set: (e, v) => { V.opts = { ...(V.opts || {}), persp: !!v }; if (!v && g && g.v) setTimeout(() => g.v.setScale(+V.scale || 100), 0); } }),
+      Fd('Kamera', 'Sudut pandang (°)', '_fov', 'num', { step: 1, get: () => Math.round((O.fov || .75) * 180 / Math.PI), set: (e, v) => { V.opts = { ...(V.opts || {}), fov: Math.max(15, Math.min(120, +v || 43)) * Math.PI / 180 }; } }),
+      ...(V.kind === 'camera' ? [Fd('Kamera', `Tinggi mata dari ${L ? L.name : 'lantai'} (m)`, '_ey', 'num', { step: .1, get: () => +(eyeY(camNow()) - z0).toFixed(2), set: (e, v) => { const c = camNow(), d = (+v + z0) - eyeY(c); if (c.t) { c.t[1] += d; V.cam = c; } else if (c.eye) { c.eye[1] += d; c.tgt[1] += d; V.cam = c; } if (g && g.v) g.v.setCam(V.cam); } })] : []),
+      Fd('Data', 'Elemen tersembunyi', '_hn', 'ro', { v: String((V.hideEl || []).length) + ' elemen · ' + (V.hideCat || []).map(k => CATN[k] || k).join(', ') })];
+    renderFieldPanel({ id: 'view3d', target: V, title: V.name, sub: V.kind === 'camera' ? 'View kamera (perspektif) · klik kanan di model untuk Hide in View' : 'View 3D · klik kanan di model untuk Hide in View', fields, icon: V.kind === 'camera' ? 'eye' : 'cube', fam: '3D View', draft: true, after });
+    const box = document.getElementById('props'); if (!box) return; const d = document.createElement('div'); d.className = 'miniActions'; d.style.margin = '8px 0';
+    d.innerHTML = `<button class="btn sm" data-p="gdo">Opsi tampilan grafis…</button><button class="btn sm" data-p="vg">Visibilitas (VG)…</button><button class="btn sm" data-p="dup">Duplikat view</button><button class="btn sm" data-p="png">Simpan gambar</button>${(V.hideEl || []).length + (V.hideCat || []).length ? '<button class="btn sm" data-p="unh">Tampilkan yang disembunyikan</button>' : ''}`;
+    box.appendChild(d); d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = b.dataset.p; if (k === 'gdo') gdo(); else if (k === 'vg') { if (typeof vgModal === 'function') vgModal(); } else if (k === 'dup') dup(); else if (k === 'png') png(); else if (k === 'unh') { V.hideEl = []; V.hideCat = []; App.save(); redraw(true); App.render(); } });
+  }
+  document.addEventListener('dblclick', e => { const m = e.target.closest && e.target.closest('.camMark'); if (m && all()[m.dataset.cam]) { e.stopPropagation(); UI.open(key(m.dataset.cam)); } }, true);
+  return { panel, hooks, apply, bar, cur, name, isCam, tree, bindTree, ctx, dup, camTool, gdo, toggleBox, planSvg, all };
 })();
 
 /* ==== update.js ==== */
