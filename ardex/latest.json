@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.46",
+  "version": "1.20.47",
   "date": "2026-12-18",
-  "notes": "Potongan: tebal-tipis garis, keterangan otomatis (pondasi, sloof, dinding, ring balok, atap, rangka) + elevasi, bisa diedit/digeser",
+  "notes": "Atap: bentuk dasar L/U/T/S/Plus/poligon + lebar sayap & putar",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3758015,
-      "sha256": "c94c489c7eceb18b75410cca03bf960f240895fd97515e18aea09ccc5dec6fb3"
+      "size": 3762217,
+      "sha256": "2e1d089a3ca7926be806d0cfc7810220c914f5011654a2207af0dce7da47eeb1"
     },
     {
       "name": "pdfjs.mjs",

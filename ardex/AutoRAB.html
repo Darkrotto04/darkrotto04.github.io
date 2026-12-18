@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.46</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.47</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.46</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.47</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1231,6 +1231,18 @@ const Engine = (() => {
     return strips;
   }
   /* v1.20.7: profil penampang atap (melintang sisi pendek, d = 0..W dari sisi "a"/depan, z relatif tepi teritis) — pelana, miring (shed), jengki, custom */
+  /* v1.20.47: bentuk dasar atap gambar (template di dalam kotak bbox): persegi, L, U, T, S/Z, + / poligon bebas. d = lebar sayap (m), rot = 0/90/180/270 */
+  function roofForm(form, bb, d, rot) {
+    const [x0, y0, x1, y1] = bb, W = x1 - x0, H = y1 - y0, r = ((+rot || 0) % 360 + 360) % 360, sw = r === 90 || r === 270, Wn = sw ? H : W, Hn = sw ? W : H, dd = +d > 0 ? +d : Math.min(W, H) * .4;
+    let tx = Math.min(.45, Math.max(.08, dd / Wn)), ty = Math.min(.45, Math.max(.08, dd / Hn)), P;
+    if (form === 'L') P = [[0, 0], [1, 0], [1, ty], [tx, ty], [tx, 1], [0, 1]];
+    else if (form === 'U') P = [[0, 0], [1, 0], [1, 1], [1 - tx, 1], [1 - tx, ty], [tx, ty], [tx, 1], [0, 1]];
+    else if (form === 'T') P = [[.5 - tx / 2, 0], [.5 + tx / 2, 0], [.5 + tx / 2, 1 - ty], [1, 1 - ty], [1, 1], [0, 1], [0, 1 - ty], [.5 - tx / 2, 1 - ty]];
+    else if (form === 'S') { tx = Math.min(.45, Math.max(.15, 1 - dd / Wn)); P = [[0, 0], [1 - tx, 0], [1 - tx, .5 - ty / 2], [1, .5 - ty / 2], [1, 1], [tx, 1], [tx, .5 + ty / 2], [0, .5 + ty / 2]]; }
+    else if (form === 'plus') P = [[.5 - tx / 2, 0], [.5 + tx / 2, 0], [.5 + tx / 2, .5 - ty / 2], [1, .5 - ty / 2], [1, .5 + ty / 2], [.5 + tx / 2, .5 + ty / 2], [.5 + tx / 2, 1], [.5 - tx / 2, 1], [.5 - tx / 2, .5 + ty / 2], [0, .5 + ty / 2], [0, .5 - ty / 2], [.5 - tx / 2, .5 - ty / 2]];
+    else P = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const R = ([u, v]) => r === 90 ? [1 - v, u] : r === 180 ? [1 - u, 1 - v] : r === 270 ? [v, 1 - u] : [u, v];
+    return P.map(q => { const [u, v] = R(q); return [Math.round((x0 + u * W) * 1000) / 1000, Math.round((y0 + v * H) * 1000) / 1000]; }); }
   const PROF_SHAPES = new Set(['miring', 'jengki', 'custom']);
   /* v1.20.41: arah kemiringan (roof_dir) — panah = arah air turun (menuju sisi rendah). up/down = turun-naik sepanjang Y (nok mendatar), left/right = sepanjang X (nok tegak).
      Kosong = otomatis (melintang sisi pendek). Untuk miring juga menentukan sisi tinggi; untuk pelana/jengki/custom menentukan arah nok (perisai diabaikan). */
@@ -1697,7 +1709,7 @@ const Engine = (() => {
       rounded: rounding ? Math.ceil(total / rounding - 1e-9) * rounding : total, byCh } };
   }
 
-  return { roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -5297,6 +5309,7 @@ const CAD = (() => {
     if (t === 'slab') { const id = nextId('sl', pl.slabs = pl.slabs || []); pl.slabs.push({ id, polygon: poly, t: +T.opt.slabT, manual: true, ...(T.opt.slabType ? { stype: T.opt.slabType } : {}) }); T.sel = new Set([id]); return A.commit('add', `Plat ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² t=${T.opt.slabT}`); }
     if (t === 'mass') { const id = nextId('ms', pl.masses = pl.masses || []); pl.masses.push({ id, polygon: poly, base: 0, height: +T.opt.massH, name: T.opt.massName || 'Elemen custom', qty: T.opt.massQty, ch: 'XVI', manual: true }); T.sel = new Set([id]); return A.commit('add', `Massa ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² × ${T.opt.massH} m`); }
     if (t === 'roof') { const o = T.opt, id = nextId('ra', pl.roofs = pl.roofs || []), r = { id, polygon: poly, shape: o.roofShape || A.state.spec.roof_shape, slope: +o.roofSlope || A.state.spec.roof_slope_deg, overhang: o.roofOh === '' || o.roofOh == null ? A.state.spec.roof_overhang : +o.roofOh, base: o.roofBase || 'top_wall', base_z: +o.roofBaseZ || 0, manual: true };
+      if (o.roofMode === 'persegi' && o.roofForm && o.roofForm !== 'rect') { const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]), bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; r.form = o.roofForm; r.form_d = +o.roofFormD || ''; r.form_rot = +o.roofFormRot || 0; r.form_bb = bb; r.polygon = Engine.roofForm(r.form, bb, r.form_d, r.form_rot); }   // v1.20.47
       r.dirv = 2; pl.roofs.push(r); T.sel = new Set([id]); const [G] = Engine.roofOfElement(r, A.state.spec); return A.commit('add', `Atap ${id.toUpperCase()} ${({ pelana: 'pelana', perisai: 'perisai', datar: 'dak datar' })[r.shape] || r.shape} · proyeksi ${G.Ap.toFixed(2).replace('.', ',')} m² (overstek ${r.overhang} m, ${r.slope}°)`); }
     if (t === 'site') { const l1 = A.state.levels[0]; l1.plan.site = { polygon: poly, front_edge: 0 }; return A.commit('add', `Tapak ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² (sisi depan = sisi pertama)`, l1); }
   }
@@ -9476,6 +9489,7 @@ function optbarTools() {
     h += `<button class="btn sm" id="obCancel">Batal (Esc)</button>`; }
   else if (t === 'roof') { const sp = App.state.spec; h = `<b class="obT">Atap (gambar)</b>` + sel_('roofMode', { persegi: 'Persegi (2 sudut)', poligon: 'Titik per titik', auto: 'Otomatis (klik di dalam bangunan)' }, o.roofMode, 'Cara gambar')
     + sel_('roofShape', { '': 'Ikut spesifikasi (' + ({ pelana: 'pelana', perisai: 'perisai', datar: 'dak', miring: 'miring', jengki: 'jengki', custom: 'custom' })[sp.roof_shape] + ')', pelana: 'Pelana', perisai: 'Perisai / limasan', miring: 'Miring (shed)', jengki: 'Jengki', custom: 'Custom (profil)', datar: 'Dak datar' }, o.roofShape, 'Bentuk')
+    + (o.roofMode !== 'poligon' && o.roofMode !== 'auto' ? sel_('roofForm', RFORM, o.roofForm || 'rect', 'Bentuk dasar') + (o.roofForm && o.roofForm !== 'rect' ? num_('roofFormD', o.roofFormD || '', 'Lebar sayap (m)', .1, 56) + sel_('roofFormRot', { 0: '0°', 90: '90°', 180: '180°', 270: '270°' }, String(o.roofFormRot || 0), 'Putar') : '') : '')
     + num_('roofSlope', o.roofSlope === '' ? sp.roof_slope_deg : o.roofSlope, 'Kemiringan (°)', 1, 52) + num_('roofOh', o.roofOh === '' ? sp.roof_overhang : o.roofOh, 'Overstek (m)', .05, 56)
     + sel_('roofBase', { top_wall: 'Base: atas dinding lantai ini (lantai tanpa dinding → elevasi lantai)', level: 'Base: dari lantai ini', absolute: 'Base: elevasi absolut' }, o.roofBase, '') + num_('roofBaseZ', o.roofBaseZ, o.roofBase === 'absolute' ? 'Elevasi (m)' : 'Offset (m)', .05, 56)
     + `<span class="obH">${o.roofMode === 'poligon' ? 'klik titik-titik sudut, klik titik awal / Enter untuk selesai' : o.roofMode === 'auto' ? 'klik di dalam bangunan: atap mengikuti batas dinding' : 'klik 2 sudut berlawanan'} · semua nilai bisa diubah lagi di Properti</span>`; }
@@ -9641,7 +9655,10 @@ function fieldsFor(k, e, lv) {
   else if (k === 'roof') {   // atap gambar manual: nilai kosong = ikut spesifikasi atap umum
     let G = null; try { G = Engine.roofOfElement(e, sp)[0]; } catch (x) { }
     const ph = v => 'kosong = ' + v;
-    add('Tipe', 'Bentuk atap', 'shape', 'sel', { o: { pelana: 'Pelana', perisai: 'Perisai (limasan)', miring: 'Miring (satu arah / shed)', jengki: 'Jengki (pelana beda tinggi)', custom: 'Custom (profil bebas)', datar: 'Datar / dak beton' }, main: 1 }); add('Tipe', 'Edit atap', '_rw', 'sel', { o: { '': '—', open: 'Buka jendela atur atap…' }, blank: null, get: () => '', set: (e_) => { setTimeout(() => roofModal(e_), 0); } });
+    add('Tipe', 'Bentuk atap', 'shape', 'sel', { o: { pelana: 'Pelana', perisai: 'Perisai (limasan)', miring: 'Miring (satu arah / shed)', jengki: 'Jengki (pelana beda tinggi)', custom: 'Custom (profil bebas)', datar: 'Datar / dak beton' }, main: 1 });
+    { const fm = roofFormOf(e); add('Geometri', 'Bentuk dasar (denah atap)', '_form', 'sel', { o: { ...RFORM, poly: '✎ Poligon bebas (edit titik)' }, blank: null, get: () => fm, set: (e, v) => { if (v === 'poly') { e.form = 'poly'; return; } roofFormSet(e, { form: v }); } });
+      if (fm !== 'rect' && fm !== 'poly') { add('Geometri', 'Lebar sayap (m)', '_formd', 'num', { step: .1, get: () => e.form_d || '', set: (e, v) => roofFormSet(e, { form_d: +v || '' }), ph: 'otomatis 40% sisi pendek' }); add('Geometri', 'Putar bentuk', '_formr', 'sel', { o: { 0: '0°', 90: '90°', 180: '180°', 270: '270°' }, blank: null, get: () => String(e.form_rot || 0), set: (e, v) => roofFormSet(e, { form_rot: +v }) }); }
+      if (fm !== 'rect') add('Geometri', 'Titik sudut', '_np', 'ro', { v: e.polygon.length + ' titik · seret grip untuk ubah' }); } add('Tipe', 'Edit atap', '_rw', 'sel', { o: { '': '—', open: 'Buka jendela atur atap…' }, blank: null, get: () => '', set: (e_) => { setTimeout(() => roofModal(e_), 0); } });
     { const shp = e.shape || sp.roof_shape; if (shp !== 'datar' && shp !== 'perisai') add('Geometri', 'Arah kemiringan', 'dir', 'sel', { o: ROOFDIR(shp), blank: 'otomatis' + (sp.roof_dir ? ' (ikut spesifikasi)' : ' (melintang sisi pendek)') }); if (shp === 'miring' && !e.dir) add('Geometri', 'Sisi tinggi', 'high', 'sel', { o: { a: 'Sisi depan / kiri (a)', b: 'Sisi belakang / kanan (b)' }, blank: 'ikut spesifikasi' });
       if (shp === 'jengki') { add('Geometri', 'Posisi nok (0–1 lebar)', 'ridge_pos', 'num', { step: .05, ph: ph(sp.roof_ridge_pos) }); add('Geometri', 'Kemiringan sisi 2 (°)', 'slope2', 'num', { step: 1, ph: 'kosong = sama' }); }
       if (shp === 'custom') add('Geometri', 'Profil (lebar 0–1 : tinggi m; …)', 'profile', 'txt', { ph: sp.roof_profile }); }
@@ -10255,6 +10272,11 @@ function roofSelDir() { try { const r = (App.level().plan.roofs || []).find(x =>
 function roofDirSet(how) { const lv = App.level(), R = (lv.plan.roofs || []).filter(x => T8.sel.has(x.id)); if (!R.length) return; CAD.snapshot();
   R.forEach(r => { const shp = r.shape || App.state.spec.roof_shape, d = roofDirNow(r); let n = how === 'flip' ? ROOFDIR_FLIP[d] : ROOFDIR_NEXT[d]; if (shp === 'pelana') n = d === 'up' || d === 'down' ? 'right' : 'up'; r.dir = n; r.high = ''; });
   App.commit('edit', `Arah kemiringan atap: ${R.map(r => (ROOFDIR(r.shape || App.state.spec.roof_shape)[r.dir] || r.dir)).join(', ')}`); }
+const RFORM = { rect: '▭ Persegi', L: '⌐ L', U: '⊔ U', T: '⊤ T', S: '⟆ S / Z', plus: '✚ Plus (+)' };   // v1.20.47: bentuk dasar atap
+const roofBB = e => { const xs = e.polygon.map(q => q[0]), ys = e.polygon.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const roofFormOf = e => { if (e.form === 'rect') return e.polygon.length === 4 ? 'rect' : 'poly'; if (!e.form || e.form === 'poly') return e.polygon.length === 4 && !e.form ? 'rect' : 'poly'; const P = Engine.roofForm(e.form, roofBB(e), e.form_d, e.form_rot); return P.length === e.polygon.length && P.every((q, i) => Math.abs(q[0] - e.polygon[i][0]) < .01 && Math.abs(q[1] - e.polygon[i][1]) < .01) ? e.form : 'poly'; };   // titik digeser manual → poligon bebas
+function roofFormSet(e, patch) { e.form_bb = roofBB(e); Object.assign(e, patch);
+  if (e.form && e.form !== 'poly') e.polygon = Engine.roofForm(e.form, e.form_bb, e.form_d, e.form_rot); }
 const ROOFSH = [['pelana', 'Pelana', [[0, 0], [.5, .5], [1, 0]]], ['perisai', 'Perisai / limasan', [[0, 0], [.5, .5], [1, 0]]], ['miring', 'Miring (shed)', [[0, 0], [1, .55]]], ['jengki', 'Jengki', [[0, 0], [.6, .6], [.6, .35], [1, 0]]], ['custom', 'Custom', [[0, 0], [.3, .45], [.7, .45], [1, 0]]], ['datar', 'Datar / dak', [[0, .12], [1, .12]]]];
 function roofModal(el) {
   const S = App.state, sp = S.spec, K = el ? { shape: 'shape', slope: 'slope', high: 'high', dir: 'dir', rp: 'ridge_pos', s2: 'slope2', prof: 'profile', oh: 'overhang', h: 'height' } : { shape: 'roof_shape', slope: 'roof_slope_deg', high: 'roof_high', dir: 'roof_dir', rp: 'roof_ridge_pos', s2: 'roof_slope2_deg', prof: 'roof_profile', oh: 'roof_overhang', h: 'roof_height' };
