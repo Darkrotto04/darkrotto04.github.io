@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.48",
+  "version": "1.20.49",
   "date": "2026-12-18",
-  "notes": "Atap base bebas + segi-n dengan skeleton (nok/jurai/talang), leader siku rapi, lantai dasar rabat/urugan",
+  "notes": "Roster tipe 1 (minimalis: corong + celah, pola baling-baling) di 3D + pilihan Tipe roster di Properti",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3775299,
-      "sha256": "ac0d5bde9ccb86ee9f32aa182891d8c94a51cdaa0c5d84e9a206db3cba7a43fe"
+      "size": 3778394,
+      "sha256": "5331615a531bbc443e7353a55d4f33cdd224e8c4e033ae9753d8321a5dc44659"
     },
     {
       "name": "pdfjs.mjs",

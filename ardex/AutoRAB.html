@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.48</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.49</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.48</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.49</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2327,9 +2327,30 @@ const View3D = (() => {
           return;
         }
         if (/roster/.test(w.type || '') && !opt.coarse) {   // v1.20.35: roster / bata berongga — kisi modul 20 cm (rangka 4 cm) + lubang tembus
-          const md_ = 0.2, rb = 0.04, nv = Math.max(1, Math.round(len / md_)), nh = Math.max(1, Math.round(Hw / md_)), rc = col, tt = w.thickness;
+          const md_ = 0.2, nv = Math.max(1, Math.round(len / md_)), nh = Math.max(1, Math.round(Hw / md_)), rc = col, tt = w.thickness, RT = w.roster_tipe || 'tipe1';
+          const rb = RT === 'kisi' ? 0.04 : 2 * 0.012;   // kisi polos: rangka 4 cm · tipe 1: rangka 12 mm per modul (24 mm di pertemuan dua modul)
           for (let i = 0; i <= nv; i++) { const s0 = Math.max(0, len * i / nv - rb / 2), s1 = Math.min(len, len * i / nv + rb / 2); m.prism([side(s0, 1), side(s1, 1), side(s1, -1), side(s0, -1)], zb, zt, rc, pid); }
           for (let j = 0; j <= nh; j++) { const hz = zb + Hw * j / nh; m.prism([side(0, 1), side(len, 1), side(len, -1), side(0, -1)], Math.max(zb, hz - rb / 2), Math.min(zt, hz + rb / 2), rc, pid); }
+          if (RT === 'tipe1') {   // v1.20.49: roster tipe 1 (minimalis) — dari model Roster_Minimalis.skp, modul 200×200 mm (satuan di bawah = mm/200)
+            // isi tiap modul: sekat tegak 62–74, kolom kiri: lubang lurus atas + corong miring (muka lebar → celah belakang), kolom kanan: lubang lurus bawah + corong besar
+            // tiap modul diputar 90° terhadap tetangganya (pola baling-baling 2×2) seperti contoh susunan
+            const mx = len / nv, mz = Hw / nh, q = v => v / 200;
+            const BX = [[62, 74, 12, 188], [12, 62, 126, 138], [74, 188, 37, 49]].map(r => r.map(q));   // [x0, x1, y0, y1]
+            const WG = [[12, 62, 12, 101], [74, 188, 49, 163]].map(r => r.map(q));   // corong: [x0, x1, y dasar, y ujung di muka belakang]; di muka depan tebal 0
+            const ROT = [(x, y) => [x, y], (x, y) => [1 - y, x], (x, y) => [1 - x, 1 - y], (x, y) => [y, 1 - x]];
+            const P3 = (i, j, xy, d) => { const s = (i + xy[0]) * mx, z = zb + (j + xy[1]) * mz, k = (d - .5) * tt; return [a[0] + u[0] * s + nn[0] * k, a[1] + u[1] * s + nn[1] * k, z]; };   // d: 0 = muka belakang, 1 = muka depan
+            const T3 = (A, B, C_, ctr) => { const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C_[0] - A[0], vy = C_[1] - A[1], vz = C_[2] - A[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+              if (nx * (A[0] - ctr[0]) + ny * (A[1] - ctr[1]) + nz * (A[2] - ctr[2]) < 0) m.tri(A, C_, B, rc, pid); else m.tri(A, B, C_, rc, pid); };
+            for (let i = 0; i < nv; i++) for (let j = 0; j < nh; j++) {
+              const R = ROT[[[0, 1], [3, 2]][j % 2][i % 2]];
+              BX.forEach(([x0, x1, y0, y1]) => { const p0 = R(x0, y0), p1 = R(x1, y1), xa = Math.min(p0[0], p1[0]), xb = Math.max(p0[0], p1[0]), ya = Math.min(p0[1], p1[1]), yb = Math.max(p0[1], p1[1]);
+                const F = (x, d) => P3(i, j, [x, 0], d); m.prism([F(xa, 1), F(xb, 1), F(xb, 0), F(xa, 0)].map(p => [p[0], p[1]]), zb + (j + ya) * mz, zb + (j + yb) * mz, rc, pid); });
+              WG.forEach(([x0, x1, y0, yt]) => {   // prisma segitiga: tepi dasar di muka depan & belakang, ujung miring di muka belakang
+                const V = [x0, x1].map(x => [P3(i, j, R(x, y0), 1), P3(i, j, R(x, y0), 0), P3(i, j, R(x, yt), 0)]), all = V[0].concat(V[1]), ctr = [0, 1, 2].map(c => all.reduce((s_, p) => s_ + p[c], 0) / 6);
+                T3(V[0][0], V[0][1], V[0][2], ctr); T3(V[1][0], V[1][1], V[1][2], ctr);
+                for (let e = 0; e < 3; e++) { const f = (e + 1) % 3; T3(V[0][e], V[0][f], V[1][f], ctr); T3(V[0][e], V[1][f], V[1][e], ctr); } });
+            }
+          }
           return; }
         const ops = show('open') ? (p.openings || []).filter(x => act(x) && x.wall_id === w.id).map(x => { const os = sp.opening_spec[x.code] || {}, kd = x.kind === 'window' && /^BV/i.test(x.code || '') ? 'bv' : x.kind;
           const h = +(x.h_i ?? os.height ?? x.height ?? (kd === 'door' ? 2.1 : kd === 'bv' ? 0.4 : 1.2)), si = +(x.sill_i ?? os.sill ?? x.sill ?? (kd === 'door' ? 0 : kd === 'bv' ? 1.8 : 0.9)); return { ...x, kd, h, si: si + wb, s0: Math.max(0, x.offset), s1: Math.min(len, x.offset + x.width) }; }).sort((q, r) => q.s0 - r.s0) : [];
@@ -9618,6 +9639,7 @@ function fieldsFor(k, e, lv) {
   if (k === 'wall') {
     const [zb, zt] = Engine.wallZ(e, +lv.wall_height, +lv.floor_to_floor), Ln = CAD.wallLen(e), ops = (lv.plan.openings || []).filter(o => o.wall_id === e.id && !o.ignored), cw = e.type === 'curtain' || (C.wall[e.type] || {}).glass;
     add('Tipe', 'Tipe / material', 'type', 'sel', { o: optsOf(C.wall), main: 1, set: (e, v) => { e.type = v; if (C.wall[v]) e.thickness = C.wall[v].t; } });
+    if (/roster/.test(e.type || '')) add('Tipe', 'Tipe roster', 'roster_tipe', 'sel', { o: { tipe1: 'Tipe 1 — Minimalis (corong + celah)', kisi: 'Kisi kotak polos' }, blank: null, get: e => e.roster_tipe || 'tipe1' });   // v1.20.49: bentuk modul roster (tipe lain menyusul)
     add('Batasan', 'Batas dasar', '_base', 'ro', { v: lv.name }); add('Batasan', 'Offset dasar (m)', 'base_off', 'num', { ph: 0 });
     { const LS = App.state.levels, i0 = LS.indexOf(lv), lvOpt = {}, ZL = Engine.levelZ0(App.state), elv = l2 => l2.elevation != null ? +l2.elevation : ZL[l2.id] - ZL._zero; LS.forEach((l2, i) => { if (i > i0) lvOpt['lv:' + l2.id] = `Sampai level ${l2.name} (elv ${elv(l2) >= 0 ? '+' : '−'}${fmt(Math.abs(elv(l2)), 2)} · tinggi ${fmt(ZL[l2.id] - ZL[lv.id], 2)} m)`; }); lvOpt.__addlv = '+ Tambah / atur level (L2, L3, Dak…)';
       add('Batasan', 'Batas atas', 'top', 'sel', { o: { '': `Tinggi pasangan (${fmt(lv.wall_height, 2)} m)`, lantai_atas: `Sampai lantai atas (${fmt(lv.floor_to_floor, 2)} m)`, ...lvOpt, bebas: 'Tinggi bebas (unconnected)', miring: 'Miring manual (tinggi awal & akhir)', auto: 'Otomatis: ikut dinding di kedua ujung', atap: 'Attach ke atap (adjust height to roof)' },
