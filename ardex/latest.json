@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.49",
+  "version": "1.20.50",
   "date": "2026-12-18",
-  "notes": "Roster tipe 1 (minimalis: corong + celah, pola baling-baling) di 3D + pilihan Tipe roster di Properti",
+  "notes": "Roster tipe 2–6 dari model SketchUp + Optimasi Design: ukuran kolom (semua kombinasi bx×by) & balok (b ≤ 500, h ≤ 1200) dicari lebih luas, keterangan rasio & alasan rasio kecil",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3778394,
-      "sha256": "5331615a531bbc443e7353a55d4f33cdd224e8c4e033ae9753d8321a5dc44659"
+      "size": 3791946,
+      "sha256": "9eeabba314a09a3099e78e9461c3e3202d5b2bec5d8660d1c50f33858dc441f8"
     },
     {
       "name": "pdfjs.mjs",
