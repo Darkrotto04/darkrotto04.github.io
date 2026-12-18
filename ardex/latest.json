@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.52",
+  "version": "1.20.54",
   "date": "2026-12-18",
-  "notes": "Detail elemen: penyebab langsung (L, ln, qu, Mu, Vu, sumber beban, titik pertemuan tanpa kolom) + opsi \"Tambah kolom di pertemuan balok\" (balok dipecah, kolom ditambah, optimasi dihitung ulang)",
+  "notes": "Garis potong 1/2 baris · skala per lembar, tema Modern (biru tua, maroon, hitam, gradasi), tabel notasi di dalam kop · gambar struktur: arsitektur samar, dimensi grid tidak dobel, silang pelat per panel + VOID · BBS rapi & seragam · detail pondasi lengkap (elevasi, dimensi, keterangan lapisan) · ukuran teks keterangan (lembar & shop drawing) · logo kop lebih besar",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3814968,
-      "sha256": "55355459490000bc42a38284f24992ac93376c9fd7132da161d57abbbebdbe39"
+      "size": 3836756,
+      "sha256": "cd0b6c575a2342c5208e6c2878c78faf791c32bde972f42f91677c809de755fb"
     },
     {
       "name": "pdfjs.mjs",
