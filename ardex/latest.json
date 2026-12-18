@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.45",
+  "version": "1.20.46",
   "date": "2026-12-18",
-  "notes": "Legenda material di potongan (lembar & view); notasi kusen ikut material kusen",
+  "notes": "Potongan: tebal-tipis garis, keterangan otomatis (pondasi, sloof, dinding, ring balok, atap, rangka) + elevasi, bisa diedit/digeser",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3750453,
-      "sha256": "7842884edde2deb9aee4d65b9037dd7ec8b6e1f626fe2b474b7c0c2ae42e4d8d"
+      "size": 3758015,
+      "sha256": "c94c489c7eceb18b75410cca03bf960f240895fd97515e18aea09ccc5dec6fb3"
     },
     {
       "name": "pdfjs.mjs",
