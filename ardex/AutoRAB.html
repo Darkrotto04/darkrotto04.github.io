@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.50</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.51</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.50</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.51</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6615,21 +6615,31 @@ const Str = (() => {
   const minWhy = (why, area, sizes) => { const sm = why.filter(w => w.a < area - 1e-9); if (!sizes.some(z => z[0] * z[1] < area - 1e-9)) return 'sudah ukuran terkecil dalam rentang';
     if (!sm.length) return ''; const cnt = {}; sm.forEach(w => w.l.forEach(l => cnt[l] = (cnt[l] || 0) + 1)); return 'ukuran lebih kecil gagal di: ' + Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join('; '); };
   const D_BAR = [10, 13, 16, 19, 22, 25, 29, 32], D_SENG = [8, 10, 13], S_T = [.15, .125, .1, .075, .05], S_L = [.2, .15, .125, .1];
+  // v1.20.51: tiap kolom/balok diberi beberapa OPSI (termurah, penampang terkecil, ukuran tetap + tambah besi, salah satu sisi tetap, varian diameter besi) — dipilih di tabel atau dicoba di jendela detail
+  const optPack = (opts, cur) => { const seen = new Set(), out = []; opts.forEach(o => { if (!o) return; const k = JSON.stringify([o.b ?? o.bx, o.h ?? o.by, o.t]); if (seen.has(k)) { const ex = out.find(x => x.k === k); if (ex && o.lbl && !ex.lbl.includes(o.lbl)) ex.lbl += ' / ' + o.lbl; return; } seen.add(k); out.push({ ...o, k }); });
+    out.sort((a, b) => a.cost.Rp - b.cost.Rp); if (out[0]) out[0].lbl = 'Termurah' + (out[0].lbl ? ' · ' + out[0].lbl : ''); return out; };
   function optCol(cl, A, beamRes, P, c) {
-    const H = cl.H, cur = designCol(cl, A, beamRes), r0 = cl.by / cl.bx, sizes = c.lockCol ? [[cl.bx, cl.by]] : (() => { const S_ = [], mn = Math.max(150, +c.colMin || 0);   // v1.20.50: semua kombinasi bx × by (persegi & persegi panjang, dua arah), bukan hanya rasio sisi lama
+    const H = cl.H, cur = designCol(cl, A, beamRes), sizes = c.lockCol ? [[cl.bx, cl.by]] : (() => { const S_ = [], mn = Math.max(150, +c.colMin || 0);   // v1.20.50: semua kombinasi bx × by (persegi & persegi panjang, dua arah), bukan hanya rasio sisi lama
       for (let x = 150; x <= 800; x += 50) for (let y = x; y <= 800; y += 50) { if (x < mn - .5 || y / x > 2.5 || (c.sys === 'SRPMK' && (x < 300 || x / y < 0.4))) continue; S_.push([x / 1000, y / 1000]); if (y !== x) S_.push([y / 1000, x / 1000]); }
       return S_.sort((a, b) => a[0] * a[1] - b[0] * b[1] || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1])); })(), why = [];
-    const LONG = []; D_BAR.forEach(d => [4, 6, 8, 10, 12, 14, 16, 18, 20, 24].forEach(n => LONG.push({ n, d, As: n * Ab(d) }))); LONG.sort((a, b) => a.As - b.As);
+    const LONG = []; D_BAR.forEach(d => [4, 6, 8, 10, 12, 14, 16, 18, 20, 24].forEach(n => LONG.push({ n, d, As: n * Ab(d) }))); LONG.sort((a, b) => a.As - b.As || b.d - a.d);
     const TR = []; D_SENG.forEach(sd => S_T.forEach(ss => TR.push({ sd, ss_t: ss, ss_l: Math.min(.15, ss * 2), q: Ab(sd) / ss }))); TR.sort((a, b) => a.q - b.q);
     const mk = (bx, by, t) => ({ ...cl, bx, by, t: { ...cl.t, ...t, name: 'usulan' }, PD: cl.PD + (bx * by - cl.bx * cl.by) * H * c.gc });
-    let best = null, found = 0;
-    for (const [bx, by] of sizes) { if (found >= 6) break; const Ag = bx * by * 1e6; let lg = null, lastR = null;
-      for (const L of LONG) { const rg = L.As / Ag; if (rg < 0.01 || rg > (c.sys === 'SRPMK' ? 0.06 : 0.08)) continue; if (L.n > 4 && (2 * (bx + by) * 1000 / L.n) < L.d + 40) continue; const r = designCol(mk(bx, by, { n: L.n, d: L.d, sd: cl.t.sd || 8, ss_t: .1, ss_l: .15 }), A, beamRes); lastR = r; if (okAll(r, 0, ['Tulangan', 'Aksial–lentur', 'SRPMK']) && r.cases.every(k => k.r <= c.optTarget)) { lg = L; break; } }
-      if (!lg) { why.push({ a: bx * by, l: failLbl(lastR, 'Aksial–lentur (P–M)') }); continue; }
-      let hit = false; for (const T of TR) { const t = { n: lg.n, d: lg.d, sd: T.sd, ss_t: T.ss_t, ss_l: T.ss_l }, r = designCol(mk(bx, by, t), A, beamRes); lastR = r; if (okAll(r, c.optTarget)) { const k = costCol(bx, by, H, t, P); found++; hit = true; if (!best || k.Rp < best.cost.Rp) best = { bx, by, t, r, cost: k }; break; } }
-      if (!hit) why.push({ a: bx * by, l: failLbl(lastR, 'sengkang') }); }
-    if (best) best.why = minWhy(why, best.bx * best.by, sizes);
-    return { cur, best, curCost: costCol(cl.bx, cl.by, H, { n: cl.t.n || 4, d: cl.t.d || 13, sd: cl.t.sd || 8, ss_t: cl.t.ss_t || cl.t.ss || .15, ss_l: cl.t.ss_l || cl.t.ss || .15 }, P), desc: b => b ? `${F(b.bx * 1000, 0)}×${F(b.by * 1000, 0)} · ${b.t.n}D${b.t.d} · Ø${b.t.sd}-${F(b.t.ss_t * 1000, 0)}/${F(b.t.ss_l * 1000, 0)}` : '' };
+    const trySize = (bx, by, dMin = 0) => { const Ag = bx * by * 1e6; let lg = null, lastR = null;
+      for (const L of LONG) { if (L.d < dMin) continue; const rg = L.As / Ag; if (rg < 0.01 || rg > (c.sys === 'SRPMK' ? 0.06 : 0.08)) continue; if (L.n > 4 && (2 * (bx + by) * 1000 / L.n) < L.d + 40) continue; const r = designCol(mk(bx, by, { n: L.n, d: L.d, sd: cl.t.sd || 8, ss_t: .1, ss_l: .15 }), A, beamRes); lastR = r; if (okAll(r, 0, ['Tulangan', 'Aksial–lentur', 'SRPMK']) && r.cases.every(k => k.r <= c.optTarget)) { lg = L; break; } }
+      if (!lg) { why.push({ a: bx * by, l: failLbl(lastR, 'Aksial–lentur (P–M)') }); return null; }
+      for (const T of TR) { const t = { n: lg.n, d: lg.d, sd: T.sd, ss_t: T.ss_t, ss_l: T.ss_l }, r = designCol(mk(bx, by, t), A, beamRes); lastR = r; if (okAll(r, c.optTarget)) return { bx, by, t, r, cost: costCol(bx, by, H, t, P) }; }
+      why.push({ a: bx * by, l: failLbl(lastR, 'sengkang') }); return null; };
+    const alts = []; for (const [bx, by] of sizes) { if (alts.length >= 6) break; const x = trySize(bx, by); if (x) alts.push(x); }
+    let best = alts.reduce((a, x) => !a || x.cost.Rp < a.cost.Rp ? x : a, null), opts = [];
+    if (best) { best.why = minWhy(why, best.bx * best.by, sizes);
+      const grow = (fix, from) => { for (let v = Math.max(from, .15); v <= .8 + 1e-9; v = Math.round((v + .05) * 100) / 100) { const fx = fix === 'x' ? cl.bx : cl.by; if (Math.max(v, fx) / Math.min(v, fx) > 2.5) break; const x = fix === 'x' ? trySize(cl.bx, v) : trySize(v, cl.by); if (x) return x; } return null; };
+      const sq = sizes.find(([x, y]) => x === y && alts.some(a => a.bx * a.by <= x * y + 1e-9)), dBig = D_BAR.find(d => d > best.t.d);
+      opts = optPack([{ ...best, lbl: '' }, alts[0] && { ...alts[0], lbl: 'Penampang terkecil' }, { ...(trySize(cl.bx, cl.by) || {}), lbl: 'Ukuran tetap — tambah/ubah besi' },
+        c.lockCol ? null : { ...(grow('x', cl.by) || {}), lbl: `bx tetap ${F(cl.bx * 1000, 0)}` }, c.lockCol ? null : { ...(grow('y', cl.bx) || {}), lbl: `by tetap ${F(cl.by * 1000, 0)}` },
+        sq && !c.lockCol ? { ...(trySize(sq[0], sq[1]) || {}), lbl: 'Persegi' } : null, dBig ? { ...(trySize(best.bx, best.by, dBig) || {}), lbl: `Ukuran termurah, besi ≥ D${dBig}` } : null].filter(o => o && o.t), cur);
+      best = opts[0]; best.why = best.why || minWhy(why, best.bx * best.by, sizes); }
+    return { cur, best, opts, curCost: costCol(cl.bx, cl.by, H, { n: cl.t.n || 4, d: cl.t.d || 13, sd: cl.t.sd || 8, ss_t: cl.t.ss_t || cl.t.ss || .15, ss_l: cl.t.ss_l || cl.t.ss || .15 }, P), desc: b => b ? `${F(b.bx * 1000, 0)}×${F(b.by * 1000, 0)} · ${b.t.n}D${b.t.d} · Ø${b.t.sd}-${F(b.t.ss_t * 1000, 0)}/${F(b.t.ss_l * 1000, 0)}` : '' };
   }
   function optBeam(bm, A, P, c) {
     const cur = designBeam(bm, A), slabT = A.M.sp.plat ? A.M.sp.plat.t : .12, sizes = [];
@@ -6637,18 +6647,26 @@ const Str = (() => {
     const why = [];
     sizes.sort((a, b) => a[0] * a[1] - b[0] * b[1] || a[0] - b[0]);
     const mk = (b, h, t) => ({ ...bm, bw: b, h, t: { ...bm.t, ...t, n: (t.n_top || 2) + (t.n_bot || 2), name: 'usulan' }, wD: bm.wD + (b * h - bm.bw * bm.h) * c.gc });
-    let best = null, found = 0;
-    for (const [b, h] of sizes) { if (found >= 6) break; if (c.sys === 'SRPMK' && b * 1000 < Math.min(0.3 * h * 1000, 250)) continue; let hitB = false, lastR = null;
-      for (const d of D_BAR) { const fit = n => n < 2 || (b * 1000 - 2 * 40 - 2 * 10 - n * d) / (n - 1) >= Math.max(25, d); let tTop = null;
+    const trySize = (b, h, dMin = 0, dMax = 99) => { if (c.sys === 'SRPMK' && b * 1000 < Math.min(0.3 * h * 1000, 250)) return null; let lastR = null;
+      for (const d of D_BAR) { if (d < dMin || d > dMax) continue; const fit = n => n < 2 || (b * 1000 - 2 * 40 - 2 * 10 - n * d) / (n - 1) >= Math.max(25, d); let tTop = null;
         const tr = (nt, nb) => designBeam(mk(b, h, { n_top: nt, n_bot: nb, d, sd: bm.t.sd || 8, ss_t: .1, ss_l: .15 }), A);
         let nt = 2; while (nt <= 8 && fit(nt)) { const r = tr(nt, 2); lastR = r; if (r.Mu / r.phiMnN <= c.optTarget) break; nt++; } if (nt > 8 || !fit(nt)) continue;
         for (let nb = 2; nb <= 8 && fit(nb); nb++) { const r = tr(nt, nb); if (r.Mu / r.phiMnN <= c.optTarget && r.MuP / r.phiMnP <= c.optTarget && okAll(r, 0, ['Lentur', 'SRPMK'])) { tTop = { n_top: nt, n_bot: nb, d }; break; } }
         if (!tTop) continue;
-        for (const sd of D_SENG) { let ok = null; for (const st_ of S_T) { for (const sl of S_L) { if (sl < st_) continue; const t = { ...tTop, sd, ss_t: st_, ss_l: sl }, r = designBeam(mk(b, h, t), A); lastR = r; if (okAll(r, c.optTarget)) { ok = { t, r }; break; } } if (ok) break; }
-          if (ok) { const k = costBeam(b, h, bm.L, ok.t, P, bm.kind === 'balok' ? slabT : 0); found++; hitB = true; if (!best || k.Rp < best.cost.Rp) best = { b, h, t: ok.t, r: ok.r, cost: k }; break; } } if (hitB) break; }
-      if (!hitB) why.push({ a: b * h, l: failLbl(lastR, 'lentur') }); }
-    if (best) best.why = minWhy(why, best.b * best.h, sizes);
-    const t0 = bm.t; return { cur, best, curCost: costBeam(bm.bw, bm.h, bm.L, { n_top: t0.n_top ?? Math.ceil((t0.n || 4) / 2), n_bot: t0.n_bot ?? Math.floor((t0.n || 4) / 2), d: t0.d || 13, sd: t0.sd || 8, ss_t: t0.ss_t || t0.ss || .15, ss_l: t0.ss_l || t0.ss || .15 }, P, bm.kind === 'balok' ? slabT : 0), desc: x => x ? `${F(x.b * 1000, 0)}/${F(x.h * 1000, 0)} · atas ${x.t.n_top}D${x.t.d} · bawah ${x.t.n_bot}D${x.t.d} · Ø${x.t.sd}-${F(x.t.ss_t * 1000, 0)}/${F(x.t.ss_l * 1000, 0)}` : '' };
+        for (const sd of D_SENG) { for (const st_ of S_T) { for (const sl of S_L) { if (sl < st_) continue; const t = { ...tTop, sd, ss_t: st_, ss_l: sl }, r = designBeam(mk(b, h, t), A); lastR = r; if (okAll(r, c.optTarget)) return { b, h, t, r, cost: costBeam(b, h, bm.L, t, P, bm.kind === 'balok' ? slabT : 0) }; } } } }
+      why.push({ a: b * h, l: failLbl(lastR, 'lentur') }); return null; };
+    const alts = []; for (const [b, h] of sizes) { if (alts.length >= 6) break; const x = trySize(b, h); if (x) alts.push(x); }
+    let best = alts.reduce((a, x) => !a || x.cost.Rp < a.cost.Rp ? x : a, null), opts = [];
+    if (best) { best.why = minWhy(why, best.b * best.h, sizes);
+      const keepB = () => { for (let h = Math.max(.2, bm.h); h <= 1.2 + 1e-9; h = Math.round((h + .05) * 100) / 100) { const x = trySize(bm.bw, h); if (x) return x; } return null; };
+      const keepH = () => { for (let b = Math.max(.15, bm.bw); b <= .5 + 1e-9; b = Math.round((b + .05) * 100) / 100) { const x = trySize(b, bm.h); if (x) return x; } return null; };
+      const dBig = D_BAR.find(d => d > best.t.d), dTop = D_BAR.filter(d => d < best.t.d).pop();
+      opts = optPack([{ ...best, lbl: '' }, alts[0] && { ...alts[0], lbl: 'Penampang terkecil' }, { ...(trySize(bm.bw, bm.h) || {}), lbl: 'Ukuran tetap — tambah/ubah besi' },
+        c.lockBeam ? null : { ...(keepB() || {}), lbl: `Lebar tetap b ${F(bm.bw * 1000, 0)}, tinggi dinaikkan` }, c.lockBeam ? null : { ...(keepH() || {}), lbl: `Tinggi tetap h ${F(bm.h * 1000, 0)}, lebar dinaikkan` },
+        dBig ? { ...(trySize(best.b, best.h, dBig) || {}), lbl: `Ukuran termurah, besi ≥ D${dBig} (lebih sedikit batang)` } : null,
+        dTop && !c.lockBeam ? (() => { let k = 0; for (const [b, h] of sizes) { if (b * h < best.b * best.h - 1e-9) continue; if (++k > 8) break; const x = trySize(b, h, 0, dTop); if (x) return { ...x, lbl: `Besi lebih kecil (≤ D${dTop}), penampang lebih besar` }; } return null; })() : null].filter(o => o && o.t), cur);
+      best = opts[0]; best.why = best.why || minWhy(why, best.b * best.h, sizes); }
+    const t0 = bm.t; return { cur, best, opts, curCost: costBeam(bm.bw, bm.h, bm.L, { n_top: t0.n_top ?? Math.ceil((t0.n || 4) / 2), n_bot: t0.n_bot ?? Math.floor((t0.n || 4) / 2), d: t0.d || 13, sd: t0.sd || 8, ss_t: t0.ss_t || t0.ss || .15, ss_l: t0.ss_l || t0.ss || .15 }, P, bm.kind === 'balok' ? slabT : 0), desc: x => x ? `${F(x.b * 1000, 0)}/${F(x.h * 1000, 0)} · atas ${x.t.n_top}D${x.t.d} · bawah ${x.t.n_bot}D${x.t.d} · Ø${x.t.sd}-${F(x.t.ss_t * 1000, 0)}/${F(x.t.ss_l * 1000, 0)}` : '' };
   }
   function optSlab(parts, A, P, c) {
     const cur = parts.map(s => designSlab(s, A)), A_ = parts.reduce((a, s) => a + s.A, 0), ty = parts[0].ty, hmin = Math.max(...cur.map(r => r.hmin || 100));
@@ -6707,7 +6725,7 @@ const Str = (() => {
         for (const t of cands) { const res = L.map(r => test(r, t)); if (res.every(Boolean)) { L.forEach((r, i) => { if (JSON.stringify(r.best.t) === JSON.stringify(t)) return; r.best = { ...r.best, t: { ...t }, r: res[i], cost: costOf(r, t) }; r.newDesc = r.desc(r.best); r.newRatio = res[i].ratio; const v = verdict(r.cur, r.best, r.curCost); Object.assign(r, v, { note: v.note + ' · diseragamkan' }); }); break; } } }); }
     rows.forEach(r => { if (r.best && r.best.why && r.newRatio != null && r.newRatio < c.optLow) r.note += ` · rasio tetap kecil (${F(r.newRatio, 2)}) karena syarat minimum, bukan beban — ${r.best.why}`; });   // v1.20.50
     const tot = rows.reduce((a, r) => ({ cur: a.cur + (r.curCost.Rp || 0), nw: a.nw + (r.best ? r.best.cost.Rp : (r.curCost.Rp || 0)) }), { cur: 0, nw: 0 });
-    OPT = { rows, P, tot, at: new Date(), sel: new Set(rows.filter(r => r.best && (r.tag === 'fix' || r.tag === 'over')).map(r => r.key)) }; return OPT;
+    OPT = { rows, P, tot, A, beamRes: R.beamRes, verdict, at: new Date(), sel: new Set(rows.filter(r => r.best && (r.tag === 'fix' || r.tag === 'over')).map(r => r.key)) }; return OPT;
   }
   // terapkan usulan ke model (ukuran elemen + tipe struktur bernama) — bisa di-undo (Ctrl+Z)
   function typeName(T, prefix, obj) { const same = Object.entries(T).find(([, t]) => Object.keys(obj).every(k => String(t[k]) === String(obj[k]))); if (same) return same[0]; let i = 1; while (T[`${prefix}-O${i}`]) i++; T[`${prefix}-O${i}`] = obj; return `${prefix}-O${i}`; }
@@ -6728,7 +6746,7 @@ const Str = (() => {
   function optView() {
     const c = cfg(), P = prices(), o = OPT, LV = App.state.levels, tagPill = r => r.applied ? `<span class="pill ok">Optimasi OK</span>` : r.tag === 'fix' ? '<span class="pill bad">Tidak OK → OK</span>' : r.tag === 'over' ? '<span class="pill warn">Berlebihan</span>' : r.tag === 'opt' ? '<span class="pill ok">Optimal</span>' : '<span class="pill">—</span>';
     const rp = v => 'Rp ' + Math.round(v || 0).toLocaleString('id-ID');
-    let h = `<p class="hint">Optimasi mencari desain <b>termurah</b> yang lolos <b>semua</b> cek SNI dengan rasio D/C ≤ target. Elemen <b>Tidak OK</b> dicarikan desain OK; elemen OK yang <b>berlebihan</b> (rasio di bawah batas atau bisa hemat ≥ ${c.optSave} %) diberi catatan + usulan desain hemat. Usulan bisa diterapkan ke model (ukuran elemen + tipe struktur baru) dan dibatalkan dengan tombol "Batalkan optimasi terakhir".</p>
+    let h = `<p class="hint">Optimasi mencari desain <b>termurah</b> yang lolos <b>semua</b> cek SNI dengan rasio D/C ≤ target. Elemen <b>Tidak OK</b> dicarikan desain OK; elemen OK yang <b>berlebihan</b> (rasio di bawah batas atau bisa hemat ≥ ${c.optSave} %) diberi catatan + usulan desain hemat. Tiap kolom/balok punya beberapa <b>opsi</b> (termurah, penampang terkecil, ukuran tetap + tambah besi, salah satu sisi tetap, varian diameter besi) — pilih di kolom Usulan, atau klik nama elemen untuk melihat lokasinya, menyorotnya di 3D, dan mencoba sendiri ukuran beton & besi. Usulan bisa diterapkan ke model (ukuran elemen + tipe struktur baru) dan dibatalkan dengan tombol "Batalkan optimasi terakhir".</p>
       <div class="form4">${fld('optTarget', 'Rasio D/C maks (target)', c.optTarget, { step: .05 })}${fld('optLow', 'Batas "berlebihan" (rasio <)', c.optLow, { step: .05 })}${fld('optSave', 'Catat bila bisa hemat ≥ (%)', c.optSave)}${fld('colMin', 'Kolom struktur min (mm)', c.colMin)}<div class="field"><label>Kunci dimensi</label><div class="miniActions"><label class="ob"><input type="checkbox" data-ck="lockCol" ${c.lockCol ? 'checked' : ''}> kolom</label><label class="ob"><input type="checkbox" data-ck="lockBeam" ${c.lockBeam ? 'checked' : ''}> balok</label><label class="ob" title="Kolom/balok dengan ukuran sama di satu lantai memakai satu tipe (yang menentukan)"><input type="checkbox" data-ck="optGroup" ${c.optGroup ? 'checked' : ''}> seragamkan tipe</label></div></div></div>
       <div class="form4">${fld('priceC', `Harga beton (Rp/m³) — ${P.src.C}`, c.priceC, { ph: Math.round(P.C).toLocaleString('id-ID') })}${fld('priceS', `Harga besi (Rp/kg) — ${P.src.S}`, c.priceS, { ph: Math.round(P.S).toLocaleString('id-ID') })}${fld('priceF', `Harga bekisting (Rp/m²) — ${P.src.F}`, c.priceF, { ph: Math.round(P.F).toLocaleString('id-ID') })}<div class="field"><label>Kategori</label><div class="miniActions">${[['slab', 'Pelat'], ['beam', 'Balok'], ['col', 'Kolom'], ['fnd', 'Pondasi'], ['steel', 'Baja']].map(([k, l]) => `<label class="ob"><input type="checkbox" data-cat="${k}" ${(c.optCats || {})[k] !== false ? 'checked' : ''}> ${l}</label>`).join('')}</div></div></div>
       <div class="wzHero"><div><b>Optimasi Design otomatis</b><span>Platform mencari alternatif teraman & terefisien → Mas konfirmasi → OK → diterapkan & diverifikasi → <b>Optimasi OK</b>.</span></div><button class="btn primary" id="opWiz">⚡ Optimasi Design</button></div>
@@ -6737,17 +6755,70 @@ const Str = (() => {
     if (o) { const n = t => o.rows.filter(r => r.tag === t && !r.applied).length;
       h += `<div class="strCards"><div class="strCard"><b>Tidak OK → OK</b><span class="big">${n('fix')}</span></div><div class="strCard"><b>Berlebihan → hemat</b><span class="big">${n('over')}</span></div><div class="strCard"><b>Sudah optimal</b><span class="big">${n('opt')}</span></div><div class="strCard"><b>Tidak ditemukan</b><span class="big">${n('none')}</span></div><div class="strCard"><b>Biaya struktur (perkiraan)</b><span>${rp(o.tot.cur)} → <b>${rp(o.tot.nw)}</b></span><span class="hint">${o.tot.cur ? F((o.tot.nw - o.tot.cur) / o.tot.cur * 100, 1) + ' %' : ''}</span></div></div>
         <div class="tableWrap strTbl" style="max-height:60vh"><table class="table"><thead><tr><th><input type="checkbox" id="opSelAll" aria-label="Pilih semua"></th><th>Lantai</th><th>Elemen</th><th>Desain sekarang</th><th>Rasio</th><th>Usulan optimasi</th><th>Rasio baru</th><th>Δ biaya</th><th>Catatan</th></tr></thead><tbody>
-        ${o.rows.map(r => `<tr class="${r.tag === 'fix' ? 'bad' : r.tag === 'over' ? 'warn' : ''}"><td>${r.best && r.tag !== 'opt' && !r.applied ? `<input type="checkbox" data-op="${E_(r.key)}" ${o.sel.has(r.key) ? 'checked' : ''}>` : ''}</td><td>${E_((LV[r.li] || {}).name || '')}</td><td><b>${E_(r.name)}</b><br><small class="hint">${E_(r.kind)}</small></td><td>${E_(r.curDesc)}</td><td>${bar(r.cur.ratio)} ${pill(r.cur.status)}</td><td>${r.best ? `<b>${E_(r.newDesc)}</b>` : `<span class="hint">${E_(r.noData || '—')}</span>`}</td><td>${r.newRatio != null ? bar(r.newRatio) : ''}</td><td class="num">${r.best ? (r.best.cost.Rp - r.curCost.Rp >= 0 ? '+' : '−') + rp(Math.abs(r.best.cost.Rp - r.curCost.Rp)).slice(3) : ''}</td><td>${tagPill(r)}<br><small class="hint">${E_(r.note)}</small></td></tr>`).join('')}</tbody></table></div>
+        ${o.rows.map(r => `<tr class="${r.tag === 'fix' ? 'bad' : r.tag === 'over' ? 'warn' : ''}"><td>${r.best && r.tag !== 'opt' && !r.applied ? `<input type="checkbox" data-op="${E_(r.key)}" ${o.sel.has(r.key) ? 'checked' : ''}>` : ''}</td><td>${E_((LV[r.li] || {}).name || '')}</td><td>${/^(col|beam):/.test(r.key) ? `<a href="#" data-det="${E_(r.key)}" title="Lokasi, sorot di 3D & trial ukuran/besi"><b>${E_(r.name)}</b></a>` : `<b>${E_(r.name)}</b>`}<br><small class="hint">${E_(r.kind)}${/^(col|beam):/.test(r.key) ? ' · klik untuk detail/trial' : ''}</small></td><td>${E_(r.curDesc)}</td><td>${bar(r.cur.ratio)} ${pill(r.cur.status)}</td><td>${r.best ? `<b>${E_(r.newDesc)}</b>${r.opts && r.opts.length > 1 && !r.applied ? `<br><select data-alt="${E_(r.key)}" aria-label="Opsi usulan ${E_(r.name)}" style="max-width:420px">${r.opts.map((o, i) => `<option value="${i}" ${o === r.best || o.k === r.best.k ? 'selected' : ''}>${E_(o.lbl || 'Opsi ' + (i + 1))} — ${E_(r.desc(o))} (rasio ${F(o.r.ratio, 2)})</option>`).join('')}</select><br><small class="hint">${r.opts.length} opsi</small>` : ''}` : `<span class="hint">${E_(r.noData || '—')}</span>${/^(col|beam):/.test(r.key) ? `<br><a href="#" data-det="${E_(r.key)}">coba sendiri (trial)…</a>` : ''}`}</td><td>${r.newRatio != null ? bar(r.newRatio) : ''}</td><td class="num">${r.best ? (r.best.cost.Rp - r.curCost.Rp >= 0 ? '+' : '−') + rp(Math.abs(r.best.cost.Rp - r.curCost.Rp)).slice(3) : ''}</td><td>${tagPill(r)}<br><small class="hint">${E_(r.note)}</small></td></tr>`).join('')}</tbody></table></div>
         <p class="hint"><b>Rasio</b> = D/C terbesar (beban perlu ÷ kapasitas: Mu/φMn, Vu/φVn, interaksi P–M). Panjang bar = rasio terhadap 1,0: hijau ≤ 0,90, kuning 0,90–1,00, merah &gt; 1,00 (kapasitas kurang); target optimasi ${F(c.optTarget, 2)}. Rasio kecil = kapasitas jauh di atas beban; kalau usulan tetap di ukuran/tulangan itu, yang menentukan adalah syarat minimum (ukuran terkecil, tulangan min, spasi sengkang maks) — lihat Catatan. Status "Tidak OK" bisa muncul walau rasio kecil bila syarat detailing gagal. Ukuran kolom & balok ikut dicari (kolom: semua kombinasi ${Math.max(150, +c.colMin || 0)}–800 mm; balok: b 150–500, h ≤ 1200 mm) kecuali dicentang "Kunci dimensi".</p>
         <p class="hint">Biaya = beton × harga/m³ + besi (lewatan ${lap()}) × harga/kg + bekisting × harga/m² — perkiraan untuk membandingkan alternatif, RAB final tetap dari BOQ. Pondasi footplat/tiang di Spesifikasi = satu tipe untuk semua titik (diambil yang menentukan). Setelah diterapkan, beban berubah (berat sendiri) → "Terapkan semua + verifikasi" mengulang analisis sampai semua OK (maks 3 putaran).</p>`; }
     return h;
   }
+  /* v1.20.51: pilih opsi usulan per elemen + jendela detail (lokasi di denah, sorot di 3D, trial ukuran beton & besi) */
+  const elOfKey = key => { const [k, li, ...rest] = key.split(':'), id = rest.join(':'), A = OPT && OPT.A; if (!A) return null; return k === 'col' ? A.cols.find(x => x.li === +li && x.id === id) : k === 'beam' ? A.beams.find(x => x.li === +li && x.id === id) : null; };
+  function optTotals() { OPT.tot = OPT.rows.reduce((a, r) => ({ cur: a.cur + (r.curCost.Rp || 0), nw: a.nw + (r.best ? r.best.cost.Rp : (r.curCost.Rp || 0)) }), { cur: 0, nw: 0 }); }
+  function setBest(r, b) { r.best = b; r.newDesc = r.desc(b); r.newRatio = b.r && Number.isFinite(b.r.ratio) ? b.r.ratio : null; const v = OPT.verdict(r.cur, b, r.curCost); Object.assign(r, v); if (b.lbl) r.note = v.note + ' · opsi: ' + b.lbl;
+    if (r.tag === 'fix' || r.tag === 'over') OPT.sel.add(r.key); optTotals(); }
+  function trialEval(r, v) { const e = elOfKey(r.key), c = cfg(), A = OPT.A, P = OPT.P; if (!e) return null;
+    if (r.key.startsWith('col')) { const t = { n: v.n, d: v.d, sd: v.sd, ss_t: v.st, ss_l: v.sl }, x = designCol({ ...e, bx: v.bx, by: v.by, t: { ...e.t, ...t, name: 'trial' }, PD: e.PD + (v.bx * v.by - e.bx * e.by) * e.H * c.gc }, A, OPT.beamRes);
+      return { bx: v.bx, by: v.by, t, r: x, cost: costCol(v.bx, v.by, e.H, t, P) }; }
+    const t = { n_top: v.nt, n_bot: v.nb, d: v.d, sd: v.sd, ss_t: v.st, ss_l: v.sl }, x = designBeam({ ...e, bw: v.b, h: v.h, t: { ...e.t, ...t, n: v.nt + v.nb, name: 'trial' }, wD: e.wD + (v.b * v.h - e.bw * e.h) * c.gc }, A);
+    return { b: v.b, h: v.h, t, r: x, cost: costBeam(v.b, v.h, e.L, t, P, e.kind === 'balok' ? ((A.M.sp.plat || {}).t || .12) : 0) }; }
+  function locSvg(r) {   // denah mini lantai elemen: dinding abu, balok garis, kolom kotak, elemen terpilih merah
+    const A = OPT.A, li = r.li, pl = ((App.state.levels[li] || {}).plan) || {}, e = elOfKey(r.key), P_ = [];
+    (pl.walls || []).forEach(w => w.axis && P_.push(...w.axis)); A.beams.filter(b => b.li === li).forEach(b => P_.push(b.a, b.b)); A.cols.filter(x => x.li === li).forEach(x => P_.push([x.x, x.y]));
+    if (!P_.length) return '<p class="hint">Denah tidak tersedia.</p>';
+    const xs = P_.map(p => p[0]), ys = P_.map(p => p[1]), x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1, W = Math.max(...xs) + 1 - x0, H = Math.max(...ys) + 1 - y0, X = p => p[0] - x0, Y = p => y0 + H - p[1], sw = Math.max(W, H) / 250;
+    const n = v => (+v).toFixed(3); let s = `<svg viewBox="0 0 ${n(W)} ${n(H)}" style="width:100%;max-height:300px;background:#fff;border:1px solid var(--line,#ddd);border-radius:6px" role="img" aria-label="Lokasi ${E_(r.name)} di denah">`;
+    (pl.walls || []).filter(w => w.axis && !w.ignored).forEach(w => { s += `<line x1="${n(X(w.axis[0]))}" y1="${n(Y(w.axis[0]))}" x2="${n(X(w.axis[1]))}" y2="${n(Y(w.axis[1]))}" stroke="#c9ccd1" stroke-width="${n(w.thickness || .12)}"/>`; });
+    A.beams.filter(b => b.li === li).forEach(b => { const on = e && b === e; s += `<line x1="${n(X(b.a))}" y1="${n(Y(b.a))}" x2="${n(X(b.b))}" y2="${n(Y(b.b))}" stroke="${on ? '#e11d48' : '#64748b'}" stroke-width="${n(on ? Math.max(b.bw * 1.6, sw * 4) : sw * 1.5)}" ${on ? '' : 'stroke-dasharray="' + n(sw * 4) + ' ' + n(sw * 2) + '"'}/>`; });
+    A.cols.filter(x => x.li === li).forEach(x => { const on = e && x === e, bx = Math.max(x.bx, sw * 3), by = Math.max(x.by, sw * 3); s += `<rect x="${n(X([x.x]) - bx / 2)}" y="${n(Y([0, x.y]) - by / 2)}" width="${n(bx)}" height="${n(by)}" fill="${on ? '#e11d48' : '#334155'}"/>`; });
+    if (e) { const c_ = r.key.startsWith('col') ? [e.x, e.y] : [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; s += `<circle cx="${n(X(c_))}" cy="${n(Y(c_))}" r="${n(sw * 12)}" fill="none" stroke="#e11d48" stroke-width="${n(sw * 1.5)}"><animate attributeName="r" values="${n(sw * 8)};${n(sw * 16)};${n(sw * 8)}" dur="1.6s" repeatCount="indefinite"/></circle>`; }
+    return s + '</svg>'; }
+  function selectIn3d(r) { const L = App.state.levels[r.li]; if (!L) return; if (L.id !== App.active) switchLevel(L.id); T8.sel = new Set([r.id]); T8.tool = 'select'; }
+  function openDetail(key, re) {
+    const r = OPT && OPT.rows.find(x => x.key === key); if (!r) return; const e = elOfKey(key); if (!e) return App.toast('Elemen tidak ditemukan di analisis');
+    selectIn3d(r); try { App.render(); } catch (er) { } const isCol = key.startsWith('col'), base = r.best || null, t0 = e.t || {};
+    const v0 = isCol ? { bx: (base || e).bx, by: (base || e).by, n: base ? base.t.n : (t0.n || 4), d: base ? base.t.d : (t0.d || 13), sd: base ? base.t.sd : (t0.sd || 8), st: base ? base.t.ss_t : (t0.ss_t || t0.ss || .15), sl: base ? base.t.ss_l : (t0.ss_l || t0.ss || .15) }
+      : { b: base ? base.b : e.bw, h: base ? base.h : e.h, nt: base ? base.t.n_top : (t0.n_top ?? Math.ceil((t0.n || 4) / 2)), nb: base ? base.t.n_bot : (t0.n_bot ?? Math.floor((t0.n || 4) / 2)), d: base ? base.t.d : (t0.d || 13), sd: base ? base.t.sd : (t0.sd || 8), st: base ? base.t.ss_t : (t0.ss_t || t0.ss || .15), sl: base ? base.t.ss_l : (t0.ss_l || t0.ss || .15) };
+    const mm = ['bx', 'by', 'b', 'h', 'st', 'sl'], fldT = (k, l, opt) => `<div class="field"><label>${l}</label>${opt ? `<select data-tr="${k}">${opt.map(o => `<option value="${o}" ${+v0[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input type="number" data-tr="${k}" value="${mm.includes(k) ? Math.round(v0[k] * 1000) : v0[k]}" step="${mm.includes(k) ? (k === 'st' || k === 'sl' ? 25 : 50) : 1}" min="${mm.includes(k) ? 25 : 1}">`}</div>`;
+    const fields = isCol ? [['bx', 'bx (mm)'], ['by', 'by (mm)'], ['n', 'Jumlah besi utama'], ['d', 'Diameter D', D_BAR], ['sd', 'Sengkang Ø', D_SENG], ['st', 'Spasi sengkang tumpuan (mm)'], ['sl', 'Spasi sengkang lapangan (mm)']]
+      : [['b', 'b (mm)'], ['h', 'h (mm)'], ['nt', 'Besi atas (batang)'], ['nb', 'Besi bawah (batang)'], ['d', 'Diameter D', D_BAR], ['sd', 'Sengkang Ø', D_SENG], ['st', 'Spasi sengkang tumpuan (mm)'], ['sl', 'Spasi sengkang lapangan (mm)']];
+    const optRows = (r.opts || []).map((o, i) => `<button class="btn sm" data-oi="${i}" style="display:block;width:100%;text-align:left;margin:2px 0" title="Muat ke trial"><b>${E_(o.lbl || 'Opsi ' + (i + 1))}</b><br><small>${E_(r.desc(o))} · rasio ${F(o.r.ratio, 2)} · ${o.cost.Rp - r.curCost.Rp >= 0 ? '+' : '−'}${Math.round(Math.abs(o.cost.Rp - r.curCost.Rp)).toLocaleString('id-ID')}</small></button>`).join('');
+    const body = `<div style="display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.2fr);gap:16px">
+      <div><h4 style="margin:0 0 6px">Lokasi — ${E_((App.state.levels[r.li] || {}).name || '')}</h4>${locSvg(r)}
+        <p class="hint">Merah = ${E_(r.name)}. Elemen ini juga sudah <b>terpilih</b>, jadi tersorot di tab {3D} (dan denah lantainya).</p>
+        <div class="miniActions"><button class="btn sm" id="dt3d">Buka di 3D</button><button class="btn sm" id="dtPlan">Buka di denah</button></div>
+        <h4 style="margin:12px 0 4px">Desain sekarang</h4><p>${E_(r.curDesc)} · rasio <b>${F(r.cur.ratio, 2)}</b> ${pill(r.cur.status)}</p>
+        ${r.opts && r.opts.length ? `<h4 style="margin:12px 0 4px">Opsi usulan (klik untuk dicoba)</h4>${optRows}` : '<p class="hint">Tidak ada opsi otomatis yang lolos dalam rentang — coba sendiri di panel trial.</p>'}</div>
+      <div><h4 style="margin:0 0 6px">Trial optimasi — ukuran beton & besi</h4><div class="form4">${fields.map(f => fldT(...f)).join('')}</div><div id="trOut" style="margin-top:8px"></div></div></div>`;
+    let trial = null;
+    App.modal(`${r.name} — detail & trial`, body, 'Pakai trial sebagai usulan', () => { if (!trial || !okAll(trial.r, 1)) { App.toast('Trial belum lolos semua cek — ubah ukuran/besi dulu'); return false; } trial.lbl = 'Trial manual'; r.opts = [...(r.opts || []), trial]; setBest(r, trial); OPT.sel.add(r.key); re(); }, true);
+    const m = document.getElementById('modal'), q = s_ => m.querySelector(s_), read = () => { const v = {}; m.querySelectorAll('[data-tr]').forEach(i => { const k = i.dataset.tr; v[k] = mm.includes(k) ? (+i.value || 0) / 1000 : +i.value || 0; }); return v; };
+    const calc = () => { const v = read(); trial = trialEval(r, v); const out = q('#trOut'); if (!trial || !out) return; const x = trial.r, fails = x.steps.filter(s_ => s_.s === 'bad' || s_.s === 'warn'), d = trial.cost.Rp - r.curCost.Rp;
+      out.innerHTML = `<p style="margin:0">Rasio ${bar(x.ratio)} ${pill(x.status)} ${x.ratio <= cfg().optTarget + 1e-9 && !fails.length ? `<span class="pill ok">≤ target ${F(cfg().optTarget, 2)}</span>` : ''}</p>
+        <p style="margin:4px 0">Biaya ${'Rp ' + Math.round(trial.cost.Rp).toLocaleString('id-ID')} (${d >= 0 ? '+' : '−'}${Math.round(Math.abs(d)).toLocaleString('id-ID')} vs sekarang) · beton ${F(trial.cost.V, 3)} m³ · besi ${F(trial.cost.kg, 1)} kg</p>
+        ${fails.length ? `<p class="hint" style="margin:4px 0">Belum lolos:</p><ul style="margin:0;padding-left:18px">${fails.slice(0, 8).map(s_ => `<li><small>${E_(s_.g)} — ${E_(s_.l)}${s_.v != null ? ': ' + F(s_.v, 1) + ' ' + E_(s_.u || '') : ''} <span class="hint">${E_(s_.ref || '')}</span></small></li>`).join('')}</ul>` : '<p class="hint" style="margin:4px 0">Semua cek lolos.</p>'}`; };
+    m.querySelectorAll('[data-tr]').forEach(i => { i.oninput = calc; i.onchange = calc; });
+    m.querySelectorAll('[data-oi]').forEach(bt => bt.onclick = () => { const o = r.opts[+bt.dataset.oi], v = isCol ? { bx: o.bx, by: o.by, n: o.t.n, d: o.t.d, sd: o.t.sd, st: o.t.ss_t, sl: o.t.ss_l } : { b: o.b, h: o.h, nt: o.t.n_top, nb: o.t.n_bot, d: o.t.d, sd: o.t.sd, st: o.t.ss_t, sl: o.t.ss_l };
+      m.querySelectorAll('[data-tr]').forEach(i => { const k = i.dataset.tr; i.value = mm.includes(k) ? Math.round(v[k] * 1000) : v[k]; }); calc(); });
+    const b3 = q('#dt3d'); if (b3) b3.onclick = () => { m.classList.remove('on'); selectIn3d(r); UI.open('3d'); App.render(); };
+    const bp = q('#dtPlan'); if (bp) bp.onclick = () => { m.classList.remove('on'); const L = App.state.levels[r.li]; if (L) UI.openPlan(L.id, true); selectIn3d(r); App.render(); };
+    calc(); }
   function optBind(host, re) {
     const c = cfg(), q = s => host.querySelector(s), save = () => { try { App.save(); } catch (e) { } };
     host.querySelectorAll('[data-ck]').forEach(i => i.onchange = () => { c[i.dataset.ck] = i.checked; save(); });
     host.querySelectorAll('[data-cat]').forEach(i => i.onchange = () => { c.optCats = { ...(c.optCats || {}), [i.dataset.cat]: i.checked }; save(); });
     host.querySelectorAll('[data-op]').forEach(i => i.onchange = () => { if (i.checked) OPT.sel.add(i.dataset.op); else OPT.sel.delete(i.dataset.op); const b = q('#opApply'); if (b) b.textContent = `Terapkan terpilih (${OPT.sel.size})`; });
     if (q('#opSelAll')) q('#opSelAll').onchange = e => { host.querySelectorAll('[data-op]').forEach(i => { i.checked = e.target.checked; if (i.checked) OPT.sel.add(i.dataset.op); else OPT.sel.delete(i.dataset.op); }); const b = q('#opApply'); if (b) b.textContent = `Terapkan terpilih (${OPT.sel.size})`; };
+    host.querySelectorAll('[data-det]').forEach(a => a.onclick = ev => { ev.preventDefault(); openDetail(a.dataset.det, re); });   // v1.20.51
+    host.querySelectorAll('[data-alt]').forEach(sl => sl.onchange = () => { const r = OPT.rows.find(x => x.key === sl.dataset.alt); if (!r || !r.opts) return; setBest(r, r.opts[+sl.value]); re(); });
     const prog = (i, n) => { const p = q('#opProg'); if (p) p.textContent = `menghitung ${i + 1}/${n}…`; };
     if (q('#opWiz')) q('#opWiz').onclick = () => wizard();
     if (q('#opRun')) q('#opRun').onclick = async () => { q('#opRun').disabled = true; await optimize(prog); re(); };

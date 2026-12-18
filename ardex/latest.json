@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.50",
+  "version": "1.20.51",
   "date": "2026-12-18",
-  "notes": "Roster tipe 2–6 dari model SketchUp + Optimasi Design: ukuran kolom (semua kombinasi bx×by) & balok (b ≤ 500, h ≤ 1200) dicari lebih luas, keterangan rasio & alasan rasio kecil",
+  "notes": "Optimasi Design: beberapa opsi usulan per kolom/balok (ukuran beton & besi), jendela detail per elemen (lokasi di denah, sorot di 3D, trial ukuran & tulangan)",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3791946,
-      "sha256": "9eeabba314a09a3099e78e9461c3e3202d5b2bec5d8660d1c50f33858dc441f8"
+      "size": 3806835,
+      "sha256": "b832144462928ca738c07b36a4f1ea77cb7d199a108a6022f4a3d2ad33dc8ee1"
     },
     {
       "name": "pdfjs.mjs",
