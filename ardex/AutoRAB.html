@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.51</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.52</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.51</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.52</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6782,20 +6782,63 @@ const Str = (() => {
     if (e) { const c_ = r.key.startsWith('col') ? [e.x, e.y] : [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; s += `<circle cx="${n(X(c_))}" cy="${n(Y(c_))}" r="${n(sw * 12)}" fill="none" stroke="#e11d48" stroke-width="${n(sw * 1.5)}"><animate attributeName="r" values="${n(sw * 8)};${n(sw * 16)};${n(sw * 8)}" dur="1.6s" repeatCount="indefinite"/></circle>`; }
     return s + '</svg>'; }
   function selectIn3d(r) { const L = App.state.levels[r.li]; if (!L) return; if (L.id !== App.active) switchLevel(L.id); T8.sel = new Set([r.id]); T8.tool = 'select'; }
+  /* v1.20.52: penyebab langsung (ln, qu, Mu) + titik pertemuan tanpa kolom → opsi "Tambah kolom di pertemuan balok" (balok dipecah, kolom ditambah, optimasi dihitung ulang) */
+  function beamJoints(e) {
+    const A = OPT.A, L = len([e.a, e.b]), ux = (e.b[0] - e.a[0]) / L, uy = (e.b[1] - e.a[1]) / L, sOf = p => (p[0] - e.a[0]) * ux + (p[1] - e.a[1]) * uy, pts = [];
+    const addP = (p, kind, ref) => { const s = sOf(p); if (s < 0.3 || s > L - 0.3 || segDist(p, e.a, e.b) > 0.15) return; const ex = pts.find(q => Math.abs(q.s - s) < 0.3); if (ex) { if (kind === 'kolom') ex.col = ref; else ex.refs.push(ref); return; } pts.push({ s, p: [e.a[0] + ux * s, e.a[1] + uy * s], col: kind === 'kolom' ? ref : null, refs: kind === 'kolom' ? [] : [ref] }); };
+    A.cols.filter(c => c.li === e.li || c.li === e.li + 1).forEach(c => addP([c.x, c.y], 'kolom', c));
+    A.beams.filter(o => o !== e && o.li === e.li && (o.kind === 'sloof') === (e.kind === 'sloof')).forEach(o => { [o.a, o.b].forEach(p => addP(p, 'balok', o));
+      const dx = o.b[0] - o.a[0], dy = o.b[1] - o.a[1], den = ux * dy - uy * dx; if (Math.abs(den) < 1e-9) return; const t = ((o.a[0] - e.a[0]) * dy - (o.a[1] - e.a[1]) * dx) / den, u2 = ((o.a[0] - e.a[0]) * uy - (o.a[1] - e.a[1]) * ux) / den;
+      if (t > 0.3 && t < L - 0.3 && u2 > 0.05 && u2 < 0.95) addP([e.a[0] + ux * t, e.a[1] + uy * t], 'balok', o); });
+    pts.sort((a, b) => a.s - b.s); const cuts = [0, ...pts.map(q => q.s), L], spanMax = Math.max(...cuts.slice(1).map((v, i) => v - cuts[i]));
+    return { L, pts, spanMax, need: pts.filter(q => !q.col).length }; }
+  function causeHtml(r) {
+    const e = elOfKey(r.key), x = r.cur, st = l => (x.steps || []).find(s_ => s_.l === l || (l instanceof RegExp && l.test(s_.l))), v = s_ => s_ && s_.v != null ? F(s_.v, 2) + ' ' + (s_.u || '') : '–';
+    if (!e) return '';
+    if (r.key.startsWith('col')) { const rows_ = (x.steps || []).filter(s_ => /Beban|Gaya dalam/.test(s_.g) && s_.v != null).slice(0, 8);
+      return `<ul style="margin:0;padding-left:18px">${rows_.map(s_ => `<li><small>${E_(s_.l)}: <b>${F(s_.v, 2)} ${E_(s_.u || '')}</b> <span class="hint">${E_(s_.f || '')}</span></small></li>`).join('')}</ul>`; }
+    const J = beamJoints(e), qu = 1.2 * e.wD + 1.6 * e.wL, warn = [];
+    if (J.need) warn.push(`Bentang ${F(J.L, 2)} m tanpa kolom antara — ${J.need} titik pertemuan balok di tengah (${J.pts.filter(q => !q.col).map(q => F(q.s, 2) + ' m').join(', ')} dari ujung I) tidak dihitung sebagai tumpuan, jadi balok memikul beban balok/pelat sepanjang ${F(J.L, 2)} m sekaligus.`);
+    if (J.pts.some(q => q.col)) warn.push(`Sudah ada kolom di ${J.pts.filter(q => q.col).map(q => F(q.s, 2) + ' m').join(', ')}, tapi balok digambar satu batang utuh — analisis tidak memutus bentang di kolom tengah. Pecah balok di titik itu.`);
+    if (!e.cA || !e.cB) warn.push(`Ujung ${!e.cA && !e.cB ? 'I & J' : !e.cA ? 'I' : 'J'} tidak bertemu kolom (bertumpu pada balok lain / menggantung).`);
+    if (e.ln > 6) warn.push(`Bentang bersih ln ${F(e.ln, 2)} m > 6 m — rumah tinggal umumnya 3–4,5 m per bentang.`);
+    return `<p style="margin:0 0 4px"><small>L = <b>${F(J.L, 2)} m</b> · ln = <b>${F(e.ln, 2)} m</b> · qu = 1,2D + 1,6L = 1,2·${F(e.wD, 2)} + 1,6·${F(e.wL, 2)} = <b>${F(qu, 2)} kN/m</b><br>
+      Mu⁻ ${v(st(/Mu⁻ tumpuan \(kombinasi\)/) || st(/Mu⁻ gravitasi/))} · Mu⁺ ${v(st('Mu⁺ lapangan'))} (${E_(e.cPosWhy || '')}) · Vu ${v(st('Vu'))}</small></p>
+      <p class="hint" style="margin:0 0 4px"><small>Beban: ${E_((e.src || []).join(' · '))}</small></p>
+      ${warn.length ? `<ul style="margin:4px 0;padding-left:18px;color:var(--red,#c0262d)">${warn.map(w => `<li><small>${E_(w)}</small></li>`).join('')}</ul>` : '<p class="hint" style="margin:0"><small>Tidak ada titik pertemuan tanpa kolom di bentang ini.</small></p>'}`; }
+  async function splitAtJoints(r, re) {
+    const e = elOfKey(r.key); if (!e) return; const J = beamJoints(e); if (!J.pts.length) return App.toast('Tidak ada titik pertemuan di tengah bentang');
+    const S = App.state, same = b => b.axis && ((Math.hypot(b.axis[0][0] - e.a[0], b.axis[0][1] - e.a[1]) < .01 && Math.hypot(b.axis[1][0] - e.b[0], b.axis[1][1] - e.b[1]) < .01) || (Math.hypot(b.axis[1][0] - e.a[0], b.axis[1][1] - e.a[1]) < .01 && Math.hypot(b.axis[0][0] - e.b[0], b.axis[0][1] - e.b[1]) < .01));
+    const hit = f => { for (const l of S.levels) { const b = (l.plan.beams || []).find(f); if (b) return [l, b]; } return null; }, H_ = hit(b => b === e.e) || hit(b => b.id === e.id && same(b)) || hit(same) || hit(b => b.id === e.id), LVp = H_ && H_[0], pl = LVp && LVp.plan, pe = H_ && H_[1];   // cocokkan id, lalu geometri (id elemen otomatis bisa berganti) if (!pe) return App.toast('Balok tidak ditemukan di denah');
+    const warnOp = []; J.pts.filter(q => !q.col).forEach(q => (pl.walls || []).forEach(w => { if (!w.axis || segDist(q.p, w.axis[0], w.axis[1]) > 0.15) return; const sw = Math.hypot(q.p[0] - w.axis[0][0], q.p[1] - w.axis[0][1]);
+      (pl.openings || []).filter(o => o.wall_id === w.id && sw >= o.offset - 0.1 && sw <= o.offset + o.width + 0.1).forEach(o => warnOp.push(`${(o.code || o.id || '').toUpperCase()} di ${F(q.s, 2)} m`)); }));
+    App.modal('Tambah kolom di pertemuan balok', `<p>${E_(r.name)} (L ${F(J.L, 2)} m) dipecah di <b>${J.pts.length}</b> titik → bentang terpanjang <b>${F(J.spanMax, 2)} m</b>. Kolom baru: <b>${J.need}</b> (ukuran mengikuti kolom terdekat), sisanya memakai kolom yang sudah ada.</p>
+      ${warnOp.length ? `<p class="warnTxt">Perhatian: kolom baru jatuh di bukaan ${E_(warnOp.join(', '))} — geser kolom/bukaan setelahnya.</p>` : ''}<p class="hint">Kolom ditambah di denah ${E_(LVp.name)}, lalu optimasi dihitung ulang. Bisa dibatalkan dengan "Batalkan optimasi terakhir".</p>`, 'Tambah kolom & hitung ulang', () => { setTimeout(() => doSplit(), 0); });
+    async function doSplit() {
+    snap();
+    const Lp = len(pe.axis), A0 = pe.axis[0], ux = (pe.axis[1][0] - A0[0]) / Lp, uy = (pe.axis[1][1] - A0[1]) / Lp, at = s => [Math.round((A0[0] + ux * s) * 1000) / 1000, Math.round((A0[1] + uy * s) * 1000) / 1000];
+    const uid = (arr, pre) => { let i = arr.length + 1; while (arr.some(x => x.id === pre + String(i).padStart(2, '0'))) i++; return pre + String(i).padStart(2, '0'); };
+    const cuts = [0, ...J.pts.map(q => q.s), Lp], end = pe.axis[1].slice(); pe.axis = [pe.axis[0], at(cuts[1])]; pe.manual = true;
+    for (let i = 1; i < cuts.length - 1; i++) { const nb = JSON.parse(JSON.stringify(pe)); nb.id = uid(pl.beams, 'b'); nb.axis = [at(cuts[i]), i === cuts.length - 2 ? end : at(cuts[i + 1])]; nb.note = 'dipecah oleh Optimasi'; pl.beams.push(nb); }
+    pl.columns = pl.columns || []; J.pts.filter(q => !q.col).forEach(q => { const tpl = pl.columns.filter(c => c.kind !== 'praktis').reduce((a, c) => { const d = Math.hypot(c.center[0] - q.p[0], c.center[1] - q.p[1]); return !a || d < a.d ? { c, d } : a; }, null);
+      const nc = tpl ? JSON.parse(JSON.stringify(tpl.c)) : { kind: 'struktur', size: [.2, .2] }; delete nc.ad; delete nc.ad_sig; nc.id = uid(pl.columns, 'c'); nc.center = at(q.s); nc.pos = nc.center.slice(); nc.manual = true; nc.note = 'ditambah oleh Optimasi (pertemuan balok)'; pl.columns.push(nc); });
+    App.commit('edit', `${r.name}: dipecah di ${J.pts.length} titik + ${J.need} kolom baru`); App.toast('Kolom ditambah — optimasi dihitung ulang…'); await optimize(); re(); } }
   function openDetail(key, re) {
     const r = OPT && OPT.rows.find(x => x.key === key); if (!r) return; const e = elOfKey(key); if (!e) return App.toast('Elemen tidak ditemukan di analisis');
-    selectIn3d(r); try { App.render(); } catch (er) { } const isCol = key.startsWith('col'), base = r.best || null, t0 = e.t || {};
+    selectIn3d(r); try { App.render(); } catch (er) { } const isCol = key.startsWith('col'), JJ = isCol ? null : beamJoints(e), base = r.best || null, t0 = e.t || {};
     const v0 = isCol ? { bx: (base || e).bx, by: (base || e).by, n: base ? base.t.n : (t0.n || 4), d: base ? base.t.d : (t0.d || 13), sd: base ? base.t.sd : (t0.sd || 8), st: base ? base.t.ss_t : (t0.ss_t || t0.ss || .15), sl: base ? base.t.ss_l : (t0.ss_l || t0.ss || .15) }
       : { b: base ? base.b : e.bw, h: base ? base.h : e.h, nt: base ? base.t.n_top : (t0.n_top ?? Math.ceil((t0.n || 4) / 2)), nb: base ? base.t.n_bot : (t0.n_bot ?? Math.floor((t0.n || 4) / 2)), d: base ? base.t.d : (t0.d || 13), sd: base ? base.t.sd : (t0.sd || 8), st: base ? base.t.ss_t : (t0.ss_t || t0.ss || .15), sl: base ? base.t.ss_l : (t0.ss_l || t0.ss || .15) };
     const mm = ['bx', 'by', 'b', 'h', 'st', 'sl'], fldT = (k, l, opt) => `<div class="field"><label>${l}</label>${opt ? `<select data-tr="${k}">${opt.map(o => `<option value="${o}" ${+v0[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input type="number" data-tr="${k}" value="${mm.includes(k) ? Math.round(v0[k] * 1000) : v0[k]}" step="${mm.includes(k) ? (k === 'st' || k === 'sl' ? 25 : 50) : 1}" min="${mm.includes(k) ? 25 : 1}">`}</div>`;
     const fields = isCol ? [['bx', 'bx (mm)'], ['by', 'by (mm)'], ['n', 'Jumlah besi utama'], ['d', 'Diameter D', D_BAR], ['sd', 'Sengkang Ø', D_SENG], ['st', 'Spasi sengkang tumpuan (mm)'], ['sl', 'Spasi sengkang lapangan (mm)']]
       : [['b', 'b (mm)'], ['h', 'h (mm)'], ['nt', 'Besi atas (batang)'], ['nb', 'Besi bawah (batang)'], ['d', 'Diameter D', D_BAR], ['sd', 'Sengkang Ø', D_SENG], ['st', 'Spasi sengkang tumpuan (mm)'], ['sl', 'Spasi sengkang lapangan (mm)']];
-    const optRows = (r.opts || []).map((o, i) => `<button class="btn sm" data-oi="${i}" style="display:block;width:100%;text-align:left;margin:2px 0" title="Muat ke trial"><b>${E_(o.lbl || 'Opsi ' + (i + 1))}</b><br><small>${E_(r.desc(o))} · rasio ${F(o.r.ratio, 2)} · ${o.cost.Rp - r.curCost.Rp >= 0 ? '+' : '−'}${Math.round(Math.abs(o.cost.Rp - r.curCost.Rp)).toLocaleString('id-ID')}</small></button>`).join('');
+    const optRows = (r.opts || []).map((o, i) => `<button class="btn sm" data-oi="${i}" style="display:block;width:100%;text-align:left;margin:2px 0;white-space:normal;height:auto" title="Muat ke trial"><b>${E_(o.lbl || 'Opsi ' + (i + 1))}</b><br><small>${E_(r.desc(o))} · rasio ${F(o.r.ratio, 2)} · ${o.cost.Rp - r.curCost.Rp >= 0 ? '+' : '−'}${Math.round(Math.abs(o.cost.Rp - r.curCost.Rp)).toLocaleString('id-ID')}</small></button>`).join('');
     const body = `<div style="display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.2fr);gap:16px">
       <div><h4 style="margin:0 0 6px">Lokasi — ${E_((App.state.levels[r.li] || {}).name || '')}</h4>${locSvg(r)}
         <p class="hint">Merah = ${E_(r.name)}. Elemen ini juga sudah <b>terpilih</b>, jadi tersorot di tab {3D} (dan denah lantainya).</p>
         <div class="miniActions"><button class="btn sm" id="dt3d">Buka di 3D</button><button class="btn sm" id="dtPlan">Buka di denah</button></div>
         <h4 style="margin:12px 0 4px">Desain sekarang</h4><p>${E_(r.curDesc)} · rasio <b>${F(r.cur.ratio, 2)}</b> ${pill(r.cur.status)}</p>
+        <h4 style="margin:12px 0 4px">Penyebab (gaya dalam & beban)</h4>${causeHtml(r)}
+        ${!isCol && JJ && JJ.pts.length ? `<button class="btn sm" id="dtSplit" style="display:block;width:100%;text-align:left;margin:6px 0;white-space:normal;height:auto;border-color:var(--amber,#d97706)"><b>Opsi: Tambah kolom di pertemuan balok</b><br><small>pecah bentang ${F(JJ.L, 2)} m di ${JJ.pts.length} titik → bentang terpanjang ${F(JJ.spanMax, 2)} m · ${JJ.need} kolom baru · lalu optimasi dihitung ulang</small></button>` : ''}
         ${r.opts && r.opts.length ? `<h4 style="margin:12px 0 4px">Opsi usulan (klik untuk dicoba)</h4>${optRows}` : '<p class="hint">Tidak ada opsi otomatis yang lolos dalam rentang — coba sendiri di panel trial.</p>'}</div>
       <div><h4 style="margin:0 0 6px">Trial optimasi — ukuran beton & besi</h4><div class="form4">${fields.map(f => fldT(...f)).join('')}</div><div id="trOut" style="margin-top:8px"></div></div></div>`;
     let trial = null;
@@ -6808,6 +6851,7 @@ const Str = (() => {
     m.querySelectorAll('[data-tr]').forEach(i => { i.oninput = calc; i.onchange = calc; });
     m.querySelectorAll('[data-oi]').forEach(bt => bt.onclick = () => { const o = r.opts[+bt.dataset.oi], v = isCol ? { bx: o.bx, by: o.by, n: o.t.n, d: o.t.d, sd: o.t.sd, st: o.t.ss_t, sl: o.t.ss_l } : { b: o.b, h: o.h, nt: o.t.n_top, nb: o.t.n_bot, d: o.t.d, sd: o.t.sd, st: o.t.ss_t, sl: o.t.ss_l };
       m.querySelectorAll('[data-tr]').forEach(i => { const k = i.dataset.tr; i.value = mm.includes(k) ? Math.round(v[k] * 1000) : v[k]; }); calc(); });
+    const bs = q('#dtSplit'); if (bs) bs.onclick = () => { m.classList.remove('on'); splitAtJoints(r, re); };
     const b3 = q('#dt3d'); if (b3) b3.onclick = () => { m.classList.remove('on'); selectIn3d(r); UI.open('3d'); App.render(); };
     const bp = q('#dtPlan'); if (bp) bp.onclick = () => { m.classList.remove('on'); const L = App.state.levels[r.li]; if (L) UI.openPlan(L.id, true); selectIn3d(r); App.render(); };
     calc(); }
