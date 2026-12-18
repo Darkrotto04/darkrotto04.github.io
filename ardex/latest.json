@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.47",
+  "version": "1.20.48",
   "date": "2026-12-18",
-  "notes": "Atap: bentuk dasar L/U/T/S/Plus/poligon + lebar sayap & putar",
+  "notes": "Atap base bebas + segi-n dengan skeleton (nok/jurai/talang), leader siku rapi, lantai dasar rabat/urugan",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3762217,
-      "sha256": "2e1d089a3ca7926be806d0cfc7810220c914f5011654a2207af0dce7da47eeb1"
+      "size": 3775299,
+      "sha256": "ac0d5bde9ccb86ee9f32aa182891d8c94a51cdaa0c5d84e9a206db3cba7a43fe"
     },
     {
       "name": "pdfjs.mjs",
