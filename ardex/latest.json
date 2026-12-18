@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.54",
+  "version": "1.20.56",
   "date": "2026-12-18",
-  "notes": "Garis potong 1/2 baris · skala per lembar, tema Modern (biru tua, maroon, hitam, gradasi), tabel notasi di dalam kop · gambar struktur: arsitektur samar, dimensi grid tidak dobel, silang pelat per panel + VOID · BBS rapi & seragam · detail pondasi lengkap (elevasi, dimensi, keterangan lapisan) · ukuran teks keterangan (lembar & shop drawing) · logo kop lebih besar",
+  "notes": "Editor lembar: batas viewport bisa diperbesar/diperkecil 8 arah (isi gambar tetap), judul gambar & tabel keterangan jadi elemen terpisah (geser, posisi awal), teks tabel/judul bisa diedit (klik ganda) · opsi judul gambar: Bar, Office, Nomor + garis ganda, Revit, Sederhana · sampul per bidang · denah peletakan kusen",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3836756,
-      "sha256": "cd0b6c575a2342c5208e6c2878c78faf791c32bde972f42f91677c809de755fb"
+      "size": 3850345,
+      "sha256": "607805ca09212490468fdca1104184e39bc8d6bc545d2f02ac918686e8637209"
     },
     {
       "name": "pdfjs.mjs",
