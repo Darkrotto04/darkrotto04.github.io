@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.73</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.75</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.73</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.75</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -559,6 +559,18 @@ const Engine = (() => {
       ht_60x60: 'Lantai homogeneous tile 60x60 cm', ht_60x120: 'Lantai homogeneous tile 60x120 cm', granit_80x80: 'Lantai granit 80x80 cm',
       marmer: 'Lantai marmer', teraso: 'Lantai teraso', batu_alam: 'Lantai batu alam', spc: 'Lantai SPC (stone plastic composite)', karpet: 'Lantai karpet',
       epoxy: 'Lantai epoxy coating', floor_hardener: 'Lantai floor hardener', raised_floor: 'Raised floor / access floor', deck_wpc: 'Lantai deck WPC / kayu (outdoor)',
+    },
+    railType: {   // v1.20.74: tipe railing (gaya) — modul = jarak tiang / lebar panel kaca maks. (m)
+      kaca_spigot: { label: 'Kaca frameless — spigot + handrail stainless', mod: 1.0, glass: 1 },
+      kaca_tiang: { label: 'Kaca tempered + tiang stainless (clamp)', mod: 1.2, glass: 1 },
+      kaca_frame: { label: 'Kaca + rangka hollow (minimalis)', mod: 1.2, glass: 1 },
+      hollow_vertikal: { label: 'Besi hollow minimalis — jeruji vertikal', mod: 1.5 },
+      hollow_horizontal: { label: 'Minimalis modern — hollow horizontal', mod: 1.5 },
+      kabel: { label: 'Simple — sling kabel stainless + handrail kayu', mod: 1.2 },
+      pipa_kayu: { label: 'Modern — pipa horizontal + tiang & handrail kayu', mod: 1.5 },
+      klasik_belly: { label: 'Classic — jeruji tempa perut (belly)', mod: 2.0 },
+      klasik_ornamen: { label: 'Classic — ornamen kotak & lingkaran', mod: 1.2 },
+      perforasi: { label: 'Panel plat perforasi / laser cut', mod: 1.2 },
     },
     ceiling: {
       gypsum_9: 'Plafon gypsum 9 mm rangka hollow', grc_4: 'Plafon GRC 4 mm rangka hollow',
@@ -674,6 +686,11 @@ const Engine = (() => {
   function wallProf(w) { return w && PROF_TOPS.has(w.top) && Array.isArray(w.prof) && w.prof.length >= 2 && w.prof.every(q => isFinite(q[0]) && isFinite(q[1])) ? w.prof : null; }
   function profAt(P, s) { if (s <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (s <= P[i][0]) { const a = P[i - 1], b = P[i], d = b[0] - a[0]; return d < 1e-9 ? b[1] : a[1] + (b[1] - a[1]) * (s - a[0]) / d; } return P[P.length - 1][1]; }
   function profAvg(P) { const L = P[P.length - 1][0] - P[0][0]; if (L < 1e-9) return P[0][1]; let A = 0; for (let i = 1; i < P.length; i++) A += (P[i][0] - P[i - 1][0]) * (P[i][1] + P[i - 1][1]) / 2; return A / L; }
+  /* v1.20.75: tinggi kolom. h_i diisi = manual. Kolom praktis tanpa h_i → setinggi dinding tempat ia berdiri (puncak dinding tertinggi yang melewati titik kolom; ikut dinding miring / attach atap); tanpa dinding → tinggi pasangan lantai */
+  function colH(c, walls, H, Hf) { if (+c.h_i > 0) return +c.h_i; if (c.kind === 'struktur') return +Hf; const q = c.center || c.pos; if (!q) return +H; const cs = Math.max(...(c.size || [.15, .15])) / 2, zb = +(c.z_base || 0); let best = null;
+    (walls || []).forEach(w => { if (!w || w.ignored) return; const a = w.axis ? w.axis[0] : w.a, b = w.axis ? w.axis[w.axis.length - 1] : w.b; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L))), d = Math.hypot(a[0] + (b[0] - a[0]) * t - q[0], a[1] + (b[1] - a[1]) * t - q[1]);
+      if (d > (+w.thickness || .15) / 2 + cs + .02) return; const top = w.axis ? wallTopAt(w, t * L, +H, +Hf) : (+w.z0 || 0) + (+w.h || +H); best = best == null ? top : Math.max(best, top); });
+    return best != null && best - zb > .1 ? +(best - zb).toFixed(3) : +H; }
   function wallTopAt(w, s, H, Hf) { const P = wallProf(w); return P ? profAt(P, s) : wallZ(w, H, Hf)[1]; }
   function wallZ(w, H, Hf) { const b = +(w.base_off || 0);
     { const P = wallProf(w); if (P) return [b, Math.max(b + 0.01, profAvg(P))]; } const z1 = w.top === 'bebas' ? b + (+w.h_free || H) : (w.top === 'lantai_atas' ? +Hf : +H) + +(w.top_off || 0); return [b, Math.max(b + 0.01, z1)]; }
@@ -805,7 +822,7 @@ const Engine = (() => {
       return { id: o.id, wall_id: o.wall_id, kind, code: o.code || kind.toUpperCase(), offset: +o.offset, width: wd, height: h, sill, win: wn, door: kind === 'door' ? o.door : null,
         area: wd * h, frame_length: o.empty ? 0 : (kind === 'door' ? 2 * h + wd : 2 * h + 2 * wd) + extra, leaf: o.empty ? 'tanpa' : os.leaf, frame: (wn && wn.frame) || os.frame, empty: !!o.empty };
     });
-    const columns = (c.columns || []).filter(active).filter(k => okPts([k.center || k.pos], 1)).map(k => ({ id: k.id, center: k.center || k.pos, size: k.size || [0.15, 0.15], kind: k.kind || 'praktis', stype: k.stype, rebar: k.rebar, h_i: k.h_i }));
+    const columns = (c.columns || []).filter(active).filter(k => okPts([k.center || k.pos], 1)).map(k => ({ id: k.id, center: k.center || k.pos, size: k.size || [0.15, 0.15], kind: k.kind || 'praktis', stype: k.stype, rebar: k.rebar, h_i: k.h_i, z_base: k.z_base }));
     const rooms = (c.rooms || []).filter(active).filter(r => r.polygon && r.polygon.length >= 3).map(r => ({ id: r.id, name: r.name || r.id, polygon: r.polygon, wet: !!r.wet, finish: r.finish, ceiling: r.ceiling,
       get area() { return polyArea(this.polygon); }, get perimeter() { return polyPerim(this.polygon); } }));
     const stairs = (c.stairs || []).filter(active).filter(s => okPts(s.polygon, 3)).map(s => {
@@ -1105,19 +1122,19 @@ const Engine = (() => {
     let order = 20;
     for (const g of geos) {
       const tag = g.plan.floor, H = g.plan.wall_height, Hf = g.plan.floor_to_floor;
-      const typed = c => c.stype || c.rebar, colH = (c, d) => +(c.h_i || d);
-      g.plan.columns.filter(c => { const T = (spec.str_types || {})[c.stype]; return T && T.mat === 'baja'; }).forEach(c => g.plan.steel.push({ id: c.id, axis: [c.center, c.center], profile: spec.str_types[c.stype].profile || 'H 200x200x8x12', length: colH(c, c.kind === 'struktur' ? Hf : H), column: true }));
+      const typed = c => c.stype || c.rebar, colH_ = (c, d) => +c.h_i > 0 ? +c.h_i : c.kind === 'struktur' ? +d : colH(c, g.plan.walls, H, Hf);
+      g.plan.columns.filter(c => { const T = (spec.str_types || {})[c.stype]; return T && T.mat === 'baja'; }).forEach(c => g.plan.steel.push({ id: c.id, axis: [c.center, c.center], profile: spec.str_types[c.stype].profile || 'H 200x200x8x12', length: colH_(c, c.kind === 'struktur' ? Hf : H), column: true }));
       const notSteel = c => { const T = (spec.str_types || {})[c.stype]; return !(T && T.mat === 'baja'); };
       const prak = g.plan.columns.filter(c => c.kind !== 'struktur' && !typed(c)), stru = g.plan.columns.filter(c => c.kind === 'struktur' && !typed(c));
       const tg = {}; g.plan.columns.filter(c => typed(c) && notSteel(c)).forEach(c => { const k = c.kind + '|' + gkey(c) + '|' + c.size.join('x') + '|' + (c.h_i || ''); (tg[k] = tg[k] || []).push(c); });
-      Object.values(tg).forEach((cs, j) => { const c0 = cs[0], str = c0.kind === 'struktur', hh = colH(c0, str ? Hf : H), { sec } = secOf(c0, str ? spec.kolom_struktur : spec.kolom_praktis, spec), sc = { ...sec, b: c0.size[0], h: c0.size[1] };
+      Object.values(tg).forEach((cs, j) => { const c0 = cs[0], str = c0.kind === 'struktur', hh = colH_(c0, str ? Hf : H), { sec } = secOf(c0, str ? spec.kolom_struktur : spec.kolom_praktis, spec), sc = { ...sec, b: c0.size[0], h: c0.size[1] };
         items.push(...concreteSet('III', `STR-${str ? 'KSTR' : 'KPRAK'}-${tag}-${c0.stype ? c0.stype + (c0.rebar ? '-R' + (j + 1) : '') : 'T' + (j + 1)}`, `kolom ${c0.stype ? c0.stype + ' ' : ''}${str ? 'struktur' : 'praktis'} ${Math.round(c0.size[0] * 100)}/${Math.round(c0.size[1] * 100)} ${tag}`, cs.length * c0.size[0] * c0.size[1] * hh, cs.length * 2 * (c0.size[0] + c0.size[1]) * hh * (str ? 1 : 0.5), str ? 'kolom_struktur' : 'kolom_praktis', spec,
           'n x b x h x T', { n: cs.length, T: V(hh, 'm') }, cs.map(c => c.id), order + 4 + j, tag, linRebar(sc, cs.length * hh, spec, cs.length))); });
       if (prak.length) {
         const arms = Object.fromEntries(prak.map(c => [c.id, armsAt(c.center, g.segs, Math.max(...c.size) / 2).reduce((a, [, n]) => a + n, 0)]));
-        const v = prak.reduce((a, c) => a + c.size[0] * c.size[1] * H, 0), form = prak.reduce((a, c) => a + Math.max(0, 4 - arms[c.id]) * Math.max(...c.size) * H, 0);
+        const ph = Object.fromEntries(prak.map(c => [c.id, colH_(c, H)])), PH = prak.reduce((a, c) => a + ph[c.id], 0), v = prak.reduce((a, c) => a + c.size[0] * c.size[1] * ph[c.id], 0), form = prak.reduce((a, c) => a + Math.max(0, 4 - arms[c.id]) * Math.max(...c.size) * ph[c.id], 0);
         const kp = spec.kolom_praktis, sec = { ...kp, b: prak[0].size[0], h: prak[0].size[1] };
-        items.push(...concreteSet('III', `STR-KPRAK-${tag}`, `kolom praktis ${tag}`, v, form, 'kolom_praktis', spec, 'Σ b x h x T_pasangan', { n: prak.length, T: V(H, 'm') }, prak.map(c => c.id), order, tag, linRebar(sec, prak.length * H, spec, prak.length)));
+        items.push(...concreteSet('III', `STR-KPRAK-${tag}`, `kolom praktis ${tag}`, v, form, 'kolom_praktis', spec, 'Σ b x h x T_pasangan', { n: prak.length, T: V(PH / prak.length, 'm') }, prak.map(c => c.id), order, tag, linRebar(sec, PH, spec, prak.length)));
       }
       if (stru.length) {
         const v = stru.reduce((a, c) => a + c.size[0] * c.size[1] * Hf, 0), form = stru.reduce((a, c) => a + 2 * (c.size[0] + c.size[1]) * Hf, 0);
@@ -1755,12 +1772,31 @@ const Engine = (() => {
       rounded: rounding ? Math.ceil(total / rounding - 1e-9) * rounding : total, byCh } };
   }
 
+  /* v1.20.74: tata letak railing satu ruas lurus (tampak: t = jarak sepanjang ruas, z = tinggi) — dipakai 3D & lembar detail
+     primitif: {k:'R' rel datar (t0,t1,z,w tinggi,d tebal) | 'V' tegak (t,z0,z1,w lebar,d) | 'H' pipa datar (t0,t1,z,r) | 'C' pipa tegak (t,z0,z1,r) | 'S' polyline pipa [[t,z,off]..] r | 'G' panel (t0,t1,z0,z1,d,glass)}, c = warna (rail|ss|kayu|glass|panel) */
+  function railLayout(rt, L, H, mod) { const T = CAT.railType[rt] ? rt : 'kaca_spigot', M = +mod > 0.3 ? +mod : CAT.railType[T].mod, n = Math.max(1, Math.ceil(L / M - 1e-6)), ml = L / n, out = [], P = o => out.push(o), posts = Array.from({ length: n + 1 }, (_, i) => i * ml);
+    const panels = (fn) => { for (let i = 0; i < n; i++) fn(i * ml, (i + 1) * ml); };
+    if (T === 'kaca_spigot') { panels((a, b) => { P({ k: 'G', t0: a + .01, t1: b - .01, z0: .1, z1: H - .06, d: .012, c: 'glass', glass: 1 }); [a + ml * .22, b - ml * .22].forEach(t => P({ k: 'V', t, z0: 0, z1: .14, w: .06, d: .06, c: 'ss' })); }); P({ k: 'H', t0: 0, t1: L, z: H - .02, r: .022, c: 'ss' }); }
+    else if (T === 'kaca_tiang') { posts.forEach(t => P({ k: 'C', t, z0: 0, z1: H - .04, r: .025, c: 'ss' })); panels((a, b) => { P({ k: 'G', t0: a + .045, t1: b - .045, z0: .12, z1: H - .14, d: .01, c: 'glass', glass: 1 }); [.25, H - .3].forEach(z => [a + .04, b - .04].forEach(t => P({ k: 'V', t, z0: z, z1: z + .05, w: .03, d: .03, c: 'ss' }))); }); P({ k: 'H', t0: 0, t1: L, z: H - .02, r: .025, c: 'ss' }); }
+    else if (T === 'kaca_frame') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H, w: .04, d: .04, c: 'rail' })); P({ k: 'R', t0: 0, t1: L, z: H - .025, w: .05, d: .05, c: 'rail' }); P({ k: 'R', t0: 0, t1: L, z: .07, w: .04, d: .04, c: 'rail' }); panels((a, b) => P({ k: 'G', t0: a + .02, t1: b - .02, z0: .09, z1: H - .05, d: .01, c: 'glass', glass: 1 })); }
+    else if (T === 'hollow_vertikal') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H, w: .05, d: .05, c: 'rail' })); P({ k: 'R', t0: 0, t1: L, z: H - .03, w: .06, d: .05, c: 'rail' }); P({ k: 'R', t0: 0, t1: L, z: .1, w: .04, d: .04, c: 'rail' }); panels((a, b) => { const k = Math.max(1, Math.ceil((b - a - .05) / .12)); for (let j = 1; j < k; j++) P({ k: 'V', t: a + (b - a) * j / k, z0: .12, z1: H - .06, w: .02, d: .02, c: 'rail' }); }); }
+    else if (T === 'hollow_horizontal') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H, w: .05, d: .05, c: 'rail' })); P({ k: 'R', t0: 0, t1: L, z: H - .03, w: .06, d: .05, c: 'rail' }); const nb = Math.max(3, Math.round((H - .2) / .12)); for (let j = 0; j < nb; j++) P({ k: 'R', t0: 0, t1: L, z: .1 + (H - .25) * j / (nb - 1), w: .04, d: .02, c: 'rail' }); }
+    else if (T === 'kabel') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H - .05, w: .045, d: .045, c: 'ss' })); P({ k: 'R', t0: -.03, t1: L + .03, z: H - .025, w: .05, d: .08, c: 'kayu' }); for (let j = 0; j < 5; j++) P({ k: 'H', t0: 0, t1: L, z: .15 + (H - .35) * j / 4, r: .004, c: 'ss' }); }
+    else if (T === 'pipa_kayu') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H - .05, w: .08, d: .045, c: 'kayu' })); P({ k: 'R', t0: -.04, t1: L + .04, z: H - .025, w: .05, d: .1, c: 'kayu' }); for (let j = 0; j < 4; j++) P({ k: 'H', t0: -.05, t1: L + .05, z: .18 + (H - .4) * j / 3, r: .019, c: 'ss', off: .045 }); }
+    else if (T === 'klasik_belly') { posts.forEach(t => { P({ k: 'V', t, z0: 0, z1: H + .02, w: .06, d: .06, c: 'rail' }); P({ k: 'C', t, z0: H + .02, z1: H + .09, r: .025, c: 'rail' }); }); P({ k: 'R', t0: 0, t1: L, z: H - .03, w: .05, d: .05, c: 'rail' }); P({ k: 'R', t0: 0, t1: L, z: .1, w: .035, d: .035, c: 'rail' });
+      panels((a, b) => { const k = Math.max(1, Math.ceil((b - a - .06) / .11)); for (let j = 1; j < k; j++) { const t = a + (b - a) * j / k, z0 = .12, z1 = H - .055, za = z0 + (z1 - z0) * .3, zb = z0 + (z1 - z0) * .75, pts = [[t, z0, 0], [t, za, 0]]; for (let q = 1; q < 8; q++) { const f = q / 8; pts.push([t, za + (zb - za) * f, Math.sin(f * Math.PI) * .055]); } pts.push([t, zb, 0], [t, z1, 0]); P({ k: 'S', pts, r: .008, c: 'rail' }); } }); }
+    else if (T === 'klasik_ornamen') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H - .05, w: .05, d: .05, c: 'rail' })); P({ k: 'R', t0: -.03, t1: L + .03, z: H - .025, w: .05, d: .07, c: 'kayu' }); P({ k: 'R', t0: 0, t1: L, z: H - .08, w: .03, d: .03, c: 'rail' }); P({ k: 'R', t0: 0, t1: L, z: .08, w: .03, d: .03, c: 'rail' });
+      panels((a, b) => { const cx = (a + b) / 2, cz = (H - .08 + .08) / 2 + .02, s = Math.min((b - a) * .78, H * .62) / 2, s2 = s * .62, rr = s * .28, sq = (h, rot) => { const Q = rot ? [[cx, cz - h], [cx + h, cz], [cx, cz + h], [cx - h, cz]] : [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]]; P({ k: 'S', pts: [...Q, Q[0]].map(q => [q[0], q[1], 0]), r: .009, c: 'rail' }); };
+        sq(s, 0); sq(s2 * 1.15, 1); P({ k: 'S', pts: Array.from({ length: 17 }, (_, i) => [cx + rr * Math.cos(i / 16 * Math.PI * 2), cz + rr * Math.sin(i / 16 * Math.PI * 2), 0]), r: .008, c: 'rail' });
+        [[a + .025, cx - s], [cx + s, b - .025]].forEach(([u, v]) => { if (v - u > .05) P({ k: 'V', t: (u + v) / 2, z0: .095, z1: H - .095, w: .015, d: .015, c: 'rail' }); }); P({ k: 'V', t: cx, z0: .095, z1: cz - s, w: .015, d: .015, c: 'rail' }); P({ k: 'V', t: cx, z0: cz + s, z1: H - .095, w: .015, d: .015, c: 'rail' }); }); }
+    else if (T === 'perforasi') { posts.forEach(t => P({ k: 'V', t, z0: 0, z1: H, w: .05, d: .05, c: 'rail' })); P({ k: 'R', t0: 0, t1: L, z: H - .025, w: .05, d: .05, c: 'rail' }); P({ k: 'R', t0: 0, t1: L, z: .08, w: .04, d: .04, c: 'rail' }); panels((a, b) => P({ k: 'G', t0: a + .03, t1: b - .03, z0: .1, z1: H - .05, d: .006, c: 'panel' })); }
+    return { T, n, ml, prims: out }; }
   function ditchDim(x) { const T = CAT.uditch[x.ut] || null; return { w: +x.w > 0 ? +x.w : T ? T.w : .3, d: +x.d > 0 ? +x.d : T ? T.d : .4, t: T ? T.t : .07 }; }   // v1.20.60
   function offsetPath(P, d) { if (!P || P.length < 2 || !d) return P ? P.map(q => q.slice()) : P; const N = []; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; N.push([-(b[1] - a[1]) / L, (b[0] - a[0]) / L]); }
     return P.map((q, i) => { if (i === 0) return [q[0] + N[0][0] * d, q[1] + N[0][1] * d]; if (i === P.length - 1) { const n = N[N.length - 1]; return [q[0] + n[0] * d, q[1] + n[1] * d]; } const a = N[i - 1], b = N[i], m = [a[0] + b[0], a[1] + b[1]], l = Math.hypot(...m) || 1, c = (m[0] * a[0] + m[1] * a[1]) / l; const k = d / Math.max(.25, c); return [q[0] + m[0] / l * k, q[1] + m[1] / l * k]; }); }
   function ditchCL(x) { const D = ditchDim(x), o = x.loc === 'kiri' ? D.w / 2 + D.t : x.loc === 'kanan' ? -(D.w / 2 + D.t) : 0; return { path: offsetPath(x.path, o), ...D, off: o }; }   // as saluran dari garis gambar (tepi / as)
   function lskBase(x, state) { const r = x && x.zref; if (!r) return null; const st = state || (typeof App !== 'undefined' && App.state) || {}, road = st.site && st.site.road_el != null && st.site.road_el !== 0 ? +st.site.road_el : st.site && st.site.road_set ? 0 : -0.15; return (r === 'jalan' ? road : 0) + (+x.z || 0); }   // v1.20.61: elevasi muka atas elemen lansekap thd ±0,00 (acuan muka jalan / lantai)
-  return { lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { colH, railLayout, lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -2170,7 +2206,7 @@ const View3D = (() => {
     floor: [0.86, 0.8, 0.7], floorwet: [0.75, 0.87, 0.86], floorout: [0.7, 0.7, 0.68], door: [0.55, 0.36, 0.2], frame: [0.35, 0.37, 0.4], glass: [0.55, 0.75, 0.9],
     roof: [0.62, 0.25, 0.18], roofm: [0.36, 0.42, 0.5], stair: [0.82, 0.8, 0.77], rail: [0.25, 0.27, 0.3], site: [0.55, 0.72, 0.45], paving: [0.62, 0.6, 0.57], aspal: [0.25, 0.25, 0.27],
     taman: [0.42, 0.66, 0.36], rabat: [0.74, 0.73, 0.7], grassblk: [0.52, 0.64, 0.44], soil: [0.42, 0.33, 0.24], leaf: [0.3, 0.55, 0.25], trunk: [0.42, 0.3, 0.2], lamp: [1, 0.95, 0.75], pagar: [0.85, 0.83, 0.78], saluran: [0.3, 0.32, 0.34], pipe_bersih: [0.2, 0.5, 0.9], pipe_kotor: [0.5, 0.35, 0.2], pipe_bekas: [0.55, 0.55, 0.55], pipe_hujan: [0.3, 0.6, 0.6], pipe_listrik: [0.9, 0.6, 0.1], pipe_pemadam: [0.85, 0.15, 0.15], pipe_vent: [0.45, 0.75, 0.85], pipe_panas: [0.9, 0.35, 0.2], pipe_dapur: [0.6, 0.45, 0.25], pipe_gasmedis: [0.2, 0.7, 0.3], pipe_pneumatik: [0.6, 0.6, 0.75], pipe_hvac: [0.3, 0.45, 0.85],
-    fx_san: [0.95, 0.95, 0.97], fx_el: [1, 0.85, 0.2], fx_elv: [0.6, 0.4, 0.9], fx_mek: [0.4, 0.75, 0.95], fx_lsk: [0.25, 0.55, 0.25], steel: [0.3, 0.35, 0.45], sel: [0.2, 0.55, 1], mass: [0.6, 0.7, 0.85], fnd: [0.66, 0.65, 0.62], stone: [0.55, 0.51, 0.45], sand: [0.86, 0.8, 0.62],
+    fx_san: [0.95, 0.95, 0.97], fx_el: [1, 0.85, 0.2], fx_elv: [0.6, 0.4, 0.9], fx_mek: [0.4, 0.75, 0.95], fx_lsk: [0.25, 0.55, 0.25], steel: [0.3, 0.35, 0.45], stainless: [0.74, 0.76, 0.79], kayu: [0.55, 0.36, 0.2], panel: [0.2, 0.21, 0.23], sel: [0.2, 0.55, 1], mass: [0.6, 0.7, 0.85], fnd: [0.66, 0.65, 0.62], stone: [0.55, 0.51, 0.45], sand: [0.86, 0.8, 0.62],
   };
   /* ---------------- geometri */
   function earcut(poly) {   // ear clipping sederhana (poligon sederhana), -> indeks segitiga
@@ -2426,7 +2462,7 @@ const View3D = (() => {
       });
       // kolom
       const STT = sp.str_types || {};
-      if (show('col')) (p.columns || []).filter(act).forEach(c => { if (!dz('columns', c)) return; const T = STT[c.stype], hh = +(c.h_i || (c.kind === 'struktur' ? Hf : H)), zc = z0 + (+c.z_base || 0); m.box(c.center[0], c.center[1], c.size[0] + 0.01, c.size[1] + 0.01, zc, zc + hh, C(T && T.mat === 'baja' ? 'steel' : 'col', c.id, L), pickColor(L, c.id)); });
+      if (show('col')) (p.columns || []).filter(act).forEach(c => { if (!dz('columns', c)) return; const T = STT[c.stype], hh = Engine.colH(c, p.walls, H, Hf), zc = z0 + (+c.z_base || 0); m.box(c.center[0], c.center[1], c.size[0] + 0.01, c.size[1] + 0.01, zc, zc + hh, C(T && T.mat === 'baja' ? 'steel' : 'col', c.id, L), pickColor(L, c.id)); });
       if (show('beam')) (p.beams || []).filter(act).forEach(b => { if (!dz('beams', b)) return; const T = STT[b.stype], zz = b.z_top != null ? [z0 + +b.z_top - b.h, z0 + +b.z_top] : b.kind === 'sloof' ? [z0 - b.h, z0] : b.kind === 'ringbalk' || b.kind === 'praktis' ? [z0 + H, z0 + H + b.h] : [z0 + Hf - b.h, z0 + Hf]; m.bar(b.axis[0], b.axis[1], b.b, zz[0], zz[1], C(T && T.mat === 'baja' ? 'steel' : 'beam', b.id, L), pickColor(L, b.id)); });
       if (show('steel')) (p.steel || []).filter(act).forEach(b => { if (b.z_a != null && b.z_b != null) { const r = Math.max(0.03, (+b.d || 0.15) / 2), a = [b.axis[0][0], b.axis[0][1], z0 + +b.z_a], e = b.column ? [b.axis[0][0], b.axis[0][1], z0 + +b.z_b] : [b.axis[1][0], b.axis[1][1], z0 + +b.z_b]; return m.tube(a, e, r, C('steel', b.id, L), pickColor(L, b.id), 6); }   // v1.17: baja IFC pada elevasi asli
         m.bar(b.axis[0], b.axis[1], 0.1, z0 + Hf - 0.25, z0 + Hf - 0.05, C('steel', b.id, L), pickColor(L, b.id)); });
@@ -2442,7 +2478,17 @@ const View3D = (() => {
         if (Ly.type === 'spiral') m.box(Ly.center[0], Ly.center[1], 0.16, 0.16, z0, z0 + Hf + 1, COL.rail, pid);
         else if (besi) { const pts = Ly.steps.map(st => { const q = st.poly, cx = q.reduce((a, v) => a + v[0], 0) / q.length, cy = q.reduce((a, v) => a + v[1], 0) / q.length; return [cx, cy, z0 + st.z - 0.06]; }); for (let i = 1; i < pts.length; i++) m.beam3(pts[i - 1], pts[i], 0.15, 0.06, COL.rail, pid); }
       });
-      if (show('rail')) (p.railings || []).filter(act).forEach(r => { const pid = pickColor(L, r.id); for (let i = 1; i < r.path.length; i++) { m.bar(r.path[i - 1], r.path[i], 0.05, z0 + 0.95, z0 + 1.0, C('rail', r.id, L), pid); m.bar(r.path[i - 1], r.path[i], 0.015, z0, z0 + 0.95, C('glass', r.id, L), pid, true); } });
+      if (show('rail')) (p.railings || []).filter(act).forEach(r => { const pid = pickColor(L, r.id), sl = sel.has(L + ':' + r.id), H = +r.h || 1.0;   // v1.20.74: railing per tipe & modul
+        const CC = { rail: COL.rail, ss: COL.stainless, kayu: COL.kayu, glass: COL.glass, panel: COL.panel };
+        for (let i = 1; i < r.path.length; i++) { const a0 = r.path[i - 1], b0 = r.path[i], Ls = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); if (Ls < 0.05) continue; const ux = (b0[0] - a0[0]) / Ls, uy = (b0[1] - a0[1]) / Ls, nx = -uy, ny = ux;
+          const Pt = (t, off = 0) => [a0[0] + ux * t + nx * off, a0[1] + uy * t + ny * off], P3 = (t, z, off = 0) => { const q = Pt(t, off); return [q[0], q[1], z0 + z]; }, RL = Engine.railLayout(r.rt || ((r.pim && r.pim.material) === 'besi_hollow' ? 'hollow_vertikal' : ''), Ls, H, r.mod);
+          RL.prims.forEach(o => { const col = sl ? COL.sel : CC[o.c] || COL.rail, off = o.off || 0;
+            if (o.k === 'R') m.bar(Pt(o.t0, off), Pt(o.t1, off), o.d, z0 + o.z - o.w / 2, z0 + o.z + o.w / 2, col, pid);
+            else if (o.k === 'V') m.bar(Pt(o.t - o.w / 2, off), Pt(o.t + o.w / 2, off), o.d, z0 + o.z0, z0 + o.z1, col, pid);
+            else if (o.k === 'G') m.bar(Pt(o.t0, off), Pt(o.t1, off), o.d, z0 + o.z0, z0 + o.z1, col, pid, !!o.glass);
+            else if (o.k === 'H') m.tube(P3(o.t0, o.z, off), P3(o.t1, o.z, off), o.r, col, pid, 8);
+            else if (o.k === 'C') { const q = Pt(o.t, off); m.cyl(q[0], q[1], o.r, o.r, z0 + o.z0, z0 + o.z1, col, pid, 10); }
+            else if (o.k === 'S') for (let j = 1; j < o.pts.length; j++) m.tube(P3(o.pts[j - 1][0], o.pts[j - 1][1], o.pts[j - 1][2]), P3(o.pts[j][0], o.pts[j][1], o.pts[j][2]), o.r, col, pid, 6); }); } });
       if (show('mep')) {
         (p.pipes || []).filter(act).forEach(x => { const pid = pickColor(L, x.id), w = x.dia ? Math.max(0.025, Math.min(0.2, x.dia / 1000)) : 0.06, zz = x.z_ifc != null ? z0 + +x.z_ifc : x.system === 'listrik' ? z0 + H - 0.1 : z0 + 0.25, col = C('pipe_' + x.system, x.id, L) || COL.pipe_bersih, Lh = x.path.length > 1 ? Math.hypot(x.path[1][0] - x.path[0][0], x.path[1][1] - x.path[0][1]) : 0;
           if (x.z_a != null && x.z_b != null && x.path.length === 2) { m.tube([x.path[0][0], x.path[0][1], z0 + +x.z_a + w / 2], [x.path[1][0], x.path[1][1], z0 + +x.z_b + w / 2], w / 2, col, pid); return; }
@@ -5560,7 +5606,7 @@ const CAD = (() => {
     const pl = P(), t = T.tool, pts = T.pts.slice(); T.pts = [];
     if (pts.length < 2) return A.render();
     snapshot();
-    if (t === 'railing') { const id = nextId('rl', pl.railings = pl.railings || []); pl.railings.push({ id, path: pts, manual: true }); T.sel = new Set([id]); return A.commit('add', `Railing ${id.toUpperCase()} (${len(pts)} m)`); }
+    if (t === 'railing') { const id = nextId('rl', pl.railings = pl.railings || []); pl.railings.push({ id, path: pts, manual: true, rt: T.opt.railType || 'kaca_spigot' }); T.sel = new Set([id]); return A.commit('add', `Railing ${id.toUpperCase()} (${len(pts)} m)`); }
     if (t === 'pipe') { const id = nextId('pp', pl.pipes = pl.pipes || []); pl.pipes.push({ id, path: pts, system: T.opt.pipeSys, dia: +T.opt.pipeDia, manual: true }); T.sel = new Set([id]); return A.commit('add', `Pipa ${Engine.CAT.pipe[T.opt.pipeSys]} ${len(pts)} m`); }
     if (t === 'line') { const id = nextId('ln', pl.lines = pl.lines || []); pl.lines.push({ id, kind: T.opt.lineKind, path: pts, manual: true, zref: 'jalan', z: 0, ...(T.opt.lineKind === 'saluran' ? { ut: T.opt.ditchType || 'U40', loc: T.opt.ditchLoc || 'kiri' } : {}) }); T.sel = new Set([id]); return A.commit('add', `${Engine.CAT.lineKind[T.opt.lineKind]} ${len(pts)} m`); }
     if (t === 'area' || t === 'slab' || t === 'site' || t === 'mass' || t === 'roof') { if (pts.length < 3) { A.toast('Poligon butuh minimal 3 titik'); return A.render(); } return addPolygon(t, pts); }
@@ -8693,14 +8739,20 @@ const Sheets = (() => {
     const MAT = { besi_hollow: 'Besi hollow 40×40 + 20×20, cat duco', stainless: 'Stainless steel Ø50,8 + Ø19', kaca: 'Kaca tempered 10 mm + handrail stainless', kayu: 'Kayu kelas I, finishing politur', alu: 'Aluminium profil' };
     const cards = items.map(({ l, r }) => { let L = 0; for (let i = 1; i < r.path.length; i++) L += Math.hypot(r.path[i][0] - r.path[i - 1][0], r.path[i][1] - r.path[i - 1][1]); const h = +(r.h || r.height || 1.0), mat = (r.pim && r.pim.material) || 'besi_hollow', glass = mat === 'kaca', ink = '#111';
       const box = (B => ({ x0: Math.min(...B.map(q => q[0])), y0: Math.min(...B.map(q => q[1])), x1: Math.max(...B.map(q => q[0])), y1: Math.max(...B.map(q => q[1])) }))(r.path);
-      return { t: `TAMPAK RAILING ${r.id.toUpperCase()} — LANTAI ${lvNum(l)}`, sub: `${F(L, 2)} m · ${MAT[mat] || mat}`, box: { x0: -.6, y0: -(h + .6), x1: Math.min(L, 6) + 1.2, y1: .7 }, n: 20, l, rb: box,
+      return { t: `TAMPAK RAILING ${r.id.toUpperCase()} — LANTAI ${lvNum(l)}`, sub: `${F(L, 2)} m · ${(Engine.CAT.railType[r.rt] || {}).label || MAT[mat] || mat}`, box: { x0: -.6, y0: -(h + .6), x1: Math.min(L, 6) + 1.2, y1: .7 }, n: 20, l, rb: box,
         svg: nn => { const K = nn / 1000, Lv = Math.min(L, 6); let g = `<line x1="-.4" y1="0" x2="${Lv + .4}" y2="0" stroke="${ink}" stroke-width="${.6 * K}"/><rect x="-.4" y="0" width="${Lv + .8}" height=".12" fill="#e5e7eb" stroke="${ink}" stroke-width="${.2 * K}"/>`;
-          const np = Math.max(1, Math.round(Lv / 1.2)); for (let i = 0; i <= np; i++) { const x = Lv * i / np; g += `<rect x="${x - .02}" y="${-h}" width=".04" height="${h}" fill="#94a3b8" stroke="${ink}" stroke-width="${.2 * K}"/>`; }
-          if (glass) for (let i = 0; i < np; i++) { const x0 = Lv * i / np + .04, x1 = Lv * (i + 1) / np - .04; g += `<rect x="${x0}" y="${-(h - .08)}" width="${x1 - x0}" height="${h - .18}" fill="#dbeafe" stroke="${ink}" stroke-width="${.15 * K}"/>`; }
-          else for (let x = .12; x < Lv; x += .12) g += `<line x1="${x}" y1="${-(h - .05)}" x2="${x}" y2="-.05" stroke="${ink}" stroke-width="${.15 * K}"/>`;
-          g += `<rect x="-.03" y="${-(h + .025)}" width="${Lv + .06}" height=".05" rx=".02" fill="#cbd5e1" stroke="${ink}" stroke-width="${.3 * K}"/><line x1="0" y1="-.06" x2="${Lv}" y2="-.06" stroke="${ink}" stroke-width="${.3 * K}"/>`;
+          const RT = Engine.CAT.railType, rt = r.rt || (mat === 'besi_hollow' ? 'hollow_vertikal' : 'kaca_spigot'), RL = Engine.railLayout(rt, Lv, h, r.mod), np = RL.n, sw = .2 * K;   // v1.20.74: tampak mengikuti tipe & modul railing
+          const FILL = { rail: '#94a3b8', ss: '#cbd5e1', kayu: '#c8a27a', glass: '#dbeafe', panel: '#9ca3af' };
+          [...RL.prims].sort((a, b) => (a.k === 'G' ? 0 : 1) - (b.k === 'G' ? 0 : 1)).forEach(o => { const f = FILL[o.c] || '#94a3b8';
+            if (o.k === 'R') g += `<rect x="${o.t0}" y="${-(o.z + o.w / 2)}" width="${o.t1 - o.t0}" height="${o.w}" fill="${f}" stroke="${ink}" stroke-width="${sw}"/>`;
+            else if (o.k === 'V') g += `<rect x="${o.t - o.w / 2}" y="${-o.z1}" width="${o.w}" height="${o.z1 - o.z0}" fill="${f}" stroke="${ink}" stroke-width="${sw}"/>`;
+            else if (o.k === 'G') g += `<rect x="${o.t0}" y="${-o.z1}" width="${o.t1 - o.t0}" height="${o.z1 - o.z0}" fill="${f}" fill-opacity="${o.glass ? .8 : 1}" stroke="${ink}" stroke-width="${sw * .75}"/>`;
+            else if (o.k === 'H') g += `<rect x="${o.t0}" y="${-(o.z + o.r)}" width="${o.t1 - o.t0}" height="${Math.max(o.r * 2, .006)}" fill="${f}" stroke="${ink}" stroke-width="${sw * .6}"/>`;
+            else if (o.k === 'C') g += `<rect x="${o.t - o.r}" y="${-o.z1}" width="${o.r * 2}" height="${o.z1 - o.z0}" fill="${f}" stroke="${ink}" stroke-width="${sw}"/>`;
+            else if (o.k === 'S') g += `<polyline points="${o.pts.map(q => `${q[0] + q[2] * .35},${-q[1]}`).join(' ')}" fill="none" stroke="${ink}" stroke-width="${Math.max(o.r * 2, .5 * K)}"/>`; });
+          g += `<line x1="0" y1="-.06" x2="${Lv}" y2="-.06" stroke="${ink}" stroke-width="${.3 * K}"/>`;
           g += dimL(0, .3, Lv / np, .3, 0, cm(Lv / np), 2.4 * K, .25 * K, ink) + dimL(Lv + .25, 0, Lv + .25, -h, 0, cm(h), 2.4 * K, .25 * K, ink) + (L > 6 ? `<text x="${Lv / 2}" y=".6" font-size="${2 * K}" text-anchor="middle" fill="${ink}">tipikal — panjang total ${F(L, 2)} m</text>` : '');
-          g += leaders([{ p: [Lv * .5, -(h + .02)], t: glass ? 'Handrail stainless Ø50,8' : 'Handrail ' + (mat === 'kayu' ? 'kayu 6/12' : 'hollow 40×40 / pipa Ø50'), cx: Lv / 2, cy: -h / 2, dir: [1, -1] }, { p: [Lv / np, -h * .5], t: 'Tiang @' + cm(Lv / np) + ' cm', cx: Lv / 2, cy: -h / 2, dir: [1, -1] }, { p: [Lv * .25, -h * .4], t: glass ? 'Kaca tempered 10 mm + clamp' : 'Jeruji @12 cm (celah < 10 cm)', cx: Lv / 2, cy: -h / 2, dir: [-1, 1] }, { p: [Lv * .8, .06], t: 'Angkur / base plate ke plat lantai', cx: Lv / 2, cy: -h / 2, dir: [1, 1] }], K, ink);
+          g += leaders([{ p: [Lv * .5, -(h + .02)], t: ({ kaca_spigot: 'Handrail stainless Ø44', kaca_tiang: 'Handrail stainless Ø50,8', kabel: 'Handrail kayu 5/8', pipa_kayu: 'Handrail kayu 5/10', klasik_ornamen: 'Handrail kayu 5/7' })[rt] || 'Handrail hollow 50×60', cx: Lv / 2, cy: -h / 2, dir: [1, -1] }, { p: [Lv / np, -h * .5], t: (RT[rt].glass ? 'Modul kaca ' : 'Tiang @') + cm(Lv / np) + ' cm', cx: Lv / 2, cy: -h / 2, dir: [1, -1] }, { p: [Lv * .25, -h * .4], t: ({ kaca_spigot: 'Kaca tempered 12 mm + spigot SS', kaca_tiang: 'Kaca tempered 10 mm + clamp SS', kaca_frame: 'Kaca tempered 8 mm, rangka hollow 40×40', hollow_vertikal: 'Jeruji hollow 20×20 @12 cm (celah < 10 cm)', hollow_horizontal: 'Hollow 20×40 horizontal', kabel: 'Sling kabel SS Ø6 (5 jalur)', pipa_kayu: 'Pipa SS Ø38 horizontal', klasik_belly: 'Jeruji tempa perut @11 cm', klasik_ornamen: 'Ornamen besi tempa', perforasi: 'Plat perforasi / laser cut 3 mm' })[rt] || '', cx: Lv / 2, cy: -h / 2, dir: [-1, 1] }, { p: [Lv * .8, .06], t: 'Angkur / base plate ke plat lantai', cx: Lv / 2, cy: -h / 2, dir: [1, 1] }], K, ink);
           return g; } }; });
     const out = viewCards(A, cards, small ? 1 : 2, small ? 1 : 2, 'railing', '1:20');
     // keyplan per halaman: area railing pada lantainya
@@ -8713,7 +8765,7 @@ const Sheets = (() => {
     const push = (el, mark, d, shape, len, nPer, nEl) => { if (!(len > 0) || !(nPer > 0) || !(nEl > 0)) return; const tot = nPer * nEl; rows.push({ el, mark, d, shape, len: Math.round(len * 1000) / 1000, nPer, nEl, tot, L: len * tot, kg: len * tot * kg(d) }); };
     const tOf = (e, def) => (e.stype && T_[e.stype]) ? { ...T_[e.stype] } : def;
     S.levels.forEach((l, li) => { const tag = 'L' + (li + 1), grp = {};
-      (l.plan.columns || []).filter(e => !e.ignored).forEach(e => { const t = tOf(e, e.kind === 'struktur' ? sp.kolom_struktur : sp.kolom_praktis), H = +(e.h_i || (e.kind === 'struktur' ? l.floor_to_floor : l.wall_height)), k = `K|${e.stype || e.kind}|${H}`; (grp[k] = grp[k] || { t, H, n: 0, name: e.stype || (e.kind === 'struktur' ? 'K (spek)' : 'KP (spek)') }).n++; });
+      (l.plan.columns || []).filter(e => !e.ignored).forEach(e => { const t = tOf(e, e.kind === 'struktur' ? sp.kolom_struktur : sp.kolom_praktis), H = Engine.colH(e, l.plan.walls, l.wall_height, l.floor_to_floor), k = `K|${e.stype || e.kind}|${H}`; (grp[k] = grp[k] || { t, H, n: 0, name: e.stype || (e.kind === 'struktur' ? 'K (spek)' : 'KP (spek)') }).n++; });
       Object.values(grp).forEach(g => { const t = g.t; if (t.mat === 'baja' || !t.n) return; const s_ = stir(t, g.H); push(`${tag} Kolom ${g.name}`, 'a', t.d, 'lurus', g.H * lap, t.n, g.n); push(`${tag} Kolom ${g.name}`, 'b', t.sd, 'sengkang', s_.per, s_.n, g.n); });
       (l.plan.beams || []).filter(e => !e.ignored).forEach(e => { const t = tOf(e, e.kind === 'sloof' ? sp.sloof : e.kind === 'ringbalk' ? sp.ring_balk : sp.floor_beam), L = Math.hypot(e.axis[1][0] - e.axis[0][0], e.axis[1][1] - e.axis[0][1]); if (t.mat === 'baja') return; const nm = `${tag} Balok ${e.id.toUpperCase()} ${e.stype || ''}`.trim();
         const top = t.n_top ?? Math.ceil(t.n / 2), bot = t.n_bot ?? Math.floor(t.n / 2), s_ = stir(t, L); push(nm, 'a', t.d, 'lurus', L * lap, top, 1); push(nm, 'b', t.d, 'lurus', L * lap, bot, 1); if (t.n_mid) push(nm, 'c', Math.min(t.d, 13), 'lurus', L * lap, t.n_mid, 1); push(nm, 'd', t.sd, 'sengkang', s_.per, s_.n, 1); });
@@ -9232,7 +9284,7 @@ const Disc = (() => {
     const rect = (a, b, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1] * w / 2, u[0] * w / 2]; return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; };
     const box = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
     S.levels.forEach((l, li) => { const p = l.plan, z0 = z, H = +l.wall_height || 3, Hf = +l.floor_to_floor || 3.5, act = e => e && !e.ignored, add = (arr, e, kind, poly, a, b, name) => out.push({ arr, id: e.id, li, d: of(arr, e), kind, poly, z0: a, z1: b, name: name || e.id.toUpperCase(), lv: l.name });
-      (p.columns || []).filter(act).forEach(c => add('columns', c, 'kolom', box(c.center[0], c.center[1], c.size[0], c.size[1]), z0, z0 + +(c.h_i || (c.kind === 'struktur' ? Hf : H)), `Kolom ${c.id.toUpperCase()}`));
+      (p.columns || []).filter(act).forEach(c => add('columns', c, 'kolom', box(c.center[0], c.center[1], c.size[0], c.size[1]), z0, z0 + Engine.colH(c, p.walls, H, Hf), `Kolom ${c.id.toUpperCase()}`));
       (p.beams || []).filter(act).forEach(b => { const zz = b.kind === 'sloof' ? [z0 - b.h, z0] : b.kind === 'ringbalk' || b.kind === 'praktis' ? [z0 + H, z0 + H + b.h] : [z0 + Hf - b.h, z0 + Hf]; add('beams', b, b.kind === 'sloof' ? 'sloof' : 'balok', rect(b.axis[0], b.axis[1], b.b), zz[0], zz[1], `${({ sloof: 'Sloof', ringbalk: 'Ring balk', praktis: 'Balok praktis' })[b.kind] || 'Balok'} ${b.id.toUpperCase()}`); });
       (p.slabs || []).filter(act).forEach(s => { const zt = s.z_top != null ? +s.z_top : z0; add('slabs', s, 'plat', s.polygon, zt - (s.t || sp.plat.t || .12), zt, `Plat ${s.id.toUpperCase()}`); });
       (p.steel || []).filter(act).forEach(s => add('steel', s, 'baja', rect(s.axis[0], s.axis[1], .1), z0 + Hf - .25, z0 + Hf - .05, `Baja ${s.id.toUpperCase()}`));
@@ -9694,7 +9746,7 @@ function optbarBase() {
   else if (t === 'fixture') { const g = (C.fixture[o.fixture] || {}).g || 'san', grp = Object.fromEntries(Object.entries(C.fixture).filter(([, d]) => d.g.replace(/2$/, '') === g.replace(/2$/, ''))); h = `<b class="obT">Titik / unit</b>` + sel_('fixture', grp, o.fixture, 'Jenis') + (o.fixture === 'ac' ? num_('acPk', o.acPk, 'PK', .5) : '') + (o.fixture === 'pohon' ? num_('treeD', o.treeD || 3, 'Tajuk Ø (m)', .5) + num_('treeH', o.treeH || 5, 'Tinggi (m)', .5) : o.fixture === 'perdu' ? num_('shrubD', o.shrubD || .8, 'Ø (m)', .1) + num_('shrubH', o.shrubH || 1, 'Tinggi (m)', .1) : '') + `<span class="obH">${esc((C.fixture[o.fixture] || {}).code || '')}</span>`; }
   else if (t === 'area' || t === 'site') h = `<b class="obT">${t === 'site' ? 'Batas tapak' : 'Area lansekap'}</b>` + (t === 'area' ? sel_('areaKind', C.areaKind, o.areaKind, 'Jenis') : '') + sel_('areaMode', { persegi: 'Persegi', poligon: 'Poligon' }, o.areaMode, 'Mode');
   else if (t === 'line') h = `<b class="obT">Garis lansekap</b>` + sel_('lineKind', C.lineKind, o.lineKind, 'Jenis') + (o.lineKind === 'saluran' ? sel_('ditchType', Object.fromEntries(Object.entries(C.uditch).map(([a, b]) => [a, b.label])), o.ditchType || 'U40', 'Tipe') + sel_('ditchLoc', { kiri: 'Tepi kiri', kanan: 'Tepi kanan', as: 'As saluran' }, o.ditchLoc || 'kiri', 'Garis di') : '') + `<button class="btn sm" id="obFin">Selesai (Enter)</button>`;
-  else if (t === 'railing') h = `<b class="obT">Railing</b><span class="obH">tinggi 1,0 m · masuk item railing per m'</span><button class="btn sm" id="obFin">Selesai (Enter)</button>`;
+  else if (t === 'railing') h = `<b class="obT">Railing</b>` + sel_('railType', Object.fromEntries(Object.entries(Engine.CAT.railType).map(([a, b]) => [a, b.label])), T8.opt.railType || 'kaca_spigot') + `<span class="obH">tinggi 1,0 m · masuk item railing per m'</span><button class="btn sm" id="obFin">Selesai (Enter)</button>`;
   else if (t === 'steel') h = `<b class="obT">Baja profil</b>` + sel_('steel', Object.fromEntries(Object.entries(C.steel).map(([k, v]) => [k, `${k} (${v} kg/m)`])), o.steel, 'Profil') + chk_('chain', o.chain, 'Berantai');
   else if (t === 'paint') h = `<b class="obT">${T8.paintKey === 'ceiling' ? 'Plafond' : 'Finishing lantai'} per ruang</b>` + (T8.paintKey === 'ceiling' ? sel_('ceiling', C.ceiling, o.ceiling, 'Material') : sel_('finish', C.floor, o.finish, 'Material'));
   else if (t === 'grid') h = `<b class="obT">Grid</b><label class="ob"><span>Label berikut</span><input data-o="gridNext" value="${esc(o.gridNext || '')}" placeholder="otomatis" style="width:80px"></label>`;
@@ -10334,7 +10386,7 @@ function fieldsFor(k, e, lv) {
     const st = (sp.str_types || {})[e.stype], base = e.kind === 'struktur' ? sp.kolom_struktur : sp.kolom_praktis, ph = st || base;
     add('Tipe', 'Tipe struktur', 'stype', 'sel', { o: typesOf(COLCATS), main: 1, set: (e, v) => { if (v) { e.stype = v; const t = sp.str_types[v]; e.size = [t.b, t.h]; e.kind = t.cat === 'kolom_praktis' ? 'praktis' : 'struktur'; } else delete e.stype; } });
     add('Konstruksi', 'Jenis', 'kind', 'sel', { o: { praktis: 'Kolom praktis', struktur: 'Kolom struktur (dengan pondasi)' } }); add('Konstruksi', 'Material', '_mat', 'ro', { v: st && st.mat === 'baja' ? 'Baja ' + st.profile : 'Beton bertulang ' + sp.concrete_grade });
-    add('Dimensi', 'b (m)', 'size.0', 'num'); add('Dimensi', 'h (m)', 'size.1', 'num'); add('Dimensi', 'Tinggi (m) — kosong = otomatis', 'h_i', 'num', { ph: e.kind === 'struktur' ? lv.floor_to_floor : lv.wall_height });
+    add('Dimensi', 'b (m)', 'size.0', 'num'); add('Dimensi', 'h (m)', 'size.1', 'num'); add('Dimensi', e.kind === 'struktur' ? 'Tinggi (m) — kosong = otomatis' : 'Tinggi (m) — kosong = ikut dinding', 'h_i', 'num', { ph: fmt(Engine.colH({ ...e, h_i: null }, lv.plan.walls, lv.wall_height, lv.floor_to_floor), 2) });   // v1.20.75
     rebarFields(add, ph, 'col');
   } else if (k === 'beam') {
     const st = (sp.str_types || {})[e.stype], base = e.kind === 'sloof' ? sp.sloof : e.kind === 'ringbalk' ? sp.ring_balk : sp.floor_beam, ph = st || base;
@@ -10386,7 +10438,11 @@ function fieldsFor(k, e, lv) {
       if (!C.uditch[e.ut]) { add('Dimensi', 'Lebar dalam (m)', 'w', 'num'); add('Dimensi', 'Dalam (m)', 'd', 'num'); } const D_ = Engine.ditchDim(e); add('Dimensi', 'Ukuran', '_D', 'ro', { v: `${Math.round(D_.w * 100)}×${Math.round(D_.d * 100)} cm · tebal ${Math.round(D_.t * 1000)} mm · lebar luar ${Math.round((D_.w + 2 * D_.t) * 100)} cm` }); }
     const _eb = Engine.lskBase(e, App.state); add('Elevasi', 'Acuan elevasi', 'zref', 'sel', { o: { jalan: 'Muka jalan (atur di Setup → Tapak)', lantai: '±0,00 lantai' }, blank: 'Otomatis (menempel tanah)' }); add('Elevasi', 'Naik / turun dari acuan (m)', 'z', 'num', { step: .05, ph: 0 }); if (_eb != null) add('Elevasi', 'Elevasi muka atas', '_EL', 'ro', { v: 'EL ' + (_eb >= 0 ? '+' : '−') + fmt(Math.abs(_eb), 2) });
     add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(L(e.path), 2) + " m'" }); }
-  else if (k === 'railing') { add('Konstruksi', 'Material', 'pim.material', 'sel', { o: { besi_hollow: 'Besi hollow', stainless: 'Stainless steel', kaca: 'Kaca tempered + stainless', kayu: 'Kayu', alu: 'Aluminium' }, blank: '—' }); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(L(e.path), 2) + " m'" }); }
+  else if (k === 'railing') { const RT = Engine.CAT.railType, rt0 = e.rt || ((e.pim && e.pim.material) === 'besi_hollow' ? 'hollow_vertikal' : 'kaca_spigot'), RL = Engine.railLayout(rt0, L(e.path) / Math.max(1, e.path.length - 1), +e.h || 1, e.mod);   // v1.20.74
+    add('Tipe', 'Tipe railing', 'rt', 'sel', { o: Object.fromEntries(Object.entries(RT).map(([a, b]) => [a, b.label])), main: 1, blank: null, get: () => rt0 });
+    add('Dimensi', 'Tinggi railing (m)', 'h', 'num', { step: .05, ph: 1.0 }); add('Dimensi', (RT[rt0].glass ? 'Lebar panel kaca maks.' : 'Jarak tiang maks.') + ' (m)', 'mod', 'num', { step: .05, ph: RT[rt0].mod });
+    add('Dimensi', 'Modul', '_md', 'ro', { v: `${RL.n} ${RT[rt0].glass ? 'panel kaca' : 'bentang'} × ${fmt(RL.ml, 2)} m per ruas${RT[rt0].glass ? ` · kaca ${fmt(RL.ml - .02, 2)} × ${fmt((+e.h || 1) - .16, 2)} m, tempered 10–12 mm` : ''}` });
+    add('Konstruksi', 'Material', 'pim.material', 'sel', { o: { besi_hollow: 'Besi hollow', stainless: 'Stainless steel', kaca: 'Kaca tempered + stainless', kayu: 'Kayu', alu: 'Aluminium' }, blank: '—' }); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(L(e.path), 2) + " m'" }); }
   else if (k === 'steel') { const so = Object.fromEntries(Object.entries(C.steel).map(([x, v]) => [x, `${x} (${v} kg/m)`])); if (e.profile && !so[e.profile]) so[e.profile] = `${e.profile} (${fmt(+e.kg_per_m || 0, 2)} kg/m · dari IFC)`; const Ls = +e.len > 0 ? +e.len : CAD.wallLen({ axis: e.axis });
     add('Tipe', 'Profil', 'profile', 'sel', { o: so, main: 1 }); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(Ls, 2) + ' m' + (e.column ? ' (kolom)' : '') }); add('Dimensi', 'Berat', '_W', 'ro', { v: fmt((C.steel[e.profile] || +e.kg_per_m || 0) * Ls, 1) + ' kg' }); }
   else if (k === 'grid') { add('Identitas', 'Label', 'label', 'txt'); add('Dimensi', 'Berlaku', '_x', 'ro', { v: 'semua lantai' }); }
