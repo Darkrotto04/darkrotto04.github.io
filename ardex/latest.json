@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.59",
+  "version": "1.20.64",
   "date": "2026-12-19",
-  "notes": "Model 3D lansekap: U-ditch berpenampang U (dinding + dasar + air, permukaan tapak/area dilubangi), kanstin 15/25, perkerasan bertebal (rabat, paving, aspal, rigid, grass block, taman + tanah), pagar = sloof + pilar + dinding bata/coping + railing besi (pagar depan) / BRC / precast, pohon (batang, cabang, tajuk gumpalan), perdu, PJU (tiang, lengan, kap) & lampu taman, sumur resapan (bibir + tutup) · render realistis ikut material baru",
+  "notes": "Tampilan 3D gaya Revit: viewport HQ (three.js) — Wireframe, Hidden Line, Shaded, Consistent Colors, Textures, Realistic; garis tepi halus (anti-aliasing), bayangan matahari lembut, ambient occlusion, langit fisik · Graphic Display Options baru (Model Display, Shadows, Sketchy Lines, Depth Cueing, Lighting + matahari per tanggal/jam, Exposure, Background) · Menu Render (D5) dari view 3D · View baru di Project Browser: Denah Finishing Lantai & Dinding, Denah Plafon (per lantai), Detail (Detail Views) — detail/callout dengan batas crop & skala sendiri (dari area denah yang terlihat), penanda callout di denah, bisa ditempatkan di lembar mana pun lewat ＋ Viewport; detail standar set gambar ikut terdaftar · Project Browser gaya Revit: Views (per tipe / per disiplin) — Denah Lantai, Denah Pintu & Jendela (dipisah dari Denah Lantai), 3D, Tampak, Potongan · Legenda · Jadwal/Kuantitas · Lembar per disiplin · Family (tipe terpakai per kategori + jumlah) · Grup & datum · Link · pohon bertingkat dengan kotak +/−, pencarian, status buka/tutup tersimpan · Elevasi lansekap: area (taman, paving, aspal, rabat, dll) & garis (pagar, kanstin, saluran) punya acuan elevasi (muka jalan / ±0,00 lantai) + naik/turun (m) seperti lantai; elevasi muka jalan diatur di Setup → Tapak; label EL di denah; area dinaikkan tampil sebagai urugan di 3D · U-ditch: pilihan tipe (300×300 … 1000×1000, 300×500, 400×600) dengan tebal dinding precast · garis gambar di tepi kiri / tepi kanan / as saluran (bawaan: tepi) · denah menampilkan 2 garis luar selebar tipe + garis dalam + as putus-putus · opsi tutup beton · 3D & lubang tapak ikut tipe dan posisi",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 4182668,
-      "sha256": "86f47b4768e4b526cb760fc78e0042aee78495ba85e0c3b196e1d4da01b1318c"
+      "size": 4242172,
+      "sha256": "297296a387f693f7ea6a7372a8e700a17e2a4857b39636d3b6166fe55b96fac9"
     },
     {
       "name": "pdfjs.mjs",
