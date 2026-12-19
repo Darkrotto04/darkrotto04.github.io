@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.87</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.88</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.87</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.88</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -4846,7 +4846,7 @@ function propsLegacy() {
   } else if (k === 'room') {
     f = `<div class="field"><label for="pf-name">Nama ruang</label><input id="pf-name" data-pf="name" value="${esc(e.name)}" list="roomNames"></div>
       <datalist id="roomNames">${['R.Tamu', 'R.Keluarga', 'R.Makan', 'Dapur', 'KM/WC', 'R.Tidur Utama', 'R.Tidur Anak', 'Teras', 'Carport', 'Musholla', 'R.Kerja', 'Balkon', 'Gudang', 'Tangga', 'Area Cuci', 'R.Multifungsi'].map(n => `<option value="${n}">`).join('')}</datalist>
-      <div class="field"><label for="pf-wet">Ruang basah</label><select id="pf-wet" data-pf="wet"><option value="0" ${!e.wet ? 'selected' : ''}>Tidak</option><option value="1" ${e.wet ? 'selected' : ''}>Ya (KM/WC)</option></select></div>
+      <div class="field"><label for="pf-wet">Ruang basah</label><select id="pf-wet" data-pf="wet"><option value="0" ${!e.wet ? 'selected' : ''}>Tidak</option><option value="1" ${e.wet ? 'selected' : ''}>Ya (area basah)</option></select></div>
       <div class="field"><label for="pf-fin">Finishing lantai</label><select id="pf-fin" data-ro="finish">${opt(C.floor, finishOf(lv, e))}</select></div>
       <div class="field"><label for="pf-ceil">Plafond</label><select id="pf-ceil" data-ro="ceiling">${opt(C.ceiling, ceilOf(lv, e))}</select></div>
       <dl class="kv"><dt>Luas bersih</dt><dd class="num">${fmt(Engine.polyArea(e.polygon), 2)} m²</dd><dt>Keliling</dt><dd class="num">${fmt(Engine.polyPerim(e.polygon), 2)} m</dd><dt>Jenis (MEP)</dt><dd>${esc(Engine.roomCategory({ name: e.name, wet: e.wet }))}</dd></dl>`;
@@ -10539,7 +10539,8 @@ function fieldsFor(k, e, lv) {
   } else if (k === 'room') {
     const ro = sp.room_override[lv.code + ':' + e.id] = sp.room_override[lv.code + ':' + e.id] || {};
     add('Identitas', 'Nomor ruang', 'no', 'txt', { get: e => e.no != null && e.no !== '' ? e.no : (String(e.id).replace(/^r0*/, '') || e.id) });
-    add('Identitas', 'Nama ruang', 'name', 'txt', { list: 'roomNames' }); add('Identitas', 'Ruang basah', 'wet', 'sel', { o: { '0': 'Tidak', '1': 'Ya (KM/WC)' }, get: e => e.wet ? '1' : '0', set: (e, v) => { e.wet = v === '1'; } });
+    add('Identitas', 'Nama ruang', 'name', 'txt', { list: 'roomNames' }); add('Identitas', 'Ruang basah', 'wet', 'sel', { o: { '0': 'Tidak', '1': 'Ya (area basah)' }, blank: null, get: e => e.wet ? '1' : '0', set: (e, v) => { e.wet = v === '1';   // v1.20.88: area basah (KM/WC, dapur, teras, balkon…) → permukaan keramik unpolish (kasar, anti-licin)
+      if (e.wet) { if (ro.fvar !== 'unpolish') ro.fvar_dry = ro.fvar || '-'; ro.fvar = 'unpolish'; } else if (ro.fvar === 'unpolish') { const d_ = ro.fvar_dry; if (d_ && d_ !== '-') ro.fvar = d_; else delete ro.fvar; delete ro.fvar_dry; } } });
     add('Finishing', 'Lantai', '_fin', 'sel', { o: C.floor, main: 1, get: () => finishOf(lv, e), set: (e, v) => { ro.finish = v; } }); add('Finishing', 'Plafond', '_ceil', 'sel', { o: C.ceiling, get: () => ceilOf(lv, e), set: (e, v) => { ro.ceiling = v; } });
     { const MS = UI.vfin ? [UI.vfin.m] : ['finish'];   // v1.20.66: pola pemasangan (geser SP, arah, jumlah & waste)
       MS.forEach(m => { const G = FinPat.info(lv, e, m), gn = m === 'ceil' ? 'Pola plafon' : 'Pola lantai', un = m === 'ceil' ? 'lembar' : 'buah'; if (!G || G.none) { if (UI.vfin) add(gn, 'Pola', '_pn' + m, 'ro', { v: 'Tipe ini tanpa modul ubin/papan (monolit)' }); return; }
@@ -10651,7 +10652,10 @@ function roofFields() {
 function paletteSelected() {
   if (UI.roofSel) return renderFieldPanel({ id: 'roof', target: App.state.spec, title: 'Atap', sub: `${App.state.levels[App.state.levels.length - 1].name} · rangka ${Engine.CAT.roofFrame[App.state.spec.roof_frame]}`, fields: roofFields(), icon: 'roof', fam: 'Atap', spec: true });
   const n = T8.sel.size, id = n === 1 ? [...T8.sel][0] : null, e = id && CAD.el(id);
-  if (n > 1) { typeSelBox('Banyak kategori', n + ' elemen', 'all'); return multiProps(); }
+  if (n > 1) { const ids = [...T8.sel], ks = new Set(ids.map(x => Editor.kindOf(x))), lv0 = App.level(), els = ids.map(x => CAD.el(x));
+    if (ks.size === 1 && els.every(Boolean)) { const k = [...ks][0], e0 = els[0];   // v1.20.88: multi-pilih satu kategori = panel properti lengkap; perubahan berlaku ke semua terpilih (seperti Revit)
+      try { return renderFieldPanel({ id: ids[0], target: e0, title: `${n} × ${CAD.kindLabel(ids[0])}`, sub: `${lv0.name} · ${ids.map(x => x.toUpperCase()).slice(0, 6).join(', ')}${n > 6 ? ' …' : ''} · nilai berbeda ditandai ≠`, fields: fieldsFor(k, e0, lv0), kind: k, lv: lv0, multi: els.slice(1).map(e => ({ e, fields: fieldsFor(k, e, lv0) })) }); } catch (er) { console.warn(er); } }
+    typeSelBox('Banyak kategori', n + ' elemen', 'all'); return multiProps(); }
   if (!e) { propsLegacy(); return typeSelLevel(null, null); }
   const k = Editor.kindOf(id), lv = App.level();
   renderFieldPanel({ id, target: e, title: id.toUpperCase() + ' · ' + CAD.kindLabel(id), sub: `${lv.name} · ${e.manual ? 'manual' : e.source === 'ifc' ? 'impor model' : 'hasil AI (dapat diedit)'}${e.confidence != null ? ' · keyakinan ' + fmt(e.confidence * 100) + '%' : ''}${e.ignored ? ' · diabaikan' : ''}`, fields: fieldsFor(k, e, lv), kind: k, lv });
@@ -10695,8 +10699,9 @@ function renderFieldPanel(P) {
     main ? fieldInput(main, mi, valOf(main)) + (['stype'].includes(main.k) ? `<button class="btn sm" id="pfTypes">Edit tipe…</button>` : '') : '');
   const refs = P.lv ? (App.res.items || []).filter(i => i.floor === P.lv.code && (i.refs || []).includes(P.id)) : [], others = P.lv ? S.levels.filter(l => l.id !== P.lv.id) : [];
   const nm = g => g === 'PIM' ? 'Data produk (PIM)' : g === 'AIM' ? 'Data aset / O&M (AIM)' : g;
-  const grpHtml = g => `<details class="pg" data-pg="${esc(g.g)}" ${UI.pgClosed.has(g.g) ? '' : 'open'}><summary>${esc(nm(g.g))}</summary><div class="pgrid">${g.rows.map(i => { const f = fields[i]; return `<label for="pf${i}">${esc(f.l)}</label>${fieldInput(f, i, valOf(f))}`; }).join('')}</div></details>`;
-  const status = P.kind && P.kind !== 'grid' ? `<details class="pg" open><summary>Status & lantai</summary><div class="pgrid"><label for="pf-st">Status</label><select id="pf-st"><option value="ai" ${!e.verified && !e.ignored ? 'selected' : ''}>${e.manual ? 'Manual' : 'Dapat diedit'}</option><option value="verified" ${e.verified && !e.ignored ? 'selected' : ''}>Terverifikasi</option><option value="ignored" ${e.ignored ? 'selected' : ''}>Diabaikan (tidak dihitung)</option></select>
+  const twin = (o, f) => o.fields.find(x => x.k === f.k && x.l === f.l), diff = f => P.multi && f.t !== 'ro' && f.t !== 'btn' && P.multi.some(o => { const g = twin(o, f); if (!g) return true; const v = g.get ? g.get(o.e) : g.v != null ? g.v : getPf(o.e, g.k); return String(v ?? '') !== String(valOf(f) ?? ''); });   // v1.20.88
+  const grpHtml = g => `<details class="pg" data-pg="${esc(g.g)}" ${UI.pgClosed.has(g.g) ? '' : 'open'}><summary>${esc(nm(g.g))}</summary><div class="pgrid">${g.rows.map(i => { const f = fields[i], df = diff(f); return `<label for="pf${i}" ${df ? 'title="Nilai berbeda antar elemen terpilih — mengubahnya menyamakan semua"' : ''}>${df ? '≠ ' : ''}${esc(f.l)}</label>${fieldInput(f, i, valOf(f))}`; }).join('')}</div></details>`;
+  const status = P.kind && P.kind !== 'grid' && !P.multi ? `<details class="pg" open><summary>Status & lantai</summary><div class="pgrid"><label for="pf-st">Status</label><select id="pf-st"><option value="ai" ${!e.verified && !e.ignored ? 'selected' : ''}>${e.manual ? 'Manual' : 'Dapat diedit'}</option><option value="verified" ${e.verified && !e.ignored ? 'selected' : ''}>Terverifikasi</option><option value="ignored" ${e.ignored ? 'selected' : ''}>Diabaikan (tidak dihitung)</option></select>
       <label for="pf-lv">Lantai</label><select id="pf-lv" ${P.kind === 'opening' ? 'disabled' : ''}><option value="">${esc(P.lv.name)}</option>${others.map(l => `<option value="${l.id}">→ pindah ke ${esc(l.name)}</option>`).join('')}</select></div></details>` : '';
   /* v1.20.37: Family library ringkas — dropdown + bisa dilipat (berlaku di semua kategori) */
   const famHtml = fams ? `<details class="pg famBox" data-pg="__fam" ${UI.pgClosed.has('__fam') ? '' : 'open'}><summary>Family library <small class="famCur">${esc(e.family || 'Custom')}</small></summary><div class="famRow"><select id="famSel" aria-label="Family ${esc(fk)}">${fams.map((f, i) => `<option value="${i}" ${e.family === f.name ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="-1" ${!e.family ? 'selected' : ''}>Custom (tanpa family)</option></select></div>
@@ -10712,14 +10717,15 @@ function renderFieldPanel(P) {
   $$('#typeSel [data-fi], #props [data-fi]').forEach(inp => inp.onchange = () => {
     const f = fields[+inp.dataset.fi]; let v = inp.type === 'checkbox' ? (inp.checked || null) : inp.value; if (f.t === 'num' && v !== '') v = +v; if (f.k.startsWith('rebar.') && f.t === 'sel' && v !== '') v = +v;
     if (P.kind) CAD.snapshot(); if (f.set) f.set(e, v); else setPf(e, f.k, v);
+    (P.multi || []).forEach(o => { const g = twin(o, f); if (!g) return; if (g.set) g.set(o.e, v); else setPf(o.e, g.k, v); if (P.after) P.after(g); if (!/^(pim|aim)\./.test(g.k)) o.e.verified = true; });   // v1.20.88: ke semua terpilih
     if (P.draft) { P.after && P.after(f); return App.render(); }
     if (P.after) P.after(f);
     if (P.kind && !/^(pim|aim)\./.test(f.k)) e.verified = true;
-    App.commit(P.kind ? 'edit' : 'spec', `${P.id === 'roof' ? 'Atap' : P.id.toUpperCase()}: ${f.l} = ${inp.type === 'checkbox' ? (inp.checked ? 'ya' : 'tidak') : (inp.selectedOptions ? inp.selectedOptions[0].text : v) || '(kosong)'}`);
+    App.commit(P.kind ? 'edit' : 'spec', `${P.multi ? (P.multi.length + 1) + ' elemen' : P.id === 'roof' ? 'Atap' : P.id.toUpperCase()}: ${f.l} = ${inp.type === 'checkbox' ? (inp.checked ? 'ya' : 'tidak') : (inp.selectedOptions ? inp.selectedOptions[0].text : v) || '(kosong)'}`);
   });
-  $$('#props [data-fb]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.fb.split(':').map(Number), f = fields[i]; if (P.kind) CAD.snapshot(); const msg = f.b[j][1](e); App.commit(P.kind ? 'edit' : 'spec', msg || f.b[j][0]); });   // v1.20.66: tombol aksi di panel properti
+  $$('#props [data-fb]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.fb.split(':').map(Number), f = fields[i]; if (P.kind) CAD.snapshot(); const msg = f.b[j][1](e); (P.multi || []).forEach(o => { const g = twin(o, f); if (g && g.b && g.b[j]) g.b[j][1](o.e); }); App.commit(P.kind ? 'edit' : 'spec', msg || f.b[j][0]); });   // v1.20.66: tombol aksi di panel properti
   if (fams) {
-    { const fs_ = $('#famSel'); if (fs_) fs_.onchange = () => { const i = +fs_.value; if (P.kind) CAD.snapshot(); if (i < 0) delete e.family; else applyFamily(e, fams[i]); done(`${P.id === 'baru' ? 'Elemen baru' : P.id.toUpperCase()}: family ${i < 0 ? 'custom' : fams[i].name}`); }; }
+    { const fs_ = $('#famSel'); if (fs_) fs_.onchange = () => { const i = +fs_.value; if (P.kind) CAD.snapshot(); [e, ...(P.multi || []).map(o => o.e)].forEach(x => { if (i < 0) delete x.family; else applyFamily(x, fams[i]); }); done(`${P.id === 'baru' ? 'Elemen baru' : P.id.toUpperCase()}: family ${i < 0 ? 'custom' : fams[i].name}`); }; }
     $$('#props [data-fam]').forEach(b => b.onclick = () => { const i = +b.dataset.fam; if (P.kind) CAD.snapshot(); if (i < 0) delete e.family; else applyFamily(e, fams[i]); done(`${P.id === 'baru' ? 'Elemen baru' : P.id.toUpperCase()}: family ${i < 0 ? 'custom' : fams[i].name}`); });
     $('#famAdd').onclick = () => modalInput('Tambah family', 'Nama family / tipe', e.family ? e.family + ' (salinan)' : '', n => { if (fams.some(f => f.name === n)) return App.toast('Nama family sudah ada'); fams.push({ name: n, params: famParams(e) }); e.family = n; done(`Family ${n} ditambahkan`); });
     const up = $('#famUpd'); if (up) up.onclick = () => { const f = fams.find(x => x.name === e.family); if (!f) return; f.params = famParams(e); let n = 0; if (P.kind) CAD.snapshot(); eachInstance(fk, x => { if (x.family === f.name && x !== e) { applyFamily(x, f); n++; } }); done(`Family ${f.name} diperbarui: ${n + (P.draft ? 0 : 1)} instance`); };
