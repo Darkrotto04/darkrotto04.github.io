@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.90</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.91</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.90</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.91</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2492,7 +2492,10 @@ const View3D = (() => {
       });
       // kolom
       const STT = sp.str_types || {};
-      if (show('col')) (p.columns || []).filter(act).forEach(c => { if (!dz('columns', c)) return; const T = STT[c.stype], hh = Engine.colH(c, p.walls, H, Hf), zc = z0 + (+c.z_base || 0); m.box(c.center[0], c.center[1], c.size[0] + 0.01, c.size[1] + 0.01, zc, zc + hh, C(T && T.mat === 'baja' ? 'steel' : 'col', c.id, L), pickColor(L, c.id)); });
+      if (show('col')) (p.columns || []).filter(act).forEach(c => { if (!dz('columns', c)) return; const T = STT[c.stype], hh = Engine.colH(c, p.walls, H, Hf), zb_ = +c.z_base || 0;
+        /* v1.20.91: balok / sloof yang diturunkan (mis. ke level jalan) dan bertumpu di kolom ini → kolom diperpanjang ke bawah sampai dasar balok, supaya tersambung */
+        let zlo = zb_; if (c.kind !== 'praktis') (p.beams || []).filter(act).forEach(b => { const A_ = b.axis || []; if (!A_.length || !A_.some(q => Math.hypot(q[0] - c.center[0], q[1] - c.center[1]) < Math.max(.15, (c.size[0] + c.size[1]) / 3))) return; const zt_ = b.z_top != null && b.z_top !== '' ? +b.z_top : b.kind === 'sloof' ? 0 : null; if (zt_ != null) zlo = Math.min(zlo, zt_ - (+b.h || .2)); });
+        const zc = z0 + zlo; m.box(c.center[0], c.center[1], c.size[0] + 0.01, c.size[1] + 0.01, zc, z0 + zb_ + hh, C(T && T.mat === 'baja' ? 'steel' : 'col', c.id, L), pickColor(L, c.id)); });
       if (show('beam')) (p.beams || []).filter(act).forEach(b => { if (!dz('beams', b)) return; const T = STT[b.stype], cl = C(T && T.mat === 'baja' ? 'steel' : 'beam', b.id, L), SE = Engine.beamSeat(b, p.walls, H, Hf), zz = b.z_top != null && b.z_top !== '' ? [z0 + +b.z_top - b.h, z0 + +b.z_top] : b.kind === 'sloof' ? [z0 - b.h, z0] : SE ? [z0 + SE[0] - +b.h, z0 + SE[0] + .003] : [z0 + Hf - b.h, z0 + Hf], bw3 = SE ? +b.b + .006 : +b.b;   // v1.20.79: atas ring balk / balok praktis = puncak dinding (sedikit lebih lebar agar tidak z-fight)
         if (SE && Math.abs(SE[1] - SE[0]) > .005) { const a = b.axis[0], e = b.axis[b.axis.length - 1], Lb = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, nx = -(e[1] - a[1]) / Lb * bw3 / 2, ny = (e[0] - a[0]) / Lb * bw3 / 2, hb = +b.h + .003, za = z0 + SE[0] - +b.h, ze = z0 + SE[1] - +b.h;   // v1.20.78: balok miring ikut dinding miring / attach atap
           const V = (q, s_, z) => [q[0] + nx * s_, q[1] + ny * s_, z], A0 = V(a, 1, za), A1 = V(a, -1, za), A2 = V(a, -1, za + hb), A3 = V(a, 1, za + hb), E0 = V(e, 1, ze), E1 = V(e, -1, ze), E2 = V(e, -1, ze + hb), E3 = V(e, 1, ze + hb), pid_ = pickColor(L, b.id);
@@ -10582,7 +10585,12 @@ function fieldsFor(k, e, lv) {
     add('Konstruksi', 'Fungsi', 'kind', 'sel', { o: C.beamKind }); add('Konstruksi', 'Material', '_mat', 'ro', { v: st && st.mat === 'baja' ? 'Baja ' + st.profile : 'Beton bertulang ' + sp.concrete_grade });
     add('Dimensi', 'b (m)', 'b', 'num'); add('Dimensi', 'h (m)', 'h', 'num'); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }), 2) + ' m' });
     if (e.kind === 'ringbalk' || e.kind === 'praktis') { const SE = Engine.beamSeat({ ...e, z_top: null }, lv.plan.walls, lv.wall_height, lv.floor_to_floor) || [lv.wall_height, lv.wall_height], ph_ = SE.map(z => fmt(z, 2)).filter((v, i, A) => A.indexOf(v) === i).join(' → ');   // v1.20.78
-      add('Batasan', 'Elevasi atas balok dari lantai (m) — kosong = ikut dinding', 'z_top', 'num', { step: .05, ph: ph_ }); } add('Dimensi', 'Volume beton', '_V', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }) * e.b * e.h, 3) + ' m³' });
+      add('Batasan', 'Elevasi atas balok dari lantai (m) — kosong = ikut dinding', 'z_top', 'num', { step: .05, ph: ph_ }); }
+    else add('Batasan', `Elevasi atas ${e.kind === 'sloof' ? 'sloof' : 'balok'} dari lantai ini (m)`, 'z_top', 'num', { step: .05, ph: e.kind === 'sloof' ? '0 = muka lantai' : fmt(+lv.floor_to_floor || 3.5, 2) + ' = bawah plat atas' });   // v1.20.91
+    { const lvE = l => +l.elevation || 0, o_ = { '': '— atur manual —' }; App.state.levels.forEach(l => o_[l.id] = `${l.name} (${(lvE(l) >= 0 ? '+' : '') + fmt(lvE(l), 2)})`);
+      add('Batasan', 'Samakan atas dengan level', '_zlv', 'sel', { o: o_, blank: null, get: x => { if (x.z_top == null || x.z_top === '') return ''; const L_ = App.state.levels.find(l => Math.abs(lvE(l) - lvE(lv) - +x.z_top) < .005); return L_ ? L_.id : ''; }, set: (x, v) => { const L_ = App.state.levels.find(l => l.id === v); if (L_) x.z_top = Math.round((lvE(L_) - lvE(lv)) * 1000) / 1000; } });
+      const cs = (lv.plan.columns || []).filter(c => !c.ignored && c.kind !== 'praktis' && c.center), at = q => cs.find(c => Math.hypot(c.center[0] - q[0], c.center[1] - q[1]) < Math.max(.15, (c.size[0] + c.size[1]) / 3)), A_ = e.axis || [], cI = A_[0] && at(A_[0]), cJ = A_.length && at(A_[A_.length - 1]);
+      add('Batasan', 'Tumpuan kolom (analisis)', '_conn', 'ro', { v: `I: ${cI ? cI.id.toUpperCase() : '— tidak ada'} · J: ${cJ ? cJ.id.toUpperCase() : '— tidak ada'}${(cI || cJ) && e.z_top != null && e.z_top !== '' && +e.z_top < 0 ? ' · kolom diperpanjang ke bawah s.d. dasar balok' : ''}` }); } add('Dimensi', 'Volume beton', '_V', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }) * e.b * e.h, 3) + ' m³' });
     rebarFields(add, ph, 'beam');
   } else if (k === 'slab') {
     const st = (sp.str_types || {})[e.stype] || sp.plat;
