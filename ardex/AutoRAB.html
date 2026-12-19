@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.76</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.77</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.76</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.77</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -10355,8 +10355,8 @@ function fieldsFor(k, e, lv) {
     if (/roster/.test(e.type || '')) add('Tipe', 'Tipe roster', 'roster_tipe', 'sel', { o: Object.fromEntries(Object.entries(ROSTER_TIPE).map(([k, x]) => [k, x.label])), blank: null, get: e => e.roster_tipe || 'tipe1',   // v1.20.49: bentuk modul roster
       set: (e, v) => { e.roster_tipe = v; const t_ = (ROSTER_MESH[v] || ROSTER_TIPE[v] || {}).t; if (t_) e.thickness = t_; } });   // v1.20.50: tipe 2–6; tebal ikut tebal asli roster (bisa diubah lagi di Dimensi)
     add('Batasan', 'Batas dasar', '_base', 'ro', { v: lv.name }); add('Batasan', 'Offset dasar (m)', 'base_off', 'num', { ph: 0 });
-    { const LS = App.state.levels, i0 = LS.indexOf(lv), lvOpt = {}, ZL = Engine.levelZ0(App.state), elv = l2 => l2.elevation != null ? +l2.elevation : ZL[l2.id] - ZL._zero; LS.forEach((l2, i) => { if (i > i0) lvOpt['lv:' + l2.id] = `Sampai level ${l2.name} (elv ${elv(l2) >= 0 ? '+' : '−'}${fmt(Math.abs(elv(l2)), 2)} · tinggi ${fmt(ZL[l2.id] - ZL[lv.id], 2)} m)`; }); lvOpt.__addlv = '+ Tambah / atur level (L2, L3, Dak…)';
-      add('Batasan', 'Batas atas', 'top', 'sel', { o: { '': `Tinggi pasangan (${fmt(lv.wall_height, 2)} m)`, lantai_atas: `Sampai lantai atas (${fmt(lv.floor_to_floor, 2)} m)`, ...lvOpt, bebas: 'Tinggi bebas (unconnected)', miring: 'Miring manual (tinggi awal & akhir)', auto: 'Otomatis: ikut dinding di kedua ujung', atap: 'Attach ke atap (adjust height to roof)' },
+    { const LS = App.state.levels, i0 = LS.indexOf(lv), lvOpt = {}, ZL = Engine.levelZ0(App.state), elv = l2 => l2.elevation != null ? +l2.elevation : ZL[l2.id] - ZL._zero; LS.forEach((l2, i) => { if (i > i0) lvOpt['lv:' + l2.id] = `Sampai level ${l2.name} (elv ${elv(l2) >= 0 ? '+' : '−'}${fmt(Math.abs(elv(l2)), 2)} · tinggi ${fmt(ZL[l2.id] - ZL[lv.id], 2)} m)`; });
+      add('Batasan', 'Batas atas', 'top', 'sel', { o: { '': `Tinggi pasangan (${fmt(lv.wall_height, 2)} m)`, lantai_atas: `Sampai lantai atas (${fmt(lv.floor_to_floor, 2)} m)`, ...lvOpt, bebas: 'Tinggi bebas (unconnected)', miring: 'Miring manual (tinggi awal & akhir)', auto: 'Otomatis: ikut dinding di kedua ujung', atap: 'Attach ke atap (adjust height to roof)', __addlv: '+ Tambah / atur level (L2, L3, Dak…)' },   /* v1.20.77: + Tambah level di urutan paling bawah */
         get: e => e.top === 'level' ? 'lv:' + e.top_lv : (e.top || ''), set: (e, v) => { if (v === '__addlv') { setTimeout(() => levelsModal(), 0); return; } if (String(v).startsWith('lv:')) { e.top = 'level'; e.top_lv = v.slice(3); } else { if (v) e.top = v; else delete e.top; delete e.top_lv; } } });
       if (i0 === LS.length - 1 && !e.top) add('Batasan', 'Lantai di atasnya', '_lvh', 'ro', { v: 'belum ada — tambah level (mis. "Dak / Atap") di Kelola → Lantai & elevasi' }); }
     if (e.top === 'bebas') add('Batasan', 'Tinggi bebas (m)', 'h_free', 'num', { ph: lv.wall_height });
