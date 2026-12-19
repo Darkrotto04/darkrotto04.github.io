@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.68</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.69</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.68</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.69</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -11316,7 +11316,12 @@ function refresh3d(keep) {
 const RTXUI = (() => {
   let lib = null;
   async function load() { if (window.ARDexRTX) return window.ARDexRTX; if (lib) return lib;
-    lib = (async () => { const el = document.getElementById('rtxlib'); if (!el) throw new Error('modul render tidak ada di file ini');
+    lib = (async () => { const el = document.getElementById('rtxlib');
+      if (!el) {   // v1.20.69: aplikasi desktop / build tanpa pustaka tertanam → muat rtx.min.js di folder yang sama, lalu dari situs update
+        const tryJs = u => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = () => window.ARDexRTX ? ok(window.ARDexRTX) : no(new Error('modul kosong')); sc.onerror = () => no(new Error('tidak bisa memuat ' + u)); document.head.appendChild(sc); });
+        const feed = (() => { try { return new URL('rtx.min.js', (JSON.parse(localStorage.getItem('ardex.update') || '{}').feed) || window.ARDEX_FEED).href; } catch (e) { return null; } })();
+        for (const u of [new URL('rtx.min.js', document.baseURI).href, feed, 'https://darkrotto04.github.io/ardex/rtx.min.js'].filter(Boolean)) { try { return await tryJs(u); } catch (e) { console.warn(e.message); } }
+        lib = null; throw new Error('modul render tidak ditemukan (rtx.min.js) — periksa koneksi internet lalu coba lagi'); }
       const bin = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0)), txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
       try { (0, eval)(txt); } catch (e) { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })); sc.onload = ok; sc.onerror = () => no(e); document.head.appendChild(sc); }); }
       return window.ARDexRTX; })(); return lib; }
