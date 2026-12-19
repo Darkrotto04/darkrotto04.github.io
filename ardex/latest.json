@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.58",
+  "version": "1.20.59",
   "date": "2026-12-19",
-  "notes": "Render realistis (path tracing GPU, seperti D5): cahaya memantul (GI), pantulan, kaca, bayangan lembut · langit & matahari dari tanggal/jam/lokasi + awan · material PBR bertekstur (plester, keramik, kayu, genteng/metal, rumput, paving, aspal, beton) · kamera: lensa, exposure, white balance, tone mapping, depth of field · pohon, semak, orang, mobil, jalan · preset Draft/Normal/Ultra (ramah laptop) · simpan PNG sampai 4K. Buka: Tampilan → Render realistis, atau ikon matahari di bar 3D.",
+  "notes": "Model 3D lansekap: U-ditch berpenampang U (dinding + dasar + air, permukaan tapak/area dilubangi), kanstin 15/25, perkerasan bertebal (rabat, paving, aspal, rigid, grass block, taman + tanah), pagar = sloof + pilar + dinding bata/coping + railing besi (pagar depan) / BRC / precast, pohon (batang, cabang, tajuk gumpalan), perdu, PJU (tiang, lengan, kap) & lampu taman, sumur resapan (bibir + tutup) · render realistis ikut material baru",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 4173256,
-      "sha256": "f39fdc276452e0865397d66c6a17f69cc44b7a81ac3c1bff131f77e53f595d08"
+      "size": 4182668,
+      "sha256": "86f47b4768e4b526cb760fc78e0042aee78495ba85e0c3b196e1d4da01b1318c"
     },
     {
       "name": "pdfjs.mjs",
