@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.82</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.83</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.82</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.83</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9833,7 +9833,7 @@ function optbarBase() {
 function finView(id, m, quiet) {   // v1.20.66: Denah finishing lantai / plafon — denah model yang bisa diedit + pola ubin/papan per ruang
   if (!id) { if (UI.vfin) { if (UI._visBackF) T8.vis = UI._visBackF; UI._visBackF = null; UI.vfin = null; uiSave(); if (!quiet) App.render(); } return; }
   if (UI.vpre != null) kusenView(null, true); if (!UI.vfin) UI._visBackF = { ...T8.vis }; UI.vfin = { lv: id, m: m === 'ceil' ? 'ceil' : 'finish' };
-  T8.vis = { ...T8.vis, wall: true, open: true, col: true, room: true, roomTag: false, opTag: false, opDim: false, anno: false, secLine: false, grid: true, stair: true, rail: true, beam: false, slab: false, steel: false, mep: false, lsk: false, fnd: false };
+  T8.vis = { ...T8.vis, wall: true, open: true, col: true, room: true, roomTag: false, opTag: false, opDim: false, anno: true, secLine: false, grid: true, stair: true, rail: true, beam: false, slab: false, steel: false, mep: false, lsk: false, fnd: false };
   UI.openPlan(id); }
 function finOptAll() { const lv = App.level(), m = UI.vfin ? UI.vfin.m : 'finish'; CAD.snapshot(); let n = 0; (lv.plan.rooms || []).filter(r => !r.ignored).forEach(r => { if (FinPat.optimize(lv, r, m)) n++; }); App.commit('spec', `Pola ${m === 'ceil' ? 'plafon' : 'lantai'} dioptimalkan (${n} ruang)`); }
 function kusenView(id, quiet) {   // v1.20.57: tampilan "Denah peletakan kusen" — denah + dimensi kusen + notasi P/J/BV; label ruang, MEP, struktur disembunyikan; keluar = kembali ke VG sebelumnya
@@ -11268,22 +11268,23 @@ function levelsModal(tab) {
 }
 function setAnn(v) { T8.annScale = Math.max(.5, Math.min(3, Math.round(v * 100) / 100)); Cmd.saveCfg(); App.render(); App.toast(`Ukuran anotasi ${Math.round(T8.annScale * 100)}%`); }
 function fixToWall() { const ids = [...T8.sel].filter(i => CAD.arrName(i) === 'fixtures'); const F = ids.length ? ids.map(CAD.el) : App.level().plan.fixtures || []; CAD.snapshot(); let n = 0; F.forEach(f => { if (CAD.snapFix(f, null, 1.2)) n++; }); if (!n) { CAD.T.hist.pop(); return App.toast('Tidak ada sanitair dekat dinding (≤ 1,2 m) yang bisa ditempel'); } App.commit('geom', `${n} sanitair ditempel ke dinding`); }
-function autoDimGrid() {   // v1.8.1: rapikan grid + dimensi tanpa tabrakan: dimensi di antara bangunan dan gelembung grid
+function autoDimGrid() {   // v1.8.1 · v1.20.83: rapikan grid + dimensi utama di 4 sisi (atas, bawah, kiri, kanan) — di SEMUA denah lantai (termasuk lantai tanpa dinding, mis. Jalan Depan); muncul juga di denah finishing, plafon & kusen
   const G = (App.state.grids || []).filter(g => g && g.a && g.b); if (G.length < 2) return App.toast('Buat minimal 2 grid dulu (Anotasi → Grid / Grid dari dinding)');
-  const pl = App.level().plan, fs = .2 * (+T8.annScale || 1), W = (pl.walls || []).filter(w => !w.ignored), pts = W.flatMap(w => w.axis).concat((pl.columns || []).map(c => c.center));
+  const S = App.state, fs = .2 * (+T8.annScale || 1), pts = S.levels.flatMap(l => (l.plan.walls || []).filter(w => !w.ignored && w.axis).flatMap(w => w.axis).concat((l.plan.columns || []).filter(c => !c.ignored && c.center).map(c => c.center)));
   const isV = g => Math.abs(g.b[0] - g.a[0]) < 1e-6, isH = g => Math.abs(g.b[1] - g.a[1]) < 1e-6, V = G.filter(isV).sort((a, b) => a.a[0] - b.a[0]), H = G.filter(isH).sort((a, b) => a.a[1] - b.a[1]);
   const xs = pts.length ? pts.map(q => q[0]) : V.map(g => g.a[0]), ys = pts.length ? pts.map(q => q[1]) : H.map(g => g.a[1]);
   const x0 = Math.min(...xs, ...V.map(g => g.a[0])) - .15, x1 = Math.max(...xs, ...V.map(g => g.a[0])) + .15, y0 = Math.min(...ys, ...H.map(g => g.a[1])) - .15, y1 = Math.max(...ys, ...H.map(g => g.a[1])) + .15;
   const d1 = Math.max(.8, fs * 3.5), d2 = d1 + Math.max(.6, fs * 3), E = d2 + fs * 2.2;   // baris rantai, baris total, ujung grid (gelembung di luar dimensi)
-  CAD.snapshot(); pl.dims = (pl.dims || []).filter(d => !d.auto); let m = 0; pl.dims.forEach(d => { const q = String(d.id).match(/^dm(\d+)$/); if (q) m = Math.max(m, +q[1]); }); const nid = () => 'dm' + String(++m).padStart(2, '0'); let n = 0;
-  V.forEach(g => { const x = g.a[0]; g.a = [x, +(y0 - E).toFixed(3)]; g.b = [x, +(y1 + E).toFixed(3)]; });
-  H.forEach(g => { const y = g.a[1]; g.a = [+(x0 - E).toFixed(3), y]; g.b = [+(x1 + E).toFixed(3), y]; });
-  const row = (L, P, kind) => { if (L.length < 2) return; for (let i = 1; i < L.length; i++) { pl.dims.push({ id: nid(), a: P(L[i - 1]), b: P(L[i]), kind, off: +d1.toFixed(3), auto: true, manual: true }); n++; }
-    if (L.length > 2) { pl.dims.push({ id: nid(), a: P(L[0]), b: P(L[L.length - 1]), kind, off: +d2.toFixed(3), auto: true, manual: true }); n++; } };
-  row(V, g => [g.a[0], +y1.toFixed(3)], 'h');   // di atas bangunan
-  row(H, g => [+x0.toFixed(3), g.a[1]], 'v');   // di kiri bangunan
+  CAD.snapshot(); V.forEach(g => { const x = g.a[0]; g.a = [x, +(y0 - E).toFixed(3)]; g.b = [x, +(y1 + E).toFixed(3)]; }); H.forEach(g => { const y = g.a[1]; g.a = [+(x0 - E).toFixed(3), y]; g.b = [+(x1 + E).toFixed(3), y]; });
+  let n = 0;
+  S.levels.forEach(l => { const pl = l.plan; pl.dims = (pl.dims || []).filter(d => !d.auto); let m = 0; pl.dims.forEach(d => { const q = String(d.id).match(/^dm(\d+)$/); if (q) m = Math.max(m, +q[1]); }); const nid = () => 'dm' + String(++m).padStart(2, '0');
+    const row = (L, P, kind, sg) => { if (L.length < 2) return; for (let i = 1; i < L.length; i++) { pl.dims.push({ id: nid(), a: P(L[i - 1]), b: P(L[i]), kind, off: +(sg * d1).toFixed(3), auto: true, manual: true }); n++; }
+      if (L.length > 2) { pl.dims.push({ id: nid(), a: P(L[0]), b: P(L[L.length - 1]), kind, off: +(sg * d2).toFixed(3), auto: true, manual: true }); n++; } };
+    row(V, g => [g.a[0], +y1.toFixed(3)], 'h', 1); row(V, g => [g.a[0], +y0.toFixed(3)], 'h', -1);   // atas & bawah bangunan
+    row(H, g => [+x0.toFixed(3), g.a[1]], 'v', 1); row(H, g => [+x1.toFixed(3), g.a[1]], 'v', -1); });   // kiri & kanan bangunan
+  if (T8.vis && T8.vis.anno === false) T8.vis.anno = true;
   const skip = G.length - V.length - H.length;
-  App.commit('add', `Grid dirapikan + ${n} dimensi (rantai & total) di antara bangunan dan gelembung grid${skip ? ` · ${skip} grid miring dilewati` : ''}`);
+  App.commit('add', `Grid dirapikan + ${n} dimensi utama di 4 sisi pada ${S.levels.length} denah${skip ? ` · ${skip} grid miring dilewati` : ''}`);
 }
 function autoDimWalls() { const ids = [...T8.sel].filter(i => CAD.arrName(i) === 'walls'); if (!ids.length) return App.toast('Pilih dinding dulu'); const pl = App.level().plan; pl.dims = pl.dims || []; CAD.snapshot();
   const B = (() => { const xs = pl.walls.flatMap(w => w.axis.map(q => q[0])), ys = pl.walls.flatMap(w => w.axis.map(q => q[1])); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; })();
