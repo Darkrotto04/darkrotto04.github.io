@@ -1,14 +1,14 @@
 {
   "app": "ARDex",
-  "version": "1.20.56",
+  "version": "1.20.57",
   "date": "2026-12-18",
-  "notes": "Editor lembar: batas viewport bisa diperbesar/diperkecil 8 arah (isi gambar tetap), judul gambar & tabel keterangan jadi elemen terpisah (geser, posisi awal), teks tabel/judul bisa diedit (klik ganda) · opsi judul gambar: Bar, Office, Nomor + garis ganda, Revit, Sederhana · sampul per bidang · denah peletakan kusen",
+  "notes": "Tag notasi denah (L1/L2, PF, D1), tag ruang & SP bisa digeser di editor lembar (Delete = sembunyikan, Posisi awal) · opsi per lembar: Grid / Dimensi / Garis potong (centang tampil, kosong sembunyi; dimensi otomatis dari as dinding bila belum ada) · pola lantai & keramik dinding KM/WC: simbol SP (start point) + arah pasang · tombol ＋ Viewport untuk menempatkan view baru di lembar · VG: Label ruang, Tag kusen, Dimensi kusen + tombol cepat sembunyikan label sementara · Project Browser: \"Peletakan kusen\" per lantai (denah + dimensi kusen + notasi P/J/BV) · lembar A-05a: dimensi posisi & lebar bukaan · Tampak/potongan: penanda elevasi & keterangan bisa digeser (jarak default lebih jauh) · opsi beton terpotong blok hitam · label sloof/balok di potongan = ukuran aktual denah · S-01 tanpa label kolom · semua kolom berlabel (S-02a) · teks dimensi seragam se-lembar · tabel S-03a dipaginasi (tidak bertumpuk) · S-04: denah pondasi (tampak atas) + potongan, skala otomatis 1:10–1:50, ukuran ikut denah",
   "files": [
     {
       "name": "AutoRAB.html",
       "url": "AutoRAB.html",
-      "size": 3850345,
-      "sha256": "607805ca09212490468fdca1104184e39bc8d6bc545d2f02ac918686e8637209"
+      "size": 3881797,
+      "sha256": "419e933cca7cbae873ff4cc3f6ee9d552c56ef2e8ef7a54c5db0fcde2d43e02c"
     },
     {
       "name": "pdfjs.mjs",
