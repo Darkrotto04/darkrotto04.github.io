@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.88</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.89</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.88</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.89</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -4292,7 +4292,7 @@ const App = {
     this.canon = S.levels.map(l => ({ lv: l.code, ...Canon.normalizePlan(l.plan = l.plan || {}) }));
     try {
       this.res = Engine.computeProject(S.levels, S.spec, S.extra);
-      this.lib = Engine.makeLibrary(DATA.analyses, DATA.prices[S.region] || {});
+      { const base = DATA.prices[S.region] || {}, ov = (S.priceOv || {})[S.region] || {}, ix = (+S.priceIdx || 100) / 100, pr = {}; Object.keys({ ...base, ...ov }).forEach(k => { const v = ov[k] != null ? +ov[k] : base[k]; pr[k] = ov[k] != null ? v : v * ix; }); this.lib = Engine.makeLibrary(DATA.analyses, pr); }   // v1.20.89: harga dasar bisa diubah per wilayah + indeks lokasi
       this.rab = Engine.buildRab(this.res.merged, this.lib, { markup: +S.markup, ppn: +S.ppn, rounding: +S.rounding, overrides: S.overrides, disabled: S.disabled });
       this.canon.forEach(c => { if (c.rejected.length) this.res.warnings.push({ code: 'CANON_REJECTED', floor: c.lv, message: `${c.lv}: ${c.rejected.length} data tanpa geometri valid disisihkan (tidak dihitung): ${c.rejected.slice(0, 3).join('; ')}${c.rejected.length > 3 ? ' …' : ''}` }); });
     } catch (e) { console.error(e); this.res = { items: [], merged: [], warnings: [{ code: 'ERR', message: 'Gagal menghitung: ' + e.message }], summary: {} }; this.rab = Engine.buildRab([], { find: () => [null, []] }); }
@@ -4595,23 +4595,38 @@ const pInput = {
     const pp = $('#pgP'), pn = $('#pgN'); if (pp) pp.onclick = () => turn(-1); if (pn) pn.onclick = () => turn(1);
   },
 };
+/* v1.20.89: baca .xlsx (sheet pertama) tanpa library luar — zip + DecompressionStream; hasil diubah ke teks CSV (;) */
+async function xlsxToCsv(f) {
+  const b = new Uint8Array(await f.arrayBuffer()), dv = new DataView(b.buffer), files = {}; let e = b.length - 22; while (e > 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e <= 0) throw new Error('bukan file xlsx');
+  let o = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) { const m = dv.getUint16(o + 10, true), cs = dv.getUint32(o + 20, true), nl = dv.getUint16(o + 28, true), xl = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lo = dv.getUint32(o + 42, true), nm = new TextDecoder().decode(b.slice(o + 46, o + 46 + nl)); files[nm] = { m, cs, lo }; o += 46 + nl + xl + cl; }
+  const get = async nm => { const x = files[nm]; if (!x) return ''; const lnl = dv.getUint16(x.lo + 26, true), lxl = dv.getUint16(x.lo + 28, true), d = b.slice(x.lo + 30 + lnl + lxl, x.lo + 30 + lnl + lxl + x.cs); if (!x.m) return new TextDecoder().decode(d); const st = new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return await new Response(st).text(); };
+  const P = new DOMParser(), ss = [...P.parseFromString(await get('xl/sharedStrings.xml') || '<a/>', 'application/xml').getElementsByTagName('si')].map(x => [...x.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  const sh = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, c) => parseInt(a.match(/\d+/)) - parseInt(c.match(/\d+/)))[0]; if (!sh) throw new Error('sheet tidak ditemukan');
+  const X = P.parseFromString(await get(sh), 'application/xml'), col = r => { let c = 0; for (const ch of r.replace(/\d+/g, '')) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  return [...X.getElementsByTagName('row')].map(rw => { const a = []; [...rw.getElementsByTagName('c')].forEach(c => { const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0]; let val = t === 's' ? ss[+(v && v.textContent)] : t === 'inlineStr' ? (is ? is.textContent : '') : v ? v.textContent : ''; a[col(c.getAttribute('r') || 'A1')] = val ?? ''; }); return [...a].map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';'); }).filter(l => l.replace(/[";]/g, '').trim()).join('\n');
+}
+const looksGarbled = t => { t = String(t || ''); if (!t) return false; if (/\uFFFD/.test(t)) return true; const bad = (t.match(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F]/g) || []).length; return bad / t.length > .05; };
 function importBoqCsv(f) {
-  f.text().then(t => {
-    const lines = t.replace(/^﻿/, '').split(/\r?\n/).filter(x => x.trim()); if (lines.length < 2) return App.toast('CSV kosong');
+  const nm = (f.name || '').toLowerCase();
+  if (/\.(xls|pdf|doc|docx|zip|rar)$/.test(nm)) return App.toast('Format ini tidak bisa dibaca. Pakai .xlsx atau simpan sebagai CSV (Excel → Save As → CSV).');
+  (/\.xlsx$/.test(nm) ? xlsxToCsv(f) : f.text()).then(t => {
+    if (looksGarbled(String(t).slice(0, 4000))) return App.toast('Isi file tidak terbaca (bukan teks CSV). Pakai .xlsx atau simpan ulang sebagai CSV UTF-8.');
+    const lines = t.replace(/^﻿/, '').split(/\r?\n/).filter(x => x.trim()); if (lines.length < 2) return App.toast('File kosong / tidak ada baris data');
     const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
     const split = l => { const a = []; let q = false, v = ''; for (let i = 0; i < l.length; i++) { const c = l[i]; if (c === '"') { if (q && l[i + 1] === '"') { v += '"'; i++; } else q = !q; } else if (c === sep && !q) { a.push(v.trim()); v = ''; } else v += c; } a.push(v.trim()); return a; };
     const h = split(lines[0]).map(x => x.toLowerCase()), find = (...k) => h.findIndex(x => k.some(y => x.includes(y)));
     const ci = find('kode', 'code'), di = Math.max(0, find('uraian', 'descr', 'pekerjaan', 'item')), qi = find('volume', 'qty', 'jumlah volume'), ui = find('satuan', 'unit', 'sat'), pi = find('harga', 'price');
     const num = s => { s = String(s || '').replace(/[^\d,.-]/g, ''); if (/,\d{1,3}$/.test(s) && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '.'); return parseFloat(s) || 0; };
-    const rows = lines.slice(1, 301).map((l, i) => { const c = split(l); return { code: ci >= 0 && c[ci] ? c[ci] : 'IMP-' + String(i + 1).padStart(3, '0'), desc: c[di] || '', qty: qi >= 0 ? num(c[qi]) : 0, unit: ui >= 0 ? c[ui] : '', price: pi >= 0 ? num(c[pi]) : 0 }; }).filter(r => r.desc);
+    const rows = lines.slice(1, 1001).map((l, i) => { const c = split(l); return { code: ci >= 0 && c[ci] ? c[ci] : 'IMP-' + String(i + 1).padStart(3, '0'), desc: c[di] || '', qty: qi >= 0 ? num(c[qi]) : 0, unit: ui >= 0 ? c[ui] : '', price: pi >= 0 ? num(c[pi]) : 0 }; }).filter(r => r.desc && !looksGarbled(r.desc));
     rows.forEach(r => { r.match = matchAhsp(r.desc, r.unit); });
     App.modal('Import BOQ — review & link harga', `<p class="hint">${rows.length} baris. Pilih analisa AHSP yang cocok (otomatis dicocokkan dari uraian & satuan), atau biarkan harga import / manual.</p>
       <div class="tableWrap" style="max-height:420px"><table class="table"><thead><tr><th></th><th>Kode</th><th>Uraian</th><th class="right">Volume</th><th>Sat</th><th class="right">Harga import</th><th>Link AHSP</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr><td><input type="checkbox" data-ri="${i}" checked aria-label="pakai baris ${i + 1}"></td><td>${esc(r.code)}</td><td class="wrap">${esc(r.desc)}</td><td class="right num">${fmt(r.qty, 2)}</td><td>${esc(r.unit)}</td><td class="right num">${r.price ? fmt(r.price) : '–'}</td>
         <td><select class="cell" data-rm="${i}"><option value="">— tidak dilink —</option>${DATA.analyses.filter(a => a.components.length).map(a => `<option value="${a.code}" ${r.match === a.code ? 'selected' : ''}>${esc(a.code)} · ${esc(a.name.slice(0, 60))}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`,
       'Tambahkan ke BOQ', () => {
-        let n = 0; rows.forEach((r, i) => { if (!$(`[data-ri="${i}"]`).checked) return; const ah = $(`[data-rm="${i}"]`).value || null, code = 'IMP-' + r.code.replace(/[^\w.-]/g, '');
-          App.state.extra.push({ code, desc: r.desc, unit: r.unit || 'ls', qty: r.qty, ch: 'XVI', floor: App.level().code, ahsp: ah }); if (!ah && r.price) App.state.overrides[code] = { price: r.price, note: 'harga dari BOQ import' }; n++; });
+        CAD.snapshot(); let n = 0; rows.forEach((r, i) => { if (!$(`[data-ri="${i}"]`).checked) return; const ah = $(`[data-rm="${i}"]`).value || null, code = 'IMP-' + r.code.replace(/[^\w.-]/g, '');
+          App.state.extra.push({ code, desc: r.desc, unit: r.unit || 'ls', qty: r.qty, ch: 'XVI', floor: App.level().code, ahsp: ah, src_file: f.name || '' }); if (!ah && r.price) App.state.overrides[code] = { price: r.price, note: 'harga dari BOQ import' }; n++; });
         App.commit('import', `${n} item BOQ di-import (bab XVI)`); App.go('boq');
       }, true);
   });
@@ -4802,7 +4817,7 @@ function manualItemModal(pre) {
     <div class="field"><label for="miLv">Lantai</label><select id="miLv">${S.levels.map(l => `<option value="${l.code}" ${l.id === App.level().id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
     <div class="field"><label for="miDesc">Uraian pekerjaan</label><input id="miDesc" value="${esc(pre.desc || '')}" placeholder="mis. Kanopi baja ringan + polycarbonate"></div>
     <div class="form3"><div class="field"><label for="miQty">Volume</label><input id="miQty" type="number" step="0.01" value="1"></div><div class="field"><label for="miUnit">Satuan</label><input id="miUnit" value="${esc(pre.unit || 'm2')}"></div><div class="field"><label for="miPrice">Harga satuan langsung (Rp, opsional)</label><input id="miPrice" type="number" step="1000"></div></div>
-    <div class="field"><label for="miAh">atau link ke analisa AHSP</label><select id="miAh"><option value="">— tidak —</option>${DATA.analyses.filter(a => a.components.length).map(a => `<option value="${a.code}">${esc(a.code)} · ${esc(a.name.slice(0, 70))} (${esc(a.unit)})</option>`).join('')}</select></div>`, 'Tambahkan', () => {
+    <div class="field"><label for="miAh">atau link ke analisa AHSP</label><select id="miAh"><option value="">— tidak —</option>${DATA.analyses.filter(a => a.components.length).map(a => `<option value="${a.code}">${esc(a.code)} · ${esc(a.name.slice(0, 70))} (${esc(a.unit)})</option>`).join('')}</select></div>`, 'Tambahkan', () => { CAD.snapshot();
     const desc = $('#miDesc').value.trim(); if (!desc) { App.toast('Isi uraian'); return false; }
     const n = S.extra.length + 1, code = 'MAN-' + String(n).padStart(3, '0'), ah = $('#miAh').value || null, pr = +$('#miPrice').value;
     S.extra.push({ code, desc, unit: $('#miUnit').value || 'ls', qty: +$('#miQty').value || 0, ch: $('#miCh').value, floor: $('#miLv').value, ahsp: ah });
@@ -4958,7 +4973,8 @@ const pBoq = {
     const priced = new Set(App.rab.lines.filter(l => l.total != null).map(l => l.code));
     let cur = null;
     return `<div class="head"><div><h1>BOQ Builder</h1><p>Gabungan volume dari gambar (per lantai), item database, item manual, dan BOQ import. Volume bisa dikoreksi; item bisa dinonaktifkan.</p></div>
-      <div class="actions"><button class="btn" id="bImp">⇧ Import BOQ</button><button class="btn" id="bDb">＋ Tambah dari database</button><button class="btn primary" id="bMan">＋ Item manual</button></div></div>
+      <div class="actions"><button class="btn" id="bUndo" title="Batalkan perubahan terakhir (Ctrl+Z)">↶ Batalkan</button><button class="btn" id="bImp" title="CSV atau Excel .xlsx: kolom Kode, Uraian, Volume, Satuan, Harga">⇧ Import BOQ (.xlsx / .csv)</button><button class="btn" id="bDb">＋ Tambah dari database</button><button class="btn primary" id="bMan">＋ Item manual</button></div></div>
+      ${(() => { const imp = S.extra.filter(x => String(x.code).startsWith('IMP-')), bad = S.extra.filter(x => looksGarbled(x.desc)); return imp.length || bad.length ? `<div class="card" style="margin-bottom:8px"><div class="cardBody toolbar">${bad.length ? `<span class="pill warn">${bad.length} item rusak (teks tidak terbaca)</span><button class="btn sm danger" id="bBad">Hapus item rusak</button>` : ''}${imp.length ? `<span class="hint" style="margin:0">${imp.length} item import</span><button class="btn sm danger" id="bImpDel">Hapus semua item import</button>` : ''}<span class="hint" style="margin:0">Salah hapus? klik ↶ Batalkan / Ctrl+Z.</span></div></div>` : ''; })()}
       <div class="card"><div class="cardBody toolbar">
         <select class="inp sm" id="bF" aria-label="Lantai"><option value="all">Semua lantai</option>${S.levels.map(l => `<option value="${l.code}" ${Bq.floor === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
         <select class="inp sm" id="bC" aria-label="Bab"><option value="all">Semua bab</option>${Object.entries(Engine.CHAPTERS).map(([k, t]) => `<option value="${k}" ${Bq.ch === k ? 'selected' : ''}>${k} · ${esc(t)}</option>`).join('')}</select>
@@ -4967,11 +4983,11 @@ const pBoq = {
       <div class="tableWrap" style="max-height:640px"><table class="table"><thead><tr><th>Aktif</th><th>Kode</th><th>Uraian</th><th>Lantai</th><th>Sumber</th><th class="right">Volume</th><th>Sat</th><th>Metode / rumus</th><th>Status</th></tr></thead><tbody>
       ${rows.map(i => { const ov = S.overrides[i.code] || {}, off = S.disabled[i.code], fl = Bq.floor !== 'all';
         const head = i.ch !== cur ? (cur = i.ch, `<tr class="ch"><td colspan="9">${i.ch} · ${esc(Engine.CHAPTERS[i.ch])}</td></tr>`) : '';
-        return head + `<tr class="click ${off ? 'off' : ''}" data-bi="${esc(i.code)}"><td><input type="checkbox" data-en="${esc(i.code)}" ${off ? '' : 'checked'} aria-label="aktifkan ${esc(i.code)}"></td><td class="num">${esc(i.code)}</td><td class="wrap">${esc(i.desc)}</td>
+        return head + `<tr class="click ${off ? 'off' : ''}" data-bi="${esc(i.code)}"><td><input type="checkbox" data-en="${esc(i.code)}" ${off ? '' : 'checked'} aria-label="aktifkan ${esc(i.code)}"></td><td class="num">${esc(i.code)}</td><td class="wrap" style="max-width:420px;min-width:220px"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word" title="${esc(i.desc)}">${esc(i.desc)}</div></td>
           <td>${Object.entries(i.perFloor).map(([f, v]) => `${f}${Object.keys(i.perFloor).length > 1 ? ' <span class="num">' + fmt(v, 2) + '</span>' : ''}`).join(' · ')}</td><td class="${i.manual ? 's-man' : 's-ai'}">${srcOf(i)}</td>
           <td class="right">${fl ? `<span class="num">${fmt(i.perFloor[Bq.floor], 2)}</span>` : `<input class="cell num right" type="number" step="0.01" data-qty="${esc(i.code)}" value="${ov.qty ?? ''}" placeholder="${fmt(i.qty, 2)}" style="width:96px" aria-label="volume ${esc(i.code)}">`}</td>
           <td>${esc(i.unit)}</td><td class="hint" style="margin:0;max-width:260px;overflow:hidden;text-overflow:ellipsis" title="${esc(i.formula)}">${esc(i.formula)}</td>
-          <td>${off ? '<span class="pill">nonaktif</span>' : priced.has(i.code) ? '<span class="pill ok">berharga</span>' : '<span class="pill warn">belum ada harga</span>'}${ov.qty != null && ov.qty !== '' ? ' <span class="pill man">volume dikoreksi</span>' : ''}${i.manual ? ` <button class="btn sm danger" data-xdel="${esc(i.code)}">Hapus</button>` : ''}</td></tr>
+          <td>${off ? '<span class="pill">nonaktif</span>' : priced.has(i.code) ? '<span class="pill ok">berharga</span>' : '<span class="pill warn">belum ada harga</span>'}${ov.qty != null && ov.qty !== '' ? ' <span class="pill man">volume dikoreksi</span>' : ''}${i.manual ? ` <button class="btn sm" data-xed="${esc(i.code)}">Edit</button> <button class="btn sm danger" data-xdel="${esc(i.code)}">Hapus</button>` : ` <button class="btn sm" data-xoff="${esc(i.code)}" title="Keluarkan item dari BOQ & RAB (bisa diaktifkan lagi)">${off ? 'Aktifkan' : 'Keluarkan'}</button>`}</td></tr>
           ${Bq.open.has(i.code) ? `<tr><td></td><td colspan="8"><div class="hint" style="white-space:normal">${Object.entries(i.inputs || {}).map(([f, v]) => `<b>${esc(f)}</b>: ${esc(Exporter && inputsTxt(v))}`).join('<br>') || '—'}</div></td></tr>` : ''}`; }).join('') || '<tr><td colspan="9" class="hint">Belum ada item. Muat denah di Input Gambar atau tambah item manual.</td></tr>'}
       </tbody></table></div></div>`;
   },
@@ -4979,20 +4995,52 @@ const pBoq = {
     const S = App.state;
     $('#bF').onchange = e => { Bq.floor = e.target.value; App.render(); }; $('#bC').onchange = e => { Bq.ch = e.target.value; App.render(); }; $('#bS').onchange = e => { Bq.src = e.target.value; App.render(); };
     const bq = $('#bQ'); bq.oninput = () => { Bq.q = bq.value; const p = bq.selectionStart; App.render(); const n = $('#bQ'); n.focus(); n.setSelectionRange(p, p); };
-    $$('[data-en]').forEach(c => c.onchange = () => { if (c.checked) delete S.disabled[c.dataset.en]; else S.disabled[c.dataset.en] = true; App.commit('boq', `${c.dataset.en} ${c.checked ? 'diaktifkan' : 'dinonaktifkan'}`); });
-    $$('[data-qty]').forEach(i => i.onchange = () => { const c = i.dataset.qty, o = { ...(S.overrides[c] || {}) }; if (i.value === '') delete o.qty; else o.qty = +i.value; if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('boq', `Volume ${c} ${i.value === '' ? 'kembali otomatis' : 'dikoreksi manual'}`); });
+    $$('[data-en]').forEach(c => c.onchange = () => { CAD.snapshot(); if (c.checked) delete S.disabled[c.dataset.en]; else S.disabled[c.dataset.en] = true; App.commit('boq', `${c.dataset.en} ${c.checked ? 'diaktifkan' : 'dinonaktifkan'}`); });
+    $$('[data-qty]').forEach(i => i.onchange = () => { CAD.snapshot(); const c = i.dataset.qty, o = { ...(S.overrides[c] || {}) }; if (i.value === '') delete o.qty; else o.qty = +i.value; if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('boq', `Volume ${c} ${i.value === '' ? 'kembali otomatis' : 'dikoreksi manual'}`); });
     $$('[data-bi]').forEach(r => r.onclick = ev => { if (ev.target.closest('input,button,select')) return; const c = r.dataset.bi; Bq.open.has(c) ? Bq.open.delete(c) : Bq.open.add(c); App.render(); });
-    $$('[data-xdel]').forEach(b => b.onclick = () => { S.extra = S.extra.filter(x => x.code !== b.dataset.xdel); delete S.overrides[b.dataset.xdel]; App.commit('boq', b.dataset.xdel + ' dihapus'); });
-    $('#bMan').onclick = () => manualItemModal({}); $('#bImp').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv'; i.onchange = () => i.files[0] && importBoqCsv(i.files[0]); i.click(); };
+    $$('[data-xoff]').forEach(b => b.onclick = () => { CAD.snapshot(); const c = b.dataset.xoff; if (S.disabled[c]) delete S.disabled[c]; else S.disabled[c] = true; App.commit('boq', `${c} ${S.disabled[c] ? 'dikeluarkan dari BOQ' : 'diaktifkan lagi'}`); });
+    $$('[data-xed]').forEach(b => b.onclick = () => { const it = S.extra.find(x => x.code === b.dataset.xed); if (it) editExtraModal(it); });
+    { const u = $('#bUndo'); if (u) u.onclick = () => CAD.undo(); const bb = $('#bBad'); if (bb) bb.onclick = () => { CAD.snapshot(); const n0 = S.extra.length; S.extra = S.extra.filter(x => !looksGarbled(x.desc)); App.commit('boq', `${n0 - S.extra.length} item rusak dihapus (Ctrl+Z untuk batal)`); };
+      const bi = $('#bImpDel'); if (bi) bi.onclick = () => modalConfirm('Hapus item import', `Hapus semua ${S.extra.filter(x => String(x.code).startsWith('IMP-')).length} item hasil import? Bisa dibatalkan dengan ↶ Batalkan / Ctrl+Z.`, 'Hapus', () => { CAD.snapshot(); const n0 = S.extra.length; S.extra = S.extra.filter(x => !String(x.code).startsWith('IMP-')); App.commit('boq', `${n0 - S.extra.length} item import dihapus`); }); }
+    $$('[data-xdel]').forEach(b => b.onclick = () => { CAD.snapshot(); S.extra = S.extra.filter(x => x.code !== b.dataset.xdel); delete S.overrides[b.dataset.xdel]; App.commit('boq', b.dataset.xdel + ' dihapus'); });
+    $('#bMan').onclick = () => manualItemModal({}); $('#bImp').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv,.txt,.xlsx'; i.onchange = () => i.files[0] && importBoqCsv(i.files[0]); i.click(); };
     $('#bDb').onclick = dbModal;
   },
 };
+/* v1.20.89: edit item manual / import / database */
+function editExtraModal(it) {
+  const S = App.state, ov = S.overrides[it.code] || {};
+  App.modal('Edit item ' + it.code, `<div class="field"><label for="exD">Uraian</label><input id="exD" value="${esc(it.desc)}"></div>
+    <div class="form3"><div class="field"><label for="exQ">Volume</label><input id="exQ" type="number" step="0.01" value="${it.qty}"></div><div class="field"><label for="exU">Satuan</label><input id="exU" value="${esc(it.unit)}"></div><div class="field"><label for="exP">Harga satuan langsung (Rp)</label><input id="exP" type="number" step="100" value="${ov.price ?? ''}" placeholder="kosong = dari AHSP"></div></div>
+    <div class="form2"><div class="field"><label for="exC">Bab</label><select id="exC">${Object.entries(Engine.CHAPTERS).map(([k, t]) => `<option value="${k}" ${it.ch === k ? 'selected' : ''}>${k} · ${esc(t)}</option>`).join('')}</select></div><div class="field"><label for="exL">Lantai</label><select id="exL">${S.levels.map(l => `<option value="${l.code}" ${it.floor === l.code ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="exA">Link analisa AHSP</label><select id="exA"><option value="">— tidak —</option>${DATA.analyses.filter(a => a.components.length).map(a => `<option value="${a.code}" ${it.ahsp === a.code ? 'selected' : ''}>${esc(a.code)} · ${esc(a.name.slice(0, 70))} (${esc(a.unit)})</option>`).join('')}</select></div>`, 'Simpan', () => {
+    CAD.snapshot(); it.desc = $('#exD').value.trim() || it.desc; it.qty = +$('#exQ').value || 0; it.unit = $('#exU').value.trim() || it.unit; it.ch = $('#exC').value; it.floor = $('#exL').value; it.ahsp = $('#exA').value || null;
+    const p = +$('#exP').value, o = { ...(S.overrides[it.code] || {}) }; if (p > 0) { o.price = p; o.note = 'harga manual'; } else { delete o.price; delete o.note; } if (Object.keys(o).length) S.overrides[it.code] = o; else delete S.overrides[it.code];
+    App.commit('boq', `${it.code} diperbarui`); }, true);
+}
+/* v1.20.89: database harga dasar bahan & upah — ubah per wilayah, import CSV/xlsx, indeks lokasi */
+function priceDbModal() {
+  const S = App.state, reg = S.region, base = DATA.prices[reg] || {}, ov = ((S.priceOv = S.priceOv || {})[reg] = S.priceOv[reg] || {}), N = DATA.names || {}, keys = Object.keys({ ...base, ...ov }).sort((a, b) => a.localeCompare(b));
+  const row = k => { const nm = N[k] || [k, '', '']; return `<tr data-pk="${esc(k)}"><td class="num">${esc(k)}</td><td class="wrap">${esc(nm[0])}</td><td>${esc(nm[1] || '')}</td><td class="right num">${base[k] != null ? fmt(base[k]) : '–'}</td><td class="right"><input class="cell num right" type="number" step="100" data-pv="${esc(k)}" value="${ov[k] ?? ''}" placeholder="${base[k] != null ? fmt(base[k] * (+S.priceIdx || 100) / 100) : 'isi'}" style="width:120px" aria-label="harga ${esc(nm[0])}"></td></tr>`; };
+  App.modal(`Database harga dasar — ${DATA.regions[reg].name}`, `<p class="hint">Harga bahan & upah yang dipakai semua analisa AHSP. Isi kolom "Harga baru" untuk mengganti; kosongkan = kembali ke database. Perubahan hanya untuk wilayah ini & proyek ini. Import: file .xlsx / .csv dengan kolom <b>Kode</b> dan <b>Harga</b> (kode seperti L.PEKERJA, atau nama bahan).</p>
+    <div class="toolbar" style="margin-bottom:6px"><input class="inp sm" id="pdQ" placeholder="Cari bahan / upah" style="min-width:220px"><label class="hint" style="margin:0">Indeks lokasi <input class="inp sm" id="pdIx" type="number" step="1" value="${+S.priceIdx || 100}" style="width:70px"> %</label><span class="grow"></span><button class="btn sm" id="pdImp">⇧ Import harga (.xlsx / .csv)</button><button class="btn sm danger" id="pdRst">Reset ke database</button></div>
+    <div class="tableWrap" style="max-height:420px"><table class="table"><thead><tr><th>Kode</th><th>Bahan / upah</th><th>Sat</th><th class="right">Database</th><th class="right">Harga baru</th></tr></thead><tbody id="pdB">${keys.map(row).join('')}</tbody></table></div>`, 'Simpan & hitung ulang', () => {
+    CAD.snapshot(); $$('[data-pv]').forEach(i => { const k = i.dataset.pv; if (i.value === '' || +i.value <= 0) delete ov[k]; else ov[k] = +i.value; }); const ix = +$('#pdIx').value; S.priceIdx = ix > 0 && ix !== 100 ? ix : undefined; if (S.priceIdx == null) delete S.priceIdx;
+    App.commit('rab', `Harga dasar ${DATA.regions[reg].name} diperbarui (${Object.keys(ov).length} diubah${S.priceIdx ? ', indeks ' + S.priceIdx + '%' : ''})`); }, true);
+  $('#pdQ').oninput = e => { const q = e.target.value.toLowerCase(); $$('#pdB tr').forEach(tr => tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none'); };
+  $('#pdRst').onclick = () => $$('[data-pv]').forEach(i => i.value = '');
+  $('#pdImp').onclick = () => { const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.csv,.txt,.xlsx'; fi.onchange = async () => { const f = fi.files[0]; if (!f) return; try { const t = /\.xlsx$/i.test(f.name) ? await xlsxToCsv(f) : await f.text(); if (looksGarbled(t.slice(0, 4000))) return App.toast('File tidak terbaca — pakai .xlsx atau CSV');
+      const L = t.split(/\r?\n/).filter(x => x.trim()), sep = (L[0].match(/;/g) || []).length >= (L[0].match(/,/g) || []).length ? ';' : ',', sp = l => l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()), h = sp(L[0]).map(x => x.toLowerCase()), ki = Math.max(0, h.findIndex(x => /kode|code/.test(x))), ni = h.findIndex(x => /nama|uraian|bahan/.test(x)), pi = h.findIndex(x => /harga|price/.test(x));
+      if (pi < 0) return App.toast('Kolom "Harga" tidak ditemukan'); const byName = {}; Object.entries(N).forEach(([k, v]) => byName[String(v[0]).toLowerCase()] = k); let n = 0;
+      L.slice(1).forEach(l => { const c = sp(l), v = parseFloat(String(c[pi] || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); let k = c[ki]; if (!(k in base) && ni >= 0) k = byName[String(c[ni] || '').toLowerCase()] || k; const inp = document.querySelector(`[data-pv="${CSS.escape(k || '')}"]`); if (inp && v > 0) { inp.value = v; n++; } });
+      App.toast(`${n} harga terbaca — klik "Simpan & hitung ulang"`); } catch (er) { App.toast('Gagal membaca: ' + er.message); } }; fi.click(); };
+}
 function inputsTxt(o) { if (!o || typeof o !== 'object') return String(o ?? ''); return Object.entries(o).map(([k, v]) => `${k} = ${v && typeof v === 'object' ? (v.v != null ? fmt(v.v, 2) + ' ' + (v.unit || '') : Object.keys(v).length + ' data') : v}`).join(' · '); }
 function dbModal() {
   const m = App.modal('Tambah dari database AHSP SE 182/2025', `<input class="inp" id="dbq" placeholder="Cari analisa, mis. keramik, pintu, paving" style="margin-bottom:8px"><div class="tableWrap" style="max-height:380px" id="dbl"></div>`, null, null, true);
   const list = () => { const q = $('#dbq').value.toLowerCase(), lib = App.lib; $('#dbl').innerHTML = `<table class="table"><thead><tr><th>Kode</th><th>Analisa</th><th>Sat</th><th class="right">Harga (${esc(DATA.regions[App.state.region].name)})</th><th></th></tr></thead><tbody>${DATA.analyses.filter(a => a.components.length && (!q || (a.name + a.code).toLowerCase().includes(q))).map(a => { const p = lib.aprice(a)[0]; return `<tr><td class="num">${esc(a.code)}</td><td class="wrap">${esc(a.name)}</td><td>${esc(a.unit)}</td><td class="right num">${p != null ? fmt(p) : '–'}</td><td><button class="btn sm" data-pick="${esc(a.code)}">Pilih</button></td></tr>`; }).join('')}</tbody></table>`;
     $$('[data-pick]', m).forEach(b => b.onclick = () => { const a = DATA.analyses.find(x => x.code === b.dataset.pick); m.classList.remove('on'); App.modal('Volume item', `<p><b>${esc(a.name)}</b></p><div class="form2"><div class="field"><label for="dbV">Volume (${esc(a.unit)})</label><input id="dbV" type="number" step="0.01" value="1"></div><div class="field"><label for="dbLv">Lantai</label><select id="dbLv">${App.state.levels.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join('')}</select></div></div>`, 'Tambahkan', () => {
-      const S = App.state, code = 'DB-' + String(S.extra.length + 1).padStart(3, '0'); S.extra.push({ code, desc: a.name.replace(/^Pemasangan 1 (m2|m’|m3|buah|unit|titik)\s*/i, '').replace(/^\w/, c => c.toUpperCase()), unit: a.unit, qty: +$('#dbV').value || 0, ch: 'XVI', floor: $('#dbLv').value, ahsp: a.code }); App.commit('boq', `${code} dari analisa ${a.code} ditambahkan`); }); }); };
+      CAD.snapshot(); const S = App.state, code = 'DB-' + String(S.extra.length + 1).padStart(3, '0'); S.extra.push({ code, desc: a.name.replace(/^Pemasangan 1 (m2|m’|m3|buah|unit|titik)\s*/i, '').replace(/^\w/, c => c.toUpperCase()), unit: a.unit, qty: +$('#dbV').value || 0, ch: 'XVI', floor: $('#dbLv').value, ahsp: a.code }); App.commit('boq', `${code} dari analisa ${a.code} ditambahkan`); }); }); };
   $('#dbq').oninput = list; list();
 }
 
@@ -5003,12 +5051,12 @@ const pRab = {
     const S = App.state, R = App.rab, s = R.summary, g = App.res.summary || {}, max = Math.max(1, ...Object.values(s.byCh || {}));
     const lines = R.lines.filter(l => !Rb.onlyMissing || l.total == null); let cur = null;
     return `<div class="head"><div><h1>RAB & Penyesuaian Harga</h1><p>Harga satuan = koefisien AHSP SE 182/SE/Dk/2025 × harga dasar wilayah, + overhead & profit. Isi harga manual untuk item tanpa analisa atau harga toko/vendor.</p></div>
-      <div class="actions"><button class="btn" data-go="export">Ekspor Excel</button></div></div>
+      <div class="actions"><button class="btn" id="rUndo" title="Batalkan perubahan terakhir (Ctrl+Z)">↶ Batalkan</button><button class="btn" id="rDb">Database harga dasar…</button><button class="btn" data-go="boq">Tambah / kurangi item (BOQ)</button><button class="btn" data-go="export">Ekspor Excel</button></div></div>
       <div class="grid">
         <div class="card span4"><h3>Parameter harga</h3><div class="cardBody">
           <div class="field"><label for="rReg">Wilayah</label><select id="rReg">${Object.entries(DATA.regions).map(([k, r]) => `<option value="${k}" ${S.region === k ? 'selected' : ''}>${esc(r.name)} · ${esc(r.province)}</option>`).join('')}</select></div>
           <div class="form2"><div class="field"><label for="rMk">Overhead & profit (%)</label><input id="rMk" type="number" step="1" value="${S.markup}"></div><div class="field"><label for="rPpn">PPN (%)</label><input id="rPpn" type="number" step="1" value="${S.ppn}"></div><div class="field"><label for="rRnd">Pembulatan</label><select id="rRnd">${[[0, 'tidak'], [1000, 'ribuan'], [100000, 'ratusan ribu']].map(([v, t]) => `<option value="${v}" ${+S.rounding === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-          <p class="note">${esc(DATA.harga_label)}</p></div></div>
+          <p class="note">${esc(DATA.harga_label)}${S.priceIdx ? ` · indeks lokasi ${S.priceIdx}%` : ''}${Object.keys((S.priceOv || {})[S.region] || {}).length ? ` · ${Object.keys(S.priceOv[S.region]).length} harga dasar diubah` : ''}</p><p class="hint">Lokasi lain di luar daftar: pilih wilayah terdekat lalu atur <b>Indeks lokasi</b> di Database harga dasar (mis. 115% untuk luar Jawa).</p></div></div>
         <div class="card span8"><h3>Ringkasan</h3><div class="grid" style="padding:12px">
           <div class="metric span6"><b>${jt(s.direct || 0)}</b><small>Biaya langsung</small></div><div class="metric span6"><b>${jt((s.subtotal || 0) - (s.direct || 0))}</b><small>Overhead + profit</small></div>
           <div class="metric span6"><b>${jt(s.rounded || 0)}</b><small>Total termasuk PPN ${S.ppn}%</small></div><div class="metric span6"><b>${g.gross_area ? rp(s.total / g.gross_area) : '–'}</b><small>per m² (${g.gross_area ? fmt(g.gross_area, 1) : '–'} m²)</small></div></div>
@@ -5017,7 +5065,7 @@ const pRab = {
         <div class="card span12"><h3>Detail RAB <span class="grow"></span><label class="chip ${Rb.onlyMissing ? 'on' : ''}"><input type="checkbox" id="rOnly" ${Rb.onlyMissing ? 'checked' : ''}> hanya yang belum ada harga (${R.missing.length})</label></h3>
           <div class="tableWrap" style="max-height:640px"><table class="table"><thead><tr><th>Kode</th><th>Uraian</th><th class="right">Volume</th><th>Sat</th><th class="right">Harga dasar</th><th class="right">Harga satuan</th><th class="right">Jumlah</th><th>Sumber</th></tr></thead><tbody>
           ${lines.map(l => { const ov = S.overrides[l.code] || {}, head = l.ch !== cur ? (cur = l.ch, `<tr class="ch"><td colspan="6">${l.ch} · ${esc(Engine.CHAPTERS[l.ch])}</td><td class="right num">${rp(s.byCh[l.ch])}</td><td></td></tr>`) : '';
-            return head + `<tr><td class="num">${esc(l.code)}</td><td class="wrap">${esc(l.desc)}</td><td class="right num">${fmt(l.qty, 2)}</td><td>${esc(l.unit)}</td>
+            return head + `<tr><td class="num">${esc(l.code)}</td><td class="wrap" style="max-width:420px"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word" title="${esc(l.desc)}">${esc(l.desc)}</div></td><td class="right num">${fmt(l.qty, 2)}</td><td>${esc(l.unit)}</td>
               <td class="right"><input class="cell num right" type="number" step="100" data-pr="${esc(l.code)}" value="${ov.price ?? ''}" placeholder="${l.direct != null && !ov.price ? fmt(l.direct) : 'isi harga'}" style="width:110px" aria-label="harga dasar ${esc(l.code)}"></td>
               <td class="right num">${l.unitPrice != null ? fmt(l.unitPrice) : '–'}</td><td class="right num">${l.total != null ? fmt(l.total) : '–'}</td>
               <td>${l.source ? (l.source.kind === 'manual' ? '<span class="pill man">manual</span>' : `<button class="btn sm" data-ah="${esc(l.code)}">AHSP ${esc(l.source.ref)}</button>`) : '<span class="pill warn">belum ada harga</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="hint">Belum ada item.</td></tr>'}
@@ -5027,12 +5075,13 @@ const pRab = {
   bind() {
     const S = App.state;
     $$('[data-go]').forEach(b => b.onclick = () => App.go(b.dataset.go));
-    $('#rReg').onchange = e => { S.region = e.target.value; App.commit('rab', 'Wilayah harga: ' + DATA.regions[S.region].name); };
-    $('#rMk').onchange = e => { S.markup = +e.target.value; App.commit('rab', `Overhead & profit ${S.markup}%`); };
+    { const u = $('#rUndo'); if (u) u.onclick = () => CAD.undo(); const d = $('#rDb'); if (d) d.onclick = priceDbModal; }
+    $('#rReg').onchange = e => { CAD.snapshot(); S.region = e.target.value; App.commit('rab', 'Wilayah harga: ' + DATA.regions[S.region].name); };
+    $('#rMk').onchange = e => { CAD.snapshot(); S.markup = +e.target.value; App.commit('rab', `Overhead & profit ${S.markup}%`); };
     $('#rPpn').onchange = e => { S.ppn = +e.target.value; App.commit('rab', `PPN ${S.ppn}%`); };
     $('#rRnd').onchange = e => { S.rounding = +e.target.value; App.commit('rab', 'Pembulatan diubah'); };
     $('#rOnly').onchange = e => { Rb.onlyMissing = e.target.checked; App.render(); };
-    $$('[data-pr]').forEach(i => i.onchange = () => { const c = i.dataset.pr, o = { ...(S.overrides[c] || {}) }; if (i.value === '' || +i.value <= 0) { delete o.price; delete o.note; } else { o.price = +i.value; o.note = 'harga manual'; } if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('rab', `Harga ${c} ${o.price ? 'diisi manual' : 'kembali ke AHSP'}`); });
+    $$('[data-pr]').forEach(i => i.onchange = () => { CAD.snapshot(); const c = i.dataset.pr, o = { ...(S.overrides[c] || {}) }; if (i.value === '' || +i.value <= 0) { delete o.price; delete o.note; } else { o.price = +i.value; o.note = 'harga manual'; } if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('rab', `Harga ${c} ${o.price ? 'diisi manual' : 'kembali ke AHSP'}`); });
     $$('[data-ah]').forEach(b => b.onclick = () => ahspModal(App.rab.lines.find(l => l.code === b.dataset.ah)));
   },
 };
@@ -5170,7 +5219,7 @@ const CAD = (() => {
     const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); return { x0: Math.min(...xs) - 1.5, x1: Math.max(...xs) + 1.5, y0: Math.min(...ys) - 1.5, y1: Math.max(...ys) + 1.5 };
   }
   /* ---------------------------------------------------------------- riwayat */
-  const XK = ['sections', 'annStyles', 'notation', 'sheetLayout'], xtra = () => { const o = {}; XK.forEach(k => { if (A.state[k] !== undefined) o[k] = A.state[k]; }); return o; };
+  const XK = ['sections', 'annStyles', 'notation', 'sheetLayout', 'extra', 'overrides', 'disabled', 'region', 'markup', 'ppn', 'rounding', 'priceOv', 'priceIdx'], xtra = () => { const o = {}; XK.forEach(k => { if (A.state[k] !== undefined) o[k] = A.state[k]; }); return o; };
   function snapshot() { T.hist.push(JSON.stringify({ lv: A.level().id, plan: P(), grids: A.state.grids || [], x: xtra() })); if (T.hist.length > 100) T.hist.shift(); T.redo = []; }
   function restore(s, stack) { const j = JSON.parse(s), lv = A.state.levels.find(l => l.id === j.lv); if (!lv) return; stack.push(JSON.stringify({ lv: lv.id, plan: lv.plan, grids: A.state.grids || [], x: xtra() })); lv.plan = j.plan; A.state.grids = j.grids; if (j.x) XK.forEach(k => { if (k in j.x) A.state[k] = j.x[k]; else delete A.state[k]; }); T.sel.clear(); T.pts = []; T.cmd = null; A.active = lv.id; }
   function undo() { const s = T.hist.pop(); if (!s) return A.toast('Tidak ada yang bisa dibatalkan'); restore(s, T.redo); A.commit('undo', 'Undo'); }
