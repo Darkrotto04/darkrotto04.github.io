@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.91</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.92</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.91</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.92</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1760,7 +1760,7 @@ const Engine = (() => {
     function find(code, unit, desc = '') {
       let first = [];
       for (const a of analyses) {
-        if (!R(a.work_code).test(code) || normUnit(a.unit) !== unit) continue;
+        if (!a.work_code || !R(a.work_code).test(code) || normUnit(a.unit) !== unit) continue;   // v1.20.92: analisa tanpa pola kode (analisa sendiri) tidak ikut dicocokkan otomatis
         if (a.desc && !RI(a.desc).test(desc)) continue;
         let [tot, miss, minor, parts] = aprice(a);
         if (tot == null) { if (!first.length) first = miss; continue; }
@@ -1783,7 +1783,7 @@ const Engine = (() => {
       const ov = overrides[it.code];
       let ref = null, miss = [];
       if (ov && ov.price > 0) ref = { kind: 'manual', ref: 'MANUAL', name: ov.note || 'harga satuan manual', price: +ov.price, note: ov.note || 'diisi manual', parts: [] };
-      else if (it.ahsp) { const a = lib.analyses.find(x => x.code === it.ahsp); const r = a ? lib.aprice(a) : [null, ['analisa ' + it.ahsp]]; if (r[0] != null) ref = { kind: 'standar', ref: a.code, name: a.name, price: Math.round(r[0] * 100) / 100, note: null, analysis: a, mult: 1, parts: r[3] }; else miss = r[1]; }
+      else if ((ov && ov.ahsp) || it.ahsp) { const ac = (ov && ov.ahsp) || it.ahsp, a = lib.analyses.find(x => x.code === ac); const r = a ? lib.aprice(a) : [null, ['analisa ' + ac]]; if (r[0] != null) ref = { kind: 'standar', ref: a.code, name: a.name, price: Math.round(r[0] * 100) / 100, note: null, analysis: a, mult: 1, parts: r[3] }; else miss = r[1]; }
       else[ref, miss] = lib.find(it.code, normUnit(it.unit), it.desc);
       const qty = ov && ov.qty != null && ov.qty !== '' ? +ov.qty : it.qty;
       if (!ref) {
@@ -4295,7 +4295,11 @@ const App = {
     this.canon = S.levels.map(l => ({ lv: l.code, ...Canon.normalizePlan(l.plan = l.plan || {}) }));
     try {
       this.res = Engine.computeProject(S.levels, S.spec, S.extra);
-      { const base = DATA.prices[S.region] || {}, ov = (S.priceOv || {})[S.region] || {}, ix = (+S.priceIdx || 100) / 100, pr = {}; Object.keys({ ...base, ...ov }).forEach(k => { const v = ov[k] != null ? +ov[k] : base[k]; pr[k] = ov[k] != null ? v : v * ix; }); this.lib = Engine.makeLibrary(DATA.analyses, pr); }   // v1.20.89: harga dasar bisa diubah per wilayah + indeks lokasi
+      { const base = DATA.prices[S.region] || {}, ov = (S.priceOv || {})[S.region] || {}, ix = (+S.priceIdx || 100) / 100, pr = {}; Object.keys({ ...base, ...ov }).forEach(k => { const v = ov[k] != null ? +ov[k] : base[k]; pr[k] = ov[k] != null ? v : v * ix; });
+        /* v1.20.92: analisa harga buatan sendiri (S.customAhsp, kode USR-…) ikut di database analisa; komponen "lain-lain (Rp)" = resource USRLS.<kode> */
+        for (let i = DATA.analyses.length - 1; i >= 0; i--) if (DATA.analyses[i]._usr) DATA.analyses.splice(i, 1);
+        (S.customAhsp || []).forEach(a => { const comps = (a.comps || []).filter(c => c.r && +c.q).map(c => ({ resource: c.r, qty: +c.q })); if (+a.ls > 0) { comps.push({ resource: 'USRLS.' + a.code, qty: 1 }); pr['USRLS.' + a.code] = +a.ls; } DATA.analyses.push({ code: a.code, name: a.name, unit: a.unit, components: comps.length ? comps : [{ resource: 'USRLS.' + a.code, qty: 1 }], _usr: true }); if (!comps.length) pr['USRLS.' + a.code] = 0; });
+        this.lib = Engine.makeLibrary(DATA.analyses, pr); }   // v1.20.89: harga dasar bisa diubah per wilayah + indeks lokasi
       this.rab = Engine.buildRab(this.res.merged, this.lib, { markup: +S.markup, ppn: +S.ppn, rounding: +S.rounding, overrides: S.overrides, disabled: S.disabled });
       this.canon.forEach(c => { if (c.rejected.length) this.res.warnings.push({ code: 'CANON_REJECTED', floor: c.lv, message: `${c.lv}: ${c.rejected.length} data tanpa geometri valid disisihkan (tidak dihitung): ${c.rejected.slice(0, 3).join('; ')}${c.rejected.length > 3 ? ' …' : ''}` }); });
     } catch (e) { console.error(e); this.res = { items: [], merged: [], warnings: [{ code: 'ERR', message: 'Gagal menghitung: ' + e.message }], summary: {} }; this.rab = Engine.buildRab([], { find: () => [null, []] }); }
@@ -5069,9 +5073,9 @@ const pRab = {
           <div class="tableWrap" style="max-height:640px"><table class="table"><thead><tr><th>Kode</th><th>Uraian</th><th class="right">Volume</th><th>Sat</th><th class="right">Harga dasar</th><th class="right">Harga satuan</th><th class="right">Jumlah</th><th>Sumber</th></tr></thead><tbody>
           ${lines.map(l => { const ov = S.overrides[l.code] || {}, head = l.ch !== cur ? (cur = l.ch, `<tr class="ch"><td colspan="6">${l.ch} · ${esc(Engine.CHAPTERS[l.ch])}</td><td class="right num">${rp(s.byCh[l.ch])}</td><td></td></tr>`) : '';
             return head + `<tr><td class="num">${esc(l.code)}</td><td class="wrap" style="max-width:420px"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word" title="${esc(l.desc)}">${esc(l.desc)}</div></td><td class="right num">${fmt(l.qty, 2)}</td><td>${esc(l.unit)}</td>
-              <td class="right"><input class="cell num right" type="number" step="100" data-pr="${esc(l.code)}" value="${ov.price ?? ''}" placeholder="${l.direct != null && !ov.price ? fmt(l.direct) : 'isi harga'}" style="width:110px" aria-label="harga dasar ${esc(l.code)}"></td>
+              <td class="right"><input class="cell num right" type="text" inputmode="decimal" data-pr="${esc(l.code)}" value="${ov.price ? fmt(ov.price) : ''}" placeholder="${l.direct != null && !ov.price ? fmt(l.direct) : 'isi harga'}" style="width:110px" aria-label="harga dasar ${esc(l.code)}" title="Ketik harga, mis. 25.000 — Enter"></td>
               <td class="right num">${l.unitPrice != null ? fmt(l.unitPrice) : '–'}</td><td class="right num">${l.total != null ? fmt(l.total) : '–'}</td>
-              <td>${l.source ? (l.source.kind === 'manual' ? '<span class="pill man">manual</span>' : `<button class="btn sm" data-ah="${esc(l.code)}">AHSP ${esc(l.source.ref)}</button>`) : '<span class="pill warn">belum ada harga</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="hint">Belum ada item.</td></tr>'}
+              <td>${l.source ? (l.source.kind === 'manual' ? '<span class="pill man">manual</span>' : `<button class="btn sm" data-ah="${esc(l.code)}">${String(l.source.ref).startsWith('USR-') ? 'Analisa' : 'AHSP'} ${esc(l.source.ref)}</button>`) : `<span class="pill warn" title="${esc((R.missing.find(m_ => m_.code === l.code) || {}).reason || '')}">belum ada harga</span>${/harga dasar belum ada/.test((R.missing.find(m_ => m_.code === l.code) || {}).reason || '') ? `<br><small class="hint">${esc(R.missing.find(m_ => m_.code === l.code).reason)} → isi di Database harga dasar</small>` : ''}`} <button class="btn sm" data-lk="${esc(l.code)}" title="Pilih analisa AHSP / analisa sendiri untuk item ini">${l.source && l.source.kind !== 'manual' ? 'Ganti' : 'Pilih analisa'}</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="hint">Belum ada item.</td></tr>'}
           </tbody></table></div></div>
       </div>`;
   },
@@ -5084,10 +5088,42 @@ const pRab = {
     $('#rPpn').onchange = e => { S.ppn = +e.target.value; App.commit('rab', `PPN ${S.ppn}%`); };
     $('#rRnd').onchange = e => { S.rounding = +e.target.value; App.commit('rab', 'Pembulatan diubah'); };
     $('#rOnly').onchange = e => { Rb.onlyMissing = e.target.checked; App.render(); };
-    $$('[data-pr]').forEach(i => i.onchange = () => { CAD.snapshot(); const c = i.dataset.pr, o = { ...(S.overrides[c] || {}) }; if (i.value === '' || +i.value <= 0) { delete o.price; delete o.note; } else { o.price = +i.value; o.note = 'harga manual'; } if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('rab', `Harga ${c} ${o.price ? 'diisi manual' : 'kembali ke AHSP'}`); });
+    $$('[data-lk]').forEach(b => b.onclick = () => linkAhspModal(App.rab.lines.find(l => l.code === b.dataset.lk)));
+    $$('[data-pr]').forEach(i => i.onchange = () => { CAD.snapshot(); const c = i.dataset.pr, o = { ...(S.overrides[c] || {}) }; i.value = String(parseRp(i.value) || ''); if (i.value === '' || +i.value <= 0) { delete o.price; delete o.note; } else { o.price = +i.value; o.note = 'harga manual'; } if (Object.keys(o).length) S.overrides[c] = o; else delete S.overrides[c]; App.commit('rab', `Harga ${c} ${o.price ? 'diisi manual' : 'kembali ke AHSP'}`); });
     $$('[data-ah]').forEach(b => b.onclick = () => ahspModal(App.rab.lines.find(l => l.code === b.dataset.ah)));
   },
 };
+/* v1.20.92: angka gaya Indonesia: "25.000", "Rp 25.000,50", "25000" */
+function parseRp(v) { let t = String(v ?? '').replace(/[^\d,.-]/g, ''); if (!t) return 0; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t) || 0; }
+/* v1.20.92: pilih analisa untuk baris RAB (AHSP database atau analisa sendiri) */
+function linkAhspModal(l) {
+  if (!l) return; const S = App.state, u = Engine.normUnit(l.unit);
+  const m = App.modal(`Analisa harga — ${l.code}`, `<p><b>${esc(l.desc)}</b> · ${fmt(l.qty, 2)} ${esc(l.unit)}</p><div class="toolbar" style="margin-bottom:6px"><input class="inp sm" id="lkQ" placeholder="Cari analisa, mis. bowplank, pembersihan, galian" style="min-width:260px" value=""><label class="chip"><input type="checkbox" id="lkU" checked> satuan sama (${esc(l.unit)})</label><span class="grow"></span><button class="btn sm primary" id="lkNew">＋ Buat analisa sendiri</button>${(S.overrides[l.code] || {}).ahsp ? '<button class="btn sm danger" id="lkClr">Lepas link</button>' : ''}</div><div class="tableWrap" style="max-height:380px" id="lkL"></div>`, null, null, true);
+  const list = () => { const q = $('#lkQ').value.toLowerCase(), su = $('#lkU').checked, lib = App.lib; const A = DATA.analyses.filter(a => a.components.length && (!q || (a.name + ' ' + a.code).toLowerCase().includes(q)) && (!su || !u || Engine.normUnit(a.unit) === u)).sort((a, b) => (b._usr ? 1 : 0) - (a._usr ? 1 : 0)).slice(0, 200);
+    $('#lkL').innerHTML = `<table class="table"><thead><tr><th>Kode</th><th>Analisa</th><th>Sat</th><th class="right">Harga</th><th></th></tr></thead><tbody>${A.map(a => { const p = lib.aprice(a)[0]; return `<tr><td class="num">${esc(a.code)}${a._usr ? ' <span class="pill man">sendiri</span>' : ''}</td><td class="wrap">${esc(a.name)}</td><td>${esc(a.unit)}</td><td class="right num">${p != null ? fmt(p) : '–'}</td><td><button class="btn sm" data-lpick="${esc(a.code)}">Pakai</button>${a._usr ? ` <button class="btn sm" data-ledit="${esc(a.code)}">Edit</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="5" class="hint">Tidak ada analisa yang cocok. Hilangkan centang "satuan sama", ubah kata kunci, atau buat analisa sendiri.</td></tr>'}</tbody></table>`;
+    $$('[data-lpick]', m).forEach(b => b.onclick = () => { CAD.snapshot(); const o = { ...(S.overrides[l.code] || {}) }; o.ahsp = b.dataset.lpick; delete o.price; delete o.note; S.overrides[l.code] = o; m.classList.remove('on'); App.commit('rab', `${l.code} memakai analisa ${o.ahsp}`); });
+    $$('[data-ledit]', m).forEach(b => b.onclick = () => { m.classList.remove('on'); customAhspModal((S.customAhsp || []).find(a => a.code === b.dataset.ledit), l); }); };
+  $('#lkQ').oninput = list; $('#lkU').onchange = list; $('#lkNew').onclick = () => { m.classList.remove('on'); customAhspModal(null, l); };
+  const cl = $('#lkClr'); if (cl) cl.onclick = () => { CAD.snapshot(); const o = { ...(S.overrides[l.code] || {}) }; delete o.ahsp; if (Object.keys(o).length) S.overrides[l.code] = o; else delete S.overrides[l.code]; m.classList.remove('on'); App.commit('rab', `${l.code}: link analisa dilepas`); };
+  { const w = String(l.desc || '').toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 4)[0]; if (w) { $('#lkQ').value = w; } } list(); if (!$('#lkL tbody tr td button')) { $('#lkQ').value = ''; list(); }
+}
+/* v1.20.92: analisa harga satuan buatan sendiri — komponen bahan/upah × koefisien + lain-lain (Rp) */
+function customAhspModal(a, line) {
+  const S = App.state, N = DATA.names || {}, isNew = !a; a = a ? JSON.parse(JSON.stringify(a)) : { code: '', name: line ? line.desc : '', unit: line ? line.unit : 'm2', comps: [], ls: 0 };
+  const base = { ...(DATA.prices[S.region] || {}), ...((S.priceOv || {})[S.region] || {}) }, opts = Object.keys(N).sort((x, y) => String(N[x][2]).localeCompare(String(N[y][2])) || N[x][0].localeCompare(N[y][0]));
+  const rowH = (c, i) => `<tr><td><select class="cell" data-cr="${i}"><option value="">— pilih bahan / upah —</option>${opts.map(k => `<option value="${esc(k)}" ${c.r === k ? 'selected' : ''}>${esc(N[k][0])} (${esc(N[k][1] || '')})${base[k] != null ? ' · ' + fmt(base[k]) : ''}</option>`).join('')}</select></td><td><input class="cell num right" data-cq="${i}" type="text" inputmode="decimal" value="${c.q ?? ''}" style="width:90px" placeholder="koef."></td><td><button class="btn sm danger" data-cx="${i}">×</button></td></tr>`;
+  const draw = () => `<div class="form3"><div class="field"><label for="caN">Nama pekerjaan</label><input id="caN" value="${esc(a.name)}"></div><div class="field"><label for="caU">Satuan</label><input id="caU" value="${esc(a.unit)}"></div><div class="field"><label for="caL">Lain-lain / borongan (Rp per satuan)</label><input id="caL" type="text" inputmode="decimal" value="${a.ls ? fmt(a.ls) : ''}" placeholder="opsional"></div></div>
+    <p class="hint">Komponen = bahan / upah dari Database harga dasar × koefisien per satuan pekerjaan (seperti AHSP). Bisa juga hanya diisi "Lain-lain" untuk harga borongan.</p>
+    <div class="tableWrap" style="max-height:300px"><table class="table"><thead><tr><th>Bahan / upah</th><th class="right">Koefisien</th><th></th></tr></thead><tbody id="caB">${a.comps.map(rowH).join('')}</tbody></table></div><div class="miniActions"><button class="btn sm" id="caAdd">＋ Tambah komponen</button><span class="hint" id="caTot" style="margin:0"></span></div>`;
+  const m = App.modal(isNew ? 'Analisa harga sendiri' : `Edit analisa ${a.code}`, `<div id="caW">${draw()}</div>`, line ? 'Simpan & pakai' : 'Simpan', () => save(), true);
+  const read = () => { a.name = $('#caN').value.trim() || 'Analisa sendiri'; a.unit = $('#caU').value.trim() || 'ls'; a.ls = parseRp($('#caL').value); a.comps = $$('[data-cr]', m).map(s_ => ({ r: s_.value, q: parseRp($(`[data-cq="${s_.dataset.cr}"]`, m).value) })); };
+  const tot = () => { read(); const t = a.comps.reduce((s_, c) => s_ + (base[c.r] || 0) * (+c.q || 0), 0) + (+a.ls || 0); $('#caTot').textContent = `Harga langsung ≈ Rp ${fmt(t)} / ${a.unit} (sebelum overhead & profit)`; };
+  const bind = () => { $('#caAdd').onclick = () => { read(); a.comps.push({ r: '', q: '' }); $('#caW').innerHTML = draw(); bind(); }; $$('[data-cx]', m).forEach(b => b.onclick = () => { read(); a.comps.splice(+b.dataset.cx, 1); $('#caW').innerHTML = draw(); bind(); }); $$('#caW input, #caW select', m).forEach(x => x.onchange = tot); tot(); };
+  bind();
+  function save() { read(); CAD.snapshot(); const L_ = S.customAhsp = S.customAhsp || []; if (isNew) { let i = L_.length + 1; while (L_.some(x => x.code === 'USR-' + String(i).padStart(2, '0'))) i++; a.code = 'USR-' + String(i).padStart(2, '0'); L_.push(a); } else { const k = L_.findIndex(x => x.code === a.code); if (k >= 0) L_[k] = a; }
+    if (line) { const o = { ...(S.overrides[line.code] || {}) }; o.ahsp = a.code; delete o.price; delete o.note; S.overrides[line.code] = o; }
+    App.commit('rab', `Analisa ${a.code} ${isNew ? 'dibuat' : 'diperbarui'}${line ? ' & dipakai ' + line.code : ''}`); }
+}
 function ahspModal(l) {
   const a = l.source.analysis, names = DATA.names;
   App.modal(`AHSP ${a.code}`, `<p><b>${esc(a.name)}</b> · per ${esc(a.unit)}</p><div class="tableWrap"><table class="table"><thead><tr><th>Kode</th><th>Uraian</th><th>Sat</th><th class="right">Koef.</th><th class="right">Harga</th><th class="right">Jumlah</th></tr></thead><tbody>
@@ -5222,7 +5258,7 @@ const CAD = (() => {
     const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); return { x0: Math.min(...xs) - 1.5, x1: Math.max(...xs) + 1.5, y0: Math.min(...ys) - 1.5, y1: Math.max(...ys) + 1.5 };
   }
   /* ---------------------------------------------------------------- riwayat */
-  const XK = ['sections', 'annStyles', 'notation', 'sheetLayout', 'extra', 'overrides', 'disabled', 'region', 'markup', 'ppn', 'rounding', 'priceOv', 'priceIdx'], xtra = () => { const o = {}; XK.forEach(k => { if (A.state[k] !== undefined) o[k] = A.state[k]; }); return o; };
+  const XK = ['sections', 'annStyles', 'notation', 'sheetLayout', 'extra', 'overrides', 'disabled', 'region', 'markup', 'ppn', 'rounding', 'priceOv', 'priceIdx', 'customAhsp'], xtra = () => { const o = {}; XK.forEach(k => { if (A.state[k] !== undefined) o[k] = A.state[k]; }); return o; };
   function snapshot() { T.hist.push(JSON.stringify({ lv: A.level().id, plan: P(), grids: A.state.grids || [], x: xtra() })); if (T.hist.length > 100) T.hist.shift(); T.redo = []; }
   function restore(s, stack) { const j = JSON.parse(s), lv = A.state.levels.find(l => l.id === j.lv); if (!lv) return; stack.push(JSON.stringify({ lv: lv.id, plan: lv.plan, grids: A.state.grids || [], x: xtra() })); lv.plan = j.plan; A.state.grids = j.grids; if (j.x) XK.forEach(k => { if (k in j.x) A.state[k] = j.x[k]; else delete A.state[k]; }); T.sel.clear(); T.pts = []; T.cmd = null; A.active = lv.id; }
   function undo() { const s = T.hist.pop(); if (!s) return A.toast('Tidak ada yang bisa dibatalkan'); restore(s, T.redo); A.commit('undo', 'Undo'); }
