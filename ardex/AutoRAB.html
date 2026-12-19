@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.69</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.70</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.69</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.70</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -4218,11 +4218,16 @@ const App = {
   select(id) { this.sel = id; if (id && innerWidth <= 1150) $('.layout').classList.add('showProps'); this.render(); },
   go(p) { this.page = p; try { localStorage.setItem(STORE_KEY + '.page', p); } catch (e) { } this.render(); const m = $('.main'); if (m) m.scrollTop = 0; scrollTo(0, 0); },
   modal(title, body, okLabel, onOk, wide) {
-    const m = $('#modal'); m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" ${wide ? 'style="width:min(900px,100%)"' : ''}><div class="modalHead"><h2>${esc(title)}</h2><span class="grow"></span><button class="btn sm" data-close aria-label="Tutup">×</button></div><div class="modalBody">${body}</div><div class="modalFoot"><button class="btn" data-close>Batal</button>${okLabel ? `<button class="btn primary" id="mOk">${esc(okLabel)}</button>` : ''}</div></div>`;
-    m.classList.add('on'); const close = () => m.classList.remove('on');
+    const m = $('#modal');
+    /* v1.20.70: posisi gulir per jendela (judul) diingat — setelah centang / Lihat / detail lalu kembali, daftar tetap di posisi terakhir */
+    const SC = App._msc = App._msc || {}, path = el => { const p = []; while (el && el !== m) { const pa = el.parentElement; if (!pa) return null; p.unshift([...pa.children].indexOf(el)); el = pa; } return el === m ? p.join('.') : null; };
+    if (!m._scHook) { m._scHook = 1; m.addEventListener('scroll', ev => { const t = m.dataset.mt, k = path(ev.target); if (!t || k == null) return; (SC[t] = SC[t] || {})[k] = ev.target.scrollTop; }, true); }
+    m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" ${wide ? 'style="width:min(900px,100%)"' : ''}><div class="modalHead"><h2>${esc(title)}</h2><span class="grow"></span><button class="btn sm" data-close aria-label="Tutup">×</button></div><div class="modalBody">${body}</div><div class="modalFoot"><button class="btn" data-close>Batal</button>${okLabel ? `<button class="btn primary" id="mOk">${esc(okLabel)}</button>` : ''}</div></div>`;
+    m.classList.add('on'); m.dataset.mt = title; const close = () => m.classList.remove('on');
+    { const rs = () => Object.entries(SC[title] || {}).forEach(([k, v]) => { let el = m; for (const i of k.split('.')) { el = el && el.children[+i]; } if (el && v) el.scrollTop = v; }); rs(); requestAnimationFrame(rs); setTimeout(rs, 60); }
     $$('[data-close]', m).forEach(b => b.onclick = close); let downOn = false; m.onpointerdown = ev => { downOn = ev.target === m; }; m.onclick = ev => { if (ev.target === m && downOn) close(); downOn = false; };   /* v1.20.65: blok teks lalu lepas di luar jendela tidak menutup modal */
     const ok = $('#mOk', m); if (ok) ok.onclick = () => { if (onOk() !== false) close(); };
-    const f = $('input,select', m); if (f) setTimeout(() => f.focus(), 30);
+    const f = $('input,select', m), keep = Object.values(SC[title] || {}).some(v => v > 0); if (f) setTimeout(() => f.focus({ preventScroll: keep }), 30);
     return m;
   },
   async download(filename, data) {
