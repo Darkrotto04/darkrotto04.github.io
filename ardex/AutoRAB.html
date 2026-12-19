@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.75</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.76</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.75</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.76</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -691,6 +691,11 @@ const Engine = (() => {
     (walls || []).forEach(w => { if (!w || w.ignored) return; const a = w.axis ? w.axis[0] : w.a, b = w.axis ? w.axis[w.axis.length - 1] : w.b; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L))), d = Math.hypot(a[0] + (b[0] - a[0]) * t - q[0], a[1] + (b[1] - a[1]) * t - q[1]);
       if (d > (+w.thickness || .15) / 2 + cs + .02) return; const top = w.axis ? wallTopAt(w, t * L, +H, +Hf) : (+w.z0 || 0) + (+w.h || +H); best = best == null ? top : Math.max(best, top); });
     return best != null && best - zb > .1 ? +(best - zb).toFixed(3) : +H; }
+  /* v1.20.76: elevasi dasar railing dari lantai. base_off diisi = manual; kosong → di atas tanggul / dinding rendah (≤ 1,5 m) yang berada tepat di bawah jalur railing, selain itu 0 */
+  function railBase(r, walls, H, Hf) { if (r.base_off !== '' && r.base_off != null && isFinite(+r.base_off)) return +r.base_off; const P = r.path || []; let best = null;
+    for (let i = 1; i < P.length; i++) { const m = [(P[i - 1][0] + P[i][0]) / 2, (P[i - 1][1] + P[i][1]) / 2], top = colH({ center: m, size: [.02, .02], kind: 'praktis' }, walls, H, Hf), hit = (walls || []).some(w => { if (!w || w.ignored) return false; const a = w.axis ? w.axis[0] : w.a, b = w.axis ? w.axis[w.axis.length - 1] : w.b; if (!a || !b) return false; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, t = Math.max(0, Math.min(1, ((m[0] - a[0]) * (b[0] - a[0]) + (m[1] - a[1]) * (b[1] - a[1])) / (L * L))); return Math.hypot(a[0] + (b[0] - a[0]) * t - m[0], a[1] + (b[1] - a[1]) * t - m[1]) <= (+w.thickness || .15) / 2 + .03; });
+      if (hit && top <= 1.5) best = best == null ? top : Math.max(best, top); }
+    return best || 0; }
   function wallTopAt(w, s, H, Hf) { const P = wallProf(w); return P ? profAt(P, s) : wallZ(w, H, Hf)[1]; }
   function wallZ(w, H, Hf) { const b = +(w.base_off || 0);
     { const P = wallProf(w); if (P) return [b, Math.max(b + 0.01, profAvg(P))]; } const z1 = w.top === 'bebas' ? b + (+w.h_free || H) : (w.top === 'lantai_atas' ? +Hf : +H) + +(w.top_off || 0); return [b, Math.max(b + 0.01, z1)]; }
@@ -1796,7 +1801,7 @@ const Engine = (() => {
     return P.map((q, i) => { if (i === 0) return [q[0] + N[0][0] * d, q[1] + N[0][1] * d]; if (i === P.length - 1) { const n = N[N.length - 1]; return [q[0] + n[0] * d, q[1] + n[1] * d]; } const a = N[i - 1], b = N[i], m = [a[0] + b[0], a[1] + b[1]], l = Math.hypot(...m) || 1, c = (m[0] * a[0] + m[1] * a[1]) / l; const k = d / Math.max(.25, c); return [q[0] + m[0] / l * k, q[1] + m[1] / l * k]; }); }
   function ditchCL(x) { const D = ditchDim(x), o = x.loc === 'kiri' ? D.w / 2 + D.t : x.loc === 'kanan' ? -(D.w / 2 + D.t) : 0; return { path: offsetPath(x.path, o), ...D, off: o }; }   // as saluran dari garis gambar (tepi / as)
   function lskBase(x, state) { const r = x && x.zref; if (!r) return null; const st = state || (typeof App !== 'undefined' && App.state) || {}, road = st.site && st.site.road_el != null && st.site.road_el !== 0 ? +st.site.road_el : st.site && st.site.road_set ? 0 : -0.15; return (r === 'jalan' ? road : 0) + (+x.z || 0); }   // v1.20.61: elevasi muka atas elemen lansekap thd ±0,00 (acuan muka jalan / lantai)
-  return { colH, railLayout, lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { railBase, colH, railLayout, lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -2478,7 +2483,7 @@ const View3D = (() => {
         if (Ly.type === 'spiral') m.box(Ly.center[0], Ly.center[1], 0.16, 0.16, z0, z0 + Hf + 1, COL.rail, pid);
         else if (besi) { const pts = Ly.steps.map(st => { const q = st.poly, cx = q.reduce((a, v) => a + v[0], 0) / q.length, cy = q.reduce((a, v) => a + v[1], 0) / q.length; return [cx, cy, z0 + st.z - 0.06]; }); for (let i = 1; i < pts.length; i++) m.beam3(pts[i - 1], pts[i], 0.15, 0.06, COL.rail, pid); }
       });
-      if (show('rail')) (p.railings || []).filter(act).forEach(r => { const pid = pickColor(L, r.id), sl = sel.has(L + ':' + r.id), H = +r.h || 1.0;   // v1.20.74: railing per tipe & modul
+      if (show('rail')) { const z0L = z0, Hw_ = H; (p.railings || []).filter(act).forEach(r => { const pid = pickColor(L, r.id), sl = sel.has(L + ':' + r.id), H = +r.h || 1.0, z0 = z0L + Engine.railBase(r, p.walls, Hw_, Hf);   // v1.20.74: railing per tipe & modul · v1.20.76: elevasi dasar
         const CC = { rail: COL.rail, ss: COL.stainless, kayu: COL.kayu, glass: COL.glass, panel: COL.panel };
         for (let i = 1; i < r.path.length; i++) { const a0 = r.path[i - 1], b0 = r.path[i], Ls = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); if (Ls < 0.05) continue; const ux = (b0[0] - a0[0]) / Ls, uy = (b0[1] - a0[1]) / Ls, nx = -uy, ny = ux;
           const Pt = (t, off = 0) => [a0[0] + ux * t + nx * off, a0[1] + uy * t + ny * off], P3 = (t, z, off = 0) => { const q = Pt(t, off); return [q[0], q[1], z0 + z]; }, RL = Engine.railLayout(r.rt || ((r.pim && r.pim.material) === 'besi_hollow' ? 'hollow_vertikal' : ''), Ls, H, r.mod);
@@ -2488,7 +2493,7 @@ const View3D = (() => {
             else if (o.k === 'G') m.bar(Pt(o.t0, off), Pt(o.t1, off), o.d, z0 + o.z0, z0 + o.z1, col, pid, !!o.glass);
             else if (o.k === 'H') m.tube(P3(o.t0, o.z, off), P3(o.t1, o.z, off), o.r, col, pid, 8);
             else if (o.k === 'C') { const q = Pt(o.t, off); m.cyl(q[0], q[1], o.r, o.r, z0 + o.z0, z0 + o.z1, col, pid, 10); }
-            else if (o.k === 'S') for (let j = 1; j < o.pts.length; j++) m.tube(P3(o.pts[j - 1][0], o.pts[j - 1][1], o.pts[j - 1][2]), P3(o.pts[j][0], o.pts[j][1], o.pts[j][2]), o.r, col, pid, 6); }); } });
+            else if (o.k === 'S') for (let j = 1; j < o.pts.length; j++) m.tube(P3(o.pts[j - 1][0], o.pts[j - 1][1], o.pts[j - 1][2]), P3(o.pts[j][0], o.pts[j][1], o.pts[j][2]), o.r, col, pid, 6); }); } }); }
       if (show('mep')) {
         (p.pipes || []).filter(act).forEach(x => { const pid = pickColor(L, x.id), w = x.dia ? Math.max(0.025, Math.min(0.2, x.dia / 1000)) : 0.06, zz = x.z_ifc != null ? z0 + +x.z_ifc : x.system === 'listrik' ? z0 + H - 0.1 : z0 + 0.25, col = C('pipe_' + x.system, x.id, L) || COL.pipe_bersih, Lh = x.path.length > 1 ? Math.hypot(x.path[1][0] - x.path[0][0], x.path[1][1] - x.path[0][1]) : 0;
           if (x.z_a != null && x.z_b != null && x.path.length === 2) { m.tube([x.path[0][0], x.path[0][1], z0 + +x.z_a + w / 2], [x.path[1][0], x.path[1][1], z0 + +x.z_b + w / 2], w / 2, col, pid); return; }
@@ -10440,7 +10445,7 @@ function fieldsFor(k, e, lv) {
     add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(L(e.path), 2) + " m'" }); }
   else if (k === 'railing') { const RT = Engine.CAT.railType, rt0 = e.rt || ((e.pim && e.pim.material) === 'besi_hollow' ? 'hollow_vertikal' : 'kaca_spigot'), RL = Engine.railLayout(rt0, L(e.path) / Math.max(1, e.path.length - 1), +e.h || 1, e.mod);   // v1.20.74
     add('Tipe', 'Tipe railing', 'rt', 'sel', { o: Object.fromEntries(Object.entries(RT).map(([a, b]) => [a, b.label])), main: 1, blank: null, get: () => rt0 });
-    add('Dimensi', 'Tinggi railing (m)', 'h', 'num', { step: .05, ph: 1.0 }); add('Dimensi', (RT[rt0].glass ? 'Lebar panel kaca maks.' : 'Jarak tiang maks.') + ' (m)', 'mod', 'num', { step: .05, ph: RT[rt0].mod });
+    add('Dimensi', 'Tinggi railing (m)', 'h', 'num', { step: .05, ph: 1.0 }); add('Dimensi', 'Elevasi dasar dari lantai (m) — kosong = di atas tanggul/dinding', 'base_off', 'num', { step: .05, ph: fmt(Engine.railBase({ ...e, base_off: null }, lv.plan.walls, lv.wall_height, lv.floor_to_floor), 2) }); add('Dimensi', (RT[rt0].glass ? 'Lebar panel kaca maks.' : 'Jarak tiang maks.') + ' (m)', 'mod', 'num', { step: .05, ph: RT[rt0].mod });
     add('Dimensi', 'Modul', '_md', 'ro', { v: `${RL.n} ${RT[rt0].glass ? 'panel kaca' : 'bentang'} × ${fmt(RL.ml, 2)} m per ruas${RT[rt0].glass ? ` · kaca ${fmt(RL.ml - .02, 2)} × ${fmt((+e.h || 1) - .16, 2)} m, tempered 10–12 mm` : ''}` });
     add('Konstruksi', 'Material', 'pim.material', 'sel', { o: { besi_hollow: 'Besi hollow', stainless: 'Stainless steel', kaca: 'Kaca tempered + stainless', kayu: 'Kayu', alu: 'Aluminium' }, blank: '—' }); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(L(e.path), 2) + " m'" }); }
   else if (k === 'steel') { const so = Object.fromEntries(Object.entries(C.steel).map(([x, v]) => [x, `${x} (${v} kg/m)`])); if (e.profile && !so[e.profile]) so[e.profile] = `${e.profile} (${fmt(+e.kg_per_m || 0, 2)} kg/m · dari IFC)`; const Ls = +e.len > 0 ? +e.len : CAD.wallLen({ axis: e.axis });
