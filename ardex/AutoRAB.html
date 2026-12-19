@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.96</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.97</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.96</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.97</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -8357,6 +8357,7 @@ const Sheets = (() => {
     if (k === 'bbs') return bbsSheets(A);
     if (k === 'sld') return sldSheet(A);
     if (k === 'stairS') return stairStruct(A, d);
+    if (k === 'stair') return stairDetail(A, d, small);   // v1.20.97
     if (k === 'toilet') return wetSheets(A, d, small);
     if (k === 'railDet') return railSheets(A, small);
     if (k === 'toilet' || k === 'stair') {   /* A-08 / A-07 */
@@ -8566,6 +8567,58 @@ const Sheets = (() => {
           return `<svg width="${cw - 2}mm" height="${h - 12}mm" viewBox="${gx - vw / 2} ${gy - vh / 2} ${vw} ${vh}" style="font-family:Inter,Arial,sans-serif">${cd.svg(n)}</svg>`; };
         inner += vpBox(box(q.plan, hp), q.plan.t, q.plan.sub, n, x, A.y, cw, hp, String(i + j + 1) + 'a') + vpBox(box(q.sec, hs), q.sec.t, q.sec.sub, n, x, A.y + hp + 4, cw, hs, String(i + j + 1) + 'b'); });
       out.push({ inner, scale: '1:' + n }); }
+    return out;
+  }
+  /* v1.20.97: A-07 detail tangga — per tangga: DENAH (ukuran), TAMPAK/POTONGAN MEMANJANG (optrede, antrede, bordes, railing, material) & TAMPAK SAMPING (lebar, railing) — skala satu untuk ketiganya (toolbar Skala) */
+  function stairDetail(A, d, small) {
+    const S = App.state, sp = S.spec, tg = sp.tangga || { riser: .18, tread: .25, waist: .12, d: 12, s: .15 }, ink = INK(), mod = d.style === 'modern', out = [], cmx = v => String(Math.round(v * 1000) / 10).replace('.', ',');
+    const items = []; S.levels.forEach(l => (l.plan.stairs || []).filter(s_ => !s_.ignored && s_.polygon).forEach(s_ => items.push({ l, s: s_ })));
+    if (!items.length) return [{ inner: `<div class="empty" style="left:${A.x}mm;top:${A.y}mm;width:${A.w}mm;height:${A.h}mm">Belum ada tangga di model.</div>`, scale: '–' }];
+    const rails = S.levels.flatMap(l => (l.plan.railings || []).filter(r => !r.ignored)), rt = rails[0] && Engine.CAT.railType ? (Engine.CAT.railType[rails[0].rt] || {}).name : '', rh = rails[0] ? +rails[0].h || .9 : .9;
+    items.forEach(({ l, s }) => { const Hf = +l.floor_to_floor || 3.5, Ly = Engine.stairLayout(s, Hf, sp), B = bboxOf(s.polygon), Lg = Ly.alongX ? B.x1 - B.x0 : B.y1 - B.y0, Sh = Ly.alongX ? B.y1 - B.y0 : B.x1 - B.x0, r = Ly.r, w = Ly.w || Sh, wst = +tg.waist || .12;
+      // elemen datar berurutan setelah tiap optrede
+      const E = []; if (Ly.type === 'lurus' || !Ly.lands.length) { for (let i = 0; i < Ly.n; i++) E.push({ k: 't', L: Lg / Ly.n, f: 1 }); }
+      else { const nL = Ly.steps.length, n1 = Ly.type === 'L' ? Math.max(1, Math.round((Ly.n - 1) * (Lg - w) / ((Lg - w) + (Sh - w) || 1))) : Math.ceil((Ly.n - 1) / 2), n2 = Math.max(1, nL - n1), L1 = Ly.type === 'L' ? Lg - w : Lg - w, L2 = Ly.type === 'L' ? Sh - w : Lg - w;
+        for (let i = 0; i < n1; i++) E.push({ k: 't', L: L1 / n1, f: 1 }); E.push({ k: 'b', L: w, f: 0 }); for (let j = 0; j < n2; j++) E.push({ k: 't', L: L2 / n2, f: 2 }); }
+      const tr1 = (E.find(e => e.k === 't') || { L: tg.tread }).L, run = E.reduce((a, e) => a + e.L, 0), cos = Math.cos(Math.atan(r / tr1)), wv = wst / cos;
+      // skala tunggal: denah (kiri) | memanjang (kanan atas) + samping (kanan bawah)
+      const LW = A.w * .34, RW = A.w - LW - 6, RH = (A.h - 6) / 2, fitOK = n_ => (Lg + 1.6) * 1000 / n_ <= LW - 4 && (Sh + 1.6) * 1000 / n_ <= A.h - 16 && (run + 2.4) * 1000 / n_ <= RW - 4 && (Hf + 1.6) * 1000 / n_ <= RH - 14;
+      const n = CUR_N || [20, 25, 30, 40, 50, 60, 75, 100, 125, 150].find(fitOK) || 150, K = n / 1000, ts = 2.4 * K, lw = .25 * K, fs = 2 * K;
+      const leader = (x, y, tx, ty, txt) => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="${ink}" stroke-width="${lw * .5}"/><circle cx="${x}" cy="${y}" r="${.5 * K}" fill="${ink}"/><line x1="${tx}" y1="${ty}" x2="${tx + Math.min(60, String(txt).length * 1.1) * K}" y2="${ty}" stroke="${ink}" stroke-width="${lw * .5}"/><text x="${tx + .6 * K}" y="${ty - .7 * K}" font-size="${fs * .85}" fill="${ink}">${E_(txt)}</text>`;
+      // 1) DENAH
+      const pad = Math.max(.9, 14 * K), box = { x0: B.x0 - pad, y0: B.y0 - pad, x1: B.x1 + pad, y1: B.y1 + pad }, pw = Math.min(LW, (B.x1 - B.x0 + 2 * pad) * 1000 / n + 4), ph = Math.min(A.h, (B.y1 - B.y0 + 2 * pad) * 1000 / n + 15);
+      const pv = planView(l, pw, ph - 9, { box, n, vis: { anno: false, roof: false, room: false, roomTag: false, beam: false, slab: false, mep: false, lsk: false }, func: false, over: nn => { const k_ = nn / 1000, t_ = 2.4 * k_, l_ = .25 * k_; let g = dimL(B.x0, -B.y0, B.x1, -B.y0, 4 * k_, cmx(B.x1 - B.x0), t_, l_, ink) + dimL(B.x0, -B.y1, B.x0, -B.y0, 4 * k_, cmx(B.y1 - B.y0), t_, l_, ink);
+        g += halo((B.x0 + B.x1) / 2, -(B.y0 - 9 * k_), `${Ly.n} optrede × ${cmx(r)} · antrede ${cmx(tr1)} cm · lebar ${cmx(w)} cm`, 1.7 * k_, { c: ink }); return g; } });
+      // 2) TAMPAK / POTONGAN MEMANJANG (dibentangkan)
+      let top = 'M-0.6 0H0', u = 0, z = 0; const nose = [], und = [[0, -wst]]; E.forEach(e => { z += r; top += `V${-z}`; nose.push([u, z]); if (e.k === 'b') { und.push([u, z - wst - (r)], [u + e.L, z - wst - r]); } top += `H${u + e.L}`; u += e.L; if (e.k === 't') und.push([u, z - wv - r * .2]); });
+      top += `H${u + .6}`; und.push([u, z - wst]);
+      const poly = `${top}V${-(z - wst)}${und.slice().reverse().map(q => `L${q[0]} ${-q[1]}`).join('')}L-0.6 ${wst}V0Z`;
+      let g2 = `<path d="${poly}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.4}"/><line x1="-0.9" y1="0" x2="${run + .9}" y2="0" stroke="${ink}" stroke-width="${lw * 2.2}"/><line x1="${run - .2}" y1="${-Hf}" x2="${run + .9}" y2="${-Hf}" stroke="${ink}" stroke-width="${lw * 2.2}"/>`;
+      // railing: handrail sejajar nosing + baluster
+      let hr = ''; nose.forEach((q, i) => { hr += `${i ? 'L' : 'M'}${q[0] + .03} ${-(q[1] + rh)}`; if (i % 2 === 0) g2 += `<line x1="${q[0] + .05}" y1="${-q[1]}" x2="${q[0] + .05}" y2="${-(q[1] + rh)}" stroke="${ink}" stroke-width="${lw * .6}"/>`; });
+      g2 += `<path d="${hr}" fill="none" stroke="${ink}" stroke-width="${lw * 1.4}"/>`;
+      // dimensi
+      g2 += dimL(-0.6, 0, -0.6, -Hf, 6 * K, cmx(Hf), ts, lw, ink); let ua = 0; const fl = []; E.forEach(e => { const last = fl[fl.length - 1]; if (last && last.k === e.k && last.f === e.f) { last.L += e.L; last.c++; } else fl.push({ k: e.k, f: e.f, L: e.L, c: 1, u: ua }); ua += e.L; });
+      fl.forEach(f_ => { g2 += dimL(f_.u, 0, f_.u + f_.L, 0, -5 * K, f_.k === 'b' ? `bordes ${cmx(f_.L)}` : `${f_.c} × ${cmx(f_.L / f_.c)} = ${cmx(f_.L)}`, ts, lw, ink); });
+      const q0 = nose[Math.min(2, nose.length - 1)], qm = nose[Math.floor(nose.length / 2)], tx = run + 1.1;
+      g2 += leader(q0[0] + .1, -(q0[1] + rh), tx, -(Hf + .2), `Railing ${rt || 'besi hollow'} h = ${cmx(rh)} cm`)
+        + leader(q0[0] + tr1 / 2, -q0[1], tx, -(Hf - .45), `Anak tangga: finishing + step nosing · optrede ${cmx(r)} cm, antrede ${cmx(tr1)} cm`)
+        + leader(qm[0] - .2, -(qm[1] - wv - .1), tx, -(Hf - 1.1), `Plat tangga beton bertulang t = ${cmx(wst)} cm, D${tg.d || 12}-${Math.round((+tg.s || .15) * 1000)}`)
+        + leader(.3, 0, tx, -.5, 'Dudukan tangga / sloof, lantai kerja t = 5 cm');
+      const geo2 = { svg: g2, box: { x0: -1.6, x1: run + 1.1 + 62 * K, z0: -1.1, z1: Hf + rh + .5 } };
+      // 3) TAMPAK SAMPING (melintang): lajur tangga + bordes + railing sisi luar
+      const lanes = Ly.lands.length && Ly.type === 'U' ? 2 : 1, zl = Ly.lands.length ? Ly.lands[0].z : Hf; let g3 = `<line x1="-0.7" y1="0" x2="${Sh + .7}" y2="0" stroke="${ink}" stroke-width="${lw * 2.2}"/>`;
+      for (let ln = 0; ln < lanes; ln++) { const x0 = lanes === 2 ? (ln ? Sh - w : 0) : 0, x1 = x0 + (lanes === 2 ? w : Sh), za = ln ? zl : 0, zb = ln ? Hf : zl; g3 += `<rect x="${x0}" y="${-zb}" width="${x1 - x0}" height="${zb - za}" fill="${mod ? '#f1f5f9' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.2}"/>`; for (let zz = za + r; zz < zb - 1e-6; zz += r) g3 += `<line x1="${x0}" y1="${-zz}" x2="${x1}" y2="${-zz}" stroke="${ink}" stroke-width="${lw * .5}"/>`;
+        const xr = ln ? x1 : x0; g3 += `<line x1="${xr}" y1="${-za}" x2="${xr}" y2="${-(zb + rh)}" stroke="${ink}" stroke-width="${lw}"/><line x1="${xr - .05}" y1="${-(zb + rh)}" x2="${xr + .05}" y2="${-(zb + rh)}" stroke="${ink}" stroke-width="${lw * 2}"/>`; }
+      if (Ly.lands.length) g3 += `<rect x="0" y="${-zl}" width="${Sh}" height="${wst}" fill="${mod ? '#94a3b8' : '#ddd'}" stroke="${ink}" stroke-width="${lw}"/>` + halo(Sh / 2, -(zl + .15), `BORDES +${F(zl, 2)}`, fs * .85, { c: ink });
+      g3 += dimL(0, 0, Sh, 0, -5 * K, cmx(Sh), ts, lw, ink) + (lanes === 2 ? dimL(0, -Hf - rh - .2, w, -Hf - rh - .2, 3 * K, cmx(w), ts, lw, ink) : '') + dimL(Sh + .5, 0, Sh + .5, -Hf, -5 * K, cmx(Hf), ts, lw, ink);
+      const geo3 = { svg: g3, box: { x0: -1, x1: Sh + 1.6, z0: -1, z1: Hf + rh + .6 } };
+      const dw = g_ => (g_.box.x1 - g_.box.x0) * 1000 / n + 6, dh = g_ => (g_.box.z1 - g_.box.z0) * 1000 / n + 15, w2 = Math.min(RW, dw(geo2)), h2 = Math.min(RH, dh(geo2)), w3 = Math.min(RW, dw(geo3)), h3 = Math.min(RH, dh(geo3));
+      const T = `TANGGA ${s.id.toUpperCase()} — ${l.name.toUpperCase()}`, X2 = A.x + LW + 6;
+      const inner = vpBox(`<div style="position:relative">${pv.html}</div>`, 'DENAH ' + T, `${Ly.n} optrede · ${Ly.type}`, n, A.x + (LW - pw) / 2, A.y + (A.h - ph) / 2, pw, ph, '1')
+        + vpBox(svgView(geo2, w2 - 2, h2 - 11, n), 'POTONGAN MEMANJANG ' + T, 'dibentangkan · ukuran dalam cm', n, X2 + (RW - w2) / 2, A.y + (RH - h2) / 2, w2, h2, '2')
+        + vpBox(svgView(geo3, w3 - 2, h3 - 11, n), 'TAMPAK SAMPING ' + T, 'melintang · lebar & railing', n, X2 + (RW - w3) / 2, A.y + RH + 6 + (RH - h3) / 2, w3, h3, '3');
+      out.push({ inner, scale: '1:' + n, sub: ' — tangga ' + s.id.toUpperCase() }); });
     return out;
   }
   function stairStruct(A, d) {   // S-07: potongan memanjang tangga parametrik (anak tangga + pelat tangga) dari spesifikasi
@@ -8970,7 +9023,7 @@ const Sheets = (() => {
     return { svg: s + spW + dm + colLeaders(labs, K, ink, { colR: u1 + tw_ + .15 + 9 * K, colL: u0 - tw_ - 12 * K }), box: { x0: u0 - tw_ - 1.0 - 25 * K, x1: u1 + tw_ + .15 + 9 * K + 45 * K, y0: Y(Hw + .35), y1: Y(el) + .55 } };
   }
   function wetSheets(A, d, small) {   // A-08: per ruang basah: denah 1:50 + potongan 1 & 2 + keyplan
-    const S = App.state, items = []; S.levels.forEach(l => (l.plan.rooms || []).filter(r => !r.ignored && wetRoom(r)).forEach(r => items.push({ l, r, B: bboxOf(r.polygon), t: `${r.no || ''} ${r.name}`.trim() })));
+    const S = App.state, items = []; S.levels.forEach(l => (l.plan.rooms || []).filter(r => !r.ignored && wetRoom(r)).forEach(r => items.push({ l, r, B: bboxOf(r.polygon), t: `${r.name} ${r.no || ''}`.trim() })));   /* v1.20.97: "DAPUR 3", "KM/WC 4" */
     if (!items.length) return [{ inner: `<div class="empty" style="left:${A.x}mm;top:${A.y}mm;width:${A.w}mm;height:${A.h}mm">Belum ada ruang basah (tandai di Properti ruang → Ruang basah).</div>`, scale: '–' }];
     const per = small ? 1 : 2, out = []; let mk = 0;
     for (let i = 0; i < items.length; i += per) { const g = items.slice(i, i + per), rh = (A.h - 4 * (g.length - 1)) / g.length;
