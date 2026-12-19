@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.64</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.65</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.64</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.65</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -4220,7 +4220,7 @@ const App = {
   modal(title, body, okLabel, onOk, wide) {
     const m = $('#modal'); m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" ${wide ? 'style="width:min(900px,100%)"' : ''}><div class="modalHead"><h2>${esc(title)}</h2><span class="grow"></span><button class="btn sm" data-close aria-label="Tutup">×</button></div><div class="modalBody">${body}</div><div class="modalFoot"><button class="btn" data-close>Batal</button>${okLabel ? `<button class="btn primary" id="mOk">${esc(okLabel)}</button>` : ''}</div></div>`;
     m.classList.add('on'); const close = () => m.classList.remove('on');
-    $$('[data-close]', m).forEach(b => b.onclick = close); m.onclick = ev => { if (ev.target === m) close(); };
+    $$('[data-close]', m).forEach(b => b.onclick = close); let downOn = false; m.onpointerdown = ev => { downOn = ev.target === m; }; m.onclick = ev => { if (ev.target === m && downOn) close(); downOn = false; };   /* v1.20.65: blok teks lalu lepas di luar jendela tidak menutup modal */
     const ok = $('#mOk', m); if (ok) ok.onclick = () => { if (onOk() !== false) close(); };
     const f = $('input,select', m); if (f) setTimeout(() => f.focus(), 30);
     return m;
@@ -4246,13 +4246,23 @@ function addLevelModal() {
     <div class="form2"><div class="field"><label for="nfF">Tinggi lantai ke lantai (m)</label><input id="nfF" type="number" step="0.05" value="3.70"></div><div class="field"><label for="nfW">Tinggi pasangan dinding (m)</label><input id="nfW" type="number" step="0.05" value="3.50"></div></div>
     <div class="field"><label for="nfCopy">Isi denah awal</label><select id="nfCopy"><option value="">Kosong (gambar / muat JSON nanti)</option>${S.levels.map(l => `<option value="${l.id}">Salin dari ${esc(l.name)} (typical floor)</option>`).join('')}</select></div>
     <div class="field"><label for="nfE">Elevasi (m dari ±0,00 — boleh minus untuk lantai di bawah)</label><input id="nfE" type="number" step="0.05" value="${(() => { const L = S.levels, t = L[L.length - 1]; let z = 0; L.forEach((l, i) => { if (i < L.length - 1) z += +l.floor_to_floor || 0; }); const e0 = t && t.elevation != null ? +t.elevation : z; return (e0 + (+(t && t.floor_to_floor) || 3.7)).toFixed(2); })()}"></div>
-    <p class="note">Urutan lantai otomatis mengikuti elevasi. Atur / hapus lantai lain di Project Browser → ⚙ Atur / urut / hapus lantai.</p>`, 'Tambah level', () => {
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"><button class="btn sm" type="button" id="nfTop">Di atas lantai teratas</button><button class="btn sm" type="button" id="nfBase">Basement (di bawah lantai terbawah)</button></div>
+    <p class="note" id="nfInfo">Urutan lantai otomatis mengikuti elevasi. Atur / hapus lantai lain di Project Browser → ⚙ Atur / urut / hapus lantai.</p>`, 'Tambah level', () => {
     const src = S.levels.find(l => l.id === $('#nfCopy').value), lv = newLevel(n, src ? src.plan : null);
     lv.name = $('#nfName').value.trim() || ('Lantai ' + n); lv.floor_to_floor = +$('#nfF').value || 3.7; lv.wall_height = +$('#nfW').value || 3.5; lv.source = src ? 'salin ' + src.code : 'kosong';
     if (src) ['walls', 'openings', 'columns', 'rooms', 'stairs'].forEach(k => (lv.plan[k] || []).forEach(e => { delete e.verified; })), lv.plan.stairs = [];
     const E = +$('#nfE').value; if (S.levels.some((l, i) => Math.abs(lvElev(l, i, S.levels) - E) < 0.05)) { App.toast('Elevasi itu sudah dipakai level lain'); return false; } S.levels.forEach((l, i) => { if (l.elevation == null) l.elevation = Math.round(lvElev(l, i, S.levels) * 1000) / 1000; }); lv.elevation = E; lv.code = uniqCode(S);
     S.levels.push(lv); resortLevels(); App.active = lv.id; Editor.resetView(); App.commit('level', `${lv.name} ditambahkan${src ? ' (salinan ' + src.name + ')' : ''}`, lv);
   });
+  /* v1.20.65: elevasi minus (basement) — tinggi lantai ke lantai otomatis = jarak ke level di atasnya */
+  const EL = () => S.levels.map((l, i) => lvElev(l, i, S.levels)).sort((a, b) => a - b), f2 = v => (Math.round(v * 100) / 100).toFixed(2);
+  const sync = () => { const E = parseFloat(String($('#nfE').value).replace(',', '.')); if (!isFinite(E)) return; const up = EL().filter(z => z > E + 0.04)[0], nm = $('#nfName'), info = $('#nfInfo');
+    if (up != null) { $('#nfF').value = f2(up - E); $('#nfW').value = f2(Math.max(2, up - E - 0.2)); }
+    if (E < 0 && /^Lantai \d+$/.test(nm.value)) nm.value = 'Basement' + (EL().filter(z => z < 0).length ? ' ' + (EL().filter(z => z < 0).length + 1) : '');
+    info.textContent = `Elevasi ${E >= 0 ? '+' : '−'}${Math.abs(E).toFixed(2).replace('.', ',')}` + (up != null ? ` · di bawah level elevasi ${up.toFixed(2).replace('.', ',')} → tinggi lantai ke lantai ${f2(up - E).replace('.', ',')} m` : ' · level teratas') + '. Urutan lantai otomatis mengikuti elevasi.'; };
+  $('#nfE').oninput = sync;
+  $('#nfBase').onclick = () => { const z = EL(); $('#nfE').value = f2((z[0] || 0) - 3); sync(); $('#nfE').focus(); };
+  $('#nfTop').onclick = () => { const L = S.levels, i = L.length - 1, t = L[i]; $('#nfE').value = f2(lvElev(t, i, L) + (+t.floor_to_floor || 3.7)); $('#nfF').value = '3.70'; $('#nfW').value = '3.50'; const nm = $('#nfName'); if (/^Basement/.test(nm.value)) nm.value = 'Lantai ' + n; sync(); };
 }
 
 /* ---------------------------------------------------------------- 01 dashboard */
