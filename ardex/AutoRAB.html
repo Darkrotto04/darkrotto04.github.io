@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.95</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.96</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.95</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.96</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7575,7 +7575,7 @@ const Sheets = (() => {
     return d; };
   function defaultList(old, preset) {
     const S = App.state, out = [], prev = {}, pr = preset || (S.dset && S.dset.preset) || 'r'; (old || []).forEach(x => { prev[x.kind + ':' + (x.lv || '')] = x; });
-    const LV = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored) || (l.plan.columns || []).length), lvs = LV.length ? LV : S.levels.slice(0, 1);
+    const LV = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd') || (l.plan.columns || []).length || (l.plan.slabs || []).some(x => !x.ignored)), lvs = LV.length ? LV : S.levels.slice(0, 1);
     ORDER.forEach(k => { const K = KIND[k]; (K[4] ? lvs : [null]).forEach(l => { const key = k + ':' + (l ? l.id : ''), p = prev[key];
       out.push({ id: key, kind: k, lv: l ? l.id : '', disc: K[0], title: p && p.custom ? p.title : K[3] + (l ? (k === 'plan' ? ' ' : ' — ') + l.name : ''), custom: !!(p && p.custom), on: p && p.kind === k && old && !preset ? p.on : (K[7] === 'r' || pr === 'g'), img: p && p.img }); }); });
     (old || []).filter(x => x.kind === 'extra').forEach(x => out.push(x)); return out;
@@ -7877,6 +7877,23 @@ const Sheets = (() => {
     const out = { svg: s, box: { x0: b.u0 - (LO + 30) * K, x1: b.u1 + (AN ? 48 : 5) * K, z0: Math.min(ga.zMin, isSect ? b.v0 : zG) - 7 * K, z1: b.v1 + 6 * K }, mats: isSect && st().secFill === 'mat' ? MATS.get(dk) : null }; PCACHE[ck] = out; return out;
   }
   /* denah: grid + gelembung + rantai dimensi, tag ruang tanpa tumpang tindih, panah utara, penanda tampak */
+  /* v1.20.96: keterangan denah atap — panah arah kemiringan (turun) + sudut tiap bidang, material penutup & rangka, dak beton */
+  function roofAnn(K) {
+    const S = App.state, RS = Engine.roofSurfaces(S), C = (Engine.CAT || {}), ink = INK(); let s = ''; const fs = 2.1 * K, used = [];
+    const inP = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (((a[1] > p[1]) !== (b[1] > p[1])) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1] || 1e-9) + a[0]) c = !c; } return c; };
+    RS.surfs.forEach((sf, si) => { const G = sf.G, rot = G.rot || 0, c = Math.cos(rot), sn = Math.sin(rot), P = (G.polyL || []).map(u => [u[0] * c - u[1] * sn, u[0] * sn + u[1] * c]); if (P.length < 3) return;
+      const one = { surfs: [sf] }, xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cl = [], h = .15;
+      for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const p = [x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8]; if (!inP(p, P)) continue; const z = Engine.roofZAt(one, p[0], p[1]), zx = Engine.roofZAt(one, p[0] + h, p[1]), zy = Engine.roofZAt(one, p[0], p[1] + h); if (z == null || zx == null || zy == null) continue;
+        const gx = (zx - z) / h, gy = (zy - z) / h, g = Math.hypot(gx, gy); if (g < .02) { cl.push({ flat: true, p }); continue; } const a = Math.atan2(-gy, -gx), k_ = cl.find(q => !q.flat && Math.abs(Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a))) < .26);
+        if (k_) { k_.n++; k_.x += p[0]; k_.y += p[1]; k_.g += g; } else cl.push({ a, n: 1, x: p[0], y: p[1], g }); }
+      cl.filter(q => !q.flat && q.n >= 2).forEach(q => { const cx = q.x / q.n, cy = q.y / q.n, deg = Math.atan(q.g / q.n) * 180 / Math.PI, L = 9 * K, ux = Math.cos(q.a), uy = Math.sin(q.a), ax = cx - ux * L / 2, ay = cy - uy * L / 2, bx = cx + ux * L / 2, by = cy + uy * L / 2;
+        if (used.some(u => Math.hypot(u[0] - cx, u[1] - cy) < 6 * K)) return; used.push([cx, cy]);
+        s += `<g class="ann"><line x1="${ax}" y1="${-ay}" x2="${bx}" y2="${-by}" stroke="${ink}" stroke-width="${.3 * K}"/><path d="M${bx} ${-by}l${(-ux * 2.2 + uy * .9) * K} ${-(-uy * 2.2 - ux * .9) * K}l${(-uy * 1.8) * K} ${-(ux * 1.8) * K}z" fill="${ink}"/>`
+          + halo(cx - uy * 2.6 * K, -(cy + ux * 2.6 * K), `i = ${F(deg, 0)}°`, fs, { c: ink }) + `</g><!--/ann-->`; });
+      const rsp = sf.rsp || S.spec, cov = (C.roofCover || {})[rsp.roof_cover] || rsp.roof_cover || '', frm = (C.roofFrame || {})[rsp.roof_frame] || rsp.roof_frame || '', mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      if (si === 0 || cov) s += `<g class="ann">${halo(mx, -(my - 5 * K), String(cov).replace(/^Penutup atap /i, 'Penutup: '), fs * .95, { c: ink, b: true })}${frm ? halo(mx, -(my - 8 * K), String(frm).replace(/^Rangka atap /i, 'Rangka: '), fs * .85, { c: ink }) : ''}</g><!--/ann-->`; });
+    const tl = S.levels[S.levels.length - 1]; (tl && tl.plan.slabs || []).filter(x => !x.ignored && x.polygon && x.polygon.length > 2).forEach(x => { const c = cenP(x.polygon); if (RS.surfs.length && Engine.roofZAt(RS, c[0], c[1]) != null) return; s += `<g class="ann">${halo(c[0], -c[1], `DAK BETON t = ${Math.round((+x.t || +((S.spec.plat || {}).t) || .12) * 100)} cm`, fs, { c: ink, b: true })}${halo(c[0], -(c[1] - 3.2 * K), 'i = 1–2 % ke talang / floor drain · waterproofing', fs * .8, { c: ink })}</g><!--/ann-->`; });
+    return s; }
   function gridDupDim(dd) {   // dimensi denah yang ujung-ujungnya tepat di garis grid → sudah diwakili rantai dimensi grid
     const G = App.state.grids || []; if (!dd || !dd.a || !dd.b || G.length < 2) return false; const V = [], H = [];
     G.forEach(g => { const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1]; if (Math.abs(dx) < Math.abs(dy) * .1) V.push((g.a[0] + g.b[0]) / 2); else if (Math.abs(dy) < Math.abs(dx) * .1) H.push((g.a[1] + g.b[1]) / 2); });
@@ -8059,7 +8076,7 @@ const Sheets = (() => {
     let svg = r.svg.replace(/viewBox="[^"]*"/, `viewBox="${cx - ww / 2} ${-(cy + hh / 2)} ${ww} ${hh}"`).replace(/<svg id="plan"([^>]*?)class="[^"]*"/, '<svg$1class="rv"').replace(/<svg id="plan"/, '<svg').replace(/^<svg/, `<svg data-lv="${lv.id}" width="${cw - 2}mm" height="${ch - 2}mm"`);
     const under = (o.under || '') + (mod && o.func ? roomFillOverlay(lv, 'func').svg : ''), over = (o.over ? o.over(n) : '') + (o.tags && typeof Draft !== 'undefined' ? Draft.planTags(lv, n, o.tags) : '');
     svg = svg.replace(/(<svg[^>]*>)/, `$1${under}`).replace(/<\/svg>\s*$/, `${over}</svg>`);
-    return { html: svg, n };
+    return { html: svg, n, e };
   }
   /* v1.20.44: viewport yang ditempatkan manual di lembar (gaya Revit: drag view ke sheet) — dirender langsung dari model pada skala viewport */
   /* v1.20.63: view mandiri dari jenis denah lembar (seperti view Revit): Denah finishing lantai & dinding, Denah plafon, dan Detail (callout) dengan batas crop & skala sendiri */
@@ -8254,15 +8271,18 @@ const Sheets = (() => {
         o.filter = { fixtures: () => false, dims: x_ => !x_.auto && !gridDupDim(x_), masses: () => false, pipes: () => false };
         { const b0 = bldBox(), nn = fitN(b0.x1 - b0.x0, b0.y1 - b0.y0, A.w * .72 - 2, A.h - 11, 60, 60); o.n = CUR_N || nn; } const b = bldBox(), mg = o.n / 1000; o.box = { x0: b.x0 - 40 * mg, x1: b.x1 + 40 * mg, y0: b.y0 - 40 * mg, y1: b.y1 + 34 * mg };
         o.over = n => { const gp = gridPlan(n, INK_); return (gp || (l.plan.dims || []).some(dd => !dd.ignored && !dd.auto) || GP_NODIM ? gp : autoDims(l, n, INK_, 12)) + roomTagsPlan(l, n, INK_); }; o.func = false;
+        if (!(l.plan.rooms || []).some(r => !r.ignored) && (l.plan.slabs || []).some(x => !x.ignored)) { o.vis.slab = true; const ov_ = o.over, Z_ = levelZ()[l.id] || 0;   // v1.20.96: denah lantai atap — dinding + dak beton (tebal, elevasi, kemiringan)
+          o.over = n => { const K = n / 1000; let g = ov_(n); (l.plan.slabs || []).filter(x => !x.ignored && x.polygon && x.polygon.length > 2).forEach(x => { const c = cenP(x.polygon), t = +x.t || +((S.spec.plat || {}).t) || .12, zt = x.z_top != null ? +x.z_top : Z_;
+            g += halo(c[0], -c[1], `DAK BETON t = ${Math.round(t * 100)} cm`, 2.2 * K, { c: INK_, b: true }) + halo(c[0], -(c[1] - 3.2 * K), `EL. ${elTxt(zt)} · waterproofing · i = 1–2 %`, 1.8 * K, { c: INK_ }); }); return g; }; }
         const by = {}; (l.plan.openings || []).filter(q => !q.ignored && !q.embed).forEach(q => { const kk = q.code || q.kind; (by[kk] = by[kk] || { q, n: 0 }).n++; });
         o.ket = Object.keys(by).sort((a, b_) => a.localeCompare(b_, 'id', { numeric: true })).map(kk => { const { q, n: c_ } = by[kk], D_ = opDims(q); return [kk, `${D_.kd === 'door' ? 'PINTU' : D_.kd === 'bv' ? 'BOVENLIGHT' : 'JENDELA'} ${cm(D_.w)} × ${cm(D_.h)} cm${D_.kd !== 'door' ? ' · ambang ' + cm(D_.si) + ' cm' : ''}`, `${c_} bh`]; }); }
       if (k === 'site' || k === 'roof' || k === 'roofTop') {   // v1.18: tampak atas dari model 3D (atap & dak asli IFC); rangka atap dari batang baja/rangka model
         const one = (title, sub, sceneOpt, ann) => { const B = Proj.scene(sceneOpt).bb.x1 > -1e8 ? Proj.scene(sceneOpt).bb : null; if (!B || !isFinite(B.x0)) return null; const pad = k === 'site' ? 18 : 8, w = B.x1 - B.x0 + 2 * pad, h = B.y1 - B.y0 + 2 * pad, n = pickN(w, h, A.w - 2, A.h - 11), K = n / 1000, tv = topView(n, mod, sceneOpt);
           let svg = tv.s + (ann ? ann(n, K, B) : ''); const site = (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon; if (k === 'site' && site) svg = `<polygon points="${site.map(q => `${q[0]},${-q[1]}`).join(' ')}" fill="none" stroke="${INK_}" stroke-width="${.5 * K}" stroke-dasharray="${4 * K} ${1.5 * K} ${K} ${1.5 * K}"/>` + svg;
           svg += northArrow(B.x1 + pad - 8 * K, -(B.y1 + pad - 10 * K), K, INK_);
-          const geo = { svg, box: { x0: B.x0 - pad, x1: B.x1 + pad, z0: B.y0 - pad, z1: B.y1 + pad } }; return { inner: vpBox(svgView(geo, A.w - 2, A.h - 11, n), title, sub, n, A.x, A.y, A.w, A.h), scale: '1:' + n }; };
+          const geo = { svg, box: { x0: B.x0 - pad, x1: B.x1 + pad, z0: B.y0 - pad, z1: B.y1 + pad } }, vw = Math.min(A.w, w * 1000 / n + 6), vh = Math.min(A.h, h * 1000 / n + 15); return { inner: vpBox(svgView(geo, vw - 2, vh - 11, n), title, sub, n, A.x + (A.w - vw) / 2, A.y + (A.h - vh) / 2, vw, vh), scale: '1:' + n }; };
         if (k === 'site') { const r_ = one('SITE PLAN', 'tampak atas bangunan dari model', {}, (n, K, B) => { const bb = bldBox(); return halo((bb.x0 + bb.x1) / 2, -(bb.y0 - 6 * K), (d.std.title || S.name || 'BANGUNAN').toUpperCase(), 2.6 * K, { b: true, c: INK_ }); }); return [r_ || { inner: '', scale: '–' }]; }
-        if (k === 'roofTop') { const r_ = one('DENAH ATAP (TAMPAK ATAS)', 'atap, dak & talang dari model', {}, (n, K) => gridPlan(n, INK_)); return [r_ || { inner: '', scale: '–' }]; }
+        if (k === 'roofTop') { const r_ = one('DENAH ATAP (TAMPAK ATAS)', 'atap, dak & talang dari model · arah kemiringan & material', {}, (n, K) => gridPlan(n, INK_) + roofAnn(K)); return [r_ || { inner: '', scale: '–' }]; }
         const RF = roofFrameSheets(A, d);   // v1.20.3: denah rangka diajukan + keterangan (selalu halaman pertama)
         const HIDE = ['wall', 'open', 'floor', 'stair', 'rail', 'mass', 'ceil', 'col', 'slab', 'fnd', 'mep', 'lsk', 'site', 'beam'];
         const hasSteel = S.levels.some(q => (q.plan.steel || []).length);
@@ -8303,9 +8323,10 @@ const Sheets = (() => {
             if (SO.dims === true && !/class="dimg"/.test(g) && !(l.plan.dims || []).some(dd => !dd.ignored && !dd.auto)) g = autoDims(l, n, INK_) + g;
             if (SO.cut === true && !o.sec) { const cm_ = cutMarks(l, n); if (cm_ && !g.includes(cm_)) g += cm_; } return g; } finally { GP_NODIM = GP_NOGRID = CM_OFF = false; } }; }
       if (OCAP) { OCAP.o = o; OCAP.l = l; return []; }   // v1.20.63: ambil opsi tampilan untuk view mandiri (Denah finishing / plafon / detail)
-      const ketW = o.ket && o.ket.length ? Math.min(92, A.w * .3) : 0, legW = o.leg ? 62 : ketW ? ketW + 4 : 0, v = planView(l, A.w - legW, A.h - 9, o);
+      const ketW = o.ket && o.ket.length ? Math.min(92, A.w * .3) : 0, legW = o.leg ? 62 : ketW ? ketW + 4 : 0; let v = planView(l, A.w - legW, A.h - 9, o), VX = A.x, VY = A.y, VW = A.w - legW, VH = A.h;
+      if (v.e && !o.off) { const w_ = Math.min(VW, (v.e.x1 - v.e.x0) * 1000 / v.n + 6), h_ = Math.min(VH, (v.e.y1 - v.e.y0) * 1000 / v.n + 15); if (w_ < VW - 20 || h_ < VH - 20) { VX = A.x + (VW - w_) / 2; VY = A.y + (VH - h_) / 2; VW = w_; VH = h_; v = planView(l, VW, VH - 9, { ...o, n: v.n }); } }   // v1.20.96: viewport selebar gambar → judul dekat gambar
       let leg = ''; if (ketW) leg += ketTable(o.ket, A.x + A.w - ketW, A.y + 2, ketW, Math.max(6, Math.floor((A.h - 20) / 4.2))); if (o.leg) leg = `<div class="leg" style="left:${A.x + A.w - legW + 2}mm;top:${A.y}mm;width:${legW - 2}mm"><h3>${k === 'ceil' ? 'Legenda plafond' : 'Legenda pola lantai'}</h3>${o.leg.map(g => `<div class="li"><svg width="9mm" height="6mm" viewBox="0 0 .9 .6"><rect width=".9" height=".6" fill="url(#${g.id})" stroke="#555" stroke-width=".02"/></svg><span>${E_(g.lab)}<small>${F(g.A, 2)} m²</small></span></div>`).join('')}<svg width="0" height="0" style="position:absolute">${(o.under.match(/<defs>[\s\S]*?<\/defs>/) || [''])[0]}</svg></div>`;
-      return [{ inner: vpBox(v.html, x.title.toUpperCase(), l.name + ' · elevasi ' + elTxt(levelZ()[l.id]), v.n, A.x, A.y, A.w - legW, A.h) + leg + (o.tags && typeof Draft !== 'undefined' ? Draft.legendHtml(o.tags, l, A, legW) : ''), scale: '1:' + v.n }]; }
+      return [{ inner: vpBox(v.html, x.title.toUpperCase(), l.name + ' · elevasi ' + elTxt(levelZ()[l.id]), v.n, VX, VY, VW, VH) + leg + (o.tags && typeof Draft !== 'undefined' ? Draft.legendHtml(o.tags, l, A, legW) : ''), scale: '1:' + v.n }]; }
     if ((k === 'elevFB' || k === 'elevLR' || k === 'sect') && typeof Proj !== 'undefined' && Proj.scene().n) {   // v1.18: dari model 3D (hidden-line) + anotasi
       const EH = new Set(App.state.elevHide || []), pairs = (k === 'elevFB' ? [['depan', 'TAMPAK 1 — ' + ELN.depan.replace(/^Tampak\s+/i, '').toUpperCase()], ['belakang', 'TAMPAK 3 — ' + ELN.belakang.replace(/^Tampak\s+/i, '').toUpperCase()]] : k === 'elevLR' ? [['kiri', 'TAMPAK 4 — ' + ELN.kiri.replace(/^Tampak\s+/i, '').toUpperCase()], ['kanan', 'TAMPAK 2 — ' + ELN.kanan.replace(/^Tampak\s+/i, '').toUpperCase()]] : sections().map(sc => [sc.id, `POTONGAN ${sc.id}-${sc.id}`])).filter(p_ => k === 'sect' || !EH.has(p_[0])), isS = k === 'sect';
       const sub = isS ? 'garis potong lihat denah · dari model 3D' : 'dari model 3D', boxes = pairs.map(([dk]) => projBox(dk, isS)), my = (App.state.grids || []).length ? 52 : 20;
