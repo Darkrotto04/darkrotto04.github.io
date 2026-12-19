@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.85</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.86</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.85</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.86</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1696,7 +1696,11 @@ const Engine = (() => {
     if (use.L && !use.R) dx = ex; if (use.R && !use.L) dx = -ex; if (use.D && !use.B) dy = ey; if (use.B && !use.D) dy = -ey;
     return { dx, dy, sides: Object.keys(use).filter(k => use[k]).join('') };
   }
-  function fndLevel(state) { const L = state.levels, sp = state.spec || {}, f = sp.foundation_level && L.find(l => l.id === sp.foundation_level); if (f) return f; return L.find(l => (l.plan && (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd'))) || L.find(l => l.plan && ((l.plan.columns || []).length || (l.plan.walls || []).length)) || L[0]; }
+  function fndLevel(state) { const L = state.levels, sp = state.spec || {}, f = sp.foundation_level && L.find(l => l.id === sp.foundation_level); if (f) return f;
+    /* v1.20.86: level bantu (Jalan Depan, dsb.) yang cuma berisi kanstin / pagar / dinding rendah tidak lagi "merebut" pondasi — utamakan lantai terbawah yang punya kolom struktur, lalu lantai dengan dinding terbanyak */
+    { const ok = l => l.kind !== 'roof' && l.plan, wl = l => (l.plan.walls || []).filter(w => !w.ignored && w.src_disc !== 'lnd').length, sc = L.find(l => ok(l) && (l.plan.columns || []).some(c => !c.ignored && c.kind === 'struktur') && wl(l)); if (sc) return sc;
+      const cw = L.filter(l => ok(l) && wl(l)); if (cw.length > 1) { const mx = Math.max(...cw.map(wl)); return cw.find(l => wl(l) >= mx * .5) || cw[0]; } }
+    return L.find(l => (l.plan && (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd'))) || L.find(l => l.plan && ((l.plan.columns || []).length || (l.plan.walls || []).length)) || L[0]; }
   function computeProject(levels, spec, extra = []) {
     let el = 0; levels.forEach(l => { l.elevation = l.elevation ?? el; el += +l.floor_to_floor || 0; });
     const lv = levels.filter(l => l.kind !== 'roof' && l.plan && (l.plan.walls || []).length);
