@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.70</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.72</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.70</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.72</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -1232,7 +1232,7 @@ const Engine = (() => {
     let convex = 0, reflex = 0; polyL.forEach((b, i) => { const a = polyL[(i + polyL.length - 1) % polyL.length], c = polyL[(i + 1) % polyL.length], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (cr > 1e-9) convex++; else if (cr < -1e-9) reflex++; });
     if (kind === 'poly' && ortho && rot && isOrtho(local) && local.length === 4) kind = 'rect';   // persegi diputar
     if (kind === 'poly' && !ortho) warnings.push({ code: 'ROOF_POLY_NONORTHO', message: 'Atap poligon tidak ortogonal: luas & penutup tepat (luas proyeksi / cos θ), nok/jurai dan tampilan 3D berupa perkiraan' });
-    return { kind, rot, toW, custom, base, baseL: local, poly, polyL, rects, ortho, bbox: bb, oh, o, th, slopeDeg: th * 180 / Math.PI, zOff: nn(sp.roof_base_z_offset) || 0, Ap: Math.abs(sArea(poly)), per: polyPerim(poly), Wmin, convex, reflex, warnings };
+    return { mono: sp.roof_shape === 'miring' && kind === 'poly', kind, rot, toW, custom, base, baseL: local, poly, polyL, rects, ortho, bbox: bb, oh, o, th, slopeDeg: th * 180 / Math.PI, zOff: nn(sp.roof_base_z_offset) || 0, Ap: Math.abs(sArea(poly)), per: polyPerim(poly), Wmin, convex, reflex, warnings };
   }
   function offsetPoly(P, dist) {   // P CCW; dist(n) jarak keluar per tepi (n = normal keluar)
     const n = P.length, E = P.map((a, i) => { const b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nr = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], k = dist(nr); return { a: [a[0] + nr[0] * k, a[1] + nr[1] * k], u: [(b[0] - a[0]) / L, (b[1] - a[1]) / L] }; });
@@ -1337,7 +1337,8 @@ const Engine = (() => {
       const t = Math.tan(G.th); let z;
       if (rsp.roof_shape === 'datar') z = zb;
       else { const rz = ([x0, y0, x1, y1]) => { const dx = Math.min(u[0] - x0, x1 - u[0]), dy = Math.min(u[1] - y0, y1 - u[1]); if (dx < -0.021 || dy < -0.021) return null; const aX = roofAX(rsp, x0, y0, x1, y1), dl = aX ? dy : dx; if (PROF_SHAPES.has(rsp.roof_shape)) { const Wd = aX ? y1 - y0 : x1 - x0, ac = aX ? u[1] - y0 : u[0] - x0; return zb + roofProfAt(roofProfile(rsp, Wd, G.th), Math.max(0, Math.min(Wd, ac))); } return zb + Math.max(0, rsp.roof_shape === 'pelana' ? dl : Math.min(dx, dy)) * t; };
-        if (G.kind === 'rect') z = rz(G.bbox);
+        if (G.mono) { const [x0, y0, x1, y1] = G.bbox, aX = roofAX(rsp, x0, y0, x1, y1), Wd = aX ? y1 - y0 : x1 - x0, ac = aX ? u[1] - y0 : u[0] - x0; z = zb + roofProfAt(roofProfile(rsp, Wd, G.th), Math.max(0, Math.min(Wd, ac))); }   // v1.20.71: miring satu bidang di base L / poligon
+        else if (G.kind === 'rect') z = rz(G.bbox);
         else if (G.rects && G.rects.length) { for (const r of G.rects) { const v = rz(r); if (v != null) { z = v; break; } } }
         if (z == null) { let d = Infinity; const P = G.polyL; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1e-9, tt = Math.max(0, Math.min(1, ((u[0] - a[0]) * (b[0] - a[0]) + (u[1] - a[1]) * (b[1] - a[1])) / L2)); d = Math.min(d, Math.hypot(u[0] - a[0] - tt * (b[0] - a[0]), u[1] - a[1] - tt * (b[1] - a[1]))); } z = zb + Math.min(d, G.Wmin / 2) * t; } }
       if (z != null && (best == null || z < best)) best = z; });   // atap terendah di atas titik
@@ -2505,7 +2506,7 @@ const View3D = (() => {
       const tR = Math.max(0, +(rsp.roof_t ?? sp.roof_t ?? 0.1)), dn = v => [v[0], v[1], v[2] - tR], cb = col.map ? col.map(c => c * .82) : col;
       const side_ = (a, b) => m.quad(W3(a), W3(b), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof);
       const Q = (a, b, c, d) => { m.quad(W3(a), W3(b), W3(c), W3(d), col, pid, glassRoof); if (tR > 0.005) { m.quad(W3(dn(d)), W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, d); side_(d, a); } },
-        Tr = (a, b, c) => { m.tri(W3(a), W3(b), W3(c), col, pid, glassRoof); if (tR > 0.005) { m.tri(W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, a); } }, Tw = (a, b, c) => m.tri(W3(a), W3(b), W3(c), COL.wallx, pid);
+        Tr = (a, b, c) => { m.tri(W3(a), W3(b), W3(c), col, pid, glassRoof); if (tR > 0.005) { m.tri(W3(dn(c)), W3(dn(b)), W3(dn(a)), cb, pid, glassRoof); side_(a, b); side_(b, c); side_(c, a); } }, Tw = (a, b, c) => { if (rsp.roof_gable_fill === true || sp.roof_gable_fill === true) m.tri(W3(a), W3(b), W3(c), COL.wallx, pid); };   // v1.20.72: dinding sopi-sopi otomatis dimatikan — bagian terbuka ditutup dinding (terlihat mana yang masih bolong)
       if (rsp.roof_shape === 'datar') { if (cover) m.prism(G.poly, zb, zb + sp.plat.t, COL.slab, pid); return; }
       const roofRect = ([rx0, ry0, rx1, ry1], gable) => {   // perisai / pelana satu persegi (kemiringan sama -> perpotongan = jurai dalam)
         const aX = Engine.roofAX(rsp, rx0, ry0, rx1, ry1), Wr = aX ? ry1 - ry0 : rx1 - rx0, zr = zb + Wr / 2 * Math.tan(th);
@@ -2528,6 +2529,13 @@ const View3D = (() => {
       };
       if (cover) {
         if (rsp.roof_shape === 'perisai' && G.kind !== 'rect' && G.polyL && G.polyL.length >= 3) { const SK = Engine.roofSkeleton(G.polyL, th); SK.faces.forEach(F => { let Q_ = F.pts.map(p => [p[0], p[1], zb + p[2]]); let ar_ = 0; Q_.forEach((p, i) => { const q = Q_[(i + 1) % Q_.length]; ar_ += p[0] * q[1] - q[0] * p[1]; }); if (ar_ < 0) Q_ = Q_.reverse(); for (let k = 1; k < Q_.length - 1; k++) Tr(Q_[0], Q_[k], Q_[k + 1]); }); }   // v1.20.48: perisai base bebas (U, L, segi-n) via skeleton
+        else if (G.mono) {   // v1.20.71: atap miring (shed) base L / poligon = SATU bidang miring di atas seluruh poligon + dinding sopi-sopi di sisi yang tingginya berubah
+          const [bx0, by0, bx1, by1] = G.bbox, aX = Engine.roofAX(rsp, bx0, by0, bx1, by1), Wr = aX ? by1 - by0 : bx1 - bx0, PP = Engine.roofProfile(rsp, Wr, th), zA = (x, y) => zb + Engine.roofProfAt(PP, Math.max(0, Math.min(Wr, aX ? y - by0 : x - bx0)));
+          const P = G.polyL, T3 = P.map(q => [q[0], q[1], zA(q[0], q[1])]); let ar_ = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; ar_ += p[0] * q[1] - q[0] * p[1]; });
+          const TI = earcut(P), TS = []; for (let k = 0; k + 2 < TI.length; k += 3) { let [i, j, l] = [TI[k], TI[k + 1], TI[k + 2]]; const cr = (P[j][0] - P[i][0]) * (P[l][1] - P[i][1]) - (P[j][1] - P[i][1]) * (P[l][0] - P[i][0]); if (cr < 0) [j, l] = [l, j]; TS.push([i, j, l]); }
+          TS.forEach(([i, j, k]) => m.tri(W3(T3[i]), W3(T3[j]), W3(T3[k]), col, pid, glassRoof));
+          if (tR > 0.005) { TS.forEach(([i, j, k]) => m.tri(W3(dn(T3[k])), W3(dn(T3[j])), W3(dn(T3[i])), cb, pid, glassRoof)); T3.forEach((a, i) => side_(a, T3[(i + 1) % T3.length])); }
+          T3.forEach((a, i) => { const b = T3[(i + 1) % T3.length]; if (Math.abs(a[2] - b[2]) < 1e-3) return; Tw([a[0], a[1], zb], [b[0], b[1], zb], b); Tw([a[0], a[1], zb], b, a); Tw(b, [b[0], b[1], zb], [a[0], a[1], zb]); Tw(a, b, [a[0], a[1], zb]); }); }
         else if (G.kind === 'rect') roofRect(G.bbox, gableL || G.bbox);
         else if (G.rects && G.rects.length) G.rects.forEach(r => roofRect(r, r));
         else { const P = G.polyL, c = P.reduce((a, q) => [a[0] + q[0] / P.length, a[1] + q[1] / P.length], [0, 0]), zc = zb + G.Wmin / 2 * Math.tan(th); P.forEach((q, k) => { const r = P[(k + 1) % P.length]; Tr([q[0], q[1], zb], [r[0], r[1], zb], [c[0], c[1], zc]); }); }
@@ -5449,7 +5457,9 @@ const CAD = (() => {
     const r = Math.max(.07, 6 * SCALE), H = (x, y, h) => `<circle data-h="${h}" cx="${x}" cy="${-y}" r="${r}" fill="var(--panel)" stroke="var(--sel)" stroke-width="${r * .45}" style="cursor:move"/>`;
     const n = arrName(e.id);
     if (e.axis) return H(...e.axis[0], 'p0') + H(...e.axis[1], 'p1');
-    if (e.polygon || e.path) return (e.polygon || e.path).map((q, i) => H(q[0], q[1], 'p' + i)).join('');
+    if (e.polygon || e.path) { const A_ = e.polygon || e.path, cl = !!e.polygon, rm = r * .8;   // v1.20.71: grip tengah sisi (◆) = tambah titik; dobel-klik / Ctrl+klik titik = hapus titik
+      const mids = n === 'stairs' ? '' : A_.map((q, i) => { if (!cl && i === A_.length - 1) return ''; const b = A_[(i + 1) % A_.length], mx = (q[0] + b[0]) / 2, my = (q[1] + b[1]) / 2; if (Math.hypot(b[0] - q[0], b[1] - q[1]) < r * 4) return ''; return `<rect data-h="m${i}" x="${mx - rm}" y="${-my - rm}" width="${rm * 2}" height="${rm * 2}" transform="rotate(45 ${mx} ${-my})" fill="var(--sel)" fill-opacity=".85" stroke="var(--panel)" stroke-width="${r * .3}" style="cursor:copy"><title>Seret untuk menambah titik sudut</title></rect>`; }).join('');
+      return mids + A_.map((q, i) => H(q[0], q[1], 'p' + i).replace('/>', `><title>Seret = pindah titik · dobel-klik / Ctrl+klik = hapus titik</title></circle>`)).join(''); }
     if (e.center) return H(...e.center, 'c'); if (e.pos) return H(...e.pos, 'c'); if (e.a && e.b) return H(...e.a, 'ga') + H(...e.b, 'gb');
     if (n === 'openings') { const sg = openingSeg(e); return sg ? H((sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2, 'o') : ''; }
     return '';
@@ -5880,7 +5890,13 @@ const CAD = (() => {
       if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; D = null; return; }
       const h = ev.target.closest && ev.target.closest('[data-h]');
       const panBtn = ev.button === 1 || ev.button === 2 || T.space || T.tool === 'pan' || (ev.pointerType === 'touch' && T.tool === 'select' && !T.cmd && !h);
-      T.shiftK = ev.shiftKey; if (h && !panBtn) { snapshot(); { const e0 = el([...T.sel][0]); T.dragOrg = e0 && h.dataset.h === 'c' ? (e0.center || e0.pos || []).slice(0, 2) : null; } D = { handle: h.dataset.h, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; }
+      T.shiftK = ev.shiftKey;
+      if (h && !panBtn && /^[pm]\d+$/.test(h.dataset.h)) { const e0 = el([...T.sel][0]), A_ = e0 && (e0.polygon || e0.path), i = +h.dataset.h.slice(1);   // v1.20.71: edit titik poligon (atap, plat, ruang, area, massa)
+        if (A_ && arrName(e0.id) !== 'stairs') {
+          const dbl = T._lastH && T._lastH.k === e0.id + h.dataset.h && Date.now() - T._lastH.t < 400; T._lastH = { k: e0.id + h.dataset.h, t: Date.now() };
+          if (h.dataset.h[0] === 'p' && (dbl || ev.ctrlKey || ev.altKey)) { T._lastH = null; if (A_.length <= (e0.polygon ? 3 : 2)) { A.toast('Minimal ' + (e0.polygon ? 3 : 2) + ' titik'); return; } snapshot(); A_.splice(i, 1); return A.commit('geom', `Titik ${i + 1} ${e0.id.toUpperCase()} dihapus`); }
+          if (h.dataset.h[0] === 'm') { snapshot(); const a = A_[i], b = A_[(i + 1) % A_.length]; A_.splice(i + 1, 0, [r3((a[0] + b[0]) / 2), r3((a[1] + b[1]) / 2)]); D = { handle: 'p' + (i + 1), moved: false, ins: { arr: A_, i: i + 1 } }; svgEl.setPointerCapture(ev.pointerId); return; } } }
+      if (h && !panBtn) { snapshot(); { const e0 = el([...T.sel][0]); T.dragOrg = e0 && h.dataset.h === 'c' ? (e0.center || e0.pos || []).slice(0, 2) : null; } D = { handle: h.dataset.h, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; }
       const spg = ev.target.closest && ev.target.closest('[data-sp]');   // v1.20.66: geser titik SP pola lantai / plafon
       if (spg && !panBtn && !T.cmd && ev.button === 0 && UI.vfin) { const r = (P().rooms || []).find(x => x.id === spg.dataset.sp); if (r) { snapshot(); D = { sp: r, x: ev.clientX, y: ev.clientY, moved: false, g0: FinPat.of(A.level(), r, UI.vfin.m) }; T.sel = new Set([r.id]); svgEl.setPointerCapture(ev.pointerId); return; } }
       const tg = ev.target.closest && ev.target.closest('[data-tag]');   // v1.7: geser tag ruang
@@ -5917,7 +5933,7 @@ const CAD = (() => {
       const d = D; D = null; try { svgEl.releasePointerCapture(ev.pointerId); } catch (e) { }
       if (d && d.sp) { if (d.moved) return A.commit('spec', `${d.sp.name}: pola ${UI.vfin && UI.vfin.m === 'ceil' ? 'plafon' : 'lantai'} digeser`); T.hist.pop(); return A.selChanged(); }
       if (d && d.tag) { if (d.moved) { T.sel = new Set([d.tag.id]); return A.commit('geom', `Tag ruang ${roomNo(d.tag)} ${d.tag.name} digeser`); } T.hist.pop(); T.sel.clear(); T.sel.add(d.tag.id); return A.selChanged(); }
-      if (d && d.handle) { if (d.moved) A.commit('geom', `Geometri ${[...T.sel][0].toUpperCase()} diubah`); else T.hist.pop(); return; }
+      if (d && d.handle) { if (d.moved) A.commit('geom', d.ins ? `Titik ditambahkan ke ${[...T.sel][0].toUpperCase()}` : `Geometri ${[...T.sel][0].toUpperCase()} diubah`); else { if (d.ins) d.ins.arr.splice(d.ins.i, 1); T.hist.pop(); A.renderViewOnly(); } return; }
       if (d && d.moved && d.img) return A.commit('calib', 'Gambar latar digeser');
       if (d && d.moved && d.pan) return;
       if (d && d.moved && d.box) { const q = svgPt(ev), x0 = Math.min(d.p0[0], q[0]), x1 = Math.max(d.p0[0], q[0]), y0 = Math.min(d.p0[1], q[1]), y1 = Math.max(d.p0[1], q[1]), crossing = q[0] < d.p0[0];
