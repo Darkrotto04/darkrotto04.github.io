@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.72</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.73</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.72</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.73</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5761,6 +5761,11 @@ const CAD = (() => {
     if (T.cmd === 'mirror') { const dx = q[0] - b[0], dy = q[1] - b[1], L2 = dx * dx + dy * dy || 1; transformSel(x => { const t = ((x[0] - b[0]) * dx + (x[1] - b[1]) * dy) / L2, f = [b[0] + t * dx, b[1] + t * dy]; return [2 * f[0] - x[0], 2 * f[1] - x[1]]; }, T.opt.mirrorCopy, 'Cermin'); T.cmdPts = []; A.status('Cermin (lanjut): klik titik pertama sumbu berikutnya · Esc selesai'); return; }
     if (T.cmd === 'rotate') { const a0 = Math.atan2(q[1] - b[1], q[0] - b[0]); rotateBy(a0 * 180 / Math.PI, b); }
   }
+  function flip(dir) {   // v1.20.73: klik kanan → Flip: cermin di tempat terhadap sumbu tengah seleksi (h = kiri↔kanan, v = atas↔bawah)
+    if (!T.sel.size) return; const ids = [...T.sel];
+    if (ids.every(id => arrName(id) === 'openings')) { snapshot(); ids.forEach(id => { const o = el(id); if (!o) return; const sg = openingSeg(o); if (!sg) return; const along = Math.abs(sg[1][0] - sg[0][0]) > Math.abs(sg[1][1] - sg[0][1]);
+        if ((dir === 'h') === along) o.hand = o.hand === 'kanan' ? 'kiri' : 'kanan'; else o.swing = o.swing === 'b' ? 'a' : 'b'; }); return A.commit('modify', `Flip ${dir === 'h' ? 'horizontal' : 'vertikal'}: arah buka kusen dibalik`); }
+    const c = selCenter(); transformSel(x => dir === 'h' ? [2 * c[0] - x[0], x[1]] : [x[0], 2 * c[1] - x[1]], false, dir === 'h' ? 'Flip horizontal (kiri ↔ kanan)' : 'Flip vertikal (atas ↔ bawah)'); T.cmdPts = []; }
   function rotateBy(deg, c) { c = c || T.cmdPts[0] || selCenter(); const a = deg * Math.PI / 180, co = Math.cos(a), si = Math.sin(a); T._rotDeg = deg; try { transformSel(x => [c[0] + (x[0] - c[0]) * co - (x[1] - c[1]) * si, c[1] + (x[0] - c[0]) * si + (x[1] - c[1]) * co], false, `Putar ${deg.toFixed(1).replace('.', ',')}°`); } finally { T._rotDeg = null; } T.cmdPts = []; if (T.cmd === 'rotate') A.status('Putar (lanjut): klik pusat berikutnya atau ketik sudut · Esc selesai'); }
   /* ---------------------------------------------------------------- Trim/Extend ke sudut, Extend ke batas, Offset */
   const LINEAR = ['walls', 'beams', 'steel', 'lines', 'pipes', 'railings'];
@@ -5982,7 +5987,7 @@ const CAD = (() => {
   }
   document.addEventListener('keyup', ev => { if (ev.key === ' ') T.space = false; if (ev.key === 'Shift' && T.shiftK) { T.shiftK = false; if (T.cur && (T.cmd || T.tool !== 'select')) { try { A.renderViewOnly(); } catch (e) { } } } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Shift' && !T.shiftK) T.shiftK = true; }, true);
-  return { bounds: () => bounds(), wallExtra: t => { const tt = T.tool; T.tool = t || tt; try { return wallExtra(t || tt); } finally { T.tool = tt; } }, init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
+  return { bounds: () => bounds(), wallExtra: t => { const tt = T.tool; T.tool = t || tt; try { return wallExtra(t || tt); } finally { T.tool = tt; } }, init(app) { A = app; document.addEventListener('keydown', key); }, T, svg, printSvg, bind, el, arrName, kindLabel, ptsOf, openingSeg, wallLen, snapshot, undo, redo, deleteSel, copyClip, paste, startCmd, dimContinue, flip, rotateBy, selCenter, autoColumns, autoRingBeam, autoGrid, finishPoly, resetView() { T.vb = null; }, KINDS, live, selOk, catLabel, preview, rectMode, snapPt, snapFix, dimGeo, dimSvg, fxSym, nextRoomNo,
     inputPoint(p) { T.exact = true; try { if (T.cmd) cmdClick(p); else if (T.tool !== 'select' && T.tool !== 'img' && T.tool !== 'pan') toolClick(p, {}); } finally { T.exact = false; } },
     LINE_TOOLS, POLY_TOOLS, RECT_TOOLS, PICK_TOOLS };
 })();
@@ -11405,6 +11410,7 @@ const Cmd = (() => {
     ['atur', ['at', 'atur', 'opcfg'], 'Atur pintu / jendela (manual / otomatis)', () => opCfgModal()],
     ['rotate', ['ro', 'rotate', 'putar'], 'Putar (Rotate)', () => CAD.startCmd('rotate')],
     ['mirror', ['mi', 'mm', 'mirror', 'cermin'], 'Cermin (Mirror)', () => CAD.startCmd('mirror')],
+    ['fliph', ['fh', 'fliph', 'flip'], 'Flip horizontal (kiri ↔ kanan)', () => CAD.flip('h')], ['flipv', ['fv', 'flipv'], 'Flip vertikal (atas ↔ bawah)', () => CAD.flip('v')],
     ['erase', ['e', 'del', 'erase', 'hapus'], 'Hapus (Erase)', () => CAD.deleteSel()],
     ['offset', ['o', 'of', 'offset'], 'Offset', () => tool('offset')],
     ['fillet', ['f', 'fi', 'fillet'], 'Fillet (sambung sudut / busur r)', () => tool('fillet')],
@@ -11761,7 +11767,7 @@ const Cmd = (() => {
     const it = (l, f, k = '', dis) => items.push({ l, f, k, dis }), sepr = () => items.push(null);
     if (tl || T.cmd || T.pts.length) it('Batal / selesai', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), 'Esc');
     if (S.last) it('Ulangi: ' + S.last[2], () => runCmd(S.last), 'Enter');
-    if (sel) { sepr(); it('Pindah', () => CAD.startCmd('move'), 'M'); it('Salin', () => CAD.startCmd('copy'), 'C'); it('Putar 90°', () => CAD.rotateBy(90, CAD.selCenter())); it('Putar…', () => CAD.startCmd('rotate'), 'RO'); it('Cermin', () => CAD.startCmd('mirror'), 'MI');
+    if (sel) { sepr(); it('Pindah', () => CAD.startCmd('move'), 'M'); it('Salin', () => CAD.startCmd('copy'), 'C'); it('Putar 90°', () => CAD.rotateBy(90, CAD.selCenter())); it('Putar…', () => CAD.startCmd('rotate'), 'RO'); it('Cermin', () => CAD.startCmd('mirror'), 'MI'); it('Flip horizontal (kiri ↔ kanan)', () => CAD.flip('h'), 'FH'); it('Flip vertikal (atas ↔ bawah)', () => CAD.flip('v'), 'FV');
       it('Salin ke clipboard', () => CAD.copyClip(false), 'Ctrl+C'); it('Potong', () => CAD.copyClip(true), 'Ctrl+X');
       it('Pilih semua sejenis di lantai ini', () => { const k = [...kinds][0], pl = App.level().plan; (k === '#grids' ? App.state.grids : pl[k] || []).filter(e => !e.ignored).forEach(e => T.sel.add(e.id)); App.selChanged(); });
       if (kinds.has('walls')) { it('Tinggi ke atap', () => wallTopSel('atap'), 'ATT'); it('Tinggi otomatis', () => wallTopSel('auto'), 'AH'); it('Dimensi dinding', () => autoDimWalls()); }
