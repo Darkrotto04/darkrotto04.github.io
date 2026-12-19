@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.79</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.80</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.79</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.80</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -842,7 +842,7 @@ const Engine = (() => {
       return { ...s, id: s.id, polygon: s.polygon, area: polyArea(s.polygon), width: Math.min(dx, dy), length: Math.max(dx, dy) };
     });
     const raw = walls.map(w => ({ id: w.id, axis: [w.a, w.b], thickness: w.thickness, type: w.type, exterior: w.exterior, h: w.h }));
-    const masses = (c.masses || []).filter(active).filter(x => okPts(x.polygon, 3));
+    const masses = (c.masses || []).filter(active).filter(x => okPts(x.polygon, 3)), finareas = (c.finareas || []).filter(active).filter(x => okPts(x.polygon, 3)).map(x => ({ ...x, area: polyArea(x.polygon) }));
     const roofs = (c.roofs || []).filter(active).filter(x => okPts(x.polygon, 3));
     const plen = path => path.reduce((s, q, i) => i ? s + dist(path[i - 1], q) : 0, 0);
     const beams = (c.beams || []).filter(active).filter(b => okPts(b.axis, 2)).map(b => ({ ...b, length: dist(b.axis[0], b.axis[1]) }));
@@ -852,7 +852,7 @@ const Engine = (() => {
     const areas = (c.areas || []).filter(active).filter(x => okPts(x.polygon, 3)).map(x => ({ ...x, area: +x.area_ifc > 0 ? +x.area_ifc : Math.max(0, polyArea(x.polygon) - (x.holes || []).reduce((a, h) => a + (okPts(h, 3) ? polyArea(h) : 0), 0)) }));
     const fixtures = (c.fixtures || []).filter(active).filter(f => okPts([f.pos || f.center], 1)).map(f => ({ ...f, pos: f.pos || f.center }));
     const steel = (c.steel || []).filter(active).filter(x => okPts(x.axis, 2)).map(x => ({ ...x, length: +x.len > 0 ? +x.len : dist(x.axis[0], x.axis[1]) }));   // v1.17: len = panjang 3D (kolom/batang miring dari IFC)
-    return { floor: level.code, name: level.name, walls, wById, openings, columns, rooms, stairs, raw, site: c.site, beams, slabs, railings, pipes, lines, areas, fixtures, steel, masses, roofs, elevation: +level.elevation || 0,
+    return { floor: level.code, name: level.name, walls, wById, openings, columns, rooms, stairs, raw, site: c.site, beams, slabs, railings, pipes, lines, areas, fixtures, steel, masses, finareas, roofs, elevation: +level.elevation || 0,
       wall_height: +level.wall_height, floor_to_floor: +level.floor_to_floor };
   }
   function floorGeo(plan) {
@@ -1019,8 +1019,11 @@ const Engine = (() => {
     Object.entries(fadd).forEach(([k, o]) => items.push(It(k === 'FIN-KRMDND' || k === 'FIN-GRANITDND' ? 'VIII' : 'XI', k, o.d, 'm2', 'Σ luas muka dinding (L x T - bukaan)', {}, o.A, o.refs, 112, F)));
     // lantai
     const fin = {}; plan.rooms.forEach(r => (fin[floorFinish(spec, plan, r)] = fin[floorFinish(spec, plan, r)] || []).push(r));
+    const faF = (plan.finareas || []).filter(x => x.cat !== 'ceil' && CAT.floor[x.key]); faF.forEach(x => { fin[x.key] = fin[x.key] || []; });   // v1.20.80: area lantai gambar manual (+/−)
     Object.keys(fin).sort().forEach((f, i) => {
-      const rr = fin[f]; items.push(It('VIII', `LNT-${f}`, CAT.floor[f] || `Lantai ${f}`, 'm2', 'Σ A_ruang', Object.fromEntries(rr.map(r => [r.name, V(r.area, 'm2')])), rr.reduce((s, r) => s + r.area, 0), rr.map(r => r.id), 80 + i, F));
+      const rr = fin[f], xa = faF.filter(x => x.key === f), inp = Object.fromEntries(rr.map(r => [r.name, V(r.area, 'm2')])); xa.forEach(x => inp[`${x.op === 'minus' ? '− ' : '+ '}${x.id.toUpperCase()}`] = V((x.op === 'minus' ? -1 : 1) * x.area, 'm2'));
+      const tot = rr.reduce((s, r) => s + r.area, 0) + xa.reduce((s, x) => s + (x.op === 'minus' ? -1 : 1) * x.area, 0); if (tot <= 1e-6) return;
+      items.push(It('VIII', `LNT-${f}`, CAT.floor[f] || `Lantai ${f}`, 'm2', xa.length ? 'Σ A_ruang ± A_area gambar' : 'Σ A_ruang', inp, tot, rr.map(r => r.id).concat(xa.map(x => x.id)), 80 + i, F));
     });
     const pr = plan.rooms.filter(r => (spec.plint_in_wet_rooms || !r.wet) && !/rabat|acian/.test(floorFinish(spec, plan, r)));
     if (pr.length) {
@@ -1030,8 +1033,11 @@ const Engine = (() => {
     }
     // plafon per jenis
     const ce = {}; plan.rooms.forEach(r => { const k = ceilingOf(spec, plan, r); if (k !== 'tanpa') (ce[k] = ce[k] || []).push(r); });
+    const faC = (plan.finareas || []).filter(x => x.cat === 'ceil' && CAT.ceiling[x.key] && x.key !== 'tanpa'); faC.forEach(x => { ce[x.key] = ce[x.key] || []; });   // v1.20.80
     Object.keys(ce).sort().forEach((k, i) => {
-      const rr = ce[k]; items.push(It('VII', k === 'gypsum_9' ? 'PLF' : `PLF-${k}`, CAT.ceiling[k], 'm2', 'Σ A_ruang berplafon', Object.fromEntries(rr.map(r => [r.name, V(r.area, 'm2')])), rr.reduce((s, r) => s + r.area, 0), rr.map(r => r.id), 70 + i, F));
+      const rr = ce[k], xa = faC.filter(x => x.key === k), inp = Object.fromEntries(rr.map(r => [r.name, V(r.area, 'm2')])); xa.forEach(x => inp[`${x.op === 'minus' ? '− ' : '+ '}${x.id.toUpperCase()}`] = V((x.op === 'minus' ? -1 : 1) * x.area, 'm2'));
+      const tot = rr.reduce((s, r) => s + r.area, 0) + xa.reduce((s, x) => s + (x.op === 'minus' ? -1 : 1) * x.area, 0); if (tot <= 1e-6) return;
+      items.push(It('VII', k === 'gypsum_9' ? 'PLF' : `PLF-${k}`, CAT.ceiling[k], 'm2', xa.length ? 'Σ A_ruang berplafon ± A_area gambar' : 'Σ A_ruang berplafon', inp, tot, rr.map(r => r.id).concat(xa.map(x => x.id)), 70 + i, F));
     });
     // kusen & daun
     if (ops.length) {
@@ -1824,7 +1830,7 @@ const Canon = (() => {
   'use strict';
   const REG = [['w', 'walls', 'Dinding', 'axis'], ['o', 'openings', 'Pintu/Jendela', 'host'], ['c', 'columns', 'Kolom', 'point'], ['r', 'rooms', 'Ruang', 'polygon'], ['s', 'stairs', 'Tangga', 'polygon'],
     ['b', 'beams', 'Balok', 'axis'], ['sl', 'slabs', 'Plat lantai', 'polygon'], ['rl', 'railings', 'Railing', 'path'], ['fx', 'fixtures', 'Titik / unit', 'point'], ['pp', 'pipes', 'Pipa', 'path'],
-    ['ar', 'areas', 'Area lansekap', 'polygon'], ['ln', 'lines', 'Garis lansekap', 'path'], ['st', 'steel', 'Baja profil', 'axis'], ['ms', 'masses', 'Massa / custom', 'polygon'], ['ra', 'roofs', 'Atap (gambar)', 'polygon'], ['rf', 'refs', 'Garis referensi', 'path'], ['rp', 'refpts', 'Titik referensi', 'point'], ['dm', 'dims', 'Dimensi', 'anno'], ['tx', 'texts', 'Teks / anotasi', 'anno']];
+    ['ar', 'areas', 'Area lansekap', 'polygon'], ['ln', 'lines', 'Garis lansekap', 'path'], ['st', 'steel', 'Baja profil', 'axis'], ['ms', 'masses', 'Massa / custom', 'polygon'], ['ra', 'roofs', 'Atap (gambar)', 'polygon'], ['fa', 'finareas', 'Area lantai / plafon', 'polygon'], ['rf', 'refs', 'Garis referensi', 'path'], ['rp', 'refpts', 'Titik referensi', 'point'], ['dm', 'dims', 'Dimensi', 'anno'], ['tx', 'texts', 'Teks / anotasi', 'anno']];
   const ARRS = REG.map(r => r[1]);
   const num = v => (v == null || v === '' || !isFinite(+v)) ? null : +v;
   function pt(v) { if (!v) return null; if (Array.isArray(v) && v.length >= 2) { const x = num(v[0]), y = num(v[1]); return x == null || y == null ? null : [x, y]; } if (typeof v === 'object') { const x = num(v.x), y = num(v.y); return x == null || y == null ? null : [x, y]; } return null; }
@@ -2481,6 +2487,8 @@ const View3D = (() => {
         else m.bar(b.axis[0], b.axis[1], bw3, zz[0], zz[1], cl, pickColor(L, b.id)); });
       if (show('steel')) (p.steel || []).filter(act).forEach(b => { if (b.z_a != null && b.z_b != null) { const r = Math.max(0.03, (+b.d || 0.15) / 2), a = [b.axis[0][0], b.axis[0][1], z0 + +b.z_a], e = b.column ? [b.axis[0][0], b.axis[0][1], z0 + +b.z_b] : [b.axis[1][0], b.axis[1][1], z0 + +b.z_b]; return m.tube(a, e, r, C('steel', b.id, L), pickColor(L, b.id), 6); }   // v1.17: baja IFC pada elevasi asli
         m.bar(b.axis[0], b.axis[1], 0.1, z0 + Hf - 0.25, z0 + Hf - 0.05, C('steel', b.id, L), pickColor(L, b.id)); });
+      if (show('floor')) (p.finareas || []).filter(act).forEach(x => { if (x.op === 'minus' || !x.polygon || x.polygon.length < 3) return; const pid = pickColor(L, x.id);   // v1.20.80: area lantai / plafon gambar
+        if (x.cat === 'ceil') { if (x.key === 'tanpa') return; const zc = z0 + (+x.ch || +H); m.prism(x.polygon, zc, zc + .012, C('wallx', x.id, L), pid); } else m.prism(x.polygon, z0 + .001, z0 + .022, C('floor', x.id, L), pid); });
       if (show('floor')) (p.rooms || []).filter(act).forEach(r => { const out = /teras|carport|garasi|balkon|jemur|taman/i.test(r.name || ''); m.prism(r.polygon, z0, z0 + 0.02, C(r.wet ? 'floorwet' : out ? 'floorout' : 'floor', r.id, L), pickColor(L, r.id)); });
       const t = sp.plat.t;
       if (show('slab')) { if ((p.slabs || []).filter(act).length) (p.slabs || []).filter(act).forEach(x => m.prism(x.polygon, (x.z_top != null ? +x.z_top : z0) - (x.t || t), x.z_top != null ? +x.z_top : z0, C('slab', x.id, L), pickColor(L, x.id)));
@@ -5104,7 +5112,7 @@ const CAD = (() => {
       wallTop: 'pasangan', wallH: 3.0, wallBase: 0, winPreset: 'standar', stairType: 'lurus', stairMat: 'beton', massH: 3, massQty: 'vol', massName: 'Elemen custom', offsetD: 1.0, cwVs: 1.2, cwHs: 1.5, filletR: 0, filletSeg: 10, bkW: 1.0, bkH: 2.1, bkS: 0 },
   };
   /* ---------------------------------------------------------------- registri elemen */
-  const KINDS = [['dm', 'dims', 'Dimensi'], ['tx', 'texts', 'Teks / anotasi'], ['ra', 'roofs', 'Atap (gambar)'], ['rf', 'refs', 'Garis referensi'], ['rp', 'refpts', 'Titik referensi'], ['ms', 'masses', 'Massa / custom'], ['sl', 'slabs', 'Plat lantai'], ['rl', 'railings', 'Railing'], ['fx', 'fixtures', 'Titik / unit'], ['pp', 'pipes', 'Pipa'], ['ar', 'areas', 'Area lansekap'], ['ln', 'lines', 'Garis lansekap'],
+  const KINDS = [['dm', 'dims', 'Dimensi'], ['tx', 'texts', 'Teks / anotasi'], ['ra', 'roofs', 'Atap (gambar)'], ['fa', 'finareas', 'Area lantai / plafon'], ['rf', 'refs', 'Garis referensi'], ['rp', 'refpts', 'Titik referensi'], ['ms', 'masses', 'Massa / custom'], ['sl', 'slabs', 'Plat lantai'], ['rl', 'railings', 'Railing'], ['fx', 'fixtures', 'Titik / unit'], ['pp', 'pipes', 'Pipa'], ['ar', 'areas', 'Area lansekap'], ['ln', 'lines', 'Garis lansekap'],
     ['st', 'steel', 'Baja profil'], ['gr', '#grids', 'Grid as'], ['w', 'walls', 'Dinding'], ['o', 'openings', 'Pintu/Jendela'], ['c', 'columns', 'Kolom'], ['b', 'beams', 'Balok'], ['r', 'rooms', 'Ruang'], ['s', 'stairs', 'Tangga']];
   const kindRec = id => KINDS.find(([p]) => id.startsWith(p) && /\d/.test(id.charAt(p.length)));
   const arrName = id => { const r = kindRec(id); if (r && (r[1] === '#grids' ? (A.state.grids || []).some(g => g.id === id) : (P()[r[1]] || []).some(e => e && e.id === id))) return r[1];
@@ -5157,7 +5165,7 @@ const CAD = (() => {
       const fl = (w, h) => { const [a, b] = w.axis, L = dist(a, b), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return [1, -1].map(k => [[a[0] + n[0] * h * k, a[1] + n[1] * h * k], [b[0] + n[0] * h * k, b[1] + n[1] * h * k]]); };
       fl(A1, hA).forEach(f1 => fl(B1, hB).forEach(f2 => { const x = lineInf(f1[0], f1[1], f2[0], f2[1]); if (x && dist(x, near) < 2.5 * Math.max(hA, hB) + .02) add(x, 'sudut dinding', A1.id); })); }
     ['beams', 'steel'].forEach(k => (pl[k] || []).forEach(b => { add(b.axis[0], 'ujung', b.id); add(b.axis[1], 'ujung', b.id); lines.push({ a: b.axis[0], b: b.axis[1], tag: 'as balok', id: b.id }); }));
-    ['slabs', 'areas', 'rooms', 'masses', 'roofs', 'stairs'].forEach(k => (pl[k] || []).forEach(x => { if (x.polygon) x.polygon.forEach((q, i) => { add(q, 'sudut', x.id); const r = x.polygon[(i + 1) % x.polygon.length]; if (k !== 'rooms') lines.push({ a: q, b: r, tag: 'tepi', id: x.id }); }); }));
+    ['slabs', 'areas', 'rooms', 'masses', 'roofs', 'stairs', 'finareas'].forEach(k => (pl[k] || []).forEach(x => { if (x.polygon) x.polygon.forEach((q, i) => { add(q, 'sudut', x.id); const r = x.polygon[(i + 1) % x.polygon.length]; if (k !== 'rooms') lines.push({ a: q, b: r, tag: 'tepi', id: x.id }); }); }));
     ['pipes', 'railings', 'lines'].forEach(k => (pl[k] || []).forEach(x => (x.path || []).forEach(q => add(q, 'titik', x.id))));
     (pl.columns || []).forEach(c => { add(c.center, 'kolom', c.id); const [sw, sh] = c.size || [.15, .15], [x, y] = c.center; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j]) => add([x + i * sw / 2, y + j * sh / 2], 'sudut kolom', c.id)); });
     (pl.separators || []).forEach(sg => { add(sg[0], 'ujung', null); add(sg[1], 'ujung', null); });
@@ -5396,6 +5404,9 @@ const CAD = (() => {
       if (path.length > 1) { const e = path[path.length - 1], q = path[path.length - 2], ang = Math.atan2(e[1] - q[1], e[0] - q[0]), ah = .18; tr += `<polyline points="${path.map(Pt).join(' ')}" fill="none" stroke="${col}" stroke-width=".02"/><path d="M ${e[0]} ${-e[1]} L ${e[0] - ah * Math.cos(ang - .45)} ${-(e[1] - ah * Math.sin(ang - .45))} M ${e[0]} ${-e[1]} L ${e[0] - ah * Math.cos(ang + .45)} ${-(e[1] - ah * Math.sin(ang + .45))}" stroke="${col}" stroke-width=".02"/><text x="${path[0][0]}" y="${-path[0][1] + .1}" font-size="${fs * .6}" text-anchor="middle" fill="${col}">NAIK</text>`; }
       g += `<g data-id="${s.id}"><polygon points="${s.polygon.map(Pt).join(' ')}" fill="var(--stair)" fill-opacity=".04" stroke="${col}" stroke-width=".04" stroke-dasharray="${S(s.id) ? 'none' : '.2 .08'}"/>${tr}</g>`; });
     const MEPC = { bersih: '#3b82f6', kotor: '#8b5a2b', bekas: '#8c8c8c', hujan: '#4d9999', pemadam: '#d92626', listrik: '#e69a1a' };
+    if (T.vis.room !== false) live(p.finareas).forEach(x => { if (!x.polygon || x.polygon.length < 3) return; const ceil = x.cat === 'ceil', minus = x.op === 'minus', sl = S(x.id), col = minus ? '#dc2626' : ceil ? '#7c3aed' : '#0ea5e9', c = x.polygon.reduce((a, q) => [a[0] + q[0] / x.polygon.length, a[1] + q[1] / x.polygon.length], [0, 0]), A_ = Engine.polyArea(x.polygon);   // v1.20.80: area lantai / plafon manual
+      const lab = minus ? `− ${ceil ? 'plafon' : 'lantai'}` : ((ceil ? Engine.CAT.ceiling : Engine.CAT.floor)[x.key] || x.key || '').replace(/^(Lantai|Plafon) /, '');
+      g += `<g data-id="${x.id}"><polygon points="${x.polygon.map(Pt).join(' ')}" fill="${col}" fill-opacity="${sl ? .3 : .14}" stroke="${sl ? 'var(--sel)' : col}" stroke-width="${sl ? 2.2 : 1.4}" vector-effect="non-scaling-stroke" stroke-dasharray="${minus ? '6 3' : ceil ? '10 3 2 3' : ''}"/>${minus ? `<path d="M${x.polygon.map(Pt).join('L')}Z" fill="none"/>` : ''}<text x="${c[0]}" y="${-c[1]}" font-size="${fs * .6}" text-anchor="middle" fill="${col}" font-weight="700" stroke="var(--cad-bg,#fff)" stroke-width="${fs * .15}" paint-order="stroke" pointer-events="none">${esc(lab)} · ${minus ? '−' : '+'}${A_.toFixed(2).replace('.', ',')} m²</text></g>`; });
     if (T.vis.mass !== false) live(p.masses).forEach(x => { if (x.hide2d) return; if (x.fnd) { g += `<polygon data-id="${x.id}" points="${x.polygon.map(Pt).join(' ')}" fill="none" stroke="${S(x.id) ? 'var(--sel)' : 'var(--beam)'}" stroke-width=".02" stroke-dasharray=".12 .06"/>`; return; }   // v1.18: lisplang/cladding/atap IFC hanya 3D; tiang & pile cap tanpa label
       const c = x.polygon.reduce((a, q) => [a[0] + q[0] / x.polygon.length, a[1] + q[1] / x.polygon.length], [0, 0]); MK(DZ ? Disc.of('masses', x) : 'ars');
       if (x.mep) { const col = S(x.id) ? 'var(--sel)' : x.sys ? (MEPC[x.sys] || '#64748b') : (x.color || '#64748b'); g += `<polygon data-id="${x.id}" points="${x.polygon.map(Pt).join(' ')}" fill="${col}" fill-opacity="${x.mep === 'duct' || x.mep === 'cable' ? .25 : .8}" stroke="${col}" stroke-width=".015"><title>${esc(x.name || '')}</title></polygon>`; return; }
@@ -5566,10 +5577,10 @@ const CAD = (() => {
   const LINE_TOOLS = new Set(['section', 'wall', 'curtain', 'beam', 'steel', 'sep', 'grid', 'railing', 'pipe', 'line', 'calib', 'wallbeton']);
   const PICK_TOOLS = new Set(['trim', 'extend', 'offset', 'fillet']);
   const POLY_TOOLS = new Set(['railing', 'pipe', 'line']);
-  const RECT_TOOLS = new Set(['stair', 'area', 'slab', 'site', 'mass', 'roof']);
+  const RECT_TOOLS = new Set(['stair', 'area', 'slab', 'site', 'mass', 'roof', 'finarea']);
 
   /* ---------------------------------------------------------------- alat gambar */
-  function rectMode(t) { const o = T.opt; t = t || T.tool; return t === 'stair' || (t === 'roof' && o.roofMode === 'persegi') || ((t === 'area' || t === 'mass') && o.areaMode === 'persegi') || (t === 'slab' && o.slabMode === 'persegi') || (t === 'site' && o.areaMode === 'persegi'); }
+  function rectMode(t) { const o = T.opt; t = t || T.tool; return t === 'stair' || (t === 'roof' && o.roofMode === 'persegi') || ((t === 'area' || t === 'mass' || t === 'finarea') && o.areaMode === 'persegi') || (t === 'slab' && o.slabMode === 'persegi') || (t === 'site' && o.areaMode === 'persegi'); }
   /* ---------------------------------------------------------------- v1.20.33: Modify | Place Wall gaya Revit
      o.wallDraw: garis | poligon | persegi | lingkaran | busur | pick ; o.wallLoc: as | luar | dalam (garis lokasi = as / muka luar / muka dalam)
      o.wallOff: offset sejajar (m) ; o.wallDepth: 'tinggi' | 'kedalaman' ; o.wallTop: pasangan | lantai_atas | bebas | lv:<id> */
@@ -5611,7 +5622,7 @@ const CAD = (() => {
   function wallPick(p) {   // Pick Lines: dinding di sepanjang grid / garis referensi / garis model / tepi plat / batas tapak yang diklik
     const pl = P(), segs = [], add = (a, b, src) => a && b && segs.push({ a, b, src });
     (A.state.grids || []).forEach(g => add(g.a, g.b, 'grid ' + g.label)); (pl.refs || []).forEach(r => r.path ? r.path.forEach((q, i) => i && add(r.path[i - 1], q, 'garis referensi')) : add(r.a, r.b, 'garis referensi'));
-    (pl.lines || []).forEach(r => (r.path || []).forEach((q, i) => i && add(r.path[i - 1], q, 'garis'))); ['slabs', 'areas', 'masses'].forEach(k => (pl[k] || []).forEach(x => (x.polygon || []).forEach((q, i, A_) => add(q, A_[(i + 1) % A_.length], 'tepi ' + k))));
+    (pl.lines || []).forEach(r => (r.path || []).forEach((q, i) => i && add(r.path[i - 1], q, 'garis'))); ['slabs', 'areas', 'masses', 'finareas'].forEach(k => (pl[k] || []).forEach(x => (x.polygon || []).forEach((q, i, A_) => add(q, A_[(i + 1) % A_.length], 'tepi ' + k))));
     if (pl.site && pl.site.polygon) pl.site.polygon.forEach((q, i, A_) => add(q, A_[(i + 1) % A_.length], 'batas tapak'));
     let best = null; segs.forEach(sg => { const L = dist(sg.a, sg.b); if (L < .05) return; const t = Math.max(0, Math.min(1, ((p[0] - sg.a[0]) * (sg.b[0] - sg.a[0]) + (p[1] - sg.a[1]) * (sg.b[1] - sg.a[1])) / (L * L))), d = dist(p, [sg.a[0] + (sg.b[0] - sg.a[0]) * t, sg.a[1] + (sg.b[1] - sg.a[1]) * t]); if (!best || d < best.d) best = { ...sg, d }; });
     if (!best || best.d > Math.max(.3, 10 * SCALE)) return A.toast('Pick Lines: klik dekat grid, garis referensi, garis, tepi plat/area, atau batas tapak');
@@ -5624,13 +5635,15 @@ const CAD = (() => {
     if (t === 'railing') { const id = nextId('rl', pl.railings = pl.railings || []); pl.railings.push({ id, path: pts, manual: true, rt: T.opt.railType || 'kaca_spigot' }); T.sel = new Set([id]); return A.commit('add', `Railing ${id.toUpperCase()} (${len(pts)} m)`); }
     if (t === 'pipe') { const id = nextId('pp', pl.pipes = pl.pipes || []); pl.pipes.push({ id, path: pts, system: T.opt.pipeSys, dia: +T.opt.pipeDia, manual: true }); T.sel = new Set([id]); return A.commit('add', `Pipa ${Engine.CAT.pipe[T.opt.pipeSys]} ${len(pts)} m`); }
     if (t === 'line') { const id = nextId('ln', pl.lines = pl.lines || []); pl.lines.push({ id, kind: T.opt.lineKind, path: pts, manual: true, zref: 'jalan', z: 0, ...(T.opt.lineKind === 'saluran' ? { ut: T.opt.ditchType || 'U40', loc: T.opt.ditchLoc || 'kiri' } : {}) }); T.sel = new Set([id]); return A.commit('add', `${Engine.CAT.lineKind[T.opt.lineKind]} ${len(pts)} m`); }
-    if (t === 'area' || t === 'slab' || t === 'site' || t === 'mass' || t === 'roof') { if (pts.length < 3) { A.toast('Poligon butuh minimal 3 titik'); return A.render(); } return addPolygon(t, pts); }
+    if (t === 'area' || t === 'slab' || t === 'site' || t === 'mass' || t === 'roof' || t === 'finarea') { if (pts.length < 3) { A.toast('Poligon butuh minimal 3 titik'); return A.render(); } return addPolygon(t, pts); }
   }
   const len = pts => pts.reduce((s, q, i) => i ? s + dist(pts[i - 1], q) : 0, 0).toFixed(2).replace('.', ',');
   function addPolygon(t, poly) {
     const pl = P();
     if (t === 'area') { const id = nextId('ar', pl.areas = pl.areas || []); pl.areas.push({ id, kind: T.opt.areaKind, polygon: poly, manual: true, zref: 'jalan', z: 0 }); T.sel = new Set([id]); return A.commit('add', `${Engine.CAT.areaKind[T.opt.areaKind]} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m²`); }
     if (t === 'slab') { const id = nextId('sl', pl.slabs = pl.slabs || []); pl.slabs.push({ id, polygon: poly, t: +T.opt.slabT, manual: true, ...(T.opt.slabType ? { stype: T.opt.slabType } : {}) }); T.sel = new Set([id]); return A.commit('add', `Plat ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² t=${T.opt.slabT}`); }
+    if (t === 'finarea') { const o = T.opt, cat = o.faCat === 'ceil' ? 'ceil' : 'floor', id = nextId('fa', pl.finareas = pl.finareas || []), e = { id, polygon: poly, cat, op: o.faOp === 'minus' ? 'minus' : 'plus', key: cat === 'ceil' ? (o.faCeil || A.state.spec.ceiling_default) : (o.faFloor || A.state.spec.floor_finish_default), manual: true };   // v1.20.80: area lantai / plafon gambar manual (tambah / kurangi luasan)
+      pl.finareas.push(e); T.sel = new Set([id]); return A.commit('add', `${e.op === 'minus' ? 'Kurangi' : 'Tambah'} luasan ${cat === 'ceil' ? 'plafon' : 'lantai'} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m²`); }
     if (t === 'mass') { const id = nextId('ms', pl.masses = pl.masses || []); pl.masses.push({ id, polygon: poly, base: 0, height: +T.opt.massH, name: T.opt.massName || 'Elemen custom', qty: T.opt.massQty, ch: 'XVI', manual: true }); T.sel = new Set([id]); return A.commit('add', `Massa ${id.toUpperCase()} ${Engine.polyArea(poly).toFixed(2).replace('.', ',')} m² × ${T.opt.massH} m`); }
     if (t === 'roof') { const o = T.opt, id = nextId('ra', pl.roofs = pl.roofs || []), r = { id, polygon: poly, shape: o.roofShape || A.state.spec.roof_shape, slope: +o.roofSlope || A.state.spec.roof_slope_deg, overhang: o.roofOh === '' || o.roofOh == null ? A.state.spec.roof_overhang : +o.roofOh, base: o.roofBase || 'top_wall', base_z: +o.roofBaseZ || 0, manual: true };
       if (o.roofMode === 'persegi' && o.roofForm && o.roofForm !== 'rect') { const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]), bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; r.form = o.roofForm; r.form_d = +o.roofFormD || ''; r.form_rot = +o.roofFormRot || 0; r.form_bb = bb; r.polygon = Engine.roofForm(r.form, bb, r.form_d, r.form_rot); }   // v1.20.47
@@ -5661,7 +5674,7 @@ const CAD = (() => {
     }
     if (RECT_TOOLS.has(t)) {
       const s = snapPt(p, rectMode(t) ? null : T.pts[T.pts.length - 1]);   // v1.7: sudut kedua persegi tidak dikunci Ortho (dulu → "Terlalu kecil")
-      const rect = (t === 'stair') || (t === 'roof' && o.roofMode !== 'poligon') || ((t === 'area' || t === 'mass') && o.areaMode === 'persegi') || (t === 'slab' && o.slabMode === 'persegi') || (t === 'site' && o.areaMode === 'persegi');
+      const rect = (t === 'stair') || (t === 'roof' && o.roofMode !== 'poligon') || ((t === 'area' || t === 'mass' || t === 'finarea') && o.areaMode === 'persegi') || (t === 'slab' && o.slabMode === 'persegi') || (t === 'site' && o.areaMode === 'persegi');
       if (t === 'roof' && o.roofMode === 'auto') {   // ikut batas luar bangunan (loop dinding luar, muka luar); bila belum tertutup: area yang diklik
         let poly = null; try { const g = Engine.floorGeo(Engine.planFrom(A.level(), A.state.spec)); if (g.loop && g.loop.length >= 3) poly = Engine.offsetPoly(Engine.cleanPoly(g.loop.map(q => [q[0], q[1]])), () => g.extT / 2).map(q => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]); } catch (e) { }
         if (!poly) { const r = fill(p, true); if (r.err) return A.toast('Loop dinding luar belum tertutup dan ' + r.err + ' (klik di dalam bangunan)'); poly = r.poly; A.toast('Loop dinding luar belum tertutup — atap mengikuti area yang diklik'); }
@@ -9183,7 +9196,7 @@ const Disc = (() => {
   'use strict';
   const LIST = [['ars', 'Arsitektur', 'ARS', '#2563eb'], ['str', 'Struktur', 'STR', '#dc2626'], ['mep', 'MEP', 'MEP', '#16a34a'], ['lnd', 'Lansekap', 'LND', '#ca8a04']];
   const NAME = Object.fromEntries(LIST.map(d => [d[0], d[1]])), CODE = Object.fromEntries(LIST.map(d => [d[0], d[2]])), COLOR = Object.fromEntries(LIST.map(d => [d[0], d[3]]));
-  const ARR = { walls: 'ars', openings: 'ars', rooms: 'ars', stairs: 'ars', railings: 'ars', masses: 'ars', roofs: 'ars', columns: 'str', beams: 'str', slabs: 'str', steel: 'str', pipes: 'mep', areas: 'lnd', lines: 'lnd' };
+  const ARR = { walls: 'ars', openings: 'ars', rooms: 'ars', stairs: 'ars', railings: 'ars', masses: 'ars', roofs: 'ars', finareas: 'ars', columns: 'str', beams: 'str', slabs: 'str', steel: 'str', pipes: 'mep', areas: 'lnd', lines: 'lnd' };
   const E_ = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const F = (v, n = 2) => Number.isFinite(v) ? v.toLocaleString('id-ID', { minimumFractionDigits: n, maximumFractionDigits: n }) : '–';
   function of(arr, e) {
@@ -9232,7 +9245,7 @@ const Disc = (() => {
   const STATUS = [['wip', 'WIP — sedang dikerjakan'], ['shared', 'Shared — untuk koordinasi'], ['published', 'Published — terbit'], ['archived', 'Archived — arsip']];
   function models() { const S = App.state; S.models = S.models || {}; LIST.forEach(([d]) => { S.models[d] = { owner: '', firm: '', rev: 'R0', status: 'wip', locked: false, updated: '', src: 'proyek ini', ...(S.models[d] || {}) }; }); return S.models; }
   const locked = d => { const m = (App.state.models || {})[d]; return !!(m && m.locked); };
-  const ARRS = ['walls', 'openings', 'rooms', 'stairs', 'railings', 'masses', 'roofs', 'columns', 'beams', 'slabs', 'steel', 'pipes', 'areas', 'lines', 'fixtures'];
+  const ARRS = ['walls', 'openings', 'rooms', 'stairs', 'railings', 'masses', 'roofs', 'finareas', 'columns', 'beams', 'slabs', 'steel', 'pipes', 'areas', 'lines', 'fixtures'];
   function count(d) { let n = 0; App.state.levels.forEach(l => ARRS.forEach(a => (l.plan[a] || []).forEach(e => { if (!e.ignored && of(a, e) === d) n++; }))); return n; }
   function exportModel(d) {
     const S = App.state, m = models()[d], lv = S.levels.map((l, i) => { const items = {}; ARRS.forEach(a => { const L = (l.plan[a] || []).filter(e => of(a, e) === d); if (L.length) items[a] = JSON.parse(JSON.stringify(L)); });
@@ -9579,7 +9592,7 @@ const UI = { tabs: ['page:dashboard'], cur: 'page:dashboard', rib: 'ars', split:
 const UIKEY = 'autorab.ui.v08';
 
 /* ---------------------------------------------------------------- kompatibilitas modul v0.7 */
-const KIND = { walls: 'wall', openings: 'opening', columns: 'column', rooms: 'room', stairs: 'stair', beams: 'beam', slabs: 'slab', railings: 'railing', fixtures: 'fixture', pipes: 'pipe', areas: 'area', lines: 'line', steel: 'steel', '#grids': 'grid', masses: 'mass', roofs: 'roof' };
+const KIND = { finareas: 'finarea', walls: 'wall', openings: 'opening', columns: 'column', rooms: 'room', stairs: 'stair', beams: 'beam', slabs: 'slab', railings: 'railing', fixtures: 'fixture', pipes: 'pipe', areas: 'area', lines: 'line', steel: 'steel', '#grids': 'grid', masses: 'mass', roofs: 'roof' };
 const Editor = {
   init() { }, T: T8, el: id => CAD.el(id), kindOf: id => KIND[CAD.arrName(id)] || '?', arrOf: id => CAD.arrName(id), deleteSel: () => CAD.deleteSel(), snapshot: () => CAD.snapshot(), undo: () => CAD.undo(),
   openingSeg: o => CAD.openingSeg(o), wallLen: w => CAD.wallLen(w), resetView() { CAD.resetView(); }, svg: () => CAD.svg(),
@@ -10129,7 +10142,7 @@ Object.assign(IC, {   /* v1.20.40: ikon View Control Bar */
   asset: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><circle cx="17" cy="17" r="2"/>', disk: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
 });
 Object.assign(HINTS, { trim: 'Trim/Extend ke sudut: klik elemen pertama pada bagian yang dipertahankan, lalu elemen kedua (dinding/balok/garis).', extend: 'Extend ke batas: klik elemen batas, lalu klik elemen yang diperpanjang/dipotong.', offset: 'Offset: klik dinding/balok/garis, lalu klik sisi tujuan (jarak di Options Bar).',
-  mass: 'Massa / elemen custom: persegi = dua sudut · poligon = klik sudut lalu titik pertama / Enter. Tinggi & cara hitung di Options Bar / Properti.' });
+  mass: 'Massa / elemen custom: persegi = dua sudut · poligon = klik sudut lalu titik pertama / Enter. Tinggi & cara hitung di Options Bar / Properti.', finarea: 'Area lantai / plafon: persegi = dua sudut · poligon = klik sudut lalu titik pertama / Enter. Mode Tambah = menambah luasan (tipe di Options Bar), Kurangi = mengurangi luasan tipe itu (void, shaft, dll.). Titik bisa diedit (◆ tambah titik, dobel-klik hapus).' });
 const WINPRE = { standar: 'Jendela standar', window_wall: 'Window wall / storefront', kaca_mati: 'Jendela kaca mati', jendela_bv: 'Jendela + bovenlight', bv: 'BV saja (bouvenlight / lubang angin)' };
 const PIM_F = [['merk', 'Merk'], ['model', 'Tipe / model'], ['warna', 'Warna'], ['kode_produk', 'Kode produk'], ['material', 'Material'], ['spek', 'Spesifikasi'], ['standar', 'Standar (SNI/ASTM)'], ['supplier', 'Supplier'], ['harga_ref', 'Harga referensi (Rp)'], ['garansi', 'Garansi'], ['url', 'Dokumen / URL']];
 const AIM_F = [['tag', 'Tag aset'], ['lokasi', 'Lokasi / ruang'], ['tgl_pasang', 'Tanggal pasang', 'date'], ['pemasang', 'Pemasang / kontraktor'], ['kondisi', 'Kondisi', 'sel', { '': '—', baik: 'Baik', cukup: 'Cukup', rusak_ringan: 'Rusak ringan', rusak_berat: 'Rusak berat' }],
@@ -10150,8 +10163,8 @@ function ribbonExt() {
   const S = App.state, sp = S.spec, sel = T8.sel.size, C = Engine.CAT, D = UI_RIB_BASE();
   const wallMenu = [['Dinding: Arsitektural', () => tool('wall')], ['Dinding: Struktural (beton)', () => tool('wallbeton')], ['Curtain wall', () => tool('curtain')], ['Dinding: Roster (ventilasi berlubang)', () => tool('wall', { wallType: 'roster', wallT: (C.wall.roster || {}).t || .12 })], ['— Pilih garis (dinding dari grid / garis) —', () => { T8.opt.wallDraw = 'pick'; tool('wall'); }]].concat(Object.entries(C.wall).filter(([k]) => !['curtain', 'beton'].includes(k)).map(([k, w]) => ['Tipe: ' + w.label, () => tool('wall', { wallType: k, wallT: w.t })]));
   const winMenu = Object.entries(WINPRE).map(([k, t]) => [t, () => tool('window', { winPreset: k })]).concat([['Atur jendela / pintu terpilih… (manual / otomatis)', () => opCfgModal()]]);
-  const floorMenu = Object.entries(C.floor).map(([k, t]) => [t, () => { T8.paintKey = 'finish'; tool('paint', { finish: k }); }]);
-  const ceilMenu = Object.entries(C.ceiling).map(([k, t]) => [t, () => { T8.paintKey = 'ceiling'; tool('paint', { ceiling: k }); }]);
+  const floorMenu = [['＋ Gambar area lantai (tambah luasan)…', () => tool('finarea', { faCat: 'floor', faOp: 'plus' })], ['− Gambar area kurangi luasan lantai…', () => tool('finarea', { faCat: 'floor', faOp: 'minus' })], ...Object.entries(C.floor).map(([k, t]) => [t, () => { T8.paintKey = 'finish'; tool('paint', { finish: k }); }])];
+  const ceilMenu = [['＋ Gambar area plafon (tambah luasan)…', () => tool('finarea', { faCat: 'ceil', faOp: 'plus' })], ['− Gambar area kurangi luasan plafon…', () => tool('finarea', { faCat: 'ceil', faOp: 'minus' })], ...Object.entries(C.ceiling).map(([k, t]) => [t, () => { T8.paintKey = 'ceiling'; tool('paint', { ceiling: k }); }])];
   const stairMenu = mat => Object.entries(C.stairType).map(([k, t]) => [`Tangga ${t} — ${C.stairMat[mat]}`, () => tool('stair', { stairType: k, stairMat: mat })]);
   const typeMenu = (cats, fn) => [...Object.entries(sp.str_types || {}).filter(([, t]) => cats.includes(t.cat)).map(([k, t]) => [`${k} · ${C.strCat[t.cat]} ${t.mat === 'baja' ? t.profile : Math.round(t.b * 100) + '/' + Math.round(t.h * 100)}`, () => fn(k, t)]), ['Kelola tipe struktur…', strTypesModal]];
   const colT = (k, t) => tool('col', { colKind: t.cat === 'kolom_praktis' ? 'praktis' : 'struktur', colB: t.b, colH: t.h, colType: k });
@@ -10284,6 +10297,7 @@ function optbarTools() {
   else if (t === 'col') h = `<b class="obT">Kolom</b>` + sel_('colType', typesOf(COLCATS), o.colType || '', 'Tipe') + sel_('colKind', { praktis: 'Kolom praktis', struktur: 'Kolom struktur' }, o.colKind, 'Jenis') + num_('colB', o.colB, 'b (m)') + num_('colH', o.colH, 'h (m)');
   else if (t === 'slab') h = `<b class="obT">Plat lantai</b>` + sel_('slabType', typesOf(['plat']), o.slabType || '', 'Tipe') + sel_('slabMode', { poligon: 'Poligon', persegi: 'Persegi (2 sudut)', auto: 'Otomatis (klik di dalam)' }, o.slabMode, 'Mode') + num_('slabT', o.slabT, 'Tebal (m)');
   else if (t === 'stair') h = `<b class="obT">Tangga</b>` + sel_('stairType', C.stairType, o.stairType, 'Bentuk') + sel_('stairMat', C.stairMat, o.stairMat, 'Material') + `<span class="obH">klik dua sudut ruang tangga; arah & lebar di Properti</span>`;
+  else if (t === 'finarea') h = `<b class="obT">Area ${o.faCat === 'ceil' ? 'plafon' : 'lantai'}</b>` + sel_('faOp', { plus: 'Tambah luasan', minus: 'Kurangi luasan' }, o.faOp || 'plus', 'Mode') + (o.faCat === 'ceil' ? sel_('faCeil', Engine.CAT.ceiling, o.faCeil || App.state.spec.ceiling_default, 'Tipe') : sel_('faFloor', Engine.CAT.floor, o.faFloor || App.state.spec.floor_finish_default, 'Tipe')) + sel_('areaMode', { persegi: 'Persegi', poligon: 'Poligon' }, o.areaMode, 'Cara gambar');
   else if (t === 'mass') h = `<b class="obT">Massa / custom</b><label class="ob"><span>Nama</span><input data-o="massName" value="${esc(o.massName)}" style="width:150px"></label>` + num_('massH', o.massH, 'Tinggi (m)') + sel_('massQty', C.massQty, o.massQty, 'Hitung') + sel_('areaMode', { persegi: 'Persegi', poligon: 'Poligon' }, o.areaMode, 'Mode');
   else if (t === 'offset') h = `<b class="obT">Offset</b>` + num_('offsetD', o.offsetD, 'Jarak (m)');
   else if (t === 'dim') h = `<b class="obT">Dimensi</b>` + sel_('dimKind', { al: 'Sejajar (aligned)', h: 'Horizontal', v: 'Vertikal' }, o.dimKind || 'al', 'Jenis') + chk_('dimCont', o.dimCont !== false, 'Lanjut / continue (rantai)') + (CAD.T._dimC ? `<button class="btn sm" id="obDimEnd">Selesai rantai (Esc)</button>` : '') + `<span class="obH">${T8.pts.length === 0 && CAD.T._dimC && o.dimCont !== false ? 'LANJUT: klik titik berikutnya (garis dimensi segaris)' : T8.pts.length === 0 ? 'klik titik pertama' : T8.pts.length === 1 ? 'klik titik kedua' : 'klik posisi garis dimensi'} · satuan ${esc(T8.dimUnit || 'cm')} · ukuran anotasi ${Math.round((T8.annScale || 1) * 100)}%</span>`;
@@ -10488,6 +10502,12 @@ function fieldsFor(k, e, lv) {
     add('Overstek', 'Depan / −Y (m)', 'oh_f', 'num', { step: .05, ph: 'kosong = umum' }); add('Overstek', 'Belakang / +Y (m)', 'oh_b', 'num', { step: .05, ph: 'kosong = umum' });
     add('Overstek', 'Hasil geometri', '_g', 'ro', { v: G ? `${e.polygon.length} titik · dasar ${fmt(Engine.polyArea(e.polygon), 2)} m² · proyeksi + overstek ${fmt(G.Ap, 2)} m² · penutup ${fmt(e.shape === 'datar' ? G.Ap : G.Ap / Math.cos(G.th), 2)} m² · θ ${fmt(G.slopeDeg, 1)}°${G.rot ? ' · arah ' + fmt(G.rot * 180 / Math.PI, 1) + '°' : ''}${G.warnings.length ? ' · ⚠ ' + G.warnings.map(w => w.message).join('; ') : ''}` : '–' });
   }
+  else if (k === 'finarea') { const ceil = e.cat === 'ceil';   // v1.20.80
+    add('Tipe', ceil ? 'Tipe plafon' : 'Tipe lantai', 'key', 'sel', { o: ceil ? C.ceiling : C.floor, main: 1, blank: null });
+    add('Konstruksi', 'Kategori', 'cat', 'sel', { o: { floor: 'Lantai (finishing)', ceil: 'Plafon' }, blank: null, set: (x, v) => { x.cat = v; x.key = v === 'ceil' ? sp.ceiling_default : sp.floor_finish_default; } });
+    add('Konstruksi', 'Mode', 'op', 'sel', { o: { plus: 'Tambah luasan', minus: 'Kurangi luasan' }, blank: null });
+    if (ceil && e.op !== 'minus') add('Batasan', 'Tinggi plafon dari lantai (m)', 'ch', 'num', { step: .05, ph: lv.wall_height });
+    add('Dimensi', 'Luas', '_A', 'ro', { v: (e.op === 'minus' ? '− ' : '+ ') + fmt(Engine.polyArea(e.polygon), 2) + ' m²' }); add('Dimensi', 'Keliling', '_K', 'ro', { v: fmt(Engine.polyPerim(e.polygon), 2) + ' m' }); }
   else if (k === 'mass') { const code = `CST-${lv.code}-${e.id}`;
     add('Tipe', 'Cara hitung', 'qty', 'sel', { o: C.massQty, main: 1 }); add('Identitas', 'Nama / uraian pekerjaan', 'name', 'txt'); add('Identitas', 'Bab RAB', 'ch', 'sel', { o: Object.fromEntries(Object.entries(Engine.CHAPTERS).map(([a, t]) => [a, a + ' · ' + t])) });
     add('Dimensi', 'Tinggi (m)', 'height', 'num'); add('Dimensi', 'Elevasi dasar (m)', 'base', 'num', { ph: 0 }); if (e.qty === 'unit') add('Dimensi', 'Jumlah unit', 'count', 'num', { step: 1, ph: 1 }); add('Dimensi', 'Satuan (opsional)', 'unit', 'txt');
@@ -11541,7 +11561,7 @@ const Cmd = (() => {
     ['stair', ['st', 'stair', 'tangga'], 'Tangga', () => tool('stair')],
     ['railing', ['rl', 'railing'], 'Railing', () => tool('railing')],
     ['roof', ['rf', 'roof', 'atap'], 'Gambar atap', () => tool('roof')],
-    ['mass', ['ms', 'mass', 'massa'], 'Massa / custom', () => tool('mass')],
+    ['mass', ['ms', 'mass', 'massa'], 'Massa / custom', () => tool('mass')], ['finarea', ['fa', 'lantaiarea', 'areafin'], 'Area lantai (tambah luasan)', () => tool('finarea', { faCat: 'floor', faOp: 'plus' })], ['ceilarea', ['pfa', 'plafonarea'], 'Area plafon (tambah luasan)', () => tool('finarea', { faCat: 'ceil', faOp: 'plus' })],
     ['select', ['md', 'sel', 'pilih'], 'Pilih (Modify)', () => tool('select')],
     ['undo', ['u', 'undo'], 'Undo', () => CAD.undo()],
     ['redo', ['redo'], 'Redo', () => CAD.redo()],
@@ -12740,7 +12760,7 @@ var V3 = (() => {
   const STY = [['wire', 'Wireframe'], ['hidden', 'Hidden Line'], ['shaded', 'Shaded'], ['consistent', 'Consistent Colors'], ['textures', 'Textures'], ['realistic', 'Realistic']];
   const DET = [['coarse', 'Coarse (kasar)'], ['medium', 'Medium'], ['fine', 'Fine (detail)']];
   const CATN = { wall: 'Dinding', open: 'Pintu & jendela', floor: 'Lantai ruang', stair: 'Tangga', rail: 'Railing', mass: 'Massa', col: 'Kolom', beam: 'Balok', slab: 'Plat', steel: 'Baja', fnd: 'Pondasi', roof: 'Atap', truss: 'Rangka atap', mep: 'MEP', lsk: 'Lansekap', site: 'Tapak' };
-  const ARRC = { walls: 'wall', openings: 'open', rooms: 'floor', stairs: 'stair', railings: 'rail', masses: 'mass', columns: 'col', beams: 'beam', slabs: 'slab', steel: 'steel', fixtures: 'mep', pipes: 'mep', roofs: 'roof' };
+  const ARRC = { walls: 'wall', openings: 'open', rooms: 'floor', stairs: 'stair', railings: 'rail', masses: 'mass', finareas: 'floor', columns: 'col', beams: 'beam', slabs: 'slab', steel: 'steel', fixtures: 'mep', pipes: 'mep', roofs: 'roof' };
   let saveT = null; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { App.save(); } catch (e) { } }, 900); };
   const all = () => { const S = App.state; S.views3d = S.views3d || {}; if (!S.views3d['3d']) S.views3d['3d'] = { name: '{3D}', kind: '3d', opts: {}, scale: 100, detail: 'medium' }; return S.views3d; };
   const idOf = () => (UI.cur || '').startsWith('3d:') && all()[UI.cur.slice(3)] ? UI.cur.slice(3) : '3d';
