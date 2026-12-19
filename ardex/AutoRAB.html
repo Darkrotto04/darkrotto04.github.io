@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.77</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.78</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -499,7 +499,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.77</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.78</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -692,6 +692,12 @@ const Engine = (() => {
       if (d > (+w.thickness || .15) / 2 + cs + .02) return; const top = w.axis ? wallTopAt(w, t * L, +H, +Hf) : (+w.z0 || 0) + (+w.h || +H); best = best == null ? top : Math.max(best, top); });
     return best != null && best - zb > .1 ? +(best - zb).toFixed(3) : +H; }
   /* v1.20.76: elevasi dasar railing dari lantai. base_off diisi = manual; kosong → di atas tanggul / dinding rendah (≤ 1,5 m) yang berada tepat di bawah jalur railing, selain itu 0 */
+  /* v1.20.78: ring balk / balok praktis tanpa z_top → dudukan bawah balok = puncak dinding di bawahnya (tiap ujung; ikut tinggi bebas, miring, attach atap); tanpa dinding → tinggi pasangan. Hasil [zA, zB] relatif lantai, null utk balok lain */
+  function beamSeat(b, walls, H, Hf) { if (!(b.kind === 'ringbalk' || b.kind === 'praktis') || (b.z_top != null && b.z_top !== '')) return null; const A = b.axis || [], a = A[0], c = A[A.length - 1]; if (!a || !c) return null; const Lb = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-9, ub = [(c[0] - a[0]) / Lb, (c[1] - a[1]) / Lb];
+    const at = q => { let best = null; (walls || []).forEach(w => { if (!w || w.ignored) return; const p0 = w.axis ? w.axis[0] : w.a, p1 = w.axis ? w.axis[w.axis.length - 1] : w.b; if (!p0 || !p1) return; const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1e-9, uw = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L]; if (Math.abs(uw[0] * ub[0] + uw[1] * ub[1]) < .97) return;
+        const t = ((q[0] - p0[0]) * uw[0] + (q[1] - p0[1]) * uw[1]); if (t < -.05 || t > L + .05) return; const d = Math.abs((q[0] - p0[0]) * uw[1] - (q[1] - p0[1]) * uw[0]); if (d > (+w.thickness || .15) / 2 + (+b.b || .15) / 2 + .02) return;
+        const top = w.axis ? wallTopAt(w, Math.max(0, Math.min(L, t)), +H, +Hf) : (+w.z0 || 0) + (+w.h || +H); best = best == null ? top : Math.max(best, top); }); return best; };
+    const ins = .02, qa = [a[0] + ub[0] * ins, a[1] + ub[1] * ins], qc = [c[0] - ub[0] * ins, c[1] - ub[1] * ins]; let za = at(qa), zc = at(qc); if (za == null && zc == null) return [+H, +H]; if (za == null) za = zc; if (zc == null) zc = za; return [za, zc]; }
   function railBase(r, walls, H, Hf) { if (r.base_off !== '' && r.base_off != null && isFinite(+r.base_off)) return +r.base_off; const P = r.path || []; let best = null;
     for (let i = 1; i < P.length; i++) { const m = [(P[i - 1][0] + P[i][0]) / 2, (P[i - 1][1] + P[i][1]) / 2], top = colH({ center: m, size: [.02, .02], kind: 'praktis' }, walls, H, Hf), hit = (walls || []).some(w => { if (!w || w.ignored) return false; const a = w.axis ? w.axis[0] : w.a, b = w.axis ? w.axis[w.axis.length - 1] : w.b; if (!a || !b) return false; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, t = Math.max(0, Math.min(1, ((m[0] - a[0]) * (b[0] - a[0]) + (m[1] - a[1]) * (b[1] - a[1])) / (L * L))); return Math.hypot(a[0] + (b[0] - a[0]) * t - m[0], a[1] + (b[1] - a[1]) * t - m[1]) <= (+w.thickness || .15) / 2 + .03; });
       if (hit && top <= 1.5) best = best == null ? top : Math.max(best, top); }
@@ -1801,7 +1807,7 @@ const Engine = (() => {
     return P.map((q, i) => { if (i === 0) return [q[0] + N[0][0] * d, q[1] + N[0][1] * d]; if (i === P.length - 1) { const n = N[N.length - 1]; return [q[0] + n[0] * d, q[1] + n[1] * d]; } const a = N[i - 1], b = N[i], m = [a[0] + b[0], a[1] + b[1]], l = Math.hypot(...m) || 1, c = (m[0] * a[0] + m[1] * a[1]) / l; const k = d / Math.max(.25, c); return [q[0] + m[0] / l * k, q[1] + m[1] / l * k]; }); }
   function ditchCL(x) { const D = ditchDim(x), o = x.loc === 'kiri' ? D.w / 2 + D.t : x.loc === 'kanan' ? -(D.w / 2 + D.t) : 0; return { path: offsetPath(x.path, o), ...D, off: o }; }   // as saluran dari garis gambar (tepi / as)
   function lskBase(x, state) { const r = x && x.zref; if (!r) return null; const st = state || (typeof App !== 'undefined' && App.state) || {}, road = st.site && st.site.road_el != null && st.site.road_el !== 0 ? +st.site.road_el : st.site && st.site.road_set ? 0 : -0.15; return (r === 'jalan' ? road : 0) + (+x.z || 0); }   // v1.20.61: elevasi muka atas elemen lansekap thd ±0,00 (acuan muka jalan / lantai)
-  return { railBase, colH, railLayout, lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
+  return { beamSeat, railBase, colH, railLayout, lskBase, ditchDim, ditchCL, offsetPath, roofBaseZ, fpOff, pipeSize, FX_DIM, FX_WALL, fixtureRot, syncCurtainEmbeds, roofSurfaces, roofZAt, fndLevel, roofProfile, roofForm, roofSkeleton, roofAX, roofHigh, roofProfAt, profStats, parseProfile, PROF_SHAPES, updateWallProfiles, updateSlabZ, doorLayout, leafOf, slabTopZ, levelZ0, wallTopAt, wallProf, profAt, roofGeom, roofOfElement, roofSpec, parsePts, offsetPoly, cleanPoly, wallZ, stairLayout, secOf, defaultSpec, CAT, CHAPTERS, STD_T, computeProject, makeLibrary, buildRab, normUnit, polyArea, polyPerim, mergeCollinear, roomCategory, planFrom, floorGeo, kgPerM };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 
@@ -2468,7 +2474,11 @@ const View3D = (() => {
       // kolom
       const STT = sp.str_types || {};
       if (show('col')) (p.columns || []).filter(act).forEach(c => { if (!dz('columns', c)) return; const T = STT[c.stype], hh = Engine.colH(c, p.walls, H, Hf), zc = z0 + (+c.z_base || 0); m.box(c.center[0], c.center[1], c.size[0] + 0.01, c.size[1] + 0.01, zc, zc + hh, C(T && T.mat === 'baja' ? 'steel' : 'col', c.id, L), pickColor(L, c.id)); });
-      if (show('beam')) (p.beams || []).filter(act).forEach(b => { if (!dz('beams', b)) return; const T = STT[b.stype], zz = b.z_top != null ? [z0 + +b.z_top - b.h, z0 + +b.z_top] : b.kind === 'sloof' ? [z0 - b.h, z0] : b.kind === 'ringbalk' || b.kind === 'praktis' ? [z0 + H, z0 + H + b.h] : [z0 + Hf - b.h, z0 + Hf]; m.bar(b.axis[0], b.axis[1], b.b, zz[0], zz[1], C(T && T.mat === 'baja' ? 'steel' : 'beam', b.id, L), pickColor(L, b.id)); });
+      if (show('beam')) (p.beams || []).filter(act).forEach(b => { if (!dz('beams', b)) return; const T = STT[b.stype], cl = C(T && T.mat === 'baja' ? 'steel' : 'beam', b.id, L), SE = Engine.beamSeat(b, p.walls, H, Hf), zz = b.z_top != null && b.z_top !== '' ? [z0 + +b.z_top - b.h, z0 + +b.z_top] : b.kind === 'sloof' ? [z0 - b.h, z0] : SE ? [z0 + SE[0], z0 + SE[0] + +b.h] : [z0 + Hf - b.h, z0 + Hf];
+        if (SE && Math.abs(SE[1] - SE[0]) > .005) { const a = b.axis[0], e = b.axis[b.axis.length - 1], Lb = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, nx = -(e[1] - a[1]) / Lb * b.b / 2, ny = (e[0] - a[0]) / Lb * b.b / 2, hb = +b.h, za = z0 + SE[0], ze = z0 + SE[1];   // v1.20.78: balok miring ikut dinding miring / attach atap
+          const V = (q, s_, z) => [q[0] + nx * s_, q[1] + ny * s_, z], A0 = V(a, 1, za), A1 = V(a, -1, za), A2 = V(a, -1, za + hb), A3 = V(a, 1, za + hb), E0 = V(e, 1, ze), E1 = V(e, -1, ze), E2 = V(e, -1, ze + hb), E3 = V(e, 1, ze + hb), pid_ = pickColor(L, b.id);
+          m.quad(A3, A2, E2, E3, cl, pid_); m.quad(A0, E0, E1, A1, cl, pid_); m.quad(A0, A3, E3, E0, cl, pid_); m.quad(A1, E1, E2, A2, cl, pid_); m.quad(A0, A1, A2, A3, cl, pid_); m.quad(E0, E3, E2, E1, cl, pid_); }
+        else m.bar(b.axis[0], b.axis[1], b.b, zz[0], zz[1], cl, pickColor(L, b.id)); });
       if (show('steel')) (p.steel || []).filter(act).forEach(b => { if (b.z_a != null && b.z_b != null) { const r = Math.max(0.03, (+b.d || 0.15) / 2), a = [b.axis[0][0], b.axis[0][1], z0 + +b.z_a], e = b.column ? [b.axis[0][0], b.axis[0][1], z0 + +b.z_b] : [b.axis[1][0], b.axis[1][1], z0 + +b.z_b]; return m.tube(a, e, r, C('steel', b.id, L), pickColor(L, b.id), 6); }   // v1.17: baja IFC pada elevasi asli
         m.bar(b.axis[0], b.axis[1], 0.1, z0 + Hf - 0.25, z0 + Hf - 0.05, C('steel', b.id, L), pickColor(L, b.id)); });
       if (show('floor')) (p.rooms || []).filter(act).forEach(r => { const out = /teras|carport|garasi|balkon|jemur|taman/i.test(r.name || ''); m.prism(r.polygon, z0, z0 + 0.02, C(r.wet ? 'floorwet' : out ? 'floorout' : 'floor', r.id, L), pickColor(L, r.id)); });
@@ -9290,7 +9300,7 @@ const Disc = (() => {
     const box = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
     S.levels.forEach((l, li) => { const p = l.plan, z0 = z, H = +l.wall_height || 3, Hf = +l.floor_to_floor || 3.5, act = e => e && !e.ignored, add = (arr, e, kind, poly, a, b, name) => out.push({ arr, id: e.id, li, d: of(arr, e), kind, poly, z0: a, z1: b, name: name || e.id.toUpperCase(), lv: l.name });
       (p.columns || []).filter(act).forEach(c => add('columns', c, 'kolom', box(c.center[0], c.center[1], c.size[0], c.size[1]), z0, z0 + Engine.colH(c, p.walls, H, Hf), `Kolom ${c.id.toUpperCase()}`));
-      (p.beams || []).filter(act).forEach(b => { const zz = b.kind === 'sloof' ? [z0 - b.h, z0] : b.kind === 'ringbalk' || b.kind === 'praktis' ? [z0 + H, z0 + H + b.h] : [z0 + Hf - b.h, z0 + Hf]; add('beams', b, b.kind === 'sloof' ? 'sloof' : 'balok', rect(b.axis[0], b.axis[1], b.b), zz[0], zz[1], `${({ sloof: 'Sloof', ringbalk: 'Ring balk', praktis: 'Balok praktis' })[b.kind] || 'Balok'} ${b.id.toUpperCase()}`); });
+      (p.beams || []).filter(act).forEach(b => { const SE = Engine.beamSeat(b, p.walls, H, Hf), zz = b.z_top != null && b.z_top !== '' ? [z0 + +b.z_top - b.h, z0 + +b.z_top] : b.kind === 'sloof' ? [z0 - b.h, z0] : SE ? [z0 + Math.min(...SE), z0 + Math.max(...SE) + +b.h] : [z0 + Hf - b.h, z0 + Hf]; add('beams', b, b.kind === 'sloof' ? 'sloof' : 'balok', rect(b.axis[0], b.axis[1], b.b), zz[0], zz[1], `${({ sloof: 'Sloof', ringbalk: 'Ring balk', praktis: 'Balok praktis' })[b.kind] || 'Balok'} ${b.id.toUpperCase()}`); });
       (p.slabs || []).filter(act).forEach(s => { const zt = s.z_top != null ? +s.z_top : z0; add('slabs', s, 'plat', s.polygon, zt - (s.t || sp.plat.t || .12), zt, `Plat ${s.id.toUpperCase()}`); });
       (p.steel || []).filter(act).forEach(s => add('steel', s, 'baja', rect(s.axis[0], s.axis[1], .1), z0 + Hf - .25, z0 + Hf - .05, `Baja ${s.id.toUpperCase()}`));
       (p.walls || []).filter(act).forEach(w => add('walls', w, 'dinding', rect(w.axis[0], w.axis[1], Math.max(.05, w.thickness || .15)), z0, z0 + H, `Dinding ${w.id.toUpperCase()}`));
@@ -10397,7 +10407,9 @@ function fieldsFor(k, e, lv) {
     const st = (sp.str_types || {})[e.stype], base = e.kind === 'sloof' ? sp.sloof : e.kind === 'ringbalk' ? sp.ring_balk : sp.floor_beam, ph = st || base;
     add('Tipe', 'Tipe struktur', 'stype', 'sel', { o: typesOf(BEAMCATS), main: 1, set: (e, v) => { if (v) { e.stype = v; const t = sp.str_types[v]; e.b = t.b; e.h = t.h; } else delete e.stype; } });
     add('Konstruksi', 'Fungsi', 'kind', 'sel', { o: C.beamKind }); add('Konstruksi', 'Material', '_mat', 'ro', { v: st && st.mat === 'baja' ? 'Baja ' + st.profile : 'Beton bertulang ' + sp.concrete_grade });
-    add('Dimensi', 'b (m)', 'b', 'num'); add('Dimensi', 'h (m)', 'h', 'num'); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }), 2) + ' m' }); add('Dimensi', 'Volume beton', '_V', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }) * e.b * e.h, 3) + ' m³' });
+    add('Dimensi', 'b (m)', 'b', 'num'); add('Dimensi', 'h (m)', 'h', 'num'); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }), 2) + ' m' });
+    if (e.kind === 'ringbalk' || e.kind === 'praktis') { const SE = Engine.beamSeat({ ...e, z_top: null }, lv.plan.walls, lv.wall_height, lv.floor_to_floor) || [lv.wall_height, lv.wall_height], ph_ = SE.map(z => fmt(z + (+e.h || .2), 2)).filter((v, i, A) => A.indexOf(v) === i).join(' → ');   // v1.20.78
+      add('Batasan', 'Elevasi atas balok dari lantai (m) — kosong = ikut dinding', 'z_top', 'num', { step: .05, ph: ph_ }); } add('Dimensi', 'Volume beton', '_V', 'ro', { v: fmt(CAD.wallLen({ axis: e.axis }) * e.b * e.h, 3) + ' m³' });
     rebarFields(add, ph, 'beam');
   } else if (k === 'slab') {
     const st = (sp.str_types || {})[e.stype] || sp.plat;
@@ -12514,7 +12526,7 @@ const Shop = (() => {
     return { t, name: e.stype && T ? e.stype : ({ col: e.kind === 'struktur' ? 'K' : 'KP', beam: e.kind === 'sloof' ? 'S' : e.kind === 'ringbalk' ? 'RB' : 'B' })[kind], typed: !!(e.stype && T), over: Object.keys(R).length > 0 };
   }
   function beamZ(e, li) { const l = App.state.levels[li], z0 = lvZ(li), Hf = +l.floor_to_floor || 3.5, H = +l.wall_height || 3, h = +(e.h || tOf(e, 'beam').t.h || .3);
-    const zt = e.z_top != null ? z0 + +e.z_top : e.kind === 'sloof' ? z0 : e.kind === 'ringbalk' || e.kind === 'praktis' ? z0 + H + h : z0 + Hf; return { zt, zb: zt - h, h }; }
+    const SE = Engine.beamSeat(e, l.plan.walls, H, Hf), zt = e.z_top != null && e.z_top !== '' ? z0 + +e.z_top : e.kind === 'sloof' ? z0 : SE ? z0 + Math.max(...SE) + h : z0 + Hf; return { zt, zb: zt - h, h }; }
   function chain(li, id) {   // balok segaris & bersambung yang memuat balok terpilih + kolom tumpuan
     const S = App.state, P = S.levels[li].plan, B = live(P.beams), e0 = B.find(b => b.id === id); if (!e0) return null;
     let u = [e0.axis[1][0] - e0.axis[0][0], e0.axis[1][1] - e0.axis[0][1]]; const Lu = Math.hypot(...u) || 1; u = [u[0] / Lu, u[1] / Lu]; if (u[0] < -1e-6 || (Math.abs(u[0]) < 1e-6 && u[1] < 0)) u = [-u[0], -u[1]];
