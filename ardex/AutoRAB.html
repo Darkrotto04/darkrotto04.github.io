@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.83</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.20.84</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.83</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.20.84</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -4669,6 +4669,7 @@ const FinPat = (() => {
   function of(lv, r, m) {   // {key, a, b, ox, oy (titik acuan grid, koordinat dunia), rot, B, sp (titik SP yang ditampilkan), ix, iy}
     if (!r || !r.polygon || r.polygon.length < 3) return null; const key = keyOf(lv, r, m), M = mod(key, m); if (!M) return { key, none: true };
     const o = roomOv(lv, r)[slot(m)] || {}, rot = +o.rot === 90 ? 90 : 0, a = rot ? M[1] : M[0], b = rot ? M[0] : M[1], K = corner(lv, r), B = K.B;
+    const DIRS = { ka: [1, 1], kb: [1, -1], ia: [-1, 1], ib: [-1, -1] }; if (DIRS[o.spdir]) { K.ix = DIRS[o.spdir][0]; K.iy = DIRS[o.spdir][1]; K.c = [K.ix > 0 ? B.x0 : B.x1, K.iy > 0 ? B.y0 : B.y1]; }   // v1.20.84: arah pasang SP manual (ka = kanan-atas, kb = kanan-bawah, ia = kiri-atas, ib = kiri-bawah)
     const ox = o.ox != null ? B.x0 + md(+o.ox, a) : K.c[0], oy = o.oy != null ? B.y0 + md(+o.oy, b) : K.c[1];
     if (o.sx != null && o.sy != null) return { key, a, b, ox: +o.sx, oy: +o.sy, rot, B, sp: [+o.sx, +o.sy], ix: K.ix, iy: K.iy, set: true };   // v1.20.68: SP diletakkan user (pola mengikuti)
     const sx = K.ix > 0 ? ox + Math.ceil((B.x0 - ox) / a - 1e-6) * a : ox + Math.floor((B.x1 - ox) / a + 1e-6) * a, sy = K.iy > 0 ? oy + Math.ceil((B.y0 - oy) / b - 1e-6) * b : oy + Math.floor((B.y1 - oy) / b + 1e-6) * b;   // SP = garis ubin pertama dari pojok mulai (di dalam ruang)
@@ -4698,7 +4699,10 @@ const FinPat = (() => {
       if (g0 - lo > .005) S.push([lo, g0, f(g0 - lo)]); if (n > 0) S.push([g0, g1, n > 1 ? `${n} × ${f(step)}` : f(step)]); if (hi - g1 > .005) S.push([g1, hi, f(hi - g1)]); return S; };
     chain(B.x0, B.x1, G.ox, G.a).forEach(([a, b, t]) => out.push({ ax: 'x', a, b, at: B.y0, t })); chain(B.y0, B.y1, G.oy, G.b).forEach(([a, b, t]) => out.push({ ax: 'y', a, b, at: B.x0, t }));
     return { segs: out, mod: `${f(G.rot ? G.b : G.a)} × ${f(G.rot ? G.a : G.b)} cm`, B }; }
-  return { mod, of, info, stats, optimize, setOrigin, reset, keyOf, slot, dims };
+  const SPD = ['ka', 'kb', 'ib', 'ia'], SPL = { '': 'Otomatis (pojok dekat pintu)', ka: 'Ke kanan & atas ↗', kb: 'Ke kanan & bawah ↘', ia: 'Ke kiri & atas ↖', ib: 'Ke kiri & bawah ↙' };
+  function setDir(lv, r, m, d) { const sp = App.state.spec, k = lv.code + ':' + r.id, o = { ...((sp.room_override[k] || {})[slot(m)] || {}) }; if (d) o.spdir = d; else delete o.spdir; delete o.sx; delete o.sy; delete o.ox; delete o.oy; sp.room_override[k] = { ...(sp.room_override[k] || {}), [slot(m)]: o }; }
+  function cycleDir(lv, r, m) { const G = of(lv, r, m); if (!G || G.none) return; const cur = (G.ix > 0 ? 'k' : 'i') + (G.iy > 0 ? 'a' : 'b'); setDir(lv, r, m, SPD[(SPD.indexOf(cur) + 1) % 4]); return SPL[SPD[(SPD.indexOf(cur) + 1) % 4]]; }
+  return { mod, of, info, stats, optimize, setOrigin, reset, keyOf, slot, dims, setDir, cycleDir, SPL };
 })();
 /* v1.20.68: notasi finishing — CT (keramik), HT (homogeneous tile), GT (granit), MB (marmer) …; GB (gypsum), GRC, PVC … ; nomor per varian (tipe + permukaan + motif) di seluruh proyek */
 const FinCode = (() => {
@@ -6011,7 +6015,7 @@ const CAD = (() => {
           if (h.dataset.h[0] === 'm') { snapshot(); const a = A_[i], b = A_[(i + 1) % A_.length]; A_.splice(i + 1, 0, [r3((a[0] + b[0]) / 2), r3((a[1] + b[1]) / 2)]); D = { handle: 'p' + (i + 1), moved: false, ins: { arr: A_, i: i + 1 } }; svgEl.setPointerCapture(ev.pointerId); return; } } }
       if (h && !panBtn) { snapshot(); { const e0 = el([...T.sel][0]); T.dragOrg = e0 && h.dataset.h === 'c' ? (e0.center || e0.pos || []).slice(0, 2) : null; } D = { handle: h.dataset.h, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; }
       const spg = ev.target.closest && ev.target.closest('[data-sp]');   // v1.20.66: geser titik SP pola lantai / plafon
-      if (spg && !panBtn && !T.cmd && ev.button === 0 && UI.vfin) { const r = (P().rooms || []).find(x => x.id === spg.dataset.sp); if (r) { snapshot(); D = { sp: r, x: ev.clientX, y: ev.clientY, moved: false, g0: FinPat.of(A.level(), r, UI.vfin.m) }; T.sel = new Set([r.id]); svgEl.setPointerCapture(ev.pointerId); return; } }
+      if (spg && !panBtn && !T.cmd && ev.button === 0 && UI.vfin) { const r = (P().rooms || []).find(x => x.id === spg.dataset.sp); if (r && T._spT && T._spT.id === r.id && Date.now() - T._spT.t < 400) { T._spT = null; snapshot(); const lab = FinPat.cycleDir(A.level(), r, UI.vfin.m); T.sel = new Set([r.id]); return A.commit('spec', `${r.name}: arah pasang ${lab}`); } if (r) T._spT = { id: r.id, t: Date.now() }; if (r) { snapshot(); D = { sp: r, x: ev.clientX, y: ev.clientY, moved: false, g0: FinPat.of(A.level(), r, UI.vfin.m) }; T.sel = new Set([r.id]); svgEl.setPointerCapture(ev.pointerId); return; } }
       const tg = ev.target.closest && ev.target.closest('[data-tag]');   // v1.7: geser tag ruang
       if (tg && !panBtn && T.tool === 'select' && !T.cmd && ev.button === 0) { const r = (P().rooms || []).find(x => x.id === tg.dataset.tag); if (r) { snapshot(); D = { tag: r, p0: svgPt(ev), off0: (r.tag_off || [0, 0]).slice(), x: ev.clientX, y: ev.clientY, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; } }
       D = { x: ev.clientX, y: ev.clientY, vx: T.vb.x, vy: T.vb.y, moved: false, pan: panBtn, box: !panBtn && T.tool === 'select' && !T.cmd && ev.button === 0, p0: svgPt(ev),
@@ -10498,6 +10502,7 @@ function fieldsFor(k, e, lv) {
       MS.forEach(m => { const G = FinPat.info(lv, e, m), gn = m === 'ceil' ? 'Pola plafon' : 'Pola lantai', un = m === 'ceil' ? 'lembar' : 'buah'; if (!G || G.none) { if (UI.vfin) add(gn, 'Pola', '_pn' + m, 'ro', { v: 'Tipe ini tanpa modul ubin/papan (monolit)' }); return; }
         const o = () => { const k_ = lv.code + ':' + e.id; sp.room_override[k_] = sp.room_override[k_] || {}; return sp.room_override[k_][FinPat.slot(m)] = { ...(sp.room_override[k_][FinPat.slot(m)] || {}) }; };
         add(gn, 'Modul', '_pm' + m, 'ro', { v: `${Math.round(G.a * 1000) / 10} × ${Math.round(G.b * 1000) / 10} cm` });
+        add(gn, 'Arah pasang (SP)', '_pd' + m, 'sel', { o: FinPat.SPL, blank: null, get: () => (roomOv(lv, e)[FinPat.slot(m)] || {}).spdir || '', set: (x, v) => FinPat.setDir(lv, x, m, v) });   // v1.20.84
         add(gn, 'Arah pola', '_pr' + m, 'sel', { o: { '0': 'Normal (0°)', '90': 'Diputar 90°' }, blank: null, get: () => String(G.rot), set: (x, v) => { const q = o(); q.rot = +v; delete q.sx; delete q.sy; } });
         add(gn, 'Geser pola X dari tepi ruang (cm)', '_px' + m, 'num', { step: 1, get: () => Math.round(((G.ox - G.B.x0) % G.a + G.a) % G.a * 1000) / 10, set: (x, v) => { const q = o(); q.ox = (+v || 0) / 100; delete q.sx; delete q.sy; } });
         add(gn, 'Geser pola Y dari tepi ruang (cm)', '_py' + m, 'num', { step: 1, get: () => Math.round(((G.oy - G.B.y0) % G.b + G.b) % G.b * 1000) / 10, set: (x, v) => { const q = o(); q.oy = (+v || 0) / 100; delete q.sx; delete q.sy; } });
@@ -12244,7 +12249,7 @@ const Draft = (() => {
     let door = null; (lv.plan.openings || []).filter(o => !o.ignored && o.kind === 'door').forEach(o => { const w = W.find(x => x.id === o.wall_id); if (!w || !w.axis) return; const [a, b] = w.axis, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [a[0] + (b[0] - a[0]) / L * (o.offset + o.width / 2), a[1] + (b[1] - a[1]) / L * (o.offset + o.width / 2)];
       const dd = Math.max(0, B.x0 - m[0], m[0] - B.x1) + Math.max(0, B.y0 - m[1], m[1] - B.y1); if (dd < .35 && (!door || dd < door.d)) door = { m, d: dd }; });
     const cs = [[B.x0, B.y0], [B.x1, B.y0], [B.x1, B.y1], [B.x0, B.y1]], ref = door ? door.m : [B.x0, B.y0], c = cs.reduce((a, q) => Math.hypot(q[0] - ref[0], q[1] - ref[1]) < Math.hypot(a[0] - ref[0], a[1] - ref[1]) ? q : a);
-    const ix = c[0] === B.x0 ? 1 : -1, iy = c[1] === B.y0 ? 1 : -1, o_ = .12, p = [c[0] + ix * o_, c[1] + iy * o_], lx = Math.min(1.1, (B.x1 - B.x0) * .35), ly = Math.min(1.1, (B.y1 - B.y0) * .35), r_ = 1.6 * K, aw = .5 * K; { const G_ = typeof FinPat !== 'undefined' ? FinPat.of(lv, r, 'finish') : null; if (G_ && G_.set && G_.sp) { p[0] = G_.sp[0]; p[1] = G_.sp[1]; } }   // v1.20.66: SP ikut geseran pola dari denah model
+    let ix = c[0] === B.x0 ? 1 : -1, iy = c[1] === B.y0 ? 1 : -1, o_ = .12, p = [c[0] + ix * o_, c[1] + iy * o_], lx = Math.min(1.1, (B.x1 - B.x0) * .35), ly = Math.min(1.1, (B.y1 - B.y0) * .35), r_ = 1.6 * K, aw = .5 * K; { const G_ = typeof FinPat !== 'undefined' ? FinPat.of(lv, r, 'finish') : null; if (G_ && G_.sp && (G_.set || (roomOv(lv, r).fpat || {}).spdir)) { p[0] = G_.sp[0]; p[1] = G_.sp[1]; ix = G_.ix; iy = G_.iy; } }   // v1.20.66: SP ikut geseran pola dari denah model
     const arr = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = 1.4 * K; return `<line x1="${x1}" y1="${-y1}" x2="${x2}" y2="${-y2}" stroke="${ink}" stroke-width="${.22 * K}"/><path d="M${x2} ${-y2}L${x2 - ux * h - uy * aw} ${-(y2 - uy * h + ux * aw)}L${x2 - ux * h + uy * aw} ${-(y2 - uy * h - ux * aw)}Z" fill="${ink}"/>`; };
     return `<g class="ntg spm">${arr(p[0] + ix * r_, p[1], p[0] + ix * lx, p[1])}${arr(p[0], p[1] + iy * r_, p[0], p[1] + iy * ly)}<circle cx="${p[0]}" cy="${-p[1]}" r="${r_}" fill="#fff" stroke="${ink}" stroke-width="${.22 * K}"/><text x="${p[0]}" y="${-p[1] + r_ * .38}" font-size="${r_ * .95}" text-anchor="middle" font-weight="800" fill="${ink}">SP</text><text x="${p[0] + ix * lx * .5}" y="${-(p[1]) - iy * 1.1 * K}" font-size="${1.3 * K}" text-anchor="middle" fill="${ink}" paint-order="stroke" stroke="#fff" stroke-width="${.5 * K}">arah pasang</text></g>`; }
   function planTags(lv, n, kind) { const N = NT(), cfg = N[kind]; if (!cfg || !cfg.tag) return ''; const K = n / 1000, ink = '#111', C = codes(), S = App.state, sp = S.spec; let g = '';
