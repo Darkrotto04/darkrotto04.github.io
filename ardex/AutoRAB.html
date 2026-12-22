@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.07</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.08</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.07</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.08</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7995,14 +7995,16 @@ const Sheets = (() => {
       if (xs.length > 1) s += `<g class="dimg">${dimChain(xs, -(b.y0 - D1), K, ink, lw, true)}</g>` + (xs.length > 2 ? `<g class="dimg">${dimChain([xs[0], xs[xs.length - 1]], -(b.y0 - D2), K, ink, lw, true)}</g>` : '');
       if (ys.length > 1) s += `<g class="dimg"><g transform="rotate(-90)">${dimChain(ys, b.x1 + D1, K, ink, lw, true)}</g></g>` + (ys.length > 2 ? `<g class="dimg"><g transform="rotate(-90)">${dimChain([ys[0], ys[ys.length - 1]], b.x1 + D2, K, ink, lw, true)}</g></g>` : ''); }
     return s; }
-  let GP_NODIM = false, GP_NOGRID = false, CM_OFF = false, GP_SIDE = 'top', GP_DIMONLY = false;   // v1.21.07: GP_DIMONLY = hanya rantai dimensi grid (garis & gelembung grid sudah digambar model)   // v1.20.95: sisi dimensi di lembar: top | tl | all   // v1.20.57: opsi per lembar (Tampilkan grid / dimensi / garis potong)
+  let GP_NODIM = false, GP_NOGRID = false, CM_OFF = false, GP_SIDE = 'top', GP_DIMONLY = false, GP_LV = null;   // v1.21.07: GP_DIMONLY = hanya rantai dimensi grid (garis & gelembung grid sudah digambar model)   // v1.20.95: sisi dimensi di lembar: top | tl | all   // v1.20.57: opsi per lembar (Tampilkan grid / dimensi / garis potong)
   function gridPlan(n, ink) {
-    const K = n / 1000, G = App.state.grids || [], b = bldBox(), lw = .25 * K; if (!G.length || GP_NOGRID) return '';
+    const K = n / 1000, G = App.state.grids || [], b = bldBox(), lw = .25 * K; if (!G.length && GP_LV && !GP_NODIM && !(GP_LV.plan.dims || []).some(d_ => !d_.ignored && !d_.auto)) return autoDims(GP_LV, n, ink, 12);   // v1.21.08: tanpa grid → dimensi otomatis dari as dinding (semua lembar denah)
+    if (!G.length || GP_NOGRID) return '';
     let s = ''; const r = 3.6 * K, X0 = b.x0 - 4, X1 = b.x1 + 4, Y0 = b.y0 - 4, Y1 = b.y1 + 4, V = [], H = [];
     G.forEach(g => { const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1]; if (Math.abs(dx) < Math.abs(dy) * .1) V.push({ x: (g.a[0] + g.b[0]) / 2, lab: g.label }); else if (Math.abs(dy) < Math.abs(dx) * .1) H.push({ y: (g.a[1] + g.b[1]) / 2, lab: g.label }); });
     const vv = V.filter(g => g.x > X0 - 2 && g.x < X1 + 2).sort((a, b) => a.x - b.x), hh = H.filter(g => g.y > Y0 - 2 && g.y < Y1 + 2).sort((a, b) => a.y - b.y);
     const stag = (L, k) => { const rows = []; L.forEach(g => { let i = 0; while ((rows[i] || []).some(v => Math.abs(v - g[k]) < 2 * r + .6 * K)) i++; (rows[i] = rows[i] || []).push(g[k]); g.row = i; }); return rows.length; };
     stag(vv, 'x'); stag(hh, 'y');
+    if (vv.length < 2 && hh.length < 2 && GP_LV && !GP_NODIM && !GP_DIMONLY) return autoDims(GP_LV, n, ink, 12);   // v1.21.08: grid di luar area bangunan → dimensi dari as dinding
     const D1 = 7 * K, D2 = 12 * K, GB = 18 * K;   // v1.20.19: jarak dari muka bangunan (mm kertas × skala)
     if (!GP_DIMONLY) vv.forEach(g => { const y0b = b.y0 - GB - g.row * (2 * r + K) - r, y1b = b.y1 + GB + g.row * (2 * r + K) + r; s += `<line x1="${g.x}" y1="${-(y1b - r)}" x2="${g.x}" y2="${-(y0b + r)}" stroke="${ink}" stroke-width="${lw * .45}" stroke-dasharray="${6 * K} ${1.2 * K} ${K} ${1.2 * K}"/>` + bubble(g.x, -y0b, r, g.lab, ink, lw * .8) + bubble(g.x, -y1b, r, g.lab, ink, lw * .8); });
     if (!GP_DIMONLY) hh.forEach(g => { const x0b = b.x0 - GB - g.row * (2 * r + K) - r, x1b = b.x1 + GB + g.row * (2 * r + K) + r; s += `<line x1="${x1b - r}" y1="${-g.y}" x2="${x0b + r}" y2="${-g.y}" stroke="${ink}" stroke-width="${lw * .45}" stroke-dasharray="${6 * K} ${1.2 * K} ${K} ${1.2 * K}"/>` + bubble(x0b, -g.y, r, g.lab, ink, lw * .8) + bubble(x1b, -g.y, r, g.lab, ink, lw * .8); });
@@ -8457,15 +8459,15 @@ const Sheets = (() => {
       if (k === 'plan' || k === 'doorPlan') { const ovF = o.over; o.over = n => (ovF ? ovF(n) : '') + floorShape(l, n); }   // v1.21.04: bentuk lantai / void / dak beton
       { const SO = (d.shOpt || {})[x.id] || {}, side = SO.dside || d.dside || 'top', ovS = o.over, fS = (o.filter || {}).dims;   // v1.20.95: dimensi utama otomatis hanya di sisi atas (opsi: atas + kiri / semua sisi)
         o.filter = { ...(o.filter || {}), dims: dd => (!fS || fS(dd)) && (!dd.auto || side === 'all' || (dd.kind === 'h' && +dd.off > 0) || (side === 'tl' && dd.kind === 'v' && +dd.off > 0)) };
-        o.over = n => { const pv = GP_SIDE; GP_SIDE = side; try { return ovS ? ovS(n) : ''; } finally { GP_SIDE = pv; } }; }
-      { const SO = (d.shOpt || {})[x.id] || {}, ov0 = o.over;   // v1.20.57: opsi tampil per lembar: grid, dimensi, garis potong (kosong = bawaan jenis lembar)
+        o.over = n => { const pv = GP_SIDE, pl_ = GP_LV; GP_SIDE = side; GP_LV = l; try { return ovS ? ovS(n) : ''; } finally { GP_SIDE = pv; GP_LV = pl_; } }; }
+      { const SO0 = (d.shOpt || {})[x.id] || {}, SO = /^(floorpat|ceil)$/.test(k) ? { grid: true, dims: true, ...Object.fromEntries(Object.entries(SO0).filter(([, v_]) => v_ != null)) } : SO0, ov0 = o.over;   /* v1.21.08: pola lantai & plafon: grid + dimensi tampil bawaan */ // v1.20.57: opsi tampil per lembar: grid, dimensi, garis potong (kosong = bawaan jenis lembar)
         if (SO.dims === false) { o.vis = { ...(o.vis || {}), anno: false }; o.filter = { ...(o.filter || {}), dims: () => false }; }
         if (SO.dims === true) { o.vis = { ...(o.vis || {}), anno: true }; const f0 = (o.filter || {}).dims; o.filter = { ...(o.filter || {}), dims: dd => (f0 ? f0(dd) : !dd.auto) && !gridDupDim(dd) }; }
         if (SO.cut === false) o.sec = false;
-        if (SO.grid === true || SO.dims === true || SO.cut === true || SO.grid === false || SO.dims === false || SO.cut === false) o.over = n => { const pvS = GP_SIDE; GP_NODIM = SO.dims === false; GP_NOGRID = SO.grid === false; CM_OFF = SO.cut === false; GP_SIDE = SO.dside || d.dside || 'top'; try { let g = ov0 ? ov0(n) : '';
+        if (SO.grid === true || SO.dims === true || SO.cut === true || SO.grid === false || SO.dims === false || SO.cut === false) o.over = n => { const pvS = GP_SIDE, plS = GP_LV; GP_NODIM = SO.dims === false; GP_NOGRID = SO.grid === false; CM_OFF = SO.cut === false; GP_SIDE = SO.dside || d.dside || 'top'; GP_LV = l; try { let g = ov0 ? ov0(n) : '';
             if ((SO.grid === true || SO.dims === true) && SO.grid !== false && !(o.vis || {}).grid) { const gp = gridPlan(n, INK_); if (gp && !g.includes(gp)) g = gp + g; }
             if (SO.dims === true && !/class="dimg"/.test(g) && !(l.plan.dims || []).some(dd => !dd.ignored && !dd.auto)) g = autoDims(l, n, INK_) + g;
-            if (SO.cut === true && !o.sec) { const cm_ = cutMarks(l, n); if (cm_ && !g.includes(cm_)) g += cm_; } return g; } finally { GP_NODIM = GP_NOGRID = CM_OFF = false; GP_SIDE = pvS; } }; }   // v1.21.03: sisi dimensi juga berlaku untuk grid yang ditambahkan lewat opsi lembar
+            if (SO.cut === true && !o.sec) { const cm_ = cutMarks(l, n); if (cm_ && !g.includes(cm_)) g += cm_; } return g; } finally { GP_NODIM = GP_NOGRID = CM_OFF = false; GP_SIDE = pvS; GP_LV = plS; } }; }   // v1.21.03: sisi dimensi juga berlaku untuk grid yang ditambahkan lewat opsi lembar
       if (OCAP) { OCAP.o = o; OCAP.l = l; return []; }   // v1.20.63: ambil opsi tampilan untuk view mandiri (Denah finishing / plafon / detail)
       const ketW = o.ket && o.ket.length ? Math.min(92, A.w * .3) : 0, legW = o.leg ? 62 : ketW ? ketW + 4 : 0; let v = planView(l, A.w - legW, A.h - 9, o), VX = A.x, VY = A.y, VW = A.w - legW, VH = A.h;
       if (v.e && !o.off) { const w_ = Math.min(VW, (v.e.x1 - v.e.x0) * 1000 / v.n + 6), h_ = Math.min(VH, (v.e.y1 - v.e.y0) * 1000 / v.n + 15); if (w_ < VW - 20 || h_ < VH - 20) { VX = A.x + (VW - w_) / 2; VY = A.y + (VH - h_) / 2; VW = w_; VH = h_; v = planView(l, VW, VH - 9, { ...o, n: v.n }); } }   // v1.20.96: viewport selebar gambar → judul dekat gambar
