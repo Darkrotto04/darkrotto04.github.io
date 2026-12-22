@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.12</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.13</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -509,7 +509,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.12</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.13</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7608,6 +7608,7 @@ const Sheets = (() => {
     fndDet: ['S', '04', '', 'Detail pondasi & retaining wall', 0, 'Potongan pondasi parametrik dari spesifikasi + pustaka', 'semi', 'r'],
     colDet: ['S', '05', '', 'Detail kolom & shear wall', 0, 'Penampang kolom per tipe (parametrik)', 'auto', 'r'],
     beamDet: ['S', '06', '', 'Detail balok & pelat', 0, 'Penampang balok tumpuan/lapangan + pelat (parametrik)', 'auto', 'r'],
+    portal: ['S', '02', 'd', 'Potongan / portal struktur', 0, 'Portal per as grid: kolom, balok, sloof, footplat, pelat + penulangan (pokok, tumpuan, sengkang) dari tipe/spesifikasi', 'auto', 'r'],
     shop: ['S', '06', 'b', 'Shop drawing penulangan balok & kolom', 0, 'Tampak memanjang tulangan + penampang dari model (klik di tab Shop drawing untuk edit ke model); posisi & skala lewat Edit layout', 'auto', 'r'],
     stairS: ['S', '07', '', 'Detail tangga, ramp & pit lift', 0, 'Data tangga + pustaka penulangan', 'semi', 'r'],
     roof: ['S', '08', 'a', 'Denah rangka atap', 0, 'Rangka diajukan: kuda-kuda, gording, usuk, reng, nok, jurai, talang + keterangan & dimensi', 'auto', 'r'],
@@ -8509,6 +8510,7 @@ const Sheets = (() => {
     if (k === 'fndDet') return fndDetail(A, small);
     if (k === 'colDet') return colDetail(A, small);
     if (k === 'beamDet') return beamDetail(A, small);
+    if (k === 'portal') return typeof Shop !== 'undefined' ? viewCards(A, Shop.portalCards(INK()), 1, 1, 'portal struktur (butuh grid as & kolom/balok di as tersebut)', 'lihat gambar') : [];
     if (k === 'shop') return typeof Shop !== 'undefined' ? viewCards(A, Shop.sheetCards(INK()), small ? 2 : 3, small ? 2 : 2, 'shop drawing penulangan (pilih balok → Shop drawing penulangan → ＋ Ke lembar)', 'lihat gambar') : [];
     if (k === 'bbs') return bbsSheets(A);
     if (k === 'sld') return sldSheet(A);
@@ -13413,7 +13415,55 @@ const Shop = (() => {
     App.toast('Belum ada balok yang bertumpu di kolom ini — gambar balok dulu');
   }
   function label(k) { const [, lid, bid] = k.split(':'), S = App.state, l = S.levels.find(x => x.id === lid), e = l && (l.plan.beams || []).find(b => b.id === bid); return 'Shop dwg ' + (e ? tOf(e, 'beam').name : 'balok') + (l ? ' · ' + l.name : ''); }
-  return { openForColumn, secHeadSvg, viewTitleSvg, chain, beamElev, beamSecSvg, colSecSvg, sheetCards, render, open, label, tOf, codeOf };
+  /* v1.21.13: POTONGAN / PORTAL STRUKTUR per as grid — beton terpotong (kolom, balok, sloof, footplat, pelat) + penulangan dari tipe/spesifikasi
+     (tulangan pokok, tulangan tumpuan ekstra L/4, sengkang rapat di daerah tumpuan / lapangan), label tipe, elevasi, dimensi bentang */
+  function portalCards(ink) {
+    const S = App.state, G = (S.grids || []).filter(g => g && g.a && g.b), out = [], RC = st_mod() ? '#b91c1c' : ink, sp = S.spec, c0 = +sp.cover || .025;
+    if (!G.length) return out; const FL = Engine.fndLevel(S), fli = S.levels.indexOf(FL), fp = sp.footplat || {}, ft = sp.foundation_type || 'footplat';
+    const lines = G.map(g => { const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1], L = Math.hypot(dx, dy) || 1; return { g, u: [dx / L, dy / L], o: g.a, L }; }).filter(q => Math.abs(q.u[0]) > .98 || Math.abs(q.u[1]) > .98);
+    lines.forEach(q => { const { u, o } = q, sOf = p => (p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1], dOf = p => Math.abs((p[0] - o[0]) * -u[1] + (p[1] - o[1]) * u[0]);
+      const cols = [], beams = [];
+      S.levels.forEach((l, li) => { const P = l.plan, z0 = lvZ(li), Hf = +l.floor_to_floor || 3.5;
+        live(P.columns).filter(c => c.kind === 'struktur' && dOf(c.center) < .3).forEach(c => { const w = Math.abs(u[0]) > .5 ? c.size[0] : c.size[1]; cols.push({ c, li, s: sOf(c.center), w, z0, z1: z0 + Hf, T: tOf(c, 'col') }); });
+        live(P.beams).filter(b => { const v = [b.axis[1][0] - b.axis[0][0], b.axis[1][1] - b.axis[0][1]], L = Math.hypot(...v) || 1; return Math.abs(v[0] / L * u[1] - v[1] / L * u[0]) < .05 && dOf(b.axis[0]) < .3 && dOf(b.axis[1]) < .3; }).forEach(b => { const Z = beamZ(b, li), T = tOf(b, 'beam'); const s1 = sOf(b.axis[0]), s2 = sOf(b.axis[1]); beams.push({ b, li, s0: Math.min(s1, s2), s1: Math.max(s1, s2), zt: Z.zt, zb: Z.zt - (+b.h || T.t.h || .3), T }); }); });
+      if (cols.length < 2 || !beams.length) return;
+      const sMin = Math.min(...cols.map(c => c.s - c.w), ...beams.map(b => b.s0)) - .6, sMax = Math.max(...cols.map(c => c.s + c.w), ...beams.map(b => b.s1)) + .6, zTop = Math.max(...cols.map(c => c.z1), ...beams.map(b => b.zt)), zF = lvZ(Math.max(0, fli)) - (+fp.D || 1) - (+fp.lean || .05);
+      const lab = String(q.g.label || '').toUpperCase(), cross = G.filter(g2 => g2 !== q.g).map(g2 => { const dx = g2.b[0] - g2.a[0], dy = g2.b[1] - g2.a[1], den = u[0] * -dy - u[1] * -dx; if (Math.abs(den) < 1e-6) return null; const t = ((g2.a[0] - o[0]) * -dy - (g2.a[1] - o[1]) * -dx) / den; return { s: t, label: String(g2.label || '') }; }).filter(Boolean).filter(x => x.s >= sMin && x.s <= sMax).sort((a, b) => a.s - b.s);
+      const svg = n => { const K = n / 1000, lw = .25 * K, ts = 2.3 * K, Y = z => -z; let g = '', tags = '';
+        const conc = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${st_mod() ? '#eef2f7' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/>`;
+        const L_ = (x1, y1, x2, y2, w = lw, col = RC, da = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${da ? `stroke-dasharray="${da}"` : ''}/>`;
+        g += `<rect x="${sMin}" y="${Y(lvZ(Math.max(0, fli)))}" width="${sMax - sMin}" height="${(+fp.D || 1) + .25}" fill="url(#pEar)" opacity=".55"/>` + L_(sMin, Y(lvZ(Math.max(0, fli))), sMax, Y(lvZ(Math.max(0, fli))), lw * 2, ink);
+        /* footplat + pedestal di kolom lantai pondasi */
+        if (/footplat/.test(ft)) cols.filter(c => c.li === Math.max(0, fli)).forEach(c => { const B = +fp.B || .8, t = +fp.t || .2, zb = lvZ(c.li) - (+fp.D || 1), x0 = c.s - B / 2, ln = +fp.lean || .05, db = (+fp.mesh_d || 12) / 1000;
+          g += `<rect x="${x0 - .05}" y="${Y(zb)}" width="${B + .1}" height="${ln}" fill="none" stroke="${ink}" stroke-width="${lw}"/>` + conc(x0, Y(zb + t), B, t) + conc(c.s - c.w / 2, Y(lvZ(c.li)), c.w, (+fp.D || 1) - t);
+          g += `<path d="M${x0 + c0} ${Y(zb + t - c0 - .1)}V${Y(zb + c0)}H${x0 + B - c0}V${Y(zb + t - c0 - .1)}" fill="none" stroke="${RC}" stroke-width="${lw * 1.4}"/>`; for (let i = 0; i < 7; i++) g += `<circle cx="${x0 + c0 + db + (B - 2 * c0 - 2 * db) * i / 6}" cy="${Y(zb + c0 + db * 1.5)}" r="${db / 2}" fill="${RC}"/>`;
+          tags += tag(c.s + B / 2, Y(zb + t / 2), `Footplat ${Math.round(B * 100)}×${Math.round(B * 100)}×${Math.round(t * 100)} · D${fp.mesh_d || 12}-${Math.round((+fp.mesh_s || .15) * 1000)} 2 arah`, .25, 0); });
+        /* kolom */
+        cols.forEach(c => { const zt = c.z1, zb = c.li === Math.max(0, fli) && /footplat/.test(ft) ? lvZ(c.li) - (+fp.D || 1) + (+fp.t || .2) : c.z0, t = c.T.t, x0 = c.s - c.w / 2, cs = c0 + (t.sd || 8) / 1000, H = zt - zb, lo = Math.max(c.w, H / 6, .45);
+          g += conc(x0, Y(zt), c.w, H);
+          const nb = Math.max(2, Math.round((t.n || 4) / 2)); for (let i = 0; i < nb; i++) { const x = x0 + cs + (c.w - 2 * cs) * (nb > 1 ? i / (nb - 1) : .5); g += L_(x, Y(zt + .4), x, Y(zb + .05), lw * 1.3); }
+          const st_ = (a, b, sp_) => { for (let z = a; z <= b + 1e-6; z += sp_) g += L_(x0 + c0, Y(z), x0 + c.w - c0, Y(z), lw * .7); }; st_(zb + .05, zb + lo, t.ss_t || .1); st_(zb + lo + (t.ss_l || .15), zt - lo, t.ss_l || .15); st_(zt - lo + (t.ss_t || .1), zt - .05, t.ss_t || .1);
+          tags += tag(c.s + c.w / 2, Y((zb + zt) / 2), `${c.T.name} ${Math.round(c.c.size[0] * 100)}/${Math.round(c.c.size[1] * 100)} · ${t.n}D${t.d} · Ø${t.sd}-${Math.round((t.ss_t || .1) * 1000)}/${Math.round((t.ss_l || .15) * 1000)}`, .3, 0); });
+        /* balok & sloof */
+        beams.forEach(bm => { const t = bm.T.t, h = bm.zt - bm.zb, L = bm.s1 - bm.s0, cs = c0 + (t.sd || 8) / 1000, L4 = L / 4;
+          g += conc(bm.s0, Y(bm.zt), L, h);
+          g += L_(bm.s0 - .25, Y(bm.zt - cs), bm.s1 + .25, Y(bm.zt - cs), lw * 1.4) + L_(bm.s0 - .25, Y(bm.zb + cs), bm.s1 + .25, Y(bm.zb + cs), lw * 1.4);
+          if ((t.n_top || 2) > 2) { g += L_(bm.s0 - .25, Y(bm.zt - cs - .02), bm.s0 + L4, Y(bm.zt - cs - .02), lw * 1.2) + L_(bm.s1 - L4, Y(bm.zt - cs - .02), bm.s1 + .25, Y(bm.zt - cs - .02), lw * 1.2); }
+          const sv = (a, b, sp_) => { for (let x = a; x <= b + 1e-6; x += sp_) g += L_(x, Y(bm.zt - c0), x, Y(bm.zb + c0), lw * .7); }; sv(bm.s0 + .05, bm.s0 + L4, t.ss_t || .1); sv(bm.s0 + L4 + (t.ss_l || .15), bm.s1 - L4, t.ss_l || .15); sv(bm.s1 - L4 + (t.ss_t || .1), bm.s1 - .05, t.ss_t || .1);
+          tags += tag((bm.s0 + bm.s1) / 2, Y(bm.zt), `${bm.T.name} ${Math.round((+bm.b.b || t.b) * 100)}/${Math.round(h * 100)} · ${t.n_top || 2}D${t.d} atas + ${t.n_bot || 2}D${t.d} bawah · Ø${t.sd}-${Math.round((t.ss_t || .1) * 1000)}/${Math.round((t.ss_l || .15) * 1000)}`, 0, -1); });
+        /* pelat di level atas tiap lantai */
+        S.levels.forEach((l, li) => { if (li === 0) return; const t = +((sp.plat || {}).t || .12), z = lvZ(li); if (!live(l.plan.slabs).length) return; g += `<rect x="${sMin + .3}" y="${Y(z)}" width="${sMax - sMin - .6}" height="${t}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-dasharray="${2 * K} ${1 * K}"/>`; });
+        /* grid & elevasi & dimensi */
+        cross.forEach(x => { g += L_(x.s, Y(zTop + .6), x.s, Y(zF - .3), lw * .6, ink, `${4 * K} ${1 * K} ${1 * K} ${1 * K}`) + `<circle cx="${x.s}" cy="${Y(zF - .3) + 3.2 * K}" r="${3.2 * K}" fill="#fff" stroke="${ink}" stroke-width="${lw}"/><text x="${x.s}" y="${Y(zF - .3) + 4.1 * K}" font-size="${ts * 1.1}" text-anchor="middle" fill="${ink}">${E(x.label)}</text>`; });
+        for (let i = 1; i < cross.length; i++) { const a = cross[i - 1].s, b = cross[i].s, yy = Y(zF - .3) - 4 * K; g += L_(a, yy, b, yy, lw * .6, ink) + L_(a, yy + K, a, yy - K, lw, ink) + L_(b, yy + K, b, yy - K, lw, ink) + `<text x="${(a + b) / 2}" y="${yy - .8 * K}" font-size="${ts}" text-anchor="middle" fill="${ink}">${Math.round((b - a) * 100)}</text>`; }
+        S.levels.forEach((l, li) => { const z = lvZ(li), x = sMax + .2; g += L_(sMax - .4, Y(z), x + 14 * K, Y(z), lw * .5, ink, `${2 * K} ${1 * K}`) + `<path d="M${x + 1.2 * K} ${Y(z)}l${-1.1 * K} ${-1.7 * K}h${2.2 * K}z" fill="${ink}"/><text x="${x + 2.8 * K}" y="${Y(z) - .7 * K}" font-size="${ts * .9}" fill="${ink}">${E(l.name)} ${z >= 0 ? '+' : ''}${(Math.round(z * 100) / 100).toFixed(2).replace('.', ',')}</text>`; });
+        return `<defs><pattern id="pEar" width=".1" height=".1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".1" stroke="#8b7d6b" stroke-width=".006"/></pattern></defs>${g}${tags}`;
+        function tag(x, y, t, dx, dir) { const yy = dir < 0 ? y - 4 * K : y, xx = x + (dx || 0); return `<circle cx="${x}" cy="${y}" r="${.45 * K}" fill="${ink}"/><polyline points="${x},${y} ${xx + 1.5 * K},${yy - (dir < 0 ? 0 : 2.5 * K)} ${xx + 3 * K},${yy - (dir < 0 ? 0 : 2.5 * K)}" fill="none" stroke="${ink}" stroke-width="${lw * .6}"/><text x="${xx + 3.4 * K}" y="${yy - (dir < 0 ? 0 : 2.5 * K) + ts * .3}" font-size="${ts}" fill="${ink}" paint-order="stroke" stroke="#fff" stroke-width="${ts * .25}">${E(t)}</text>`; } };
+      out.push({ t: `PORTAL AS ${lab}`, sub: `potongan struktur & penulangan · ${cols.length} kolom · ${beams.length} balok`, n: 50, box: { x0: sMin - .3, x1: sMax + 2.2, y0: -(zTop + 1.2), y1: -(zF - 1.2) }, svg }); });
+    return out;
+  }
+  const st_mod = () => typeof Sheets !== 'undefined' && Sheets.st && Sheets.st().style === 'modern';
+  return { openForColumn, secHeadSvg, viewTitleSvg, chain, beamElev, beamSecSvg, colSecSvg, sheetCards, portalCards, render, open, label, tOf, codeOf };
 })();
 
 /* ==== v3views.js ==== */
