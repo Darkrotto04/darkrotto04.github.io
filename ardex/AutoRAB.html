@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.16</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.17</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -359,7 +359,7 @@ body:not(.noXh) #plan{cursor:none}
 /* v1.9 set gambar */
 .dsTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 10px}.dsTabs button{border:0;background:none;padding:8px 12px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-weight:600}.dsTabs button.on{color:var(--ink);border-color:var(--sel)}
 .dsList{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:6px}.dsList table{width:100%;border-collapse:collapse;font-size:12px}.dsList th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:6px}.dsList td{padding:4px 6px;border-top:1px solid var(--line2);vertical-align:middle}.dsList tr.off td{opacity:.45}
-.dsList input:not([type]){width:100%;min-width:180px;background:transparent;border:1px solid transparent;color:var(--ink);padding:3px 5px;border-radius:4px}.dsList input:not([type]):focus{border-color:var(--line)}.dsc{display:inline-block;min-width:52px;padding:2px 7px;border-radius:10px;background:var(--c);color:#fff;font:600 11px/1.4 var(--mono,monospace)}
+.dsList tr[data-row]{cursor:pointer}.dsList tr.dsSel td{background:color-mix(in srgb,var(--accent,#2563eb) 16%,transparent)}.dsList button.dsc{border:0;cursor:pointer;font:inherit}.dsList input:not([type]){width:100%;min-width:180px;background:transparent;border:1px solid transparent;color:var(--ink);padding:3px 5px;border-radius:4px}.dsList input:not([type]):focus{border-color:var(--line)}.dsc{display:inline-block;min-width:52px;padding:2px 7px;border-radius:10px;background:var(--c);color:#fff;font:600 11px/1.4 var(--mono,monospace)}
 .dsList .st{font-size:11px}.dsList .st.ok{color:var(--green,#15803d)}.dsList .st.warn{color:var(--amber,#b45309)}.dsList .st.man{color:#7c3aed}.nowrap{white-space:nowrap}.btn.xs{padding:2px 6px;font-size:11px;min-height:0}
 .dsStyles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.dsStyle{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}.dsStyle.on{border-color:var(--sel)}.dsStyle input{position:absolute;opacity:0}.dsStyle small{color:var(--muted)}
 .dsPrev{height:90px;border-radius:6px;position:relative;overflow:hidden;border:1px solid var(--line)}.dsPrev.classic{background:#fff}.dsPrev.classic i{position:absolute;border:1.5px solid #111}.dsPrev.classic i:nth-child(1){left:8%;top:14%;width:58%;height:66%}.dsPrev.classic i:nth-child(2){left:20%;top:30%;width:20%;height:30%}.dsPrev.classic b{position:absolute;right:4%;top:6%;width:20%;bottom:6%;border-left:2px solid #111}
@@ -509,7 +509,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.16</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.17</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7705,7 +7705,12 @@ const Sheets = (() => {
     const LV = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd') || (l.plan.columns || []).length || (l.plan.slabs || []).some(x => !x.ignored)), lvs = LV.length ? LV : S.levels.slice(0, 1);
     ORDER.forEach(k => { const K = KIND[k]; (K[4] ? lvs : [null]).forEach(l => { const key = k + ':' + (l ? l.id : ''), p = prev[key];
       out.push({ id: key, kind: k, lv: l ? l.id : '', disc: K[0], title: p && p.custom ? p.title : K[3] + (l ? (k === 'plan' ? ' ' : ' — ') + l.name : ''), custom: !!(p && p.custom), on: p && p.kind === k && old && !preset ? p.on : (K[7] === 'r' || pr === 'g'), img: p && p.img }); }); });
-    (old || []).filter(x => x.kind === 'extra').forEach(x => out.push(x)); return out;
+    /* v1.21.17: urutan buatan pengguna dipertahankan; lembar tambahan tetap di bawah lembar acuannya (x.after) */
+    const ex = (old || []).filter(x => x.kind === 'extra');
+    if (old && old.length && !preset && !defaultList._reset) { const ids = new Set(out.map(x => x.id).concat(ex.map(x => x.id))), byId = {}; out.concat(ex).forEach(x => byId[x.id] = x);
+      const res = old.filter(x => ids.has(x.id)).map(x => byId[x.id]), have = new Set(res.map(x => x.id));
+      out.forEach((x, i) => { if (have.has(x.id)) return; let j = -1; for (let k = i - 1; k >= 0 && j < 0; k--) j = res.findIndex(y => y.id === out[k].id); res.splice(j + 1, 0, x); have.add(x.id); }); return res; }
+    ex.forEach(x => { const j = x.after ? out.findIndex(y => y.id === x.after) : -1; if (j >= 0) out.splice(j + 1, 0, x); else out.push(x); }); return out;
   }
   function refreshTitles() { const d = st(), S = App.state; (d.list || []).forEach(x => { const K = KIND[x.kind]; if (!K || x.custom || x.kind === 'extra') return; const l = x.lv ? S.levels.find(q => q.id === x.lv) : null; x.title = K[3] + (l ? (x.kind === 'plan' ? ' ' : ' — ') + l.name : ''); }); }
   function lvTag(x) { const S = App.state, i = S.levels.findIndex(l => l.id === x.lv); return i >= 0 ? 'L' + (i + 1) : ''; }
@@ -9616,7 +9621,7 @@ const Sheets = (() => {
   }
 
   /* ---------------------------------------------------------------- UI: dialog Set Gambar */
-  let TAB = 'list';
+  let TAB = 'list', DSEL = null;
   function modal() {
     const d = st(); const C = codes(d), mod = d.style === 'modern';
     const tabs = [['list', 'Daftar gambar'], ['std', 'Standar & kop'], ['det', 'Pustaka detail'], ['out', 'Keluaran']];
@@ -9624,11 +9629,11 @@ const Sheets = (() => {
     if (TAB === 'list') {
       const tot = d.list.filter(x => x.on).length, okN = d.list.filter(x => x.on && status(x)[0] === 'ok').length;
       body += `<p class="note">Daftar gambar DED / shop drawing rumah tinggal & bangunan kecil (umum G, arsitektur A, struktur S, elektrikal E, plumbing P, kuantitas Q). Nomor dibuat otomatis per disiplin. <b>${okN}/${tot}</b> lembar siap dari model; tanda ! = perlu data, ✎ = perlu unggahan.</p>
-        <div class="miniActions"><label class="ob">Paket <select id="dsPre"><option value="r" ${d.preset === 'r' ? 'selected' : ''}>Rumah / bangunan kecil</option><option value="g" ${d.preset === 'g' ? 'selected' : ''}>Lengkap (gedung — G/A/S/M/C/L)</option></select></label><button class="btn sm" id="dsRe">Susun ulang dari model</button><button class="btn sm" id="dsAdd">＋ Lembar tambahan</button>
+        <div class="miniActions"><label class="ob">Paket <select id="dsPre"><option value="r" ${d.preset === 'r' ? 'selected' : ''}>Rumah / bangunan kecil</option><option value="g" ${d.preset === 'g' ? 'selected' : ''}>Lengkap (gedung — G/A/S/M/C/L)</option></select></label><button class="btn sm" id="dsRe">Susun ulang dari model</button><button class="btn sm" id="dsAdd">＋ Lembar tambahan${DSEL && d.list.some(x => x.id === DSEL) ? ' (di bawah lembar terpilih)' : ''}</button>
           <label class="ob">Format nomor <select id="dsFmt">${[['auto', 'Otomatis (DED: A-01-L1 · Shop drawing: SD-A-01-L1-R0)'], ['std', 'Standar jenis: A-01-L1, S-03b'], ['sd', 'Shop drawing: SD-A-01-L1-R0'], ['seq', 'Urut: A-01, A-02…'], ['long', 'ARS-01, STR-01…'], ['num', 'A101, S101…']].map(([v, t]) => `<option value="${v}" ${d.codeFmt === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
-        <div class="dsList"><table class="tbl"><thead><tr><th></th><th>No.</th><th>Judul gambar</th><th>Isi</th><th>Status</th><th></th></tr></thead><tbody>${d.list.map((x, i) => { const s_ = status(x); return `<tr class="${x.on ? '' : 'off'}"><td><input type="checkbox" data-on="${i}" ${x.on ? 'checked' : ''} aria-label="Sertakan"></td><td><span class="dsc" style="--c:${DISC[x.disc][1]}">${E_(x.on ? C[x.id] : '—')}</span></td>
+        <div class="dsList"><table class="tbl"><thead><tr><th></th><th>No.</th><th>Judul gambar</th><th>Isi</th><th>Status</th><th></th></tr></thead><tbody>${d.list.map((x, i) => { const s_ = status(x); return `<tr class="${x.on ? '' : 'off'}${DSEL === x.id ? ' dsSel' : ''}" data-row="${E_(x.id)}" title="Klik baris untuk memilih — lembar tambahan disisipkan di bawahnya"><td><input type="checkbox" data-on="${i}" ${x.on ? 'checked' : ''} aria-label="Sertakan"></td><td><button class="dsc" data-mv="${i}" style="--c:${DISC[x.disc][1]}" title="Pindah / ubah nomor lembar">${E_(x.on ? C[x.id] : '—')}</button></td>
           <td><input data-ti="${i}" value="${E_(x.title)}" aria-label="Judul"></td><td><small>${E_((KIND[x.kind] || [])[3] || 'Gambar unggahan')}</small></td><td class="st ${s_[0]}">${s_[0] === 'ok' ? '✓' : s_[0] === 'warn' ? '!' : '✎'} <small>${E_(s_[1])}</small></td>
-          <td class="nowrap"><button class="btn xs" data-up="${i}" aria-label="Naik">↑</button><button class="btn xs" data-dn="${i}" aria-label="Turun">↓</button>${x.kind === 'extra' || (KIND[x.kind] || [])[6] === 'man' ? `<button class="btn xs" data-img="${i}">${x.img ? 'Ganti gambar' : 'Gambar…'}</button>` : ''}${x.kind === 'extra' ? `<button class="btn xs" data-del="${i}">✕</button>` : ''}<button class="btn xs" data-view="${E_(x.id)}" title="Lihat lembar di platform">Lihat</button></td></tr>`; }).join('')}</tbody></table></div>`;
+          <td class="nowrap"><button class="btn xs" data-ins="${i}" title="Sisipkan lembar tambahan di bawah lembar ini">＋</button><button class="btn xs" data-mv="${i}" title="Pindah ke nomor…">⇅</button><button class="btn xs" data-up="${i}" aria-label="Naik">↑</button><button class="btn xs" data-dn="${i}" aria-label="Turun">↓</button>${x.kind === 'extra' || (KIND[x.kind] || [])[6] === 'man' ? `<button class="btn xs" data-img="${i}">${x.img ? 'Ganti gambar' : 'Gambar…'}</button>` : ''}${x.kind === 'extra' ? `<button class="btn xs" data-del="${i}">✕</button>` : ''}<button class="btn xs" data-view="${E_(x.id)}" title="Lihat lembar di platform">Lihat</button></td></tr>`; }).join('')}</tbody></table></div>`;
     } else if (TAB === 'std') { const s = d.std, f = (k, l, ph = '') => `<div class="field"><label for="ds_${k}">${l}</label><input id="ds_${k}" data-std="${k}" value="${E_(s[k] || '')}" placeholder="${E_(ph)}"></div>`;
       body += `<div class="form2">${f('firm', 'Nama konsultan / biro', 'mis. Studio Arsitektur …')}${f('firmSub', 'Keterangan', 'Konsultan Perencana')}${f('addr', 'Alamat / kontak')}${f('title', 'Judul proyek', App.state.name)}${f('owner', 'Pemilik / pemberi tugas')}${f('loc', 'Lokasi', App.state.location)}
         <div class="field"><label for="ds_phase">Tahap</label><select id="ds_phase" data-std="phase">${['Pra-rencana', 'DED', 'Gambar kerja', 'Shop drawing', 'As-built drawing', 'Tender'].map(v => `<option ${s.phase === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${f('designer', 'Perencana / arsitek')}${f('drafter', 'Digambar')}${f('checker', 'Diperiksa')}${f('approver', 'Disetujui')}${f('supervisor', 'Pengawas')}</div><div class="field"><label for="ds-statement">Pernyataan penanggung jawab (kop gaya Kantor)</label><textarea id="ds-statement" data-std="statement" rows="4">${E_(s.statement || '')}</textarea></div>
@@ -9650,7 +9655,7 @@ const Sheets = (() => {
         <div class="miniActions"><button class="btn primary" id="dsView">Pratinjau set gambar</button><button class="btn" id="dsOpen">Buka lembar di platform</button><button class="btn" id="dsPrint">Cetak / Simpan PDF</button><button class="btn" id="dsDl">Unduh HTML</button><button class="btn" id="dsDl2">Unduh A3 + A4</button></div>`; }
     App.modal('Set Gambar DED / Shop Drawing', body, null, null, true); bind();
   }
-  const save = () => { App.save && App.save(); };
+  const save = () => { const L = st().list || []; L.forEach((x, i) => { if (x.kind === 'extra') x.after = i ? L[i - 1].id : null; }); App.save && App.save(); };   // v1.21.17: lembar tambahan ingat lembar acuannya
   function bind() {
     const d = st(), q = s => document.querySelector('#modal ' + s), qa = s => [...document.querySelectorAll('#modal ' + s)];
     qa('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; modal(); });
@@ -9660,8 +9665,19 @@ const Sheets = (() => {
     qa('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i < d.list.length - 1) { [d.list[i + 1], d.list[i]] = [d.list[i], d.list[i + 1]]; save(); modal(); } });
     qa('[data-del]').forEach(b => b.onclick = () => { d.list.splice(+b.dataset.del, 1); save(); modal(); });
     qa('[data-img]').forEach(b => b.onclick = () => pickImg(url => { d.list[+b.dataset.img].img = url; save(); modal(); }));
-    if (q('#dsRe')) q('#dsRe').onclick = () => { d.list = defaultList(d.list); save(); modal(); App.toast('Daftar gambar disusun ulang dari model'); };
-    if (q('#dsAdd')) q('#dsAdd').onclick = () => { const disc = (prompt0('A') || 'A'); d.list.push({ id: 'extra:' + Date.now(), kind: 'extra', disc: DISC[disc] ? disc : 'A', title: 'Lembar tambahan', on: true, custom: true }); save(); modal(); };
+    if (q('#dsRe')) q('#dsRe').onclick = () => { defaultList._reset = true; try { d.list = defaultList(d.list); } finally { defaultList._reset = false; } save(); modal(); App.toast('Daftar gambar disusun ulang dari model'); };
+    /* v1.21.17: sisip lembar di bawah lembar terpilih / baris; pindah ke nomor lembar tertentu (nomor lain bergeser otomatis) */
+    const insAt = i => { const ref = d.list[i], nx = { id: 'extra:' + Date.now(), kind: 'extra', disc: ref ? ref.disc : 'A', title: 'Lembar tambahan', on: true, custom: true }; d.list.splice(i + 1, 0, nx); DSEL = nx.id; save(); modal(); setTimeout(() => { const t = q('[data-ti="' + (i + 1) + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); t.select(); } }, 30); };
+    qa('[data-row]').forEach(tr => tr.onclick = e => { if (e.target.closest('input,button,select,a')) return; DSEL = DSEL === tr.dataset.row ? null : tr.dataset.row; modal(); });
+    qa('[data-ins]').forEach(b => b.onclick = () => insAt(+b.dataset.ins));
+    qa('[data-mv]').forEach(b => b.onclick = () => { const i = +b.dataset.mv, x = d.list[i], C0 = codes(d), cur = x.on ? C0[x.id] : '', v = (window.prompt(`Pindahkan "${x.title}" ke nomor lembar (mis. ${cur || x.disc + '-05'}, atau angka urut di disiplin ${x.disc}):`, cur) || '').trim().toUpperCase(); if (!v || v === cur) return;
+      const rest = d.list.filter(y => y !== x), tgt = d.list.find(y => y !== x && y.on && String(C0[y.id] || '').toUpperCase() === v); let j = -1;
+      if (tgt) { const t = rest.indexOf(tgt); j = d.list.indexOf(tgt) > i ? t + 1 : t; }
+      else { const m = v.match(/^(?:([A-Z])\W*)?(\d+)/); if (m) { const dc = m[1] || x.disc, D = rest.filter(y => y.on && y.disc === dc), n = Math.max(1, +m[2]); if (D.length) j = n > D.length ? rest.indexOf(D[D.length - 1]) + 1 : rest.indexOf(D[n - 1]); if (m[1] && x.kind === 'extra' && DISC[m[1]]) x.disc = m[1]; } }
+      if (j < 0) return App.toast('Nomor ' + v + ' tidak ditemukan');
+      rest.splice(j, 0, x); d.list.length = 0; rest.forEach(y => d.list.push(y));
+      x.on = true; DSEL = x.id; save(); modal(); App.toast(`${x.title} → ${codes(d)[x.id]}`); });
+    if (q('#dsAdd')) q('#dsAdd').onclick = () => { const si = DSEL ? d.list.findIndex(x => x.id === DSEL) : -1; if (si >= 0) return insAt(si); const disc = (prompt0('A') || 'A'); d.list.push({ id: 'extra:' + Date.now(), kind: 'extra', disc: DISC[disc] ? disc : 'A', title: 'Lembar tambahan', on: true, custom: true }); save(); modal(); };
     if (q('#dsFmt')) q('#dsFmt').onchange = e => { d.codeFmt = e.target.value; save(); modal(); };
     qa('[data-std]').forEach(i => i.onchange = () => { d.std[i.dataset.std] = i.value; save(); });
     if (q('#dsLogo')) q('#dsLogo').onchange = e => readImg(e.target.files[0], url => { d.std.logo = url; save(); modal(); });
