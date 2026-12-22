@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.13</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.14</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -509,7 +509,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.13</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.14</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5302,7 +5302,7 @@ const CAD = (() => {
   const wallLen = w => dist(w.axis[0], w.axis[1]);
   const live = arr => (arr || []).filter(e => !e.ignored || A.showIgnored);
   function ptsOf(e) {   // referensi titik yang ditransformasikan
-    if (e.axis) return e.axis; if (e.polygon) return e.polygon; if (e.path) return e.path; if (e.center) return [e.center]; if (e.pos) return [e.pos]; if (e.a && e.b) return [e.a, e.b]; return [];
+    if (e.axis) return e.axis; if (e.polygon) return e.polygon; if (e.path) return e.path; if (e.center) return e.pos && e.pos !== e.center ? [e.center, e.pos] : [e.center]; if (e.pos) return [e.pos];   /* v1.21.14: titik (fixture) punya center & pos terpisah → keduanya ikut ditransformasi */ if (e.a && e.b) return [e.a, e.b]; return [];
   }
   function openingSeg(o) { const w = (P().walls || []).find(x => x.id === o.wall_id); if (!w) return null; const [a, b] = w.axis, L = wallLen(w), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [[a[0] + u[0] * o.offset, a[1] + u[1] * o.offset], [a[0] + u[0] * (o.offset + o.width), a[1] + u[1] * (o.offset + o.width)]]; }
   function bbOf(e) { let pts = ptsOf(e); if (arrName(e.id) === 'openings') pts = openingSeg(e) || []; if (!pts.length) return null; const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); const pad = e.thickness ? e.thickness / 2 : e.size ? Math.max(...e.size) / 2 : 0.1; return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]; }
@@ -5989,13 +5989,14 @@ const CAD = (() => {
       const P2 = ptsOf(tgt); for (let i = 0; i < P2.length; i++) { const q = R3(fn(P2[i])); P2[i][0] = q[0]; P2[i][1] = q[1]; }
       if (tgt.size && T._rotDeg != null && Math.abs(Math.abs(Math.sin(T._rotDeg * Math.PI / 180)) - 1) < 0.01) tgt.size = [tgt.size[1], tgt.size[0]];
       if (n === 'fixtures' && T._rotDeg != null) tgt.rot = Math.round(((r0 + T._rotDeg) % 360) * 10) / 10;
+      if (n === 'fixtures' && /^(Cermin|Flip)/.test(label)) { const a = (r0 + 90) * Math.PI / 180, o0 = fn([0, 0]), v = fn([Math.cos(a), Math.sin(a)]), ang = Math.atan2(v[1] - o0[1], v[0] - o0[0]) * 180 / Math.PI - 90; tgt.rot = Math.round((((ang % 360) + 360) % 360) * 10) / 10; tgt.mir = !tgt.mir; }   // v1.21.14: cermin fixture → arah hadap ikut dicerminkan
       if (n === 'stairs') {   // v1.8: arah naik ikut putar / cermin (U = arah naik, V = sisi)
         const aX = aX0;
         const U = aX ? [e.flip ? -1 : 1, 0] : [0, e.flip ? -1 : 1], V = aX ? [0, e.side ? -1 : 1] : [e.side ? -1 : 1, 0], o0 = fn([0, 0]), M = v => { const q = fn(v); return [q[0] - o0[0], q[1] - o0[1]]; }, U2 = M(U), V2 = M(V);
         const xs = tgt.polygon.map(q => q[0]), ys = tgt.polygon.map(q => q[1]); tgt.polygon = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]].map(R3);
         const aX2 = (Math.max(...xs) - Math.min(...xs)) >= (Math.max(...ys) - Math.min(...ys)), fl = (aX2 ? U2[0] : U2[1]) < 0, sd = (aX2 ? V2[1] : V2[0]) < 0;
         if (fl) tgt.flip = true; else delete tgt.flip; if (sd) tgt.side = true; else delete tgt.side; }
-      if (n === 'fixtures' && T._rotDeg == null && !/^Cermin/.test(label) && T.opt.fxAuto !== false) snapFix(tgt);
+      if (n === 'fixtures' && T._rotDeg == null && !/^(Cermin|Flip)/.test(label) && T.opt.fxAuto !== false) snapFix(tgt);
       if (false) { const xs = tgt.polygon.map(q => q[0]), ys = tgt.polygon.map(q => q[1]); tgt.polygon = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]]; }
       newSel.add(tgt.id);
     });
