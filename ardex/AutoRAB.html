@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.00</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.01</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.00</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.01</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2755,7 +2755,7 @@ const View3D = (() => {
   const DEF = { style: 'shaded', edges: false, trans: 0, shadows: false, ambient: false, sunAz: 135, sunAlt: 45, sunI: 50, ambI: 20, shI: 70, bg: 'none', sky: '#bdd1d0', horizon: '#f2f2f2', ground: '#a5a5a5', persp: true, fov: 0.75, box: null, wheel: false, edgeCol: '#1f2328' };
   function create(canvas, onPick, hooks) {
     hooks = hooks || {};
-    const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true }); if (!gl) return null;
+    const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, stencil: true }); if (!gl) return null;   // v1.21.01: stencil untuk tutup potongan (cap) section box
     gl.getExtension('OES_element_index_uint');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
     const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
@@ -2795,6 +2795,51 @@ const View3D = (() => {
     function attrs(list) { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); list.forEach(([l, b, n]) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n || 3, gl.FLOAT, false, 0, 0); }); }
     function bind(b) { attrs([[loc.p, b.p], [loc.n, b.n], [loc.c, b.c], [loc.id, b.id]]); }
     const boxOn = () => !!(O.box && O.box.on && O.box.mn);
+    /* v1.21.01: garis & bidang potong section box — irisan segitiga model dengan 6 muka kotak.
+       Tutup (cap) diisi dengan trik stencil paritas per warna material, garis potong tebal di layar (seperti Revit). */
+    let CUT = null;
+    function cutSegs() {
+      if (!mesh || !boxOn()) return null; const key = mver + '|' + JSON.stringify([O.box.mn, O.box.mx]); if (CUT && CUT.key === key) return CUT;
+      const P = mesh.p, Cc = mesh.c, mn = O.box.mn, mx = O.box.mx, faces = [], E = 1e-4;
+      for (let f = 0; f < 6; f++) { const ax = f >> 1, v = f & 1 ? mx[ax] : mn[ax], o1 = (ax + 1) % 3, o2 = (ax + 2) % 3, segs = [];
+        for (let i = 0; i + 8 < P.length; i += 9) { const d0 = P[i + ax] - v, d1 = P[i + 3 + ax] - v, d2 = P[i + 6 + ax] - v;
+          if ((d0 > E && d1 > E && d2 > E) || (d0 < -E && d1 < -E && d2 < -E)) continue; if (Math.abs(d0) <= E && Math.abs(d1) <= E && Math.abs(d2) <= E) continue;
+          const D = [d0, d1, d2], q = [];
+          for (let k = 0; k < 3; k++) { const a = k, b = (k + 1) % 3, da = D[a], db = D[b]; if ((da > E && db < -E) || (da < -E && db > E)) { const t = da / (da - db), pa = i + a * 3, pb = i + b * 3; q.push([P[pa] + (P[pb] - P[pa]) * t, P[pa + 1] + (P[pb + 1] - P[pa + 1]) * t, P[pa + 2] + (P[pb + 2] - P[pa + 2]) * t]); } else if (Math.abs(da) <= E) q.push([P[i + a * 3], P[i + a * 3 + 1], P[i + a * 3 + 2]]); }
+          if (q.length < 2) continue; const A_ = q[0], B_ = q[q.length - 1]; if (Math.hypot(A_[0] - B_[0], A_[1] - B_[1], A_[2] - B_[2]) < 1e-5) continue; A_[ax] = B_[ax] = v;
+          segs.push({ a: A_, b: B_, c: [Cc[i], Cc[i + 1], Cc[i + 2]] }); }
+        /* rangkai jadi loop; hanya loop tertutup yang diisi */
+        const K = p_ => Math.round(p_[o1] * 2e3) + ',' + Math.round(p_[o2] * 2e3), adj = new Map(); segs.forEach((g, j) => [g.a, g.b].forEach(p_ => { const k = K(p_); (adj.get(k) || adj.set(k, []).get(k)).push(j); }));
+        const used = new Uint8Array(segs.length), fill = [];
+        segs.forEach((g, j) => { if (used[j]) return; const chain = [j]; used[j] = 1; let cur = K(g.b); const st = K(g.a); let closed = false;
+          for (let it = 0; it < 20000; it++) { if (cur === st) { closed = true; break; } const nx = (adj.get(cur) || []).find(m => !used[m]); if (nx == null) break; used[nx] = 1; chain.push(nx); const h = segs[nx]; cur = K(h.a) === cur ? K(h.b) : K(h.a); }
+          if (closed && chain.length > 2) fill.push(chain); });
+        const ctr = [0, 0, 0]; ctr[ax] = v; ctr[o1] = (mn[o1] + mx[o1]) / 2; ctr[o2] = (mn[o2] + mx[o2]) / 2;
+        const groups = new Map(); fill.forEach(ch => { const c0 = segs[ch[0]].c, k = c0.map(x => Math.round(x * 8)).join(','); const g = groups.get(k) || groups.set(k, { c: c0, t: [] }).get(k); ch.forEach(j => g.t.push(...ctr, ...segs[j].a, ...segs[j].b)); });
+        /* garis: dipotong ke persegi muka (Liang–Barsky 2D) */
+        const lines = []; segs.forEach(g => { let t0 = 0, t1 = 1; const dA = [g.b[o1] - g.a[o1], g.b[o2] - g.a[o2]], ok = [[o1, 0], [o2, 1]].every(([o, k]) => { for (const [pp, qq] of [[-dA[k], g.a[o] - mn[o]], [dA[k], mx[o] - g.a[o]]]) { if (Math.abs(pp) < 1e-12) { if (qq < -1e-6) return false; continue; } const r = qq / pp; if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } return true; });
+          if (!ok || t1 - t0 < 1e-6) return; const L_ = t => g.a.map((x, k) => x + (g.b[k] - x) * t); lines.push(L_(t0), L_(t1)); });
+        const quad = []; { const c = (u, w) => { const p_ = [0, 0, 0]; p_[ax] = v; p_[o1] = u; p_[o2] = w; return p_; }; quad.push(...c(mn[o1], mn[o2]), ...c(mx[o1], mn[o2]), ...c(mx[o1], mx[o2]), ...c(mn[o1], mn[o2]), ...c(mx[o1], mx[o2]), ...c(mn[o1], mx[o2])); }
+        faces.push({ groups: [...groups.values()], lines, quad }); }
+      return CUT = { key, faces };
+    }
+    function drawCuts(M) {
+      if (O.cutCap === false) return; const C_ = cutSegs(); if (!C_) return; const W = canvas.width, H = canvas.height, px = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      gl.useProgram(pr); gl.uniformMatrix4fv(loc.M, false, M); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform1f(loc.alpha, 1); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); gl.enable(gl.STENCIL_TEST);
+      C_.faces.forEach(F => F.groups.forEach(G => { const tb = mk(G.t), qb = mk(F.quad);
+        gl.clear(gl.STENCIL_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INVERT); attrs([[loc.p, tb]]); gl.drawArrays(gl.TRIANGLES, 0, G.t.length / 3);
+        gl.colorMask(true, true, true, true); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        const cc = O.cutCol ? hex3(O.cutCol) : G.c.map(x => x * .55 + .08); gl.uniform3fv(loc.ucol, cc); attrs([[loc.p, qb]]); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.deleteBuffer(tb); gl.deleteBuffer(qb); }));
+      gl.disable(gl.STENCIL_TEST); gl.clear(gl.STENCIL_BUFFER_BIT);
+      /* garis potong tebal: quad di ruang layar */
+      const th = 2.2 * px, Q = [], I4 = new Float32Array(16); I4[0] = I4[5] = I4[10] = I4[15] = 1;
+      C_.faces.forEach(F => { for (let i = 0; i < F.lines.length; i += 2) { const a = xf(M, F.lines[i]), b = xf(M, F.lines[i + 1]); if (a[3] <= 0 || b[3] <= 0) continue;
+        let dx = (b[0] - a[0]) * W, dy = (b[1] - a[1]) * H; const L = Math.hypot(dx, dy) || 1; const nx = -dy / L * th / W, ny = dx / L * th / H, ex = dx / L * th * .5 / W, ey = dy / L * th * .5 / H;
+        const A = [a[0] - ex, a[1] - ey, a[2]], B = [b[0] + ex, b[1] + ey, b[2]]; Q.push(A[0] - nx, A[1] - ny, A[2], B[0] - nx, B[1] - ny, B[2], B[0] + nx, B[1] + ny, B[2], A[0] - nx, A[1] - ny, A[2], B[0] + nx, B[1] + ny, B[2], A[0] + nx, A[1] + ny, A[2]); } });
+      if (Q.length) { const lb = mk(Q); gl.uniformMatrix4fv(loc.M, false, I4); gl.polygonOffset(-2, -8); gl.uniform3fv(loc.ucol, O.cutLine ? hex3(O.cutLine) : [0.05, 0.05, 0.06]); attrs([[loc.p, lb]]); gl.drawArrays(gl.TRIANGLES, 0, Q.length / 3); gl.deleteBuffer(lb); gl.uniformMatrix4fv(loc.M, false, M); }
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+    }
     function boxU(L) { const on = boxOn(); gl.uniform1f(L.boxOn, on ? 1 : 0); if (on) { gl.uniform3fv(L.bmn, O.box.mn); gl.uniform3fv(L.bmx, O.box.mx); } }
     function renderShadow() {
       if (!bbox) return; const c = [0, 1, 2].map(k => (bbox.mn[k] + bbox.mx[k]) / 2), R = Math.hypot(bbox.mx[0] - bbox.mn[0], bbox.mx[1] - bbox.mn[1], bbox.mx[2] - bbox.mn[2]) / 2 * 1.05 + 1, d = sunDir();
@@ -2820,6 +2865,7 @@ const View3D = (() => {
         const M = matrix(); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(pr); gl.uniformMatrix4fv(loc.M, false, M); gl.uniform1f(loc.pick, 0); boxU(loc); gl.colorMask(false, false, false, false); bind(buf); gl.drawArrays(gl.TRIANGLES, 0, buf.count); gl.colorMask(true, true, true, true);
         if (boxOn()) { const a = O.box.mn, b = O.box.mx, C = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]], I = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7], L = []; I.forEach(i => L.push(...C[i]));
           const lb = mk(L); gl.disable(gl.DEPTH_TEST); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform3fv(loc.ucol, [0.15, 0.39, 0.92]); gl.uniform1f(loc.alpha, 1); attrs([[loc.p, lb]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, L.length / 3); gl.deleteBuffer(lb); gl.enable(gl.DEPTH_TEST); }
+        if (boxOn()) drawCuts(M);
         if (O.showLv !== false && O.levels && O.levels.length && bbox) drawLevels(M); else if (lvTags) { lvTags.forEach(t => t.remove()); lvTags = null; }
         posGrips(M); return; }
       if (!pick && HQ) { HQ.canvas.style.display = 'none'; canvas.style.background = ''; } 
@@ -2848,6 +2894,7 @@ const View3D = (() => {
       gl.disable(gl.POLYGON_OFFSET_FILL);
       if (E) { const eb = edges(); if (eb && eb.count) { gl.disable(gl.BLEND); gl.uniform1f(loc.mode, 4); gl.uniform1f(loc.alpha, 1); gl.uniform3fv(loc.ucol, wire ? hex3(dark && O.bg === 'none' && false ? '#e5e7eb' : '#202428') : hex3(O.edgeCol)); if (wire) gl.disable(gl.DEPTH_TEST);
         attrs([[loc.p, eb.b]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, eb.count); gl.enable(gl.DEPTH_TEST); } }
+      if (!pick && boxOn()) drawCuts(M);
       if (!pick && boxOn()) { const a = O.box.mn, b = O.box.mx, C = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]], I = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7], L = I.flatMap(i => C[i]);
         const lb = mk(L); gl.uniform1f(loc.boxOn, 0); gl.uniform1f(loc.mode, 4); gl.uniform3fv(loc.ucol, [0.15, 0.39, 0.92]); gl.uniform1f(loc.alpha, 1); attrs([[loc.p, lb]]); gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib3f(loc.c, 0, 0, 0); gl.vertexAttrib3f(loc.id, 0, 0, 0); gl.drawArrays(gl.LINES, 0, L.length / 3); gl.deleteBuffer(lb); }
       if (!pick && O.showLv !== false && O.levels && O.levels.length && bbox) drawLevels(M);
@@ -5389,9 +5436,9 @@ const CAD = (() => {
     const exl = (pt, o) => { const s_ = sg(o); return Math.abs(o) > gap ? L_([pt[0] + n[0] * gap * s_, pt[1] + n[1] * gap * s_], [pt[0] + n[0] * (o + ext * s_), pt[1] + n[1] * (o + ext * s_)], lw * .5) : ''; };
     const tick = q => L_([q[0] - (u[0] + n[0]) * tk / 2, q[1] - (u[1] + n[1]) * tk / 2], [q[0] + (u[0] + n[0]) * tk / 2, q[1] + (u[1] + n[1]) * tk / 2], lw * 1.4);
     let ang = Math.atan2(u[1], u[0]) * 180 / Math.PI; if (ang > 90.01 || ang <= -90) ang += 180; const m = [(A_[0] + B_[0]) / 2, (A_[1] + B_[1]) / 2], up = ang === Math.atan2(u[1], u[0]) * 180 / Math.PI ? 1 : -1, tp = [m[0] + n[0] * fs * .25 * up * (Math.abs(ang) > 89 && Math.abs(ang) < 91 ? 1 : 1), m[1] + n[1] * fs * .25 * up];
-    const txt = d.text || dimTxt(G.L);
+    const txt = (d.pre || '') + (d.text || dimTxt(G.L)) + (d.suf || ''), fz = fs * .7 * (+d.size || 1);   // v1.21.01: awalan/akhiran & ukuran teks per dimensi
     return exl(d.a, G.offA) + exl(d.b, G.offB) + L_([A_[0] - u[0] * ext * .6, A_[1] - u[1] * ext * .6], [B_[0] + u[0] * ext * .6, B_[1] + u[1] * ext * .6]) + tick(A_) + tick(B_)
-      + `<text x="${tp[0]}" y="${-tp[1]}" font-size="${fs * .7}" text-anchor="middle" fill="${col}" transform="rotate(${-ang} ${tp[0]} ${-tp[1]})" class="mono">${esc(txt)}</text>`;
+      + `<text x="${tp[0]}" y="${-tp[1]}" font-size="${fz}" text-anchor="middle" fill="${col}" transform="rotate(${-ang} ${tp[0]} ${-tp[1]})" class="mono">${esc(txt)}</text>`;
   }
   function fnd2d(p) {   // garis putus pondasi di bawah Lantai 1 (dari spesifikasi, sama dengan dasar QTO)
     const sp = A.state.spec, ft = sp.foundation_type, col = 'var(--fnd2d,#8b7d6b)', st = `stroke="${col}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="6 4" fill="none" pointer-events="none"`; let g = '';
@@ -5625,7 +5672,7 @@ const CAD = (() => {
     MK('base'); if (T.vis.anno !== false) { live(p.dims).forEach(d => { const c = S(d.id) ? 'var(--sel)' : 'var(--dim,' + INK + ')', G = dimGeo(d); g += `<g data-id="${d.id}"><line x1="${G.A_[0]}" y1="${-G.A_[1]}" x2="${G.B_[0]}" y2="${-G.B_[1]}" stroke="transparent" stroke-width="${fs * .8}"/>${dimSvg(d, c, fs, LW)}</g>`; });
       live(p.texts).forEach(t => { const c = S(t.id) ? 'var(--sel)' : INK, z = fs * (+t.size || 1); let tx = t.text || '';
         if (t.spot) { const rr = (p.rooms || []).find(r => !r.ignored && inPoly(t.pos, r.polygon)), el = (+lv.elevation || 0) + (rr ? +rr.el_off || 0 : 0); tx = 'EL ' + (Math.abs(el) < .0005 ? '±' : el > 0 ? '+' : '−') + Math.abs(el).toFixed(2).replace('.', ','); }
-        g += `<g data-id="${t.id}">${t.spot ? `<path d="M${t.pos[0]} ${-t.pos[1]}l${-z * .3} ${-z * .45}h${z * .6}z" fill="none" stroke="${c}" stroke-width="${LW}" vector-effect="non-scaling-stroke"/><line x1="${t.pos[0] - z * .3}" y1="${-t.pos[1] - z * .45}" x2="${t.pos[0] + z * 2.4}" y2="${-t.pos[1] - z * .45}" stroke="${c}" stroke-width="${LW * .7}" vector-effect="non-scaling-stroke"/>` : ''}<text x="${t.spot ? t.pos[0] + z * .45 : t.pos[0]}" y="${t.spot ? -t.pos[1] - z * .6 : -t.pos[1]}" font-size="${z * .8}" fill="${c}" ${t.spot ? '' : 'text-anchor="middle"'}>${esc(tx)}</text></g>`; }); }
+        g += `<g data-id="${t.id}">${t.spot ? `<path d="M${t.pos[0]} ${-t.pos[1]}l${-z * .3} ${-z * .45}h${z * .6}z" fill="none" stroke="${c}" stroke-width="${LW}" vector-effect="non-scaling-stroke"/><line x1="${t.pos[0] - z * .3}" y1="${-t.pos[1] - z * .45}" x2="${t.pos[0] + z * 2.4}" y2="${-t.pos[1] - z * .45}" stroke="${c}" stroke-width="${LW * .7}" vector-effect="non-scaling-stroke"/>` : ''}<text x="${t.spot ? t.pos[0] + z * .45 : t.pos[0]}" y="${t.spot ? -t.pos[1] - z * .6 : -t.pos[1]}" font-size="${z * .8}" fill="${c}" ${t.spot ? '' : `text-anchor="${t.anchor || 'middle'}"`}${t.bold ? ' font-weight="700"' : ''}${t.ital ? ' font-style="italic"' : ''}${!t.spot && +t.rot ? ` transform="rotate(${-t.rot} ${t.pos[0]} ${-t.pos[1]})"` : ''}>${esc(tx)}</text></g>`; }); }
     if (T.vis.opDim) { const W_ = live(p.walls), AX_ = W_.filter(w => w.axis).flatMap(w => w.axis), B_ = AX_.length ? { x0: Math.min(...AX_.map(q => q[0])), x1: Math.max(...AX_.map(q => q[0])), y0: Math.min(...AX_.map(q => q[1])), y1: Math.max(...AX_.map(q => q[1])) } : bounds(), cx = (B_.x0 + B_.x1) / 2, cy = (B_.y0 + B_.y1) / 2; let k_ = 0;   // v1.20.57: dimensi kusen — rantai ujung dinding → tepi bukaan → ujung dinding, di sisi luar dinding
       W_.forEach(w => { if (!w.axis) return; const os = live(p.openings).filter(o => o.wall_id === w.id && o.width > 0); if (!os.length) return; const [a, b] = w.axis, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .2) return;
         const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t_ = (+w.thickness || .15) / 2, ext = Math.min(Math.abs(m[0] - B_.x0), Math.abs(m[0] - B_.x1)) < t_ + .35 && Math.abs(u[1]) > .9 || Math.min(Math.abs(m[1] - B_.y0), Math.abs(m[1] - B_.y1)) < t_ + .35 && Math.abs(u[0]) > .9, out = (m[0] - cx) * nn[0] + (m[1] - cy) * nn[1] >= 0 ? 1 : -1;
@@ -6163,7 +6210,8 @@ const CAD = (() => {
       if (T.cmd) return cmdClick(cp);
       if (T.tool !== 'select' && T.tool !== 'img' && T.tool !== 'pan') return toolClick(cp, ev);
       if (T.tool !== 'select') return;
-      const hits = [...new Set(document.elementsFromPoint(ev.clientX, ev.clientY).map(n => n.closest && n.closest('[data-id]')).filter(Boolean).map(n => n.dataset.id))], id = hits.find(selOk);
+      const hits = [...new Set(document.elementsFromPoint(ev.clientX, ev.clientY).map(n => n.closest && n.closest('[data-id]')).filter(Boolean).map(n => n.dataset.id))]; let id = hits.find(selOk);
+      if (!id && hits.length && T.selSrc === 'sel' && !(ev.ctrlKey || ev.metaKey)) { T.selCat = null; T.selSrc = null; id = hits.find(selOk); }   // v1.21.01: filter otomatis dari klik sebelumnya tidak mengunci (dimensi/grid bisa diklik)
       if (!id && hits.length && T.selCat && !T.selAll) A.status(`Filter pilih aktif (${catLabel(T.selCat)}): elemen lain tidak bisa dipilih. Aktifkan "Semua elemen" atau klik area kosong.`);
       if (ev.ctrlKey || ev.metaKey) { if (id) T.sel.has(id) ? T.sel.delete(id) : T.sel.add(id); }
       else if (ev.shiftKey) { if (id) T.sel.delete(id); }
@@ -8311,7 +8359,7 @@ const Sheets = (() => {
           svg += northArrow(B.x1 + pad - 8 * K, -(B.y1 + pad - 10 * K), K, INK_);
           const geo = { svg, box: { x0: B.x0 - pad, x1: B.x1 + pad, z0: B.y0 - pad, z1: B.y1 + pad } }, vw = Math.min(A.w, w * 1000 / n + 6), vh = Math.min(A.h, h * 1000 / n + 15); return { inner: vpBox(svgView(geo, vw - 2, vh - 11, n), title, sub, n, A.x + (A.w - vw) / 2, A.y + (A.h - vh) / 2, vw, vh), scale: '1:' + n }; };
         if (k === 'site') { const r_ = one('SITE PLAN', 'tampak atas bangunan dari model', {}, (n, K, B) => { const bb = bldBox(); return halo((bb.x0 + bb.x1) / 2, -(bb.y0 - 6 * K), (d.std.title || S.name || 'BANGUNAN').toUpperCase(), 2.6 * K, { b: true, c: INK_ }); }); return [r_ || { inner: '', scale: '–' }]; }
-        if (k === 'roofTop') { const r_ = one('DENAH ATAP (TAMPAK ATAS)', 'atap, dak & talang dari model · arah kemiringan & material', {}, (n, K) => gridPlan(n, INK_) + roofAnn(K)); return [r_ || { inner: '', scale: '–' }]; }
+        if (k === 'roofTop') { const r_ = one('DENAH ATAP (TAMPAK ATAS)', 'atap, dak & talang dari model · arah kemiringan & material', {}, (n, K) => { const SO = (d.shOpt || {})[x.id] || {}, TL = S.levels[S.levels.length - 1]; GP_NODIM = SO.dims === false; GP_NOGRID = SO.grid === false; GP_SIDE = SO.dside || d.dside || 'top'; try { let g = SO.grid === false && SO.dims === false ? '' : gridPlan(n, INK_); if (!g && SO.dims !== false && TL) g = autoDims(TL, n, INK_, 12); return g + roofAnn(K); } finally { GP_NODIM = GP_NOGRID = false; GP_SIDE = 'top'; } }); return [r_ || { inner: '', scale: '–' }]; }   // v1.21.01: toggle Grid/Dimensi berlaku di denah atap
         const RF = roofFrameSheets(A, d);   // v1.20.3: denah rangka diajukan + keterangan (selalu halaman pertama)
         const HIDE = ['wall', 'open', 'floor', 'stair', 'rail', 'mass', 'ceil', 'col', 'slab', 'fnd', 'mep', 'lsk', 'site', 'beam'];
         const hasSteel = S.levels.some(q => (q.plan.steel || []).length);
@@ -8335,7 +8383,8 @@ const Sheets = (() => {
       const fg = f => (Engine.CAT.fixture[f.kind] || {}).g || '';
       /* v1.20.99: lembar MEP hanya menampilkan instalasinya — tanpa notasi pintu/jendela, tanpa tag ruang editor; nama ruang samar (opsi), listrik + overlay denah plafon (drop / up ceiling menentukan titik lampu) */
       const MEPV = { roof: false, lsk: false, beam: false, slab: false, opTag: false, roomTag: false, mass: false, steel: false, fnd: false, rail: false, room: false, opDim: false };
-      const mepNames = () => { const SO_ = (d.shOpt || {})[x.id] || {}, md = SO_.rmTag || 'faint'; if (md === 'hide') return () => ''; return n_ => `<g opacity="${md === 'show' ? 1 : .35}">${roomTagsPlan(l, n_, INK_, r => [String(r.name || '').toUpperCase(), ''], { uniform: true })}</g>`; };
+      const mepNames = () => { const SO_ = (d.shOpt || {})[x.id] || {}, md = SO_.rmTag || 'faint', gd = n_ => { const gp = gridPlan(n_, INK_); return gp || GP_NODIM || (l.plan.dims || []).some(dd => !dd.ignored && !dd.auto) ? gp : autoDims(l, n_, INK_, 12); };   // v1.21.01: grid + dimensi tetap tampil di lembar MEP
+        if (md === 'hide') return n_ => gd(n_); return n_ => gd(n_) + `<g opacity="${md === 'show' ? 1 : .35}">${roomTagsPlan(l, n_, INK_, r => [String(r.name || '').toUpperCase(), ''], { uniform: true })}</g>`; };
       if (k === 'elec') { o.vis = { ...MEPV }; o.filter = { fixtures: f => fg(f) === 'el' || fg(f) === 'el2' || /meter|kwh|mcb|panel|pln/.test(f.kind || ''), pipes: p => p.system === 'listrik' }; o.func = false;
         const SO_ = (d.shOpt || {})[x.id] || {}; if (SO_.ceilOv !== false) { const cv = roomFillOverlay(l, 'ceil'); o.under = `<g opacity=".28">${cv.svg}</g>`; } const nm_ = mepNames(); o.over = n_ => nm_(n_); }
       if (k === 'hvac') { o.vis = { ...MEPV }; o.filter = { fixtures: f => /^mek/.test(fg(f)), pipes: p => /refri|duct|ac|drain_ac/.test(p.system || '') }; o.func = false; const nm_ = mepNames(); o.over = n_ => nm_(n_); }
@@ -8462,6 +8511,40 @@ const Sheets = (() => {
       cards.push({ t: `CURTAIN WALL ${w.code || w.id.toUpperCase()}`, sub: `${l.name} · ${nv} × ${nh} panel · panel ${E_(cw.panel || 'kaca')} · kaca ${E_(cw.gt || 8)} mm`, box: { x0: -.6, y0: -H - .4, x1: L + 1, y1: .9 }, svg }); }));
     return viewCards(A, cards, 1, small ? 1 : 2, 'curtain wall');
   }
+  /* v1.21.01: pola arsir material untuk detail (satuan meter, userSpaceOnUse) — batu kali, aanstamping, pasir, tanah urug, beton */
+  function matPat(ta, y0) { const I = INK(), t_ = Math.max(.05, +ta || .15), sw = .0045;
+    const st_ = [[.012, .02, .07, .008, .1, .045, .085, .085, .03, .09, .006, .06], [.12, .012, .2, .02, .225, .07, .17, .095, .115, .07], [.02, .115, .07, .1, .105, .13, .1, .17, .04, .175], [.125, .115, .18, .11, .225, .14, .205, .172, .14, .172], [.235, .02, .24, .09, .235, .08]];
+    const bks = st_.filter(q => q.length >= 6).map(q => `<polygon points="${q.join(' ')}" fill="none" stroke="${I}" stroke-width="${sw}" stroke-linejoin="round"/>`).join('');
+    const aw = .075, aan = [0, 1].map(i => { const x = i * aw / 2 + .004, w = aw / 2 - .008; return `<path d="M${x} ${t_ - .006}C${x} ${t_ * .4} ${x + w * .15} ${.008} ${x + w / 2} ${.006}C${x + w * .85} ${.008} ${x + w} ${t_ * .4} ${x + w} ${t_ - .006}Z" fill="none" stroke="${I}" stroke-width="${sw}"/>`; }).join('');
+    const dots = (n, W, r, seed) => { let a = seed, o = ''; for (let i = 0; i < n; i++) { a = (a * 9301 + 49297) % 233280; const x = a / 233280 * W; a = (a * 9301 + 49297) % 233280; const y = a / 233280 * W; o += `<circle cx="${x.toFixed(4)}" cy="${y.toFixed(4)}" r="${r}" fill="${I}"/>`; } return o; };
+    return `<defs><pattern id="bks" width=".25" height=".19" patternUnits="userSpaceOnUse">${bks}</pattern><pattern id="aan" width="${aw}" height="${t_}" y="${y0 || 0}" patternUnits="userSpaceOnUse">${aan}</pattern>`
+      + `<pattern id="psr" width=".04" height=".04" patternUnits="userSpaceOnUse">${dots(6, .04, .0022, 7)}</pattern>`
+      + `<pattern id="urg" width=".09" height=".09" patternUnits="userSpaceOnUse">${dots(5, .09, .003, 3)}<path d="M.01 .07l.018 -.018M.055 .035l.018 -.018" stroke="${I}" stroke-width="${sw}"/></pattern>`
+      + `<pattern id="btn" width=".06" height=".06" patternUnits="userSpaceOnUse">${dots(4, .06, .0022, 11)}<path d="M.01 .02l.01 -.012l.006 .014z M.035 .05l.012 -.01l.003 .013z" fill="none" stroke="${I}" stroke-width="${sw * .8}"/></pattern></defs>`; }
+  /* v1.21.01: isometri 3D pondasi batu kali (seperti view 3D di shop drawing LOD 350) — ekstrusi profil, muka depan berarsir, keterangan dengan leader */
+  function isoBK(P_, wmm, hmm) { const I = INK(), mod = st().style === 'modern', Li = .9, KD = .62, C30 = Math.cos(Math.PI / 6) * KD, S30 = .5 * KD;
+    const pr = (x, y, z) => [y + x * C30, -z - x * S30];   // proyeksi miring (cabinet): muka potong tampak penuh di depan, panjang mundur 30°
+    const L = []; const add = (prof, fill, pat, name) => L.push({ prof, fill, pat, name });
+    const { at, ab, h, ta, tsb, sl, wt, z1, z2, z3, z4 } = P_, Z = v => -v;   // z ke atas (kedalaman → negatif)
+    add([[-ab / 2, Z(z4)], [ab / 2, Z(z4)], [ab / 2, Z(z3)], [-ab / 2, Z(z3)]], '#f2e2a6', 'psr', `Pasir urug t=${cm(tsb)} cm`);
+    add([[-ab / 2, Z(z3)], [ab / 2, Z(z3)], [ab / 2, Z(z2)], [-ab / 2, Z(z2)]], '#a8a29e', 'aan', `Aanstamping t=${cm(ta)} cm`);
+    add([[-ab / 2, Z(z2)], [ab / 2, Z(z2)], [at / 2, Z(z1)], [-at / 2, Z(z1)]], '#c9c2b6', 'bks', `Pondasi batu kali ${cm(at)}/${cm(ab)}×${cm(h)}`);
+    add([[-sl.b / 2, Z(z1)], [sl.b / 2, Z(z1)], [sl.b / 2, 0], [-sl.b / 2, 0]], '#d4d4d8', 'btn', `Sloof ${cm(sl.b)}/${cm(sl.h)}`);
+    add([[-wt / 2, 0], [wt / 2, 0], [wt / 2, .45], [-wt / 2, .45]], '#e8c4a8', 'kcut', 'Dinding bata');
+    const sh = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return `rgb(${c.join(',')})`; };
+    const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(q => q.map(v => v.toFixed(4)).join(',')).join(' ')}" fill="${fill}" stroke="${I}" stroke-width="LW" stroke-linejoin="round" ${extra}/>`;
+    let g = '', mn = [1e9, 1e9], mx = [-1e9, -1e9]; const bb = q => { mn[0] = Math.min(mn[0], q[0]); mn[1] = Math.min(mn[1], q[1]); mx[0] = Math.max(mx[0], q[0]); mx[1] = Math.max(mx[1], q[1]); return q; };
+    const tags = [];
+    L.forEach((ly, li) => { const P2 = ly.prof, n = P2.length, x0 = [0, .04, .1, .2, .32][li] || 0, x1 = Li;   // tiap lapisan atas mundur sedikit → potongan bertingkat (lapisan bawah tampak)
+      for (let i = 0; i < n; i++) { const a = P2[i], b = P2[(i + 1) % n], ny = b[1] - a[1], nz = -(b[0] - a[0]); if (ny * C30 + nz * S30 <= 1e-9) continue;   // muka memanjang yang menghadap pengamat (+y, +z)
+        const f = nz > Math.abs(ny) ? 1.08 : .8; g += poly([pr(x0, a[0], a[1]), pr(x1, a[0], a[1]), pr(x1, b[0], b[1]), pr(x0, b[0], b[1])].map(bb), mod ? sh(ly.fill, f) : (f > 1 ? '#fff' : '#ececec')); }
+      const cap = P2.map(q => bb(pr(x0, q[0], q[1]))); g += poly(cap, mod ? sh(ly.fill, .95) : '#fff') + poly(cap, `url(#${ly.pat})`);
+      const cx = P2.reduce((s, q) => s + q[0], 0) / n, cz = P2.reduce((s, q) => s + q[1], 0) / n; tags.push([pr(x0 + (x1 - x0) * .55, cx, Math.max(...P2.map(q => q[1]))), ly.name]); });
+    if (sl) { const sd = (+sl.sd || 8) / 1000, cv = P_.c || .025, rr = (+sl.d || 10) / 2000; perimBars(sl.b, sl.h, cv + sd + rr, sl.n).forEach(([y, z]) => { const q = pr(.2, y, -sl.h / 2 - z); g += `<circle cx="${q[0]}" cy="${q[1]}" r="${rr * 1.3}" fill="${mod ? '#b91c1c' : I}"/>`; }); }
+    const W = mx[0] - mn[0], H = mx[1] - mn[1], lab = W * 1.15, sc = Math.min((wmm - 8) / (W + lab), (hmm - 18) / (H * 1.1)), k = 1 / sc, ts = 2.6 * k, lw = .22 * k;
+    const xr = mx[0] + 6 * k; let prev = -1e9; const T = tags.slice().sort((a, b) => a[0][1] - b[0][1]).map(([q, t_]) => { const ty = Math.max(q[1], prev + ts * 1.5); prev = ty; return `<circle cx="${q[0]}" cy="${q[1]}" r="${ts * .14}" fill="${I}"/><polyline points="${q[0]},${q[1]} ${xr},${ty} ${xr + ts * .6},${ty}" fill="none" stroke="${I}" stroke-width="${lw * .7}"/><text x="${xr + ts * .8}" y="${ty + ts * .3}" font-size="${ts * .85}" fill="${I}">${E_(t_)}</text>`; }).join('');
+    const vb = [mn[0] - 3 * k, mn[1] - 4 * k, W + lab + 6 * k, Math.max(mx[1], prev + ts) - mn[1] + 8 * k];
+    return `<svg width="${wmm - 2}mm" height="${hmm - 12}mm" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" style="font-family:Inter,Arial,sans-serif">${matPat(ta, 0)}<defs><pattern id="kcut" width=".04" height=".04" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".04" stroke="${I}" stroke-width=".004"/></pattern></defs>${g.replace(/stroke-width="LW"/g, `stroke-width="${lw}"`)}${T}</svg>`; }
   const rebarDots = (cx, cy, pts, r, col) => pts.map(([x, y]) => `<circle cx="${cx + x}" cy="${cy + y}" r="${r}" fill="${col}"/>`).join('');
   function perimBars(b, h, c, n) {   // posisi tulangan pokok di keliling (sudut dulu, sisa dibagi proporsional)
     const x0 = -b / 2 + c, x1 = b / 2 - c, y0 = -h / 2 + c, y1 = h / 2 - c, P = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; if (n <= 4) return P.slice(0, Math.max(2, n));
@@ -8528,8 +8611,8 @@ const Sheets = (() => {
     const isFP = ft === 'footplat' || ft === 'footplat_batu_kali';
     if (ft === 'batu_kali' || ft === 'footplat_batu_kali') { const at = sp.bk_top, ab = sp.bk_bottom, h = sp.bk_height, ta = sp.aanstamping_t, tsb = sp.sand_bed_t, z1 = sl.h, z2 = z1 + h, z3 = z2 + ta, z4 = z3 + tsb, Lp = 1.6, wt = .15, cl = groups.length ? 'B' : 'A';
       groups.push({ plan: { t: 'DENAH PONDASI BATU KALI', sub: `tampak atas · lebar atas ${cm(at)} / bawah ${cm(ab)} cm`, g: { x0: -Lp / 2 - .1, x1: Lp / 2 + .1, y0: -ab / 2 - .1, y1: ab / 2 + .1 }, m: { l: 16, r: 66, t: 6, b: 10 },
-        svg: nn => { const { k, ts, lw } = P(nn); let g = earth;
-          g += `<rect x="${-Lp / 2}" y="${-ab / 2}" width="${Lp}" height="${ab}" fill="${mod ? '#f5f5f4' : '#fff'}" stroke="${ink}" stroke-width="${lw * .8}"/><rect x="${-Lp / 2}" y="${-at / 2}" width="${Lp}" height="${at}" fill="${mod ? '#d6d3d1' : 'url(#stn)'}" stroke="${ink}" stroke-width="${lw}"/>`;
+        svg: nn => { const { k, ts, lw } = P(nn); let g = earth + matPat(ta, 0);
+          g += `<rect x="${-Lp / 2}" y="${-ab / 2}" width="${Lp}" height="${ab}" fill="${mod ? '#f5f5f4' : '#fff'}" stroke="${ink}" stroke-width="${lw * .8}"/><rect x="${-Lp / 2}" y="${-at / 2}" width="${Lp}" height="${at}" fill="${mod ? '#d6d3d1' : 'url(#bks)'}" stroke="${ink}" stroke-width="${lw}"/>`;
           g += `<rect x="${-Lp / 2}" y="${-sl.b / 2}" width="${Lp}" height="${sl.b}" fill="#fff" stroke="${ink}" stroke-width="${lw * 1.5}"/><rect x="${-Lp / 2}" y="${-wt / 2}" width="${Lp}" height="${wt}" fill="url(#kcut)" stroke="${ink}" stroke-width="${lw * 1.8}"/>`;
           g += brk(-Lp / 2, -ab / 2 - .06, ab / 2 + .06, k, lw, true) + brk(Lp / 2, -ab / 2 - .06, ab / 2 + .06, k, lw, true) + axis(-Lp / 2 - .1, 0, Lp / 2 + .1, 0, k, lw) + cutMk(0, 0, 0, cl, k, lw).slice(0, 0);
           g += `<line x1="0" y1="${-ab / 2 - 2 * k}" x2="0" y2="${ab / 2 + 2 * k}" stroke="${ink}" stroke-width="${lw * .5}" stroke-dasharray="${2 * k} ${1 * k}"/>` + [[-ab / 2 - 4 * k, -1], [ab / 2 + 4 * k, 1]].map(([y, s]) => `<line x1="0" y1="${y}" x2="0" y2="${y + s * 4 * k}" stroke="${ink}" stroke-width="${lw * 2.2}"/><path d="M0 ${y + s * 2 * k}l${3 * k} ${-1.1 * k}v${2.2 * k}z" fill="${ink}"/><text x="${4.5 * k}" y="${y + s * 2 * k + 1 * k}" font-size="${3 * k}" font-weight="700" fill="${ink}">${cl}</text>`).join('');
@@ -8537,16 +8620,21 @@ const Sheets = (() => {
           g += dimL(-Lp / 2, -sl.b / 2, -Lp / 2, sl.b / 2, 5 * k, cm(sl.b), ts, lw, ink);
           return g + stack([[Lp * .3, -wt * .25, 'Dinding (pasangan)'], [Lp * .38, -sl.b * .42, slTxt], [Lp * .42, -(at + sl.b) / 4, `Pasangan batu kali 1:5 (atas ${cm(at)} cm)`], [Lp * .46, -(ab + at) / 4, `Aanstamping / pasir urug (lebar ${cm(ab)} cm)`]], Lp / 2 + 20 * k, ts, lw); } },
         sec: { t: `POTONGAN ${cl}-${cl} PONDASI BATU KALI`, sub: `${cm(at)}/${cm(ab)} × ${cm(h)} cm · ${slTxt.toLowerCase()} · ${E_(Engine.CAT.foundation[ft] || ft)}`, g: { x0: -ab / 2 - .35, x1: ab / 2 + .35, y0: -.55, y1: z4 + .15 }, m: { l: 62, r: 74, t: 8 + 5 * 3.3, b: 12 },
-        svg: nn => { const { k, ts, lw } = P(nn); let g = earth + `<rect x="${-ab / 2 - .35}" y="${gD}" width="${ab + .7}" height="${z4 + .15 - gD}" fill="url(#ear)"/>`;
-          g += `<rect x="${-ab / 2}" y="${z3}" width="${ab}" height="${tsb}" fill="${mod ? '#fde68a' : '#fff'}" stroke="${ink}" stroke-width="${lw}"/><rect x="${-ab / 2}" y="${z2}" width="${ab}" height="${ta}" fill="${mod ? '#a8a29e' : 'url(#stn)'}" stroke="${ink}" stroke-width="${lw}"/>`;
-          g += `<polygon points="${-at / 2},${z1} ${at / 2},${z1} ${ab / 2},${z2} ${-ab / 2},${z2}" fill="${mod ? '#d6d3d1' : 'url(#stn)'}" stroke="${ink}" stroke-width="${lw * 1.6}"/>`;
-          g += `<rect x="${-sl.b / 2}" y="0" width="${sl.b}" height="${sl.h}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/>` + rebarDots(0, sl.h / 2, perimBars(sl.b, sl.h, c + .012, sl.n), sl.d / 2000 * 1.1, mod ? '#b91c1c' : ink);
-          g += `<rect x="${-wt / 2}" y="-.5" width="${wt}" height=".5" fill="url(#kcut)" stroke="${ink}" stroke-width="${lw}"/><line x1="${-ab / 2 - .35}" y1="0" x2="${ab / 2 + .35}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/>`;
-          const fb = floorBU(-ab / 2 - .35, -wt / 2, lw); g += fb.g + `<line x1="${-ab / 2 - .35}" y1="${gD}" x2="${ab / 2 + .35}" y2="${gD}" stroke="${ink}" stroke-width="${lw * 1.1}" stroke-dasharray="${ts * .6} ${ts * .25}"/>`;
-          const xl = -ab / 2 - .35 - 4 * k, xr = ab / 2 + .35;
-          g += stack(buLabels(fb.L_, -ab / 2 - .2, ts).map(([x, y, t_, y0]) => [x, y, t_, y0]).concat([[-.02, -.3, 'Dinding (pasangan)'], [-sl.b / 2 + .02, sl.h / 2, slTxt], [0, (z1 + z2) / 2, `Pasangan batu kali 1:5 (${cm(at)}/${cm(ab)} cm)`], [-ab / 2 + .05, z2 + ta / 2, `Aanstamping batu kosong t=${cm(ta)} cm`], [-ab / 2 + .1, z3 + tsb / 2, `Pasir urug t=${cm(tsb)} cm`], [ab * .3, z4 + .08, 'Tanah asli / tanah keras']]), xl, ts, lw);
-          g += eMks(xr + 16 * k, [[0, '±0,00 lantai rencana (finishing)'], [gD, `${ev(gD)} muka tanah asli`], [z1, `${ev(z1)} atas batu kali`], [z4, `${ev(z4)} dasar pondasi`]], ts, lw);
-          return g + dimL(-ab / 2, z4, ab / 2, z4, 5 * k, cm(ab), ts, lw, ink) + dimL(-at / 2, z1, at / 2, z1, -3 * k, cm(at), ts, lw, ink) + dimL(xr, 0, xr, z1, -3 * k, cm(sl.h), ts, lw, ink) + dimL(xr, z1, xr, z2, -3 * k, cm(h), ts, lw, ink) + dimL(xr, z2, xr, z3, -3 * k, cm(ta), ts, lw, ink) + dimL(xr, z3, xr, z4, -3 * k, cm(tsb), ts, lw, ink) + dimL(xr, 0, xr, z4, -9 * k, cm(z4), ts, lw, ink); } } }); }
+        svg: nn => { const { k, ts, lw } = P(nn), ws = +sp.work_space || .1, bg = ab + 2 * ws, xa = -ab / 2 - .35, xb = ab / 2 + .35, wbg = '#fff';   // v1.21.01: LOD 350 — arsir material (tanah asli / urug kembali / batu kali / aanstamping / pasir / beton), galian, tulangan & sengkang sloof, rantai dimensi
+          let g = earth + matPat(ta, z2) + `<rect x="${xa}" y="${gD}" width="${xb - xa}" height="${z4 + .15 - gD}" fill="url(#ear)"/>`;
+          g += `<rect x="${-bg / 2}" y="${gD}" width="${bg}" height="${z4 - gD}" fill="${wbg}"/><rect x="${-bg / 2}" y="${gD}" width="${bg}" height="${z4 - gD}" fill="url(#urg)"/><polyline points="${-bg / 2},${gD} ${-bg / 2},${z4} ${bg / 2},${z4} ${bg / 2},${gD}" fill="none" stroke="${ink}" stroke-width="${lw * .6}" stroke-dasharray="${1.6 * k} ${.9 * k}"/>`;
+          const two = (shape, pat, sw) => shape.replace('/>', ` fill="${wbg}" stroke="none"/>`) + shape.replace('/>', ` fill="${mod ? pat[1] : `url(#${pat[0]})`}" stroke="${ink}" stroke-width="${sw}"/>`);
+          g += two(`<rect x="${-ab / 2}" y="${z3}" width="${ab}" height="${tsb}"/>`, ['psr', '#fde68a'], lw) + two(`<rect x="${-ab / 2}" y="${z2}" width="${ab}" height="${ta}"/>`, ['aan', '#a8a29e'], lw);
+          g += two(`<polygon points="${-at / 2},${z1} ${at / 2},${z1} ${ab / 2},${z2} ${-ab / 2},${z2}"/>`, ['bks', '#d6d3d1'], lw * 1.8);
+          const cv = c, sd = (+sl.sd || 8) / 1000, rr = (+sl.d || 10) / 2000;
+          g += two(`<rect x="${-sl.b / 2}" y="0" width="${sl.b}" height="${sl.h}"/>`, ['btn', '#e5e7eb'], lw * 1.8) + `<rect x="${-sl.b / 2 + cv}" y="${cv}" width="${sl.b - 2 * cv}" height="${sl.h - 2 * cv}" rx="${sd * 2}" fill="none" stroke="${mod ? '#b91c1c' : ink}" stroke-width="${lw * 1.1}"/><path d="M${-sl.b / 2 + cv + sd * 2} ${cv}l${sd * 4} ${sd * 4}" stroke="${mod ? '#b91c1c' : ink}" stroke-width="${lw * 1.1}" fill="none"/>` + rebarDots(0, sl.h / 2, perimBars(sl.b, sl.h, cv + sd + rr, sl.n), rr * 1.1, mod ? '#b91c1c' : ink);
+          g += `<rect x="${-wt / 2}" y="-.5" width="${wt}" height=".5" fill="url(#kcut)" stroke="${ink}" stroke-width="${lw * 1.6}"/><line x1="${xa}" y1="0" x2="${xb}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/>`;
+          const fb = floorBU(xa, -wt / 2, lw); g += fb.g + `<line x1="${xa}" y1="${gD}" x2="${xb}" y2="${gD}" stroke="${ink}" stroke-width="${lw * 1.1}" stroke-dasharray="${ts * .6} ${ts * .25}"/>` + axis(0, -.55, 0, z4 + .12, k, lw);
+          const xl = xa - 4 * k, xr = xb, stTxt = `Tul. sloof ${sl.n || 4}D${sl.d || 10}, sengkang Ø${sl.sd || 8}-${Math.round((+sl.ss || .15) * 1000)}`;
+          g += stack(buLabels(fb.L_, -ab / 2 - .2, ts).map(([x, y, t_, y0]) => [x, y, t_, y0]).concat([[-.02, -.3, 'Dinding (pasangan) + plester/aci'], [-sl.b / 2 + .02, sl.h * .3, slTxt], [-sl.b / 2 + cv + .01, sl.h - cv, stTxt], [0, (z1 + z2) / 2, `Pasangan batu kali 1:5 (${cm(at)}/${cm(ab)} cm)`], [-ab / 2 + .05, z2 + ta / 2, `Aanstamping batu kosong t=${cm(ta)} cm`], [-ab / 2 + .1, z3 + tsb / 2, `Pasir urug t=${cm(tsb)} cm`], [-bg / 2 + ws * .5, (gD + z2) / 2, 'Urugan tanah kembali, dipadatkan'], [ab * .3, z4 + .08, 'Tanah asli / tanah keras']]), xl, ts, lw);
+          g += eMks(xr + 16 * k, [[0, '±0,00 lantai rencana (finishing)'], [gD, `${ev(gD)} muka tanah asli`], [z1, `${ev(z1)} atas batu kali`], [z4, `${ev(z4)} dasar galian / pondasi`]], ts, lw);
+          return g + dimL(-bg / 2, z4, -ab / 2, z4, 5 * k, cm(ws), ts, lw, ink) + dimL(-ab / 2, z4, ab / 2, z4, 5 * k, cm(ab), ts, lw, ink) + dimL(ab / 2, z4, bg / 2, z4, 5 * k, cm(ws), ts, lw, ink) + dimL(-bg / 2, z4, bg / 2, z4, 11 * k, `${cm(bg)} (lebar galian)`, ts, lw, ink) + dimL(xr, 0, xr, z1, -3 * k, cm(sl.h), ts, lw, ink) + dimL(xr, z1, xr, z2, -3 * k, cm(h), ts, lw, ink) + dimL(xr, z2, xr, z3, -3 * k, cm(ta), ts, lw, ink) + dimL(xr, z3, xr, z4, -3 * k, cm(tsb), ts, lw, ink) + dimL(xr, 0, xr, z4, -9 * k, cm(z4), ts, lw, ink); } },
+        iso: { t: 'DETAIL 3D PONDASI BATU KALI', sub: 'isometri potongan · LOD 350', svg: (wmm, hmm) => isoBK({ at, ab, h, ta, tsb, sl, wt, c, z1, z2, z3, z4, slTxt }, wmm, hmm) } }); }
     if (isFP) { const fp = sp.footplat, B = fp.B, t = fp.t, D = fp.D, lc = fp.lean || .05, nb = Math.ceil((B - 2 * c) / fp.mesh_s) + 1, rc = mod ? '#b91c1c' : ink, cl = groups.length ? String.fromCharCode(65 + groups.length) : 'A', E = B / 2 + .45;
       const fpPlan = (xL, ecc) => nn => { const { k, ts, lw } = P(nn), x0 = ecc ? xL : -B / 2, x1 = x0 + B, cx = ecc ? xL + ks.b / 2 : 0, xa = ecc ? xL : -E, xb = ecc ? x1 + .45 : E; let g = earth;
         g += `<rect x="${x0 - lc}" y="${-B / 2 - lc}" width="${B + 2 * lc}" height="${B + 2 * lc}" fill="none" stroke="${ink}" stroke-width="${lw * .5}" stroke-dasharray="${1.5 * k} ${1 * k}"/><rect x="${x0}" y="${-B / 2}" width="${B}" height="${B}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/>`;
@@ -8599,9 +8687,13 @@ const Sheets = (() => {
     const out = [];
     for (let i = 0; i < groups.length; i += cols) { const G = groups.slice(i, i + cols), cw = (A.w - 4 * (cols - 1)) / cols, n = fit(G, cw); let inner = '';
       G.forEach((q, j) => { const a = dim_(q.plan, n), b = dim_(q.sec, n), sl_ = A.h - a.h - b.h - 4, hp = a.h + sl_ * .4, hs = A.h - hp - 4, x = A.x + j * (cw + 4), k = n / 1000;
-        const box = (cd, h) => { const vw = (cw - 2) * k, vh = (h - 12) * k, gx = (cd.g.x0 + cd.g.x1) / 2 + (cd.m.r - cd.m.l) / 2 * k, gy = (cd.g.y0 + cd.g.y1) / 2 + (cd.m.b - cd.m.t) / 2 * k;
-          return `<svg width="${cw - 2}mm" height="${h - 12}mm" viewBox="${gx - vw / 2} ${gy - vh / 2} ${vw} ${vh}" style="font-family:Inter,Arial,sans-serif">${cd.svg(n)}</svg>`; };
-        inner += vpBox(box(q.plan, hp), q.plan.t, q.plan.sub, n, x, A.y, cw, hp, String(i + j + 1) + 'a') + vpBox(box(q.sec, hs), q.sec.t, q.sec.sub, n, x, A.y + hp + 4, cw, hs, String(i + j + 1) + 'b'); });
+        const box = (cd, h, w_ = cw) => { const vw = (w_ - 2) * k, vh = (h - 12) * k, gx = (cd.g.x0 + cd.g.x1) / 2 + (cd.m.r - cd.m.l) / 2 * k, gy = (cd.g.y0 + cd.g.y1) / 2 + (cd.m.b - cd.m.t) / 2 * k;
+          return `<svg width="${w_ - 2}mm" height="${h - 12}mm" viewBox="${gx - vw / 2} ${gy - vh / 2} ${vw} ${vh}" style="font-family:Inter,Arial,sans-serif">${cd.svg(n)}</svg>`; };
+        /* v1.21.01: isometri 3D di samping denah atau potongan (mana yang sisa ruangnya lebih luas) */
+        let pw = cw, sw = cw, iso = ''; if (q.iso && cols === 1) { const p_ = Math.max(a.w + 2, cw * .5), s_ = Math.max(b.w + 2, cw * .55), ip = cw - p_ - 4, is = cw - s_ - 4, okP = ip >= 75 && hp >= 60, okS = is >= 75 && hs >= 60;
+          if (okP || okS) { const useP = okP && (!okS || ip * hp >= is * hs), iw = useP ? ip : is, ih = useP ? hp : hs, iy = useP ? A.y : A.y + hp + 4; if (useP) pw = p_; else sw = s_;
+            iso = vpBox(q.iso.svg(iw, ih), q.iso.t, q.iso.sub, 0, x + cw - iw, iy, iw, ih, String(i + j + 1) + 'c'); } }
+        inner += vpBox(box(q.plan, hp, pw), q.plan.t, q.plan.sub, n, x, A.y, pw, hp, String(i + j + 1) + 'a') + vpBox(box(q.sec, hs, sw), q.sec.t, q.sec.sub, n, x, A.y + hp + 4, sw, hs, String(i + j + 1) + 'b') + iso; });
       out.push({ inner, scale: '1:' + n }); }
     return out;
   }
@@ -9943,7 +10035,7 @@ const UI = { tabs: ['page:dashboard'], cur: 'page:dashboard', rib: 'ars', split:
 const UIKEY = 'autorab.ui.v08';
 
 /* ---------------------------------------------------------------- kompatibilitas modul v0.7 */
-const KIND = { finareas: 'finarea', walls: 'wall', openings: 'opening', columns: 'column', rooms: 'room', stairs: 'stair', beams: 'beam', slabs: 'slab', railings: 'railing', fixtures: 'fixture', pipes: 'pipe', areas: 'area', lines: 'line', steel: 'steel', '#grids': 'grid', masses: 'mass', roofs: 'roof' };
+const KIND = { finareas: 'finarea', walls: 'wall', openings: 'opening', columns: 'column', rooms: 'room', stairs: 'stair', beams: 'beam', slabs: 'slab', railings: 'railing', fixtures: 'fixture', pipes: 'pipe', areas: 'area', lines: 'line', steel: 'steel', '#grids': 'grid', masses: 'mass', roofs: 'roof', dims: 'dim', texts: 'text' };
 const Editor = {
   init() { }, T: T8, el: id => CAD.el(id), kindOf: id => KIND[CAD.arrName(id)] || '?', arrOf: id => CAD.arrName(id), deleteSel: () => CAD.deleteSel(), snapshot: () => CAD.snapshot(), undo: () => CAD.undo(),
   openingSeg: o => CAD.openingSeg(o), wallLen: w => CAD.wallLen(w), resetView() { CAD.resetView(); }, svg: () => CAD.svg(),
@@ -10853,6 +10945,17 @@ function fieldsFor(k, e, lv) {
   else if (k === 'steel') { const so = Object.fromEntries(Object.entries(C.steel).map(([x, v]) => [x, `${x} (${v} kg/m)`])); if (e.profile && !so[e.profile]) so[e.profile] = `${e.profile} (${fmt(+e.kg_per_m || 0, 2)} kg/m · dari IFC)`; const Ls = +e.len > 0 ? +e.len : CAD.wallLen({ axis: e.axis });
     add('Tipe', 'Profil', 'profile', 'sel', { o: so, main: 1 }); add('Dimensi', 'Panjang', '_L', 'ro', { v: fmt(Ls, 2) + ' m' + (e.column ? ' (kolom)' : '') }); add('Dimensi', 'Berat', '_W', 'ro', { v: fmt((C.steel[e.profile] || +e.kg_per_m || 0) * Ls, 1) + ' kg' }); }
   else if (k === 'grid') { add('Identitas', 'Label', 'label', 'txt'); add('Dimensi', 'Berlaku', '_x', 'ro', { v: 'semua lantai' }); }
+  else if (k === 'dim') { const G = CAD.dimGeo(e);   // v1.21.01: properti dimensi (sebelumnya kosong)
+    add('Dimensi', 'Jenis', 'kind', 'sel', { o: { al: 'Sejajar (aligned)', h: 'Horizontal', v: 'Vertikal' }, blank: null, get: e => e.kind || 'al' });
+    add('Dimensi', 'Panjang terukur', '_L', 'ro', { v: fmt(G.L * 100, 1) + ' cm' });
+    add('Dimensi', 'Jarak garis dari titik (m)', 'off', 'num', { step: .05 });
+    add('Teks', 'Ganti teks (kosong = ukuran asli)', 'text', 'txt', { ph: String(Math.round(G.L * 1000) / 10).replace('.', ',') });
+    add('Teks', 'Awalan', 'pre', 'txt', { ph: 'mis. ±' }); add('Teks', 'Akhiran', 'suf', 'txt', { ph: 'mis. (as)' });
+    add('Teks', 'Ukuran teks (×)', 'size', 'num', { step: .1, ph: 1 }); }
+  else if (k === 'text') {   // v1.21.01: properti teks / keterangan
+    if (!e.spot) add('Teks', 'Isi teks', 'text', 'txt');
+    add('Teks', 'Ukuran (×)', 'size', 'num', { step: .1, ph: 1 });
+    if (!e.spot) { add('Teks', 'Rotasi (°)', 'rot', 'num', { step: 15, ph: 0 }); add('Teks', 'Rata', 'anchor', 'sel', { o: { middle: 'Tengah', start: 'Kiri', end: 'Kanan' }, blank: null, get: e => e.anchor || 'middle' }); add('Teks', 'Tebal', 'bold', 'chk'); add('Teks', 'Miring', 'ital', 'chk'); } }
   else if (k === 'roof') {   // atap gambar manual: nilai kosong = ikut spesifikasi atap umum
     let G = null; try { G = Engine.roofOfElement(e, sp)[0]; } catch (x) { }
     const ph = v => 'kosong = ' + v;
@@ -10893,7 +10996,7 @@ function fieldsFor(k, e, lv) {
     add('Harga', 'Masuk BOQ', 'count_boq', 'sel', { o: { '': 'Ya', 'false': 'Tidak (massa studi saja)' }, get: e => e.count_boq === false ? 'false' : '', set: (e, v) => { if (v === 'false') e.count_boq = false; else delete e.count_boq; } });
     add('Tampilan', 'Warna', 'color', 'color'); add('Tampilan', 'Solid (tidak transparan)', 'solid', 'chk'); }
   // PIM & AIM untuk semua elemen
-  if (k !== 'grid') { PIM_F.forEach(([a, l]) => { if (!f.some(x => x.k === 'pim.' + a)) add('PIM', l, 'pim.' + a, a === 'harga_ref' ? 'num' : 'txt'); }); AIM_F.forEach(([a, l, t, o]) => add('AIM', l, 'aim.' + a, t || 'txt', o ? { o, blank: null } : {})); }
+  if (!['grid', 'dim', 'text'].includes(k)) { PIM_F.forEach(([a, l]) => { if (!f.some(x => x.k === 'pim.' + a)) add('PIM', l, 'pim.' + a, a === 'harga_ref' ? 'num' : 'txt'); }); AIM_F.forEach(([a, l, t, o]) => add('AIM', l, 'aim.' + a, t || 'txt', o ? { o, blank: null } : {})); }
   return f;
 }
 function rebarFields(add, ph, kind) {
@@ -10970,8 +11073,8 @@ const secOfGroup = g => /^(Tipe|Identitas|Konstruksi|Finishing|Curtain wall|Jend
 function renderFieldPanel(P) {
   const box = $('#props'), S = App.state, e = P.target, fields = P.fields, valOf = f => f.get ? f.get(e) : f.v != null && f.t !== 'ro' ? f.v : getPf(e, f.k);
   const main = fields.find(f => f.main), groups = []; fields.forEach((f, i) => { if (f === main) return; let g = groups.find(x => x.g === f.g); if (!g) groups.push(g = { g: f.g, rows: [] }); g.rows.push(i); });
-  const fam = P.fam || (P.kind ? CAD.kindLabel(P.id) : ''), mi = fields.indexOf(main), fk = P.famKind || (P.kind ? famKindOf(P.kind, e) : null), fams = fk ? familiesOf(fk) : null;
-  typeSelBox(fam + (e.family ? ' · ' + e.family : ''), main ? '' : P.title, P.icon || ({ wall: 'wall', opening: e.kind === 'door' ? 'door' : 'window', column: 'col', room: 'room', stair: 'stair', beam: 'beam', slab: 'slab', railing: 'rail', fixture: 'lamp', pipe: 'pipe', area: 'garden', line: 'fence', steel: 'steel', grid: 'grid', mass: 'mass', roof: 'roof' }[P.kind] || 'item'),
+  const fam = P.fam || (P.kind ? CAD.kindLabel(P.id) : ''), mi = fields.indexOf(main), fk = P.famKind || (P.kind && !['grid', 'dim', 'text'].includes(P.kind) ? famKindOf(P.kind, e) : null), fams = fk ? familiesOf(fk) : null;
+  typeSelBox(fam + (e.family ? ' · ' + e.family : ''), main ? '' : P.title, P.icon || ({ wall: 'wall', opening: e.kind === 'door' ? 'door' : 'window', column: 'col', room: 'room', stair: 'stair', beam: 'beam', slab: 'slab', railing: 'rail', fixture: 'lamp', pipe: 'pipe', area: 'garden', line: 'fence', steel: 'steel', grid: 'grid', mass: 'mass', roof: 'roof', dim: 'dimal', text: 'text' }[P.kind] || 'item'),
     main ? fieldInput(main, mi, valOf(main)) + (['stype'].includes(main.k) ? `<button class="btn sm" id="pfTypes">Edit tipe…</button>` : '') : '');
   const refs = P.lv ? (App.res.items || []).filter(i => i.floor === P.lv.code && (i.refs || []).includes(P.id)) : [], others = P.lv ? S.levels.filter(l => l.id !== P.lv.id) : [];
   const nm = g => g === 'PIM' ? 'Data produk (PIM)' : g === 'AIM' ? 'Data aset / O&M (AIM)' : g;
@@ -13325,6 +13428,8 @@ var V3 = (() => {
       Fd('Grafis', 'Disiplin', '_dc', 'sel', { o: { all: 'Semua (koordinasi)', ...Object.fromEntries((typeof Disc !== 'undefined' ? Disc.LIST : []).map(d => [d[0], d[1]])) }, get: () => (typeof Disc !== 'undefined' && Disc.DV.main) || 'all', set: (e, v) => { if (typeof Disc !== 'undefined') Disc.setMain(v); } }),
       Fd('Grafis', 'Garis level lantai', '_lv', 'chk', { get: () => V.showLv !== false, set: (e, v) => { V.showLv = !!v; } }),
       Fd('Batas (Extents)', 'Section box', '_sb', 'chk', { get: () => !!(V.box && V.box.on), set: (e, v) => { V.box = { ...(V.box || {}), on: !!v }; } }),
+      Fd('Batas (Extents)', 'Isi & garis potong', '_sbc', 'chk', { get: () => !(V.opts && V.opts.cutCap === false), set: (e, v) => { V.opts = { ...(V.opts || {}), cutCap: !!v }; } }),   // v1.21.01
+      Fd('Batas (Extents)', 'Warna isi potong', '_sbcc', 'color', { get: () => (V.opts && V.opts.cutCol) || '#4a4f57', set: (e, v) => { V.opts = { ...(V.opts || {}), cutCol: v }; } }),
       Fd('Kamera', 'Perspektif', '_pp', 'chk', { get: () => O.persp !== false, set: (e, v) => { V.opts = { ...(V.opts || {}), persp: !!v }; if (!v && g && g.v) setTimeout(() => g.v.setScale(+V.scale || 100), 0); } }),
       Fd('Kamera', 'Sudut pandang (°)', '_fov', 'num', { step: 1, get: () => Math.round((O.fov || .75) * 180 / Math.PI), set: (e, v) => { V.opts = { ...(V.opts || {}), fov: Math.max(15, Math.min(120, +v || 43)) * Math.PI / 180 }; } }),
       ...(V.kind === 'camera' ? [Fd('Kamera', `Tinggi mata dari ${L ? L.name : 'lantai'} (m)`, '_ey', 'num', { step: .1, get: () => +(eyeY(camNow()) - z0).toFixed(2), set: (e, v) => { const c = camNow(), d = (+v + z0) - eyeY(c); if (c.t) { c.t[1] += d; V.cam = c; } else if (c.eye) { c.eye[1] += d; c.tgt[1] += d; V.cam = c; } if (g && g.v) g.v.setCam(V.cam); } })] : []),
