@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.08</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.09</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.08</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.09</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -8109,7 +8109,7 @@ const Sheets = (() => {
   }
   function ketTable(rows, x, y, w, maxRows, title = 'KETERANGAN') { const R = rows.slice(0, maxRows); return `<div class="ktbl" style="left:${x}mm;top:${y}mm;width:${w}mm"><table><caption>${title}</caption><thead><tr><th>Code</th><th>KETERANGAN</th><th>Note</th></tr></thead><tbody>${R.map(r => `<tr><td class="c">${E_(r[0])}</td><td class="b">${E_(r[1])}</td><td>${E_(r[2] || '')}</td></tr>`).join('')}${rows.length > R.length ? `<tr><td></td><td colspan="2">+${rows.length - R.length} tipe lain — lihat tabel penulangan</td></tr>` : ''}</tbody></table></div>`; }
   function strLabelsK(lv, n, SK, only) {   // label "B1 (30/60)" / "K2 25/45" tanpa saling tumpuk
-    const P = lv.plan, K = n / 1000, z = 1.6 * K, ink = '#111', placed = []; let s = '';
+    const P = lv.plan, K = n / 1000, z = 1.6 * K * FZ('tag'), ink = '#111', placed = []; let s = '';   // v1.21.09: ukuran label kolom/balok/plat bisa diatur (Ukuran teks…)
     const put = (x, y, w, h, html) => { const B = { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 }; if (!boxFree(B, placed)) return; placed.push(B); s += html; };
     if (!only || only === 'col') { const CL = (P.columns || []).filter(c => !c.ignored); CL.forEach(c => placed.push({ x0: c.center[0] - c.size[0] / 2, x1: c.center[0] + c.size[0] / 2, y0: c.center[1] - c.size[1] / 2, y1: c.center[1] + c.size[1] / 2 }));   // v1.20.57: tiap kolom PASTI berlabel — coba 8 posisi, lalu leader menjauh
       CL.forEach(c => { const lab = `${SK.code[SK.keyC(c)] || ''} ${Math.round(c.size[0] * 100)}/${Math.round(c.size[1] * 100)}`.trim(), w = tw(lab, z), hx = c.size[0] / 2 + w / 2 + .3 * K, hy = c.size[1] / 2 + z * .6, cx = c.center[0], cy = c.center[1];
@@ -8148,7 +8148,7 @@ const Sheets = (() => {
     (P.slabs || []).filter(x => !x.ignored && x.polygon && x.polygon.length >= 3).forEach(x => { const B = bboxOf(x.polygon), c = cenP(x.polygon), r = x.rebar || {}, d = r.d || pl.d || 10, sp_ = r.s || pl.s || .15, ly = r.layers || pl.layers || 2, code = SK.code[SK.keyS(x)] || 'P', t = Math.round((x.t || pl.t || .12) * 100);
       const RR = rectsOf([x.polygon]).sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0]; if (RR) { c[0] = (RR[0] + RR[2]) / 2; c[1] = (RR[1] + RR[3]) / 2; }
       /* v1.20.98: notasi pelat gaya gambar kerja — lingkaran KODE (atas), TEBAL cm (kiri bawah), ELEVASI STRUKTUR = finishing − 5 cm (kanan bawah); pelat tanpa silang (silang putus-putus hanya untuk void) */
-      const zf = (x.z_top != null ? +x.z_top : (levelZ()[lv.id] || 0)), zs = zf - .05, rr = 3.6 * K, A_ = [c[0], c[1] + rr * 1.15], L_ = [c[0] - rr * 1.25, c[1] - rr * .95], R_ = [c[0] + rr * 1.25, c[1] - rr * .95], et = elTxt(zs);
+      const zf = (x.z_top != null ? +x.z_top : (levelZ()[lv.id] || 0)), zs = zf - .05, rr = 3.6 * K * FZ('slab'), A_ = [c[0], c[1] + rr * 1.15], L_ = [c[0] - rr * 1.25, c[1] - rr * .95], R_ = [c[0] + rr * 1.25, c[1] - rr * .95], et = elTxt(zs);
       s += `<g class="sTag"><path d="M${A_[0]} ${-A_[1]}L${L_[0]} ${-L_[1]}L${R_[0]} ${-R_[1]}Z" fill="none" stroke="${ink}" stroke-width="${.15 * K}"/>${[[A_, code, 1.05], [L_, String(t), .95], [R_, et, et.length > 4 ? .62 : .8]].map(([p_, tx, f_]) => `<circle cx="${p_[0]}" cy="${-p_[1]}" r="${rr * .82}" fill="#fff" stroke="${ink}" stroke-width="${.18 * K}"/><text x="${p_[0]}" y="${-p_[1] + rr * .3 * f_}" font-size="${rr * f_}" text-anchor="middle" fill="${ink}">${E_(tx)}</text>`).join('')}</g>`
         + `<title>${E_(code)} · t = ${t} cm · Ø${d}-${Math.round(sp_ * 1000)} ${ly} lapis · EL. str ${et}</title>`; });
     voidsOf(P.slabs || []).forEach(R => { const w = R[2] - R[0], h = R[3] - R[1]; if (Math.min(w, h) < .3) return;   // v1.20.54: area void / lubang di dalam pelat → silang menerus + label
@@ -9751,7 +9751,7 @@ const Sheets = (() => {
     { const so_ = k_ => { d.shOpt = d.shOpt || {}; return (d.shOpt[x.id] = d.shOpt[x.id] || {}); }, tf_ = host.querySelector('#shTf'), tl_ = host.querySelector('#shTl'); if (tf_) tf_.onchange = () => { so_().tf = +tf_.value; save(); App.render(); }; if (tl_) tl_.onchange = () => { so_().tl = tl_.value; save(); App.render(); }; }   // v1.20.94
     { const cv_ = host.querySelector('#shCv'); if (cv_) cv_.onclick = () => coverModal(x); }
     { const fz_ = host.querySelector('#shFz'); if (fz_) fz_.onclick = () => { const F0 = d.fsz || {}, row = (k, t) => `<div class="field"><label for="fz_${k}">${t} (%)</label><input id="fz_${k}" type="number" min="50" max="300" step="10" value="${Math.round((+F0[k] || 1) * 100)}"></div>`;   // v1.21.04
-        App.modal('Ukuran teks di lembar', `<p class="hint">Diatur terpisah per jenis (100% = bawaan). Berlaku di semua lembar set ini, dikalikan pengaturan Teks.</p><div class="form2">${row('dim', 'Angka dimensi')}${row('lvl', 'Penanda elevasi / level')}${row('note', 'Keterangan / leader potongan')}</div>`, 'Terapkan', () => { const o = {}; ['dim', 'lvl', 'note'].forEach(k => { const v = +document.getElementById('fz_' + k).value; if (v > 0) o[k] = Math.max(.5, Math.min(3, v / 100)); }); d.fsz = o; Object.keys(PCACHE).forEach(k => delete PCACHE[k]); save(); App.render(); }); }; }
+        App.modal('Ukuran teks di lembar', `<p class="hint">Diatur terpisah per jenis (100% = bawaan). Berlaku di semua lembar set ini, dikalikan pengaturan Teks.</p><div class="form2">${row('dim', 'Angka dimensi')}${row('lvl', 'Penanda elevasi / level')}${row('note', 'Keterangan / leader potongan')}${row('tag', 'Label kolom / balok / plat (denah struktur)')}${row('slab', 'Notasi plat (kode · tebal · elevasi)')}</div>`, 'Terapkan', () => { const o = {}; ['dim', 'lvl', 'note', 'tag', 'slab'].forEach(k => { const v = +document.getElementById('fz_' + k).value; if (v > 0) o[k] = Math.max(.5, Math.min(3, v / 100)); }); d.fsz = o; Object.keys(PCACHE).forEach(k => delete PCACHE[k]); save(); App.render(); }); }; }
     { const tx_ = host.querySelector('#shTxt'); if (tx_) tx_.onchange = () => { d.txt = +tx_.value; Object.keys(PCACHE).forEach(k => delete PCACHE[k]); save(); App.render(); }; }   // v1.20.54
     host.querySelectorAll('[data-so]').forEach(c_ => { if (c_.dataset.ind) c_.indeterminate = true; c_.onchange = () => { d.shOpt = d.shOpt || {}; const o_ = d.shOpt[x.id] = d.shOpt[x.id] || {}; o_[c_.dataset.so] = c_.checked; Object.keys(PCACHE).forEach(k => delete PCACHE[k]); save(); App.render(); }; });   // v1.20.57
     { const th_ = host.querySelector('#shTheme'); if (th_) th_.onchange = () => { d.mtheme = th_.value; save(); App.render(); }; }
