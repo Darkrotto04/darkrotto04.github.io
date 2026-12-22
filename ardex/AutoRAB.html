@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.11</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.12</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -467,7 +467,12 @@ body:not(.noXh) #plan{cursor:none}
 /* v1.20.36: grup ribbon ringkas (ikon kecil 3 baris seperti panel Modify Revit) */
 .rstk{display:grid;grid-template-rows:repeat(3,24px);grid-auto-flow:column;gap:1px 4px;align-content:center;padding:1px 2px 0}
 .rbw.sm{flex-direction:row;align-items:center}.rb.sm{flex-direction:row;min-width:0;max-width:150px;height:24px;padding:2px 6px 2px 4px;gap:5px;font-size:11px;text-align:left;white-space:nowrap;justify-content:flex-start}
-.rb.sm span{overflow:hidden;text-overflow:ellipsis}.rbw.sm .rbm{padding:0 3px;height:22px}
+.rb.sm span{overflow:hidden;text-overflow:ellipsis}
+/* v1.21.12: ribbon ringkas otomatis — dipadatkan bertahap supaya muat tanpa geser horizontal */
+.ribbon.cmp1 .rg{padding:3px 2px 0}.ribbon.cmp1 .rb{min-width:42px;max-width:60px;padding:3px 2px 2px;font-size:10px;gap:2px}.ribbon.cmp1 .rb.sm{font-size:10.5px;padding:2px 4px;max-width:118px}.ribbon.cmp1 .rgt{font-size:9.5px;padding:1px 2px 2px}.ribbon.cmp1 .rstk{gap:1px 2px}
+.ribbon.cmp2 .rb .ic{width:18px;height:18px}.ribbon.cmp2 .rb{min-width:36px;max-width:52px;font-size:9.5px}.ribbon.cmp2 .rb.sm{max-width:92px;font-size:10px}
+.ribbon.cmp3 .rb.sm span{display:none}.ribbon.cmp3 .rb.sm{padding:2px 3px}.ribbon.cmp3 .rgt{font-size:9px}
+.ribbon.cmp4 .rb:not(.sm) span{display:none}.ribbon.cmp4 .rb{min-width:30px}.rbw.sm .rbm{padding:0 3px;height:22px}
 .ribTip{position:fixed;z-index:9999;display:none;max-width:320px;background:var(--panel,#1f2937);color:var(--ink,#e5e7eb);border:1px solid var(--ribline,#374151);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}
 .ribTip p{margin:4px 0 2px}.ribTip small{display:block;color:var(--muted);font-size:10.5px}.ribTip kbd{font:600 10px ui-monospace,monospace;border:1px solid var(--ribline,#475569);border-radius:3px;padding:0 4px;margin-left:4px}
 .rgi.compact{display:grid;grid-template-rows:repeat(3,24px);grid-auto-flow:column;gap:2px 2px;align-content:center;padding:2px 2px 0}
@@ -504,7 +509,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.11</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.12</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7056,7 +7061,7 @@ const Str = (() => {
   function reportHTML(R, inline) {
     const S = App.state, A = R.A, Q = A.Q, c = A.c, sec = (t, L) => L.length ? `<h2>${t}</h2>${L.map(r => `<section><h3>${E_(r.name)} — ${E_(r.sec)} <span class="s ${r.status}">${r.status === 'ok' ? 'MEMENUHI' : r.status === 'warn' ? 'PERLU CEK' : 'TIDAK MEMENUHI'}</span></h3><table><thead><tr><th>Uraian</th><th>Rumus / keterangan</th><th>Nilai</th><th>Satuan</th><th>Acuan</th><th></th></tr></thead><tbody>${r.steps.map(s => `<tr class="${s.s || ''}"><td>${E_(s.l)}</td><td>${E_(s.f || '')}</td><td class="n">${s.v == null ? '' : F(s.v, Math.abs(s.v) < 10 ? 3 : 2)}</td><td>${E_(s.u || '')}</td><td>${E_(s.ref || '')}</td><td>${s.s ? (s.s === 'ok' ? '✓' : s.s === 'warn' ? '!' : '✗') : ''}</td></tr>`).join('')}</tbody></table>${r.sug ? `<p class="sug">Saran: ${E_(r.sug)}</p>` : ''}</section>`).join('')}` : '';
     const css = `body{font:12px/1.45 system-ui,sans-serif;color:#111;max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0}h2{font-size:15px;border-bottom:2px solid #111;margin-top:22px}h3{font-size:13px;margin:14px 0 4px}table{width:100%;border-collapse:collapse;margin:4px 0}td,th{border:1px solid #ccc;padding:3px 5px;text-align:left;vertical-align:top}th{background:#f1f5f9}td.n{text-align:right;font-variant-numeric:tabular-nums}tr.bad td{background:#fee2e2}tr.warn td{background:#fef3c7}.s{font-size:10px;padding:2px 6px;border-radius:8px;margin-left:6px}.s.ok{background:#dcfce7}.s.warn{background:#fef3c7}.s.bad{background:#fee2e2}.disc{border-left:3px solid #d97706;padding:6px 10px;background:#fffbeb}.sug{color:#1d4ed8}section{break-inside:avoid}@media print{h2{break-before:auto}}`;
-    const head = `<h1>Laporan Perhitungan Struktur & Geoteknik</h1><p>${E_(S.name || 'Proyek')} · ${S.levels.length} lantai · ${new Date().toLocaleDateString('id-ID')}</p><p class="disc">${E_(DISC)}</p>
+    const head = `<h1>Laporan Perhitungan Struktur & Geoteknik</h1><p>${E_(S.name || 'Proyek')} · ${FLOORS(S)} lantai · ${new Date().toLocaleDateString('id-ID')}</p><p class="disc">${E_(DISC)}</p>
       <h2>1. Data & kriteria desain</h2><table><tbody><tr><td>Mutu beton</td><td>fc′ ${A.fc} MPa, Ec = 4700√fc′ = ${F(A.Ec, 0)} MPa</td></tr><tr><td>Baja tulangan</td><td>fy ${c.fy} MPa (ulir), fyt ${c.fyt} MPa (sengkang)</td></tr><tr><td>Sistem struktur</td><td>${E_((SYS[c.sys] || {}).l || c.sys)}</td></tr><tr><td>Beban</td><td>SDL ${c.sdl}, LL ${c.ll} (atap ${c.llRoof}) kN/m², dinding ${c.wall} kN/m², atap ${c.roofW} kN/m²</td></tr><tr><td>Kombinasi</td><td>1,4D; 1,2D + 1,6L + 0,5Lr; (1,2 + 0,2SDS)D + ρQE + L; (0,9 − 0,2SDS)D + ρQE (SNI 1726:2019 Ps 4.2.2)</td></tr>
       <tr><td>Gempa</td><td>${Q.ok ? `SDS ${c.SDS}, SD1 ${c.SD1}, KDS ${Q.KDS}, R ${Q.sys.R}, Ie ${c.Ie}, Ta ${F(Q.Ta, 3)} s, Cs ${F(Q.Cs, 4)}, W ${F(Q.Wt)} kN, V ${F(Q.V)} kN` : 'belum dihitung (SDS/SD1 kosong)'}</td></tr></tbody></table>`;
     const html = head + sec('2. Pelat', R.slabRes) + sec('3. Balok & sloof', R.beamRes) + sec('4. Kolom', R.colRes) + sec('5. Pondasi & geoteknik', R.fnd) + sec('6. Baja', R.steelRes) + `<p>Diperiksa oleh: ______________________ (insinyur struktur, STRI/SKK)</p>`;
@@ -9251,7 +9256,7 @@ const Sheets = (() => {
     return p1.concat(p2.map(p => ({ ...p, scale: '1:10' })), [{ inner: notes, scale: '–' }]);
   }
   /* ================= v1.20.12 — keyplan detail, potongan ruang basah, detail railing ================= */
-  const lvNum = l => { const i = App.state.levels.indexOf(l); return i >= 0 ? i + 1 : ''; };
+  const lvNum = l => String((l && l.name) || '').toUpperCase().replace(/^LANTAI\s+/, '');   // v1.21.12: pakai nama level (bukan urutan) — 'LANTAI ' + nama tanpa dobel
   function keyPlan(l, boxes, wmm, label) {   // denah kecil lantai + area detail diarsir merah (pojok kiri atas)
     const W = (l.plan.walls || []).filter(w => !w.ignored && w.axis && w.axis.length >= 2), pts = W.flatMap(w => w.axis); if (!pts.length) return '';
     const B = bboxOf(pts), pad = .6, w = B.x1 - B.x0 + 2 * pad, h = B.y1 - B.y0 + 2 * pad, hmm = Math.min(wmm * 1.3, Math.max(wmm * .45, wmm * h / w)), sw = Math.max(w, h) / 120;
@@ -10353,7 +10358,7 @@ function renderTitle() {
   const S = App.state;
   $('#qat').innerHTML = [['qOpen', 'open', 'Buka / manajer proyek (Ctrl+O)'], ['qSave', 'save', 'Simpan ke file yang dibuka (Ctrl+S) · Save As = Ctrl+Shift+S'], ['qUndo', 'undo', 'Undo (Ctrl+Z)'], ['qRedo', 'redo', 'Redo (Ctrl+Y)'], ['q3d', 'cube', 'Tampilan 3D'], ['qSplit', 'splitv', 'Denah + 3D berdampingan'], ['qExp', 'export', 'Export center']]
     .map(([id, i, t]) => `<button class="qb ${id === 'qSplit' && UI.split ? 'on' : ''}" id="${id}" title="${t}" aria-label="${t}">${ic(i, 16)}</button>`).join('');
-  $('#ttl').innerHTML = `<b>${esc(S.name)}</b><span>${S.src === 'disk' && S.diskName ? esc('💾 ' + S.diskName) : S.fileName ? esc((S.folder && S.folder !== '/' ? S.folder + '/' : '') + S.fileName) : 'belum disimpan'} · ${S.levels.length} lantai · ${esc(DATA.regions[S.region] ? DATA.regions[S.region].name : S.region)}</span>`;
+  $('#ttl').innerHTML = `<b>${esc(S.name)}</b><span>${S.src === 'disk' && S.diskName ? esc('💾 ' + S.diskName) : S.fileName ? esc((S.folder && S.folder !== '/' ? S.folder + '/' : '') + S.fileName) : 'belum disimpan'} · ${FLOORS(S)} lantai · ${esc(DATA.regions[S.region] ? DATA.regions[S.region].name : S.region)}</span>`;
   $('#qOpen').onclick = fileManager; $('#qSave').onclick = () => saveLib(false); $('#qUndo').onclick = () => CAD.undo(); $('#qRedo').onclick = () => CAD.redo(); $('#q3d').onclick = () => UI.open('3d'); $('#qSplit').onclick = () => { UI.split = !UI.split; if (!App.isPlan()) UI.openPlan(App.level().id, true); uiSave(); App.render(); }; $('#qExp').onclick = () => App.go('export');
 }
 const sel_ = (key, opts, v, lab) => `<label class="ob">${lab ? `<span>${lab}</span>` : ''}<select data-o="${key}">${Object.entries(opts).map(([a, t]) => `<option value="${esc(a)}" ${String(v) === String(a) ? 'selected' : ''}>${esc(typeof t === 'string' ? t : t.label)}</option>`).join('')}</select></label>`;
@@ -10824,6 +10829,8 @@ function ribTips(fns) {   // v1.20.81: tooltip tutorial singkat (nama, cara paka
   $$('#ribbon [data-tipk]').forEach(b => { const it = fns[b.dataset.tipk]; if (!it) return;
     b.onmouseenter = () => { clearTimeout(tm); tm = setTimeout(() => { const r = b.getBoundingClientRect(), sc = SC()[String(it.k).replace(/[^a-z_].*$/i, '')]; tip.innerHTML = `<b>${esc(it.l)}</b>${sc ? ` <kbd>${esc(sc.toUpperCase())}</kbd>` : ''}<p>${esc(how(it))}</p>${it.menu ? '<small>▾ = pilih tipe / varian</small>' : ''}<small>Esc = batal · klik kanan di denah = selesai</small>`; tip.style.display = 'block'; const w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left)) + 'px'; tip.style.top = (r.bottom + 6) + 'px'; }, 450); };
     b.onmouseleave = () => { clearTimeout(tm); tip.style.display = 'none'; }; b.addEventListener('click', () => { clearTimeout(tm); tip.style.display = 'none'; }); }); }
+function fitRibbon() { const r = document.getElementById('ribbon'); if (!r) return; const L = ['cmp1', 'cmp2', 'cmp3', 'cmp4']; r.classList.remove(...L); for (const c of L) { if (r.scrollWidth <= r.clientWidth + 2) break; r.classList.add(c); } }   // v1.21.12: padatkan ribbon bertahap (label tetap ada di tooltip)
+if (!window.__fitRib) { window.__fitRib = 1; let t_; window.addEventListener('resize', () => { clearTimeout(t_); t_ = setTimeout(fitRibbon, 120); }); }
 function renderRibbon() {
   const D = ribbonDef(), placing = WALLT.has(T8.tool);
   if (placing && UI._placeTool !== T8.tool) { if (UI.rib !== 'place') UI._ribBack = UI.rib; UI.rib = 'place'; UI._placeTool = T8.tool; }
@@ -10846,6 +10853,7 @@ function renderRibbon() {
   $('#ribbon').innerHTML = G.map(([t, items]) => { if (compactOf(t)) return `<div class="rg"><div class="rgi compact">${items.map(it => btn(it, false)).join('')}</div><div class="rgt">${esc(t)}</div></div>`;
     const nb = items.length >= 4 ? Math.min(2, items.length) : items.length, big = items.slice(0, nb), small = items.slice(nb);
     return `<div class="rg"><div class="rgi">${big.map(it => btn(it, false)).join('')}${small.length ? `<div class="rstk">${small.map(it => btn(it, true)).join('')}</div>` : ''}</div><div class="rgt">${esc(t)}</div></div>`; }).join('');
+  fitRibbon();
   ribTips(fns);
   Object.entries(fns).forEach(([id, it]) => { const b = document.getElementById(id); if (b) b.onclick = () => it.a(); });
   $$('#ribbon [data-menu]').forEach(b => b.onclick = ev => { ev.stopPropagation(); popMenu(b, fns[b.dataset.menu].menu); });
@@ -12764,6 +12772,8 @@ const AutoDesign = (() => {
    Data di proyek: S.annStyles, S.sections, S.notation, S.sheetLayout → ikut file, Undo/Redo (CAD.snapshot menyimpan semuanya). */
 /* v1.21.10: gaya garis potong — bawaan lama (merah, Ø8, 0,35) dibaca sebagai bawaan baru (hitam, Ø5,5, 0,25); pilihan pengguna (_v ≥ 2) dipakai apa adanya */
 function SECSTY(s0) { const s = s0 || {}; if (s._v >= 2) return s; return { ...s, color: !s.color || /^#dc2626$/i.test(s.color) ? '#111' : s.color, dia: !s.dia || +s.dia === 8 ? 5.5 : +s.dia, lw: !s.lw || +s.lw === .35 ? .25 : +s.lw }; }
+/* v1.21.12: jumlah lantai sebenarnya (level berisi ruang; bila belum ada ruang → level berdinding) */
+function FLOORS(S) { const L = (S || App.state).levels, a = x => (x || []).filter(e => e && !e.ignored); return L.filter(l => a(l.plan.rooms).length).length || L.filter(l => a(l.plan.walls).length).length || L.length; }
 const Draft = (() => {
   'use strict';
   const FONTS = { Arial: 'Arial, Helvetica, sans-serif', Inter: 'Inter, Arial, sans-serif', Roboto: 'Roboto, Arial, sans-serif', ISOCPEUR: "ISOCPEUR, 'Isocpeur', 'Arial Narrow', Arial, sans-serif", Simplex: "Simplex, 'RomanS', 'Courier New', monospace", Romans: "RomanS, Romans, 'Times New Roman', serif" };
