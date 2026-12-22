@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.04</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.05</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -504,7 +504,7 @@ body:not(.noXh) #plan{cursor:none}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.04</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.05</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2363,7 +2363,11 @@ const View3D = (() => {
   /* v1.10: pondasi dari spesifikasi (sama dengan dasar QTO): sloof di bawah dinding, batu kali + aanstamping + pasir, footplat + pedestal, strauss pile + pile cap */
   function foundation3d(m, p, z0, sp, L, pid) {
     const ft = sp.foundation_type, sl = sp.sloof || { b: .15, h: .2 }, W = (p.walls || []).filter(w => !w.ignored && w.axis && !(w.type === 'curtain' || (CAT_W()[w.type] || {}).glass)), zs = z0 - sl.h;
-    W.forEach(w => m.bar(w.axis[0], w.axis[1], sl.b, zs, z0, COL.beam, pid));
+    /* v1.21.05: sloof dari spesifikasi hanya untuk dinding yang BELUM punya sloof dimodelkan (balok jenis sloof) — mencegah sloof dobel di potongan */
+    const SLB = [].concat(p.beams || [], ...(((foundation3d.state || {}).levels || []).map(l => (l.plan || {}).beams || []))).filter(b => b && !b.ignored && b.kind === 'sloof' && b.axis);
+    const hasSl = w => { const [a, b] = w.axis, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return SLB.some(s_ => { const [p0, p1] = s_.axis, M = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, v = [(p1[0] - p0[0]) / M, (p1[1] - p0[1]) / M]; if (Math.abs(u[0] * v[1] - u[1] * v[0]) > .05) return false;
+      const dn = Math.abs((p0[0] - a[0]) * -u[1] + (p0[1] - a[1]) * u[0]); if (dn > Math.max(.35, (+s_.b || .2))) return false; const t0 = (p0[0] - a[0]) * u[0] + (p0[1] - a[1]) * u[1], t1 = (p1[0] - a[0]) * u[0] + (p1[1] - a[1]) * u[1]; return Math.min(L, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1)) > L * .5; }); };
+    W.forEach(w => { if (!hasSl(w)) m.bar(w.axis[0], w.axis[1], sl.b, zs, z0, COL.beam, pid); });
     if (ft === 'batu_kali' || ft === 'footplat_batu_kali') { const at = sp.bk_top, ab = sp.bk_bottom, h = sp.bk_height, ta = sp.aanstamping_t, ts = sp.sand_bed_t;
       W.forEach(w => { m.sweep(w.axis[0], w.axis[1], [[-at / 2, zs], [-ab / 2, zs - h], [ab / 2, zs - h], [at / 2, zs]], COL.stone, pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta, zs - h, [0.45, 0.42, 0.38], pid); m.bar(w.axis[0], w.axis[1], ab, zs - h - ta - ts, zs - h - ta, COL.sand, pid); }); }
     const SC = (p.columns || []).filter(c => !c.ignored && c.kind === 'struktur');
@@ -7522,6 +7526,14 @@ const Proj = (() => {
     for (let i = 0; i < segs.length; i++) { if (used[i]) continue; used[i] = 1; const s = segs[i], P = [[s[0], s[1]], [s[2], s[3]]]; let cur = k(s[2], s[3]); const start = k(s[0], s[1]); let guard = 0;
       while (cur !== start && guard++ < 20000) { const nx = (adj.get(cur) || []).find(j => !used[j]); if (nx == null) break; used[nx] = 1; const t = segs[nx], a = k(t[0], t[1]); const q = a === cur ? [t[2], t[3]] : [t[0], t[1]]; P.push(q); cur = k(q[0], q[1]); }
       if (cur === start && P.length >= 4) loops.push(P.slice(0, -1)); else for (let j = 1; j < P.length; j++) open.push([P[j - 1][0], P[j - 1][1], P[j][0], P[j][1]]); }
+    /* v1.21.05: sisa garis potong yang tidak menutup (mesh tidak rapat / pembulatan) → ujung disatukan dengan toleransi 5 mm, lalu kelompok bersumbu tegak (balok, kolom, footplat) ditutup sebagai persegi → arsir potong seragam */
+    if (open.length && !segs._2) { const E = open.flatMap(s => [[s[0], s[1]], [s[2], s[3]]]), R = []; E.forEach(q => { const r = R.find(c => Math.abs(c[0] - q[0]) < .005 && Math.abs(c[1] - q[1]) < .005); if (r) { q[0] = r[0]; q[1] = r[1]; } else R.push(q); });
+      const S2 = []; for (let i = 0; i < open.length; i++) { const a = E[2 * i], b = E[2 * i + 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) S2.push([a[0], a[1], b[0], b[1]]); } S2._2 = true; const r2 = chain(S2); loops.push(...r2.loops); const op = r2.open, par = op.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i]));
+      for (let i = 0; i < op.length; i++) for (let j = i + 1; j < op.length; j++) { const a = op[i], b = op[j]; if ([[a[0], a[1]], [a[2], a[3]]].some(p => [[b[0], b[1]], [b[2], b[3]]].some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < .01))) par[f(i)] = f(j); }
+      const G = new Map(); op.forEach((s, i) => { const r = f(i); (G.get(r) || G.set(r, []).get(r)).push(s); }); const rest = [];
+      G.forEach(L => { const ax = L.every(s => Math.abs(s[0] - s[2]) < 1e-3 || Math.abs(s[1] - s[3]) < 1e-3), xs = L.flatMap(s => [s[0], s[2]]), ys = L.flatMap(s => [s[1], s[3]]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const len = L.reduce((a, s) => a + Math.hypot(s[2] - s[0], s[3] - s[1]), 0), per = 2 * (x1 - x0 + y1 - y0); if (ax && L.length >= 2 && x1 - x0 > .02 && y1 - y0 > .02 && len > per * .6 && len < per * 1.1) loops.push([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]); else rest.push(...L); });
+      return { loops, open: rest }; }
     return { loops, open };
   }
   /* kumpulan potong → SVG (koordinat u, -v) */
@@ -8679,12 +8691,14 @@ const Sheets = (() => {
       const fpSec = (xL, ecc) => nn => { const { k, ts, lw } = P(nn), x0 = ecc ? xL : -B / 2, x1 = x0 + B, cx = ecc ? xL + ks.b / 2 : 0, ea = ecc ? xL : -B / 2 - .35, eb = x1 + .35; let g = earth + `<rect x="${ea}" y="${gD}" width="${eb - ea}" height="${D + lc + .15 - gD}" fill="url(#ear)"/><rect x="${ea}" y="${gD}" width="${eb - ea}" height="${Math.max(0, D - t - gD)}" fill="${mod ? '#efe6d8' : '#fff'}" opacity=".85"/>`;
         g += `<rect x="${x0 - (ecc ? 0 : lc)}" y="${D}" width="${B + (ecc ? lc : 2 * lc)}" height="${lc}" fill="${mod ? '#d6d3d1' : '#fff'}" stroke="${ink}" stroke-width="${lw}"/><rect x="${x0}" y="${D - t}" width="${B}" height="${t}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.8}"/>`;
         g += `<rect x="${cx - ks.b / 2}" y="-.5" width="${ks.b}" height="${D - t + .5}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/><rect x="${ecc ? xL : -sl.b * 1.6}" y="0" width="${ecc ? ks.b + sl.b * 2 : sl.b * 3.2}" height="${sl.h}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-dasharray="${1.2 * k} ${.8 * k}"/>`;
-        g += `<line x1="${x0 + c}" y1="${D - c - fp.mesh_d / 1000}" x2="${x1 - c}" y2="${D - c - fp.mesh_d / 1000}" stroke="${rc}" stroke-width="${lw * 1.4}"/>`; for (let i = 0; i < nb; i++) g += `<circle cx="${x0 + c + (B - 2 * c) * i / Math.max(1, nb - 1)}" cy="${D - c - fp.mesh_d / 2000}" r="${fp.mesh_d / 2000 * 1.1}" fill="${rc}"/>`;
+        { const db = fp.mesh_d / 1000, yL = D - c - db / 2, yD = D - c - db * 1.5, hk = Math.min(t - 2 * c, .25);   // v1.21.05: tulangan bawah 2 lapis silang (lapis 1 = garis sejajar potongan + kait ke atas, lapis 2 = titik di atasnya) · tulangan atas bila t >= 30 cm / diminta
+          g += `<path d="M${x0 + c} ${yL - hk}V${yL}H${x1 - c}V${yL - hk}" fill="none" stroke="${rc}" stroke-width="${lw * 1.4}"/>`; for (let i = 0; i < nb; i++) g += `<circle cx="${x0 + c + db + (B - 2 * c - 2 * db) * i / Math.max(1, nb - 1)}" cy="${yD}" r="${db / 2 * 1.1}" fill="${rc}"/>`;
+          if (fp.top || t >= .3) { const yT = D - t + c + db / 2, yT2 = yT + db; g += `<line x1="${x0 + c}" y1="${yT}" x2="${x1 - c}" y2="${yT}" stroke="${rc}" stroke-width="${lw * 1.2}"/>`; for (let i = 0; i < nb; i++) g += `<circle cx="${x0 + c + db + (B - 2 * c - 2 * db) * i / Math.max(1, nb - 1)}" cy="${yT2}" r="${db / 2 * 1.1}" fill="${rc}"/>`; } }
         [-1, 1].forEach(s => { const x = cx + s * (ks.b / 2 - c), hook = ecc && s < 0 ? .25 : s * .25 * (ecc ? 1 : 1); g += `<path d="M${x} -.5V${D - c - .02}H${x + (ecc ? Math.abs(hook) : s * .25)}" fill="none" stroke="${rc}" stroke-width="${lw * 1.3}"/>`; });
         g += `<line x1="${ea}" y1="0" x2="${eb}" y2="0" stroke="${ink}" stroke-width="${lw * 1.6}"/>` + `<line x1="${ea}" y1="${gD}" x2="${eb}" y2="${gD}" stroke="${ink}" stroke-width="${lw * 1.1}" stroke-dasharray="${ts * .6} ${ts * .25}"/>` + axis(cx, -.55, cx, D + lc + .12, k, lw);
         if (ecc) g += `<line x1="${xL}" y1="-.55" x2="${xL}" y2="${D + lc + .15}" stroke="${ink}" stroke-width="${lw * 1.2}" stroke-dasharray="${8 * k} ${1.5 * k} ${1 * k} ${1.5 * k}"/><text x="${xL - 1 * k}" y="-.4" font-size="${ts * .75}" text-anchor="end" fill="${ink}">batas tapak</text>`;
         let LL = []; if (!ecc) { const fb = floorBU(ea, cx - ks.b / 2, lw); g += fb.g; LL = buLabels(fb.L_, ea + .15, ts); }
-        LL = LL.concat([[cx - ks.b * .25, -.35, ksTxt], [cx - (ecc ? -ks.b * .8 : sl.b * 1.4), sl.h / 2, slTxt], [x0 + B * .3, (gD + D - t) / 2, 'Urugan tanah kembali dipadatkan'], [x0 + B * .2, D - c - fp.mesh_d / 2000, `Tulangan D${fp.mesh_d}-${Math.round(fp.mesh_s * 1000)} dua arah`], [x0 + .06, D - t / 2, `Footplat beton t=${cm(t)} cm`], [x0 + .03, D + lc / 2, `Lantai kerja beton t=${cm(lc)} cm`], [x0 + B * .35, D + lc + .08, 'Tanah asli / tanah keras']]);
+        LL = LL.concat([[cx - ks.b * .25, -.35, ksTxt], [cx - (ecc ? -ks.b * .8 : sl.b * 1.4), sl.h / 2, slTxt], [x0 + B * .3, (gD + D - t) / 2, 'Urugan tanah kembali dipadatkan'], [x0 + B * .2, D - c - fp.mesh_d / 1000, `Tulangan bawah D${fp.mesh_d}-${Math.round(fp.mesh_s * 1000)} dua arah (2 lapis silang, kait 90°)`]].concat(fp.top || t >= .3 ? [[x0 + B * .3, D - t + c + fp.mesh_d / 1000, `Tulangan atas D${fp.mesh_d}-${Math.round(fp.mesh_s * 1000)} dua arah`]] : []).concat([[x0 + .06, D - t / 2, `Footplat beton t=${cm(t)} cm`], [x0 + .03, D + lc / 2, `Lantai kerja beton t=${cm(lc)} cm`], [x0 + B * .35, D + lc + .08, 'Tanah asli / tanah keras']]));
         g += stack(LL, ea - 4 * k, ts, lw);
         g += eMks(eb + 16 * k, [[0, '±0,00 lantai rencana (finishing)'], [gD, `${ev(gD)} muka tanah asli`], [D - t, `${ev(D - t)} atas footplat`], [D + lc, `${ev(D + lc)} dasar pondasi (bawah lantai kerja)`]], ts, lw);
         const xr = eb; return g + dimL(x0, D + lc, x1, D + lc, 5 * k, cm(B), ts, lw, ink) + dimL(cx - ks.b / 2, -.5, cx + ks.b / 2, -.5, -3 * k, cm(ks.b), ts, lw, ink) + dimL(xr, D - t, xr, D, -3 * k, cm(t), ts, lw, ink) + dimL(xr, D, xr, D + lc, -3 * k, cm(lc), ts, lw, ink) + dimL(xr, 0, xr, D - t, -3 * k, cm(D - t), ts, lw, ink) + dimL(xr, 0, xr, D + lc, -9 * k, cm(D + lc), ts, lw, ink); };
@@ -8778,15 +8792,97 @@ const Sheets = (() => {
       out.push({ inner, scale: '1:' + n, sub: ' — tangga ' + s.id.toUpperCase() }); });
     return out;
   }
-  function stairStruct(A, d) {   // S-07: potongan memanjang tangga parametrik (anak tangga + pelat tangga) dari spesifikasi
-    const S = App.state, sp = S.spec, tg = sp.tangga || { riser: .18, tread: .25, waist: .12, d: 12 }, ink = INK(), mod = d.style === 'modern', cards = [];
-    S.levels.forEach(l => (l.plan.stairs || []).filter(s => !s.ignored).forEach(s => { const Ly = Engine.stairLayout(s, +l.floor_to_floor, sp), n0 = Ly.lands.length ? Math.ceil(Ly.n / 2) : Ly.n, tread = Math.max(.2, Math.min(.35, Ly.run / Math.max(1, Ly.n - (Ly.lands.length ? 1 : 0)))), r = Ly.r, run = n0 * tread, H = n0 * r, wv = tg.waist / Math.cos(Math.atan(r / tread));
-      cards.push({ t: `POTONGAN TANGGA ${s.id.toUpperCase()}${Ly.lands.length ? ' (FLIGHT 1)' : ''}`, sub: `${Ly.n} optrede × ${cm(r)} cm · antrede ±${cm(tread)} cm · pelat ${cm(tg.waist)} cm · D${tg.d}`, box: { x0: -.5, y0: -H - .4, x1: run + .6, y1: .6 },
-        svg: nn => { const ts = 2.6 * nn / 1000, lw = nn / 100 * .02; let top = `M0 0`; for (let i = 0; i < n0; i++) top += `V${-(i + 1) * r}H${(i + 1) * tread}`; const bot = `L${run} ${-H + wv}L${0} ${wv}Z`;
-          let g = `<path d="${top}${bot}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 1.6}"/><line x1="-.4" y1="0" x2="${run + .4}" y2="0" stroke="${ink}" stroke-width="${lw * 2}"/>`;
-          g += `<line x1="${.05}" y1="${wv - tg.d / 1000 - .03}" x2="${run - .05}" y2="${-H + wv - tg.d / 1000 - .03}" stroke="${mod ? '#b91c1c' : ink}" stroke-width="${lw * 1.4}"/>`;
-          return g + dimL(0, 0, run, 0, .3, cm(run), ts, lw, ink) + dimL(run, 0, run, -H, .3, cm(H), ts, lw, ink) + `<text x="${run / 2}" y="${-H / 2 + .25}" font-size="${ts * .75}" fill="${ink}" text-anchor="middle">pelat tangga ${cm(tg.waist)} cm · tulangan D${tg.d} (spek)</text>`; } }); }));
-    return viewCards(A, cards, d.paper === 'A4' ? 2 : 2, d.paper === 'A4' ? 1 : 2, 'tangga', 'lihat gambar');
+  /* v1.21.05: S-07 DETAIL PENULANGAN TANGGA (LOD 350, mengikuti shop drawing Revit): per tangga 1 lembar =
+     POTONGAN TANGGA (bentang dibuka: flight – bordes – flight) dengan tulangan pokok bawah T1, tumpuan atas T2, bagi T3, anak tangga T5, balok bordes,
+     elevasi FFL, rantai antrede/optrede · DETAIL ANAK TANGGA 1:10 · 3D TANGGA (isometri) · TABEL TULANGAN (BBS ringkas) */
+  function stairStruct(A, d) {
+    const S = App.state, sp = S.spec, tg = { riser: .18, tread: .25, waist: .12, d: 12, s: .15, ...(sp.tangga || {}) }, ink = INK(), mod = d.style === 'modern', rc = mod ? '#b91c1c' : ink, out = [];
+    const items = []; S.levels.forEach(l => (l.plan.stairs || []).filter(s_ => !s_.ignored && s_.polygon).forEach(s_ => items.push({ l, s: s_ })));
+    if (!items.length) return [{ inner: '', scale: '–' }];
+    const Z = levelZ(), cmx = v => String(Math.round(v * 1000) / 10).replace('.', ',');
+    items.forEach(({ l, s }) => {
+      const Hf = +l.floor_to_floor || 3.5, Ly = Engine.stairLayout(s, Hf, sp), n = Ly.n, r = Ly.r, lands = Ly.lands.length > 0, tr = Math.max(.18, Math.min(.35, !lands && Ly.type === 'lurus' && Ly.run ? Ly.run / n : +tg.tread || .25)), n1 = lands ? Math.ceil(n / 2) : n, n2 = n - n1, wl = lands ? Math.max(.8, +Ly.w || +tg.width || 1) : 0;
+      const t = +tg.waist || .12, m = r / tr, cos = Math.cos(Math.atan(m)), wv = t / cos, c = +sp.cover || .025, D1 = (+tg.d || 12) / 1000, s1 = +tg.s || .15, D3 = (+tg.dd || 10) / 1000, s3 = +tg.sd || .2, D5 = (+tg.dn || 10) / 1000, s5 = +tg.sn || .15, W = Math.max(.6, +Ly.w || +tg.width || 1);
+      const bb = .15, hb = .3, z0 = Z[l.id] || 0, zl = n1 * r, H = n * r, xE = (n1 - 1) * tr, x2 = xE + wl, xT = x2 + (n2 - 1) * tr, xEnd = (lands ? xT : xE) + .6;
+      /* sisi atas (anak tangga) */
+      const top = [[-.35, 0], [0, 0]]; let x = 0, z = 0; const step = k => { for (let i = 1; i <= k; i++) { z += r; top.push([x, z]); if (i < k) { x += tr; top.push([x, z]); } } };
+      step(n1); if (lands) { x += wl; top.push([x, z]); step(n2); } x = xEnd; top.push([x, z]);
+      /* soffit (bawah pelat) */
+      const sof = []; sof.push([xEnd, H - t]); const fl2s = lands ? x2 : 0, fl2z = lands ? zl : 0;
+      if (lands) { const xa = x2 + (H - t - zl + wv) / m; sof.push([Math.min(xa, xEnd), H - t]); const xb = x2 + (wv - t) / m; sof.push([xb, zl - t]); const xc = (zl - t + wv) / m; sof.push([xc, zl - t]); }
+      else { const xa = (H - t + wv) / m; sof.push([Math.min(xa, xEnd), H - t]); }
+      sof.push([0, -wv]); sof.push([-.35, -wv]);
+      const Pg = top.concat(sof), Y = v => -v, PT = P_ => P_.map(q => `${q[0].toFixed(4)},${Y(q[1]).toFixed(4)}`).join(' ');
+      /* offset polyline (miter) untuk tulangan */
+      const offL = (P_, o) => { const N_ = []; for (let i = 0; i < P_.length - 1; i++) { const a_ = P_[i], b_ = P_[i + 1], L_ = Math.hypot(b_[0] - a_[0], b_[1] - a_[1]) || 1; N_.push([-(b_[1] - a_[1]) / L_ * o, (b_[0] - a_[0]) / L_ * o]); }
+        return P_.map((q, i) => { const n0 = N_[Math.max(0, i - 1)], n1_ = N_[Math.min(N_.length - 1, i)], mx = (n0[0] + n1_[0]) / 2, my = (n0[1] + n1_[1]) / 2, ll = Math.hypot(mx, my) || 1, k = Math.min(3, o * o / (ll * ll || 1)); return i === 0 ? [q[0] + n0[0], q[1] + n0[1]] : i === P_.length - 1 ? [q[0] + n1_[0], q[1] + n1_[1]] : [q[0] + mx * k, q[1] + my * k]; }); };
+      const soA = sof.slice(0, -1).reverse();   // dari bawah ke atas: (0,-wv) … (xEnd, H-t)
+      const T1 = offL(soA, -(c + D1 / 2)), T2a = offL([[0, 0], ...(lands ? [[xE, zl], [x2, zl]] : [[xE + .001, H]])], c + D1 / 2), T2b = lands ? offL([[x2, zl], [xT, H], [xEnd, H]], c + D1 / 2) : null;
+      const geoSec = nn => { const K = nn / 1000, ts = 2.6 * K, lw = .25 * K; let g = '';
+        g += `<rect x="-.8" y="0" width="${xEnd + 1.2}" height=".35" fill="url(#ear)" opacity=".7"/>`;
+        g += `<polygon points="${PT(Pg)}" fill="${mod ? '#eef2f7' : '#fff'}" stroke="${ink}" stroke-width="${lw * 2}" stroke-linejoin="round"/>`;
+        /* balok bordes & balok lantai atas (terpotong) */
+        const beam = (x_, zt) => `<rect x="${x_ - bb}" y="${Y(zt)}" width="${bb}" height="${hb}" fill="${mod ? '#e5e7eb' : '#fff'}" stroke="${ink}" stroke-width="${lw * 2}"/><rect x="${x_ - bb + c}" y="${Y(zt) + c}" width="${bb - 2 * c}" height="${hb - 2 * c}" rx="${.008}" fill="none" stroke="${rc}" stroke-width="${lw}"/>` + [[x_ - bb + c + .01, zt - c - .01], [x_ - c - .01, zt - c - .01], [x_ - bb + c + .01, zt - hb + c + .01], [x_ - c - .01, zt - hb + c + .01]].map(q => `<circle cx="${q[0]}" cy="${Y(q[1])}" r="${D1 / 2 * 1.1}" fill="${rc}"/>`).join('');
+        if (lands) g += beam(x2, zl); g += beam((lands ? xT : xE) + bb, H);
+        /* tulangan */
+        const pl = P_ => `<polyline points="${PT(P_)}" fill="none" stroke="${rc}" stroke-width="${lw * 1.5}" stroke-linejoin="round"/>`;
+        g += pl([[T1[0][0], T1[0][1] + .25], ...T1, [T1[T1.length - 1][0], T1[T1.length - 1][1] + .2]]) + pl(T2a) + (T2b ? pl(T2b) : '');
+        { const L_ = soA.length; for (let i = 0; i < L_ - 1; i++) { const a_ = T1[i], b_ = T1[i + 1], len = Math.hypot(b_[0] - a_[0], b_[1] - a_[1]), k = Math.floor(len / s3), nx = -(b_[1] - a_[1]) / (len || 1), ny = (b_[0] - a_[0]) / (len || 1); for (let j = 1; j < k; j++) { const q = [a_[0] + (b_[0] - a_[0]) * j / k + nx * D3 * 1.1, a_[1] + (b_[1] - a_[1]) * j / k + ny * D3 * 1.1]; g += `<circle cx="${q[0]}" cy="${Y(q[1])}" r="${D3 / 2 * 1.1}" fill="${rc}"/>`; } } }
+        /* tulangan anak tangga: L mengikuti optrede + antrede + 1 batang memanjang di sudut */
+        const nose = []; let xx = 0, zz = 0; const fl = (k, xs) => { xx = xs; for (let i = 1; i <= k - 1; i++) { zz += r; const x0_ = xx; nose.push([x0_, zz]); xx += tr; } zz += r; };
+        fl(n1, 0); if (lands) { zz = zl; fl(n2, x2); }
+        nose.forEach(([nx, nz]) => { g += `<polyline points="${PT([[nx + c, nz - r * .55], [nx + c, nz - c], [nx + tr * .8, nz - c]])}" fill="none" stroke="${rc}" stroke-width="${lw}"/><circle cx="${nx + c + D5}" cy="${Y(nz - c - D5)}" r="${D5 / 2 * 1.1}" fill="${rc}"/>`; });
+        /* elevasi */
+        const lev = (zv, t_) => `<g><path d="M${xEnd + .55} ${Y(zv)}l${-1.2 * K} ${-1.8 * K}h${2.4 * K}z" fill="${ink}"/><line x1="${xEnd + .2}" y1="${Y(zv)}" x2="${xEnd + .55 + 22 * K}" y2="${Y(zv)}" stroke="${ink}" stroke-width="${lw * .6}"/><text x="${xEnd + .55 + 2 * K}" y="${Y(zv) - .8 * K}" font-size="${ts * .85}" font-weight="700" fill="${ink}">${E_(t_)}</text></g>`;
+        g += lev(0, `FFL ${elTxt(z0)} ${l.name}`) + (lands ? lev(zl, `FFL ${elTxt(z0 + zl)} Bordes`) : '') + lev(H, `FFL ${elTxt(z0 + H)} ${(S.levels[S.levels.indexOf(l) + 1] || {}).name || 'lantai atas'}`);
+        /* dimensi */
+        const yb = Y(-wv) + 9 * K; g += dimL(0, yb, xE, yb, 0, `${n1 - 1} × ${cmx(tr)} = ${cmx(xE)}`, ts, lw, ink);
+        if (lands) g += dimL(xE, yb, x2, yb, 0, `bordes ${cmx(wl)}`, ts, lw, ink) + dimL(x2, yb, xT, yb, 0, `${n2 - 1} × ${cmx(tr)} = ${cmx(xT - x2)}`, ts, lw, ink);
+        const xd = -.35 - 6 * K; g += dimL(xd, 0, xd, Y(zl), 0, `${n1} × ${cmx(r)} = ${cmx(zl)}`, ts, lw, ink); if (lands) g += dimL(xd, Y(zl), xd, Y(H), 0, `${n2} × ${cmx(r)} = ${cmx(H - zl)}`, ts, lw, ink); g += dimL(xd - 7 * K, 0, xd - 7 * K, Y(H), 0, cmx(H), ts, lw, ink);
+        /* tag tulangan (gaya Revit: kode + diameter-jarak) */
+        const tag = (q, tx, dx, dy) => { const e_ = [q[0] + dx, Y(q[1]) + dy]; return `<circle cx="${q[0]}" cy="${Y(q[1])}" r="${.5 * K}" fill="${ink}"/><polyline points="${q[0]},${Y(q[1])} ${e_[0]},${e_[1]} ${e_[0] + (dx >= 0 ? 1 : -1) * 2 * K},${e_[1]}" fill="none" stroke="${ink}" stroke-width="${lw * .6}"/><text x="${e_[0] + (dx >= 0 ? 1 : -1) * 2.6 * K}" y="${e_[1] + ts * .3}" font-size="${ts}" font-weight="700" ${dx < 0 ? 'text-anchor="end"' : ''} fill="${ink}">${E_(tx)}</text>`; };
+        const mid = (P_, f) => { const i = Math.max(0, Math.min(P_.length - 2, Math.floor((P_.length - 1) * f))); return [(P_[i][0] + P_[i + 1][0]) / 2, (P_[i][1] + P_[i + 1][1]) / 2]; };
+        const nq = nose[Math.min(nose.length - 1, Math.floor(nose.length * .3))] || [0, 0];
+        g += tag(mid(T1, .25), `T1 D${D1 * 1000}-${Math.round(s1 * 1000)}`, .35, 12 * K) + tag(T2a[1] || T2a[0], `T2 D${D1 * 1000}-${Math.round(s1 * 1000)}`, -.5, -10 * K) + tag([mid(T1, .6)[0], mid(T1, .6)[1] + D3], `T3 D${D3 * 1000}-${Math.round(s3 * 1000)}`, .45, 10 * K) + tag([nq[0] + c, nq[1] - c], `T5 D${D5 * 1000}-${Math.round(s5 * 1000)}`, -.45, -14 * K);
+        if (lands) g += tag([x2 - bb / 2, zl - hb / 2], `Balok bordes ${Math.round(bb * 100)}/${Math.round(hb * 100)}`, .4, 4 * K);
+        return g; };
+      /* detail anak tangga 1:10 — 3 anak tangga */
+      const geoDet = nn => { const K = nn / 1000, ts = 2.4 * K, lw = .25 * K; let g = ''; const k3 = 3, fin = .03, P_ = [[0, 0]]; let xx = 0, zz = 0; for (let i = 0; i < k3; i++) { zz += r; P_.push([xx, zz]); xx += tr; P_.push([xx, zz]); }
+        const xL = xx, sofA = [xL + (wv) / m, zz - 0], so = [[xL, zz - wv - (xL - xx) * 0], [0, -wv]];
+        const poly = P_.concat([[xL, zz - wv + 0], [0, -wv]]); g += `<polygon points="${PT(poly)}" fill="${mod ? '#eef2f7' : '#fff'}" stroke="${ink}" stroke-width="${lw * 2}"/>`;
+        for (let i = 0; i < k3; i++) { const x0_ = i * tr, zt = (i + 1) * r; g += `<path d="M${x0_ - .002} ${Y(zt - r)}V${Y(zt + fin)}H${x0_ + tr}" fill="none" stroke="${ink}" stroke-width="${lw * .8}"/><polyline points="${PT([[x0_ + c, zt - r * .6], [x0_ + c, zt - c], [x0_ + tr * .85, zt - c]])}" fill="none" stroke="${rc}" stroke-width="${lw * 1.4}"/><circle cx="${x0_ + c + D5}" cy="${Y(zt - c - D5)}" r="${D5 / 2 * 1.1}" fill="${rc}"/>`; }
+        const T1d = [[0 + .02, -wv + c + D1 / 2], [xL, zz - wv + c + D1 / 2]], T2d = [[0, -c - D1 / 2 + 0], [xL - tr, zz - r - c - D1 / 2]];
+        g += `<polyline points="${PT(T1d)}" fill="none" stroke="${rc}" stroke-width="${lw * 1.6}"/>`; for (let j = 1; j < 6; j++) { const q = [T1d[0][0] + (T1d[1][0] - T1d[0][0]) * j / 6, T1d[0][1] + (T1d[1][1] - T1d[0][1]) * j / 6 + D3 * 1.2]; g += `<circle cx="${q[0]}" cy="${Y(q[1])}" r="${D3 / 2 * 1.1}" fill="${rc}"/>`; }
+        g += dimL(xL + .06, Y(zz - r), xL + .06, Y(zz), 0, cmx(r), ts, lw, ink) + dimL(xL - tr, Y(zz) - .06, xL, Y(zz) - .06, 0, cmx(tr), ts, lw, ink);
+        let row = 0; const lb = (q, tx) => { const yy = Y(zz) + row++ * ts * 2.4; return `<circle cx="${q[0]}" cy="${Y(q[1])}" r="${.5 * K}" fill="${ink}"/><polyline points="${q[0]},${Y(q[1])} ${xL + .25},${yy} ${xL + .3},${yy}" fill="none" stroke="${ink}" stroke-width="${lw * .6}"/><text x="${xL + .32}" y="${yy + ts * .3}" font-size="${ts}" fill="${ink}">${E_(tx)}</text>`; };
+        g += lb([tr * 2 + tr * .4, 3 * r + fin / 2], 'Finishing keramik + spesi t=3 cm (step nosing)') + lb([tr * 1 + c, 2 * r - r * .3], `T5 D${D5 * 1000}-${Math.round(s5 * 1000)} tulangan anak tangga`) + lb([tr * .4, -wv + c + D1 / 2 + tr * .4 * m], `T1 D${D1 * 1000}-${Math.round(s1 * 1000)} pokok bawah`) + lb([tr * .8, -wv + c + D1 + tr * .8 * m + D3], `T3 D${D3 * 1000}-${Math.round(s3 * 1000)} tulangan bagi`) + lb([tr * 1.5, -wv / 2 + tr * 1.5 * m], `Pelat tangga beton t=${cmx(t)} cm, selimut ${cmx(c)} cm`);
+        return { svg: g, box: { x0: -.15, x1: xL + 1.9, z0: -wv - .18, z1: zz + .15 } }; };
+      /* 3D isometri (ekstrusi profil sepanjang lebar tangga) */
+      const iso3 = (wmm, hmm) => { const Cx = Math.cos(Math.PI / 6) * .85, Sy = .5 * .85, pr = (xx, yy, zz) => [xx + yy * Cx, -zz - yy * Sy], prof = Pg.slice(1, -1);   // tanpa ekor lantai
+        let A2 = 0; for (let i = 0; i < prof.length; i++) { const a_ = prof[i], b_ = prof[(i + 1) % prof.length]; A2 += a_[0] * b_[1] - b_[0] * a_[1]; } const P_ = A2 < 0 ? prof : prof.slice().reverse();
+        let g = '', mn = [1e9, 1e9], mx = [-1e9, -1e9]; const bbx = q => { mn[0] = Math.min(mn[0], q[0]); mn[1] = Math.min(mn[1], q[1]); mx[0] = Math.max(mx[0], q[0]); mx[1] = Math.max(mx[1], q[1]); return q; };
+        const F = []; for (let i = 0; i < P_.length; i++) { const a_ = P_[i], b_ = P_[(i + 1) % P_.length], ex = b_[0] - a_[0], ez = b_[1] - a_[1], L_ = Math.hypot(ex, ez) || 1, nx = -ez / L_, nz = ex / L_; if (nx * Cx + nz * Sy <= 1e-6) continue; F.push({ a: a_, b: b_, sh: nz > Math.abs(nx) ? 1 : .82, k: Math.min(a_[1], b_[1]) * 10 - Math.min(a_[0], b_[0]) }); }
+        F.sort((p_, q_) => p_.k - q_.k).forEach(f => { g += `<polygon points="${[pr(f.a[0], 0, f.a[1]), pr(f.b[0], 0, f.b[1]), pr(f.b[0], W, f.b[1]), pr(f.a[0], W, f.a[1])].map(bbx).map(q => q.join(',')).join(' ')}" fill="${mod ? (f.sh > 1 ? '#e5e7eb' : '#cbd5e1') : (f.sh > 1 ? '#fff' : '#ececec')}" stroke="${ink}" stroke-width="LW" stroke-linejoin="round"/>`; });
+        g += `<polygon points="${P_.map(q => bbx(pr(q[0], 0, q[1])).join(',')).join(' ')}" fill="${mod ? '#94a3b8' : '#d4d4d4'}" stroke="${ink}" stroke-width="LW2"/>`;
+        const Wd = mx[0] - mn[0], Hd = mx[1] - mn[1], sc = Math.min((wmm - 6) / (Wd * 2), (hmm - 16) / (Hd * 1.1)), k = 1 / sc, ts = 2.4 * k, lw = .2 * k;
+        const lab = (q, tx, i) => { const yy = mn[1] + (i + .5) * Hd / 4, xr = mx[0] + 5 * k; return `<circle cx="${q[0]}" cy="${q[1]}" r="${.5 * k}" fill="${ink}"/><polyline points="${q[0]},${q[1]} ${xr},${yy} ${xr + 2 * k},${yy}" fill="none" stroke="${ink}" stroke-width="${lw * .7}"/><text x="${xr + 2.6 * k}" y="${yy + ts * .3}" font-size="${ts}" fill="${ink}">${E_(tx)}</text>`; };
+        g += lab(pr(xE * .5, W * .5, n1 * .5 * r + r * .5), `Anak tangga ${n} × ${cmx(r)}/${cmx(tr)} cm`, 0) + (lands ? lab(pr(xE + wl * .5, W * .6, zl), `Bordes ${cmx(wl)} × ${cmx(W)} cm`, 1) : '') + lab(pr(xE * .4, 0, xE * .4 * m - wv * .6), `Pelat tangga t=${cmx(t)} cm`, 2) + lab(pr(xEnd - .2, W * .5, H), `Lebar tangga ${cmx(W)} cm`, 3);
+        return `<svg width="${wmm - 2}mm" height="${hmm - 12}mm" viewBox="${mn[0] - 3 * k} ${mn[1] - 4 * k} ${Wd * 2 + 6 * k} ${Hd + 8 * k}" preserveAspectRatio="xMidYMid meet" style="font-family:Inter,Arial,sans-serif">${g.replace(/stroke-width="LW2"/g, `stroke-width="${lw * 1.6}"`).replace(/stroke-width="LW"/g, `stroke-width="${lw}"`)}</svg>`; };
+      /* tabel tulangan */
+      const Ls = Math.hypot(xE, zl) + (lands ? wl + Math.hypot(xT - x2, H - zl) : 0) + .6, nb = Math.floor((W - 2 * c) / s1) + 1, nd = Math.floor(Ls / s3) + 1, kg = (dm, L_) => .00617 * (dm * 1000) ** 2 * L_;
+      const rows = [['T1', 'Pokok bawah pelat', D1, s1, Ls + .5, nb], ['T2', 'Tumpuan atas', D1, s1, (lands ? Math.hypot(xE, zl) / 2 + wl + Math.hypot(xT - x2, H - zl) / 2 : Ls / 2) + .4, nb], ['T3', 'Bagi (melintang)', D3, s3, W - 2 * c, nd], ['T5', 'Anak tangga (L)', D5, s5, r + tr - 2 * c + .1, (n - (lands ? 2 : 1)) * Math.max(1, Math.floor((W - 2 * c) / s5) + 1)]];
+      const tbl = `<table class="tbl" style="width:100%;font-size:6.6pt;border-collapse:collapse"><thead><tr><th>Kode</th><th>Uraian</th><th>Ø</th><th>Jarak</th><th>Panjang (m)</th><th>Jumlah</th><th>Berat (kg)</th></tr></thead><tbody>${rows.map(([k_, u, dm, sp_, L_, nn_]) => `<tr><td><b>${k_}</b></td><td>${u}</td><td>D${Math.round(dm * 1000)}</td><td>${Math.round(sp_ * 1000)}</td><td style="text-align:right">${F(L_, 2)}</td><td style="text-align:right">${nn_}</td><td style="text-align:right">${F(kg(dm, L_) * nn_, 1)}</td></tr>`).join('')}<tr><td colspan="6"><b>Total besi tangga ${s.id.toUpperCase()}</b></td><td style="text-align:right"><b>${F(rows.reduce((a_, [, , dm, , L_, nn_]) => a_ + kg(dm, L_) * nn_, 0), 1)}</b></td></tr></tbody></table><p style="font-size:6pt;margin:1.5mm 0 0">Mutu beton fc' 25 MPa · baja BJTS 420 · selimut ${cmx(c)} cm · panjang penyaluran 40D · kait 135° pada ujung bebas. Perkiraan — cek terhadap perhitungan struktur.</p>`;
+      /* tata letak */
+      const LW_ = A.w * .63, RW = A.w - LW_ - 4, h1 = A.h * .64, h2 = A.h - h1 - 4, NS = [20, 25, 30, 40, 50, 75, 100];
+      const gS = { box: { x0: -.35 - 16 * 50 / 1000, x1: xEnd + 1.3, z0: -wv - .3, z1: H + .3 } }, need = n_ => (gS.box.x1 - gS.box.x0 + (16 + 24) * n_ / 1000) * 1000 / n_ <= LW_ - 4 && (gS.box.z1 - gS.box.z0) * 1000 / n_ + 24 <= h1 - 12, nS = CUR_N || NS.find(need) || 100, KS = nS / 1000;
+      const geoS = { svg: `<defs><pattern id="ear" width=".08" height=".08" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".08" stroke="#8b7d6b" stroke-width=".006"/></pattern></defs>` + geoSec(nS), box: { x0: -.35 - 18 * KS, x1: xEnd + .6 + 30 * KS, z0: -wv - 16 * KS, z1: H + 6 * KS } };
+      const dg = geoDet(10), nD = [10, 15, 20].find(n_ => (dg.box.x1 - dg.box.x0) * 1000 / n_ <= RW - 4 && (dg.box.z1 - dg.box.z0) * 1000 / n_ <= h1 - 16) || 20, dg2 = geoDet(nD);
+      let inner = vpBox(svgView(geoS, LW_ - 2, h1 - 11, nS), `POTONGAN TANGGA ${s.id.toUpperCase()}`, `${l.name} · ${n} optrede × ${cmx(r)} · antrede ${cmx(tr)} · pelat ${cmx(t)} cm`, nS, A.x, A.y, LW_, h1, '1')
+        + vpBox(svgView(dg2, RW - 2, h1 - 11, nD), 'DETAIL ANAK TANGGA', 'penulangan anak tangga & pelat', nD, A.x + LW_ + 4, A.y, RW, h1, '2')
+        + `<div class="qt" style="position:absolute;left:${A.x}mm;top:${A.y + h1 + 4}mm;width:${LW_}mm;height:${h2}mm;overflow:hidden"><div style="font-weight:700;font-size:8pt;margin-bottom:1mm">TABEL TULANGAN TANGGA ${E_(s.id.toUpperCase())}</div>${tbl}</div>`
+        + vpBox(iso3(RW, h2), `3D TANGGA ${s.id.toUpperCase()}`, 'isometri', 0, A.x + LW_ + 4, A.y + h1 + 4, RW, h2, '3');
+      out.push({ inner, scale: '1:' + nS }); });
+    return out;
   }
   function trussPlan(n) {   // S-08: kuda-kuda, nok, jurai, gording pada denah atap
     const S = App.state, RS = Engine.roofSurfaces(S), col = st().style === 'modern' ? '#b45309' : '#111', w = 1; let s = '';
