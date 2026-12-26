@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.45</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.46</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -435,13 +435,17 @@ body:not(.noXh) #plan{cursor:none}
 .v3pop button{all:unset;padding:6px 10px;border-radius:5px;font-size:13px;cursor:pointer;white-space:nowrap}.v3pop button:hover{background:#eff6ff}.v3pop button.on{font-weight:600}
 .v3pop hr{border:0;border-top:1px solid var(--line,#e5e7eb);margin:3px 0}
 .sbGrip{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#2563eb;border:2px solid #fff;transform:rotate(45deg);z-index:3;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.35);touch-action:none}
-.navWheel{position:absolute;right:16px;top:44px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle,#f8fafc 0 30%,#e2e8f0 31% 100%);border:1px solid #94a3b8;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4;user-select:none;touch-action:none}
-.navWheel button{position:absolute;font:600 10px/1 system-ui,sans-serif;color:#334155;background:transparent;border:0;padding:4px;cursor:pointer;border-radius:6px;touch-action:none}
-.navWheel button:hover,.navWheel button.on{background:#bbf7d0}
-.navWheel .nw-zoom{top:6px;left:50%;transform:translateX(-50%)}.navWheel .nw-pan{bottom:6px;left:50%;transform:translateX(-50%)}
-.navWheel .nw-orbit{left:2px;top:50%;transform:translateY(-50%) rotate(-90deg)}.navWheel .nw-rewind{right:-6px;top:50%;transform:translateY(-50%) rotate(90deg)}
-.navWheel .nw-center,.navWheel .nw-walk,.navWheel .nw-look,.navWheel .nw-updown{font-size:8.5px;width:48px;text-align:center;padding:5px 0}.navWheel .nw-center{left:34px;top:50px}.navWheel .nw-walk{right:34px;top:50px}.navWheel .nw-look{left:34px;bottom:50px}.navWheel .nw-updown{right:34px;bottom:50px}
-.navWheel .nwX{right:6px;top:6px;font-size:14px;color:#64748b}
+/* ARDex 1.21.46: SteeringWheel gaya Revit (SVG bersegmen, pemisah halus, tidak menumpuk ViewCube, bisa digeser) */
+.navWheel{position:absolute;width:156px;height:156px;z-index:5;user-select:none;touch-action:none;opacity:.86;transition:opacity .15s;filter:drop-shadow(0 3px 8px rgba(15,23,42,.28))}.navWheel:hover,.navWheel.drag{opacity:1}
+.navWheel svg{width:100%;height:100%;overflow:visible;display:block}
+.navWheel .nwS{fill:#eef2f6;stroke:#ffffff;stroke-width:1.6;cursor:pointer;transition:fill .12s}
+.navWheel .nwS.in{fill:#f8fafc}
+.navWheel .nwS:hover{fill:#d7f0de}.navWheel .nwS.on{fill:#a7e3b9}
+.navWheel .nwRim{fill:none;stroke:#94a3b8;stroke-width:1}
+.navWheel .nwSep{stroke:#cbd5e1;stroke-width:.8;pointer-events:none}
+.navWheel text{font:600 9.5px/1 system-ui,sans-serif;fill:#334155;pointer-events:none;letter-spacing:.4px}.navWheel text.sm{font-size:7.6px;font-weight:600;fill:#475569}
+.navWheel .nwHub{fill:#fff;stroke:#94a3b8;stroke-width:1;cursor:move}.navWheel .nwHub:hover{fill:#e0f2fe}
+.navWheel .nwX{position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;border:1px solid #94a3b8;background:#fff;color:#475569;font:13px/15px system-ui;padding:0;cursor:pointer;opacity:0;transition:opacity .12s}.navWheel:hover .nwX{opacity:1}
 .gdo details{border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:6px 10px;margin:0 0 8px}.gdo summary{font-weight:600;cursor:pointer}.gdo output{font-weight:400;color:var(--muted,#64748b);margin-left:4px}
 
 .lvTag{position:absolute;z-index:2;transform:translateY(-50%);font:11px/1.2 system-ui,sans-serif;color:#334155;background:#ffffffcc;border:1px solid #94a3b8;border-radius:3px;padding:1px 5px;pointer-events:none;white-space:nowrap}.lvTag b{font-weight:600;margin-right:4px}
@@ -596,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.45</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.46</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -3161,19 +3165,50 @@ const View3D = (() => {
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = Math.max(0.5, cam.r * (e.deltaY > 0 ? 1.1 : 0.9)); draw(); hooks.onCam && hooks.onCam(snapCam()); }, { passive: false });
     const ro = new ResizeObserver(() => draw()); ro.observe(canvas);
-    /* roda navigasi (SteeringWheel) */
+    /* roda navigasi (SteeringWheel) — ARDex 1.21.46: SVG gaya Revit, posisi menghindari ViewCube, hub = geser roda, orbit halus (lerp + inersia) */
     let wheelEl = null;
+    const WK = 'ardex.navWheelPos';
+    function wheelPlace(host) {
+      const W = 156, hr = host.getBoundingClientRect(); let p = null; try { p = JSON.parse(localStorage.getItem(WK) || 'null'); } catch (e) {}
+      let x, y; if (p && isFinite(p.x) && isFinite(p.y)) { x = p.x; y = p.y; }
+      else { x = hr.width - W - 16; y = 44; const cb = host.querySelector('.vCube'); if (cb && cb.offsetParent) { const c = cb.getBoundingClientRect(), cx = c.left - hr.left, cy = c.top - hr.top;
+          const hit = !(x + W < cx || x > cx + c.width || y + W < cy || y > cy + c.height); if (hit) { if (cy < hr.height / 2) y = cy + c.height + 10; else y = cy - W - 10; } } }
+      x = Math.max(4, Math.min(hr.width - W - 4, x)); y = Math.max(4, Math.min(Math.max(4, hr.height - W - 4), y));
+      wheelEl.style.left = x + 'px'; wheelEl.style.top = y + 'px';
+    }
+    function wheelSvg() {
+      const C = 78, R1 = 76, R2 = 48, R0 = 17, P = (r, a) => [(C + r * Math.cos(a)).toFixed(2), (C + r * Math.sin(a)).toFixed(2)], d2r = Math.PI / 180;
+      const wedge = (ri, ro, a0, a1) => { const [x0, y0] = P(ro, a0 * d2r), [x1, y1] = P(ro, a1 * d2r), [x2, y2] = P(ri, a1 * d2r), [x3, y3] = P(ri, a0 * d2r); return `M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z`; };
+      const out = [['zoom', 'ZOOM', -135, -45, 0], ['rewind', 'REWIND', -45, 45, 90], ['pan', 'PAN', 45, 135, 0], ['orbit', 'ORBIT', 135, 225, -90]];
+      const inn = [['center', 'CENTER', 180, 270], ['walk', 'WALK', 270, 360], ['updown', 'UP/DOWN', 0, 90], ['look', 'LOOK', 90, 180]];
+      let g = '';
+      out.forEach(([k, t, a0, a1, rot]) => { const am = (a0 + a1) / 2 * d2r, [tx, ty] = P((R1 + R2) / 2, am); g += `<path class="nwS" data-w="${k}" d="${wedge(R2, R1, a0, a1)}"><title>${t}</title></path><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central"${rot ? ` transform="rotate(${rot} ${tx} ${ty})"` : ''}>${t}</text>`; });
+      inn.forEach(([k, t, a0, a1]) => { const am = (a0 + a1) / 2 * d2r, [tx, ty] = P((R2 + R0) / 2 + 2, am); g += `<path class="nwS in" data-w="${k}" d="${wedge(R0, R2, a0, a1)}"><title>${t}</title></path><text class="sm" x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central">${t}</text>`; });
+      [-135, -45, 45, 135].forEach(a => { const [x0, y0] = P(R2 + 3, a * d2r), [x1, y1] = P(R1 - 3, a * d2r); g += `<line class="nwSep" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; });
+      [0, 90, 180, 270].forEach(a => { const [x0, y0] = P(R0 + 3, a * d2r), [x1, y1] = P(R2 - 3, a * d2r); g += `<line class="nwSep" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; });
+      return `<svg viewBox="0 0 156 156"><circle class="nwRim" cx="${C}" cy="${C}" r="${R1 + .5}"/>${g}<circle class="nwRim" cx="${C}" cy="${C}" r="${R2}"/><circle class="nwHub" data-w="move" cx="${C}" cy="${C}" r="${R0 - 1}"><title>Geser roda navigasi · klik ganda = kembali ke posisi awal</title></circle><path d="M${C - 6} ${C}h12M${C} ${C - 6}v12" stroke="#64748b" stroke-width="1.2" pointer-events="none"/></svg>`;
+    }
     function wheel(on) {
       const host = canvas.parentElement; if (!on) { if (wheelEl) { wheelEl.remove(); wheelEl = null; } return; } if (wheelEl || !host) return;
       wheelEl = document.createElement('div'); wheelEl.className = 'navWheel';
-      wheelEl.innerHTML = `<button class="nwX" data-w="x" title="Tutup roda navigasi">×</button>${[['zoom', 'ZOOM'], ['rewind', 'REWIND'], ['pan', 'PAN'], ['orbit', 'ORBIT'], ['center', 'CENTER'], ['walk', 'WALK'], ['updown', 'UP/DOWN'], ['look', 'LOOK']].map(([k, t]) => `<button class="nw-${k}" data-w="${k}">${t}</button>`).join('')}`;
-      host.appendChild(wheelEl);
+      wheelEl.innerHTML = `${wheelSvg()}<button class="nwX" data-w="x" title="Tutup roda navigasi">×</button>`;
+      host.appendChild(wheelEl); wheelPlace(host); requestAnimationFrame(() => wheelEl && wheelPlace(host));
       wheelEl.querySelectorAll('[data-w]').forEach(b => { const k = b.dataset.w;
         if (k === 'x') return b.onclick = () => { wheel(false); hooks.onWheel && hooks.onWheel(false); };
         if (k === 'center') return b.onclick = () => { pushHist(); fit(); hooks.onCam && hooks.onCam(snapCam()); };
         if (k === 'rewind') return b.onclick = rewind;
-        b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); pushHist(); let px = e.clientX, py = e.clientY; b.classList.add('on');
-          const mv = ev => { nav(k, ev.clientX - px, ev.clientY - py); px = ev.clientX; py = ev.clientY; }, up = () => { b.classList.remove('on'); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); };
+        if (k === 'move') { b.ondblclick = () => { try { localStorage.removeItem(WK); } catch (e) {} wheelPlace(host); };
+          return b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); wheelEl.classList.add('drag'); const ox = e.clientX - wheelEl.offsetLeft, oy = e.clientY - wheelEl.offsetTop;
+            const mv = ev => { const hr = host.getBoundingClientRect(), x = Math.max(4, Math.min(hr.width - 160, ev.clientX - ox)), y = Math.max(4, Math.min(hr.height - 160, ev.clientY - oy)); wheelEl.style.left = x + 'px'; wheelEl.style.top = y + 'px'; };
+            const up = () => { wheelEl.classList.remove('drag'); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); try { localStorage.setItem(WK, JSON.stringify({ x: wheelEl.offsetLeft, y: wheelEl.offsetTop })); } catch (e) {} };
+            b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); }); }
+        /* drag halus: gerakan mouse ditampung lalu diterapkan bertahap (lerp), dilepas = inersia meluruh */
+        b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); pushHist(); let px = e.clientX, py = e.clientY, ax = 0, ay = 0, vx = 0, vy = 0, held = true, raf = 0; b.classList.add('on');
+          const smooth = k === 'orbit' || k === 'look' || k === 'pan';
+          const loop = () => { raf = 0; let sx, sy; if (held) { sx = ax * .35; sy = ay * .35; ax -= sx; ay -= sy; vx = sx; vy = sy; } else { vx *= .86; vy *= .86; sx = vx; sy = vy; }
+            if (Math.abs(sx) + Math.abs(sy) > .05) nav(k, sx, sy); if (held || Math.abs(vx) + Math.abs(vy) > .08) raf = requestAnimationFrame(loop); else hooks.onCam && hooks.onCam(snapCam()); };
+          const mv = ev => { const dx = ev.clientX - px, dy = ev.clientY - py; px = ev.clientX; py = ev.clientY; if (!smooth) { nav(k, dx, dy); return; } ax += dx; ay += dy; if (!raf) raf = requestAnimationFrame(loop); };
+          const up = () => { held = false; b.classList.remove('on'); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); if (smooth) { if (!raf) raf = requestAnimationFrame(loop); } else hooks.onCam && hooks.onCam(snapCam()); };
           b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); }); });
     }
     function setOpts(o) {
