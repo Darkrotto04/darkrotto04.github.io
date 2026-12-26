@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.41</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.42</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -595,7 +595,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.41</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.42</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -10931,6 +10931,7 @@ function optbarBase() {
   else if (t === 'line') h = `<b class="obT">Garis lansekap</b>` + sel_('lineKind', C.lineKind, o.lineKind, 'Jenis') + (o.lineKind === 'saluran' ? sel_('ditchType', Object.fromEntries(Object.entries(C.uditch).map(([a, b]) => [a, b.label])), o.ditchType || 'U40', 'Tipe') + sel_('ditchLoc', { kiri: 'Tepi kiri', kanan: 'Tepi kanan', as: 'As saluran' }, o.ditchLoc || 'kiri', 'Garis di') : '') + `<button class="btn sm" id="obFin">Selesai (Enter)</button>`;
   else if (t === 'counter') h = `<b class="obT">Meja beton</b>` + num_('ctW', T8.opt.ctW || .6, 'Lebar (m)', .05) + num_('ctH', T8.opt.ctH || .85, 'Tinggi (m)', .05) + sel_('ctTop', Engine.CAT.counterTop, T8.opt.ctTop || 'granit') + `<span class="obH">klik titik-titik sumbu meja · klik ganda / Enter = selesai · lebar ke kiri-kanan sumbu</span>`;   // v1.21.15
   else if (t === 'railing') h = `<b class="obT">Railing</b>` + sel_('railType', Object.fromEntries(Object.entries(Engine.CAT.railType).map(([a, b]) => [a, b.label])), T8.opt.railType || 'kaca_spigot') + `<span class="obH">tinggi 1,0 m · masuk item railing per m'</span><button class="btn sm" id="obFin">Selesai (Enter)</button>`;
+  else if (t === 'mirrorpick') h = `<b class="obT">Mirror — Pick Axis</b>` + chk_('mirrorCopy', o.mirrorCopy, 'Salin (pertahankan asli)') + `<span class="obH">centang dulu, lalu klik sumbu cermin (dinding / grid / garis)</span>`;
   else if (t === 'cwgrid') h = `<b class="obT">Curtain Grid</b>` + sel_('cwgDir', { v: 'Vertikal (klik posisi)', h: 'Horizontal (transom)' }, o.cwgDir || 'v', 'Arah') + num_('cwgH', o.cwgH || 1.2, 'Tinggi transom (m)');
   else if (t === 'steel') h = `<b class="obT">Baja profil</b>` + sel_('steel', Object.fromEntries(Object.entries(C.steel).map(([k, v]) => [k, `${k} (${v} kg/m)`])), o.steel, 'Profil') + (o.steelKind === 'truss' ? sel_('trussType', { warren: 'Warren', pratt: 'Pratt', howe: 'Howe' }, o.trussType || 'warren', 'Tipe truss') + num_('trussH', o.trussH || 1, 'Tinggi (m)') + num_('trussP', o.trussP || 1, 'Panel (m)') : o.steelKind === 'brace' ? num_('braceZa', o.braceZa || 0, 'Z awal (m)') + num_('braceZb', o.braceZb ?? '', 'Z akhir (m, kosong = atas lantai)') : '') + chk_('chain', o.chain, 'Berantai');
   else if (t === 'paint') h = `<b class="obT">${T8.paintKey === 'ceiling' ? 'Plafond' : 'Finishing lantai'} per ruang</b>` + (T8.paintKey === 'ceiling' ? sel_('ceiling', C.ceiling, o.ceiling, 'Material') : sel_('finish', C.floor, o.finish, 'Material'));
@@ -13899,7 +13900,7 @@ const PreSel = (() => {
   let css = null; const hi = id => { if (!css) { css = document.createElement('style'); css.id = 'preHiCss'; document.head.appendChild(css); } css.textContent = id ? `#plan [data-id="${CSS.escape(id)}"],#plan [data-id="${CSS.escape(id)}"] *{stroke:#0284c7!important;stroke-width:3px!important;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #38bdf8)}` : ''; };
   function clear() { hi(null); if (tip) tip.hidden = true; }
   function show() { clear(); if (!H.on || !H.list.length) return; const id = H.list[H.i % H.list.length];
-    hi(id);
+    hi(id); if (H.list.length < 2) return;   /* ARDex 1.21.42: tooltip hanya bila elemen bertumpuk (Tab berguna); 1 elemen = sorot saja */
     if (!tip) { tip = document.createElement('div'); tip.className = 'preTip'; document.body.appendChild(tip); }
     let nm = id.toUpperCase(); try { nm = `${CAD.kindLabel(id)} · ${id.toUpperCase()}`; const e = CAD.el(id); if (e && e.name) nm += ' — ' + e.name; } catch (e) { }
     tip.innerHTML = `<b>${esc(nm)}</b><span>${H.list.length > 1 ? `${H.i % H.list.length + 1}/${H.list.length} · Tab = berikutnya` : 'satu-satunya elemen'} · klik = pilih</span>`; tip.style.left = (H.x + 16) + 'px'; tip.style.top = (H.y + 18) + 'px'; tip.hidden = false; }
