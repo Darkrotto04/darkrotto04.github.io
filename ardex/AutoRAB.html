@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.29</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.30</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -595,7 +595,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.29</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.30</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7840,13 +7840,18 @@ const Sheets = (() => {
     if (!Array.isArray(d.list) || !d.list.length || d.list.some(x => x.kind !== 'extra' && !KIND[x.kind])) d.list = defaultList(d.list);
     else { // v1.18: daftar lantai berubah (impor ulang / lantai ditambah) → lembar per-lantai & jenis lembar baru disusun ulang, pilihan lama dipertahankan
       const LV = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd') || (l.plan.columns || []).length || (l.plan.slabs || []).some(x => !x.ignored)).map(l => l.id), have = new Set(d.list.map(x => x.id));
-      const need = ORDER.flatMap(k => KIND[k][4] ? LV.map(id => k + ':' + id) : [k + ':']); if (need.some(id => !have.has(id)) || d.list.some(x => x.lv && !LV.includes(x.lv))) { const on = {}; d.list.forEach(x => { on[x.kind] = on[x.kind] || x.on; }); const nl = defaultList(d.list); nl.forEach(x => { if (!have.has(x.id) && on[x.kind] != null) x.on = on[x.kind]; }); d.list = nl.filter(x => !x.lv || LV.includes(x.lv)); } }
+      const SK = secChunks().map((_, i) => secKey(i)), need = ORDER.flatMap(k => k === 'sect' ? SK : KIND[k][4] ? LV.map(id => k + ':' + id) : [k + ':']); if (need.some(id => !have.has(id)) || d.list.some(x => (x.lv && !LV.includes(x.lv)) || (x.kind === 'sect' && !SK.includes(x.id)))) { const on = {}; d.list.forEach(x => { on[x.kind] = on[x.kind] || x.on; }); const nl = defaultList(d.list); nl.forEach(x => { if (!have.has(x.id) && on[x.kind] != null) x.on = on[x.kind]; }); d.list = nl.filter(x => !x.lv || LV.includes(x.lv)); } }
+    if (!d.mig130) { d.mig130 = true; const autoSec = d.list.some(x => x.kind === 'sect'), rt = d.list.find(x => x.kind === 'roofTop'), roof = hasRoof(); if (rt && roof && !rt.touched) rt.on = true;   // ARDex 1.21.30: lembar tambahan kosong yang kini dibuat otomatis (potongan / denah atap) dirapikan
+      d.list = d.list.filter(x => !(x.kind === 'extra' && !x.img && !(d.details || {})[x.id] && ((autoSec && /^potongan/i.test(x.title || '')) || (rt && rt.on && /^denah\s+atap$/i.test((x.title || '').trim()))))); }
     return d; };
   function defaultList(old, preset) {
     const S = App.state, out = [], prev = {}, pr = preset || (S.dset && S.dset.preset) || 'r'; (old || []).forEach(x => { prev[x.kind + ':' + (x.lv || '')] = x; });
     const LV = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored && w.src_disc !== 'lnd') || (l.plan.columns || []).length || (l.plan.slabs || []).some(x => !x.ignored)), lvs = LV.length ? LV : S.levels.slice(0, 1);
-    ORDER.forEach(k => { const K = KIND[k]; (K[4] ? lvs : [null]).forEach(l => { const key = k + ':' + (l ? l.id : ''), p = prev[key];
-      out.push({ id: key, kind: k, lv: l ? l.id : '', disc: K[0], title: p && p.custom ? p.title : K[3] + (l ? (k === 'plan' ? ' ' : ' — ') + l.name : ''), custom: !!(p && p.custom), on: p && p.kind === k && old && !preset ? p.on : (K[7] === 'r' || pr === 'g'), img: p && p.img }); }); });
+    (old || []).forEach(x => { prev[x.id] = prev[x.id] || x; });
+    ORDER.forEach(k => { const K = KIND[k];
+      if (k === 'sect') { secChunks().forEach((ch, ci) => { const key = secKey(ci), p = prev[key]; out.push({ id: key, kind: k, lv: '', part: ci, disc: K[0], title: p && p.custom ? p.title : secTitle(ch), custom: !!(p && p.custom), on: p && p.kind === k && old && !preset ? p.on : true, img: p && p.img }); }); return; }   // ARDex 1.21.30: satu lembar per 2 potongan di model
+      (K[4] ? lvs : [null]).forEach(l => { const key = k + ':' + (l ? l.id : ''), p = prev[key];
+      out.push({ id: key, kind: k, lv: l ? l.id : '', disc: K[0], title: p && p.custom ? p.title : K[3] + (l ? (k === 'plan' ? ' ' : ' — ') + l.name : ''), custom: !!(p && p.custom), on: p && p.kind === k && old && !preset ? (p.on || (k === 'roofTop' && !p.touched && hasRoof())) : (K[7] === 'r' || pr === 'g'), img: p && p.img, touched: p && p.touched }); }); });
     /* v1.21.17: urutan buatan pengguna dipertahankan; lembar tambahan tetap di bawah lembar acuannya (x.after) */
     const ex = (old || []).filter(x => x.kind === 'extra');
     if (old && old.length && !preset && !defaultList._reset) { const ids = new Set(out.map(x => x.id).concat(ex.map(x => x.id))), byId = {}; out.concat(ex).forEach(x => byId[x.id] = x);
@@ -7854,13 +7859,13 @@ const Sheets = (() => {
       out.forEach((x, i) => { if (have.has(x.id)) return; let j = -1; for (let k = i - 1; k >= 0 && j < 0; k--) j = res.findIndex(y => y.id === out[k].id); res.splice(j + 1, 0, x); have.add(x.id); }); return res; }
     ex.forEach(x => { const j = x.after ? out.findIndex(y => y.id === x.after) : -1; if (j >= 0) out.splice(j + 1, 0, x); else out.push(x); }); return out;
   }
-  function refreshTitles() { const d = st(), S = App.state; (d.list || []).forEach(x => { const K = KIND[x.kind]; if (!K || x.custom || x.kind === 'extra') return; const l = x.lv ? S.levels.find(q => q.id === x.lv) : null; x.title = K[3] + (l ? (x.kind === 'plan' ? ' ' : ' — ') + l.name : ''); }); }
+  function refreshTitles() { const d = st(), S = App.state; (d.list || []).forEach(x => { const K = KIND[x.kind]; if (!K || x.custom || x.kind === 'extra') return; if (x.kind === 'sect') { x.title = secTitle(secChunks()[+x.part || 0] || []); return; } const l = x.lv ? S.levels.find(q => q.id === x.lv) : null; x.title = K[3] + (l ? (x.kind === 'plan' ? ' ' : ' — ') + l.name : ''); }); }
   function lvTag(x) { const S = App.state, i = S.levels.findIndex(l => l.id === x.lv); return i >= 0 ? 'L' + (i + 1) : ''; }
   function fmtOf(d) { return d.codeFmt === 'auto' ? (/shop/i.test(d.std.phase || '') ? 'sd' : 'std') : d.codeFmt; }
   function codes(d) {   // nomor gambar
     const f = fmtOf(d), cnt = {}, out = {}, rev = ((d.std.revs || []).slice(-1)[0] || {}).r || '0';
     d.list.filter(x => x.on).forEach(x => { const K = KIND[x.kind] || [x.disc, '90', '', '', 0], lt = lvTag(x);
-      cnt[x.disc] = (cnt[x.disc] || 0) + 1; const n = cnt[x.disc] - (x.disc === 'G' ? 1 : 0), seq = String(n).padStart(2, '0'), no = x.kind === 'extra' ? '9' + String(cnt[x.disc]).padStart(1, '0') : K[1] + K[2];
+      cnt[x.disc] = (cnt[x.disc] || 0) + 1; const n = cnt[x.disc] - (x.disc === 'G' ? 1 : 0), seq = String(n).padStart(2, '0'), no = x.kind === 'extra' ? '9' + String(cnt[x.disc]).padStart(1, '0') : x.kind === 'sect' && +x.part ? K[1] + 'abcdefghijklmnopqrstuvwxyz'[+x.part] : K[1] + K[2];
       out[x.id] = f === 'sd' ? `SD-${x.disc}-${no}-${lt || 'UM'}-R${rev}` : f === 'std' ? `${x.disc}-${no}${lt ? '-' + lt : ''}` : f === 'long' ? `${DISC[x.disc][2]}-${seq}` : f === 'num' ? `${x.disc}${x.disc === 'G' ? 0 : 1}${seq}` : `${x.disc}-${seq}`; }); return out;
   }
   /* ---------------------------------------------------------------- status kesiapan data */
@@ -8272,6 +8277,11 @@ const Sheets = (() => {
   }
   const cutPos = ax => { const d = st(); return d.cut[ax] ?? autoCut(ax); };
   /* v1.18: daftar potongan A, B, C, … — {id, ax:'A' (melintang, sejajar sumbu X, dilihat dari depan) | 'B' (memanjang, sejajar sumbu Y, dilihat dari kiri), c (posisi m, null = otomatis), rev (arah pandang dibalik)} */
+  /* ARDex 1.21.30: lembar potongan mengikuti jumlah potongan di model (2 per lembar, bersambung); denah atap aktif otomatis bila model punya atap */
+  const secChunks = () => { const L = sections(); const n = Math.max(1, Math.ceil(L.length / 2)); return Array.from({ length: n }, (_, i) => L.slice(i * 2, i * 2 + 2)); };
+  const secKey = ci => ci ? 'sect:#' + (ci + 1) : 'sect:';
+  const secTitle = ch => ch.length ? 'Potongan bangunan ' + ch.map(sc => sc.id + '-' + sc.id).join(' & ') : 'Potongan bangunan';
+  const hasRoof = () => { try { const R = Engine.roofSurfaces(App.state); return !!((R && R.surfs || []).length) || App.state.levels.some(l => (l.plan.roofs || []).some(r => !r.ignored)); } catch (e) { return false; } };
   function sections() { const S = App.state; if (!Array.isArray(S.sections)) S.sections = [{ id: 'A', ax: 'A', c: null }, { id: 'B', ax: 'B', c: null }]; return S.sections; }
   const secOf = id => sections().find(x => x.id === id) || { id, ax: id === 'B' ? 'B' : 'A', c: null };
   const secCut = sc => sc.c != null ? +sc.c : (sc.id === 'A' || sc.id === 'B') ? cutPos(sc.ax) : autoCut(sc.ax);
@@ -8753,7 +8763,7 @@ const Sheets = (() => {
       let leg = ''; if (ketW) leg += ketTable(o.ket, A.x + A.w - ketW, A.y + 2, ketW, Math.max(6, Math.floor((A.h - 20) / 4.2))); if (o.leg) leg = `<div class="leg" style="left:${A.x + A.w - legW + 2}mm;top:${A.y}mm;width:${legW - 2}mm"><h3>${k === 'ceil' ? 'Legenda plafond' : 'Legenda pola lantai'}</h3>${o.leg.map(g => `<div class="li"><svg width="9mm" height="6mm" viewBox="0 0 .9 .6"><rect width=".9" height=".6" fill="url(#${g.id})" stroke="#555" stroke-width=".02"/></svg><span>${E_(g.lab)}<small>${F(g.A, 2)} m²</small></span></div>`).join('')}<svg width="0" height="0" style="position:absolute">${(o.under.match(/<defs>[\s\S]*?<\/defs>/) || [''])[0]}</svg></div>`;
       return [{ inner: vpBox(v.html, x.title.toUpperCase(), l.name + ' · elevasi ' + elTxt(levelZ()[l.id]), v.n, VX, VY, VW, VH) + leg + (o.tags && typeof Draft !== 'undefined' ? Draft.legendHtml(o.tags, l, A, legW) : ''), scale: '1:' + v.n }]; }
     if ((k === 'elevFB' || k === 'elevLR' || k === 'sect') && typeof Proj !== 'undefined' && Proj.scene().n) {   // v1.18: dari model 3D (hidden-line) + anotasi
-      const EH = new Set(App.state.elevHide || []), pairs = (k === 'elevFB' ? [['depan', 'TAMPAK 1 — ' + ELN.depan.replace(/^Tampak\s+/i, '').toUpperCase()], ['belakang', 'TAMPAK 3 — ' + ELN.belakang.replace(/^Tampak\s+/i, '').toUpperCase()]] : k === 'elevLR' ? [['kiri', 'TAMPAK 4 — ' + ELN.kiri.replace(/^Tampak\s+/i, '').toUpperCase()], ['kanan', 'TAMPAK 2 — ' + ELN.kanan.replace(/^Tampak\s+/i, '').toUpperCase()]] : sections().map(sc => [sc.id, `POTONGAN ${sc.id}-${sc.id}`])).filter(p_ => k === 'sect' || !EH.has(p_[0])), isS = k === 'sect';
+      const EH = new Set(App.state.elevHide || []), pairs = (k === 'elevFB' ? [['depan', 'TAMPAK 1 — ' + ELN.depan.replace(/^Tampak\s+/i, '').toUpperCase()], ['belakang', 'TAMPAK 3 — ' + ELN.belakang.replace(/^Tampak\s+/i, '').toUpperCase()]] : k === 'elevLR' ? [['kiri', 'TAMPAK 4 — ' + ELN.kiri.replace(/^Tampak\s+/i, '').toUpperCase()], ['kanan', 'TAMPAK 2 — ' + ELN.kanan.replace(/^Tampak\s+/i, '').toUpperCase()]] : sections().filter((sc, i_) => !(x && isFinite(x.part)) || Math.floor(i_ / 2) === +x.part).map(sc => [sc.id, `POTONGAN ${sc.id}-${sc.id}`])).filter(p_ => k === 'sect' || !EH.has(p_[0])), isS = k === 'sect';
       const sub = isS ? 'garis potong lihat denah · dari model 3D' : 'dari model 3D', boxes = pairs.map(([dk]) => projBox(dk, isS)), my = (App.state.grids || []).length ? 52 : 20;
       const ex_ = 45 + (isS ? 48 : 0), nSide = STD_N.find(n_ => boxes.reduce((a_, b_) => a_ + b_.w * 1000 / n_ + ex_ + 8, 0) <= A.w - 4 && Math.max(...boxes.map(b_ => b_.h)) * 1000 / n_ + my + 24 <= A.h) || 1000;
       let n2 = Math.max(...boxes.map(b => fitN(b.w, b.h, A.w - 4, (A.h - 4) / 2 - 11, 40, my))), n1 = Math.max(...boxes.map(b => fitN(b.w, b.h, A.w - 4, A.h - 11, 40, my)));
@@ -9884,7 +9894,7 @@ const Sheets = (() => {
   function bind() {
     const d = st(), q = s => document.querySelector('#modal ' + s), qa = s => [...document.querySelectorAll('#modal ' + s)];
     qa('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; modal(); });
-    qa('[data-on]').forEach(i => i.onchange = () => { d.list[+i.dataset.on].on = i.checked; save(); modal(); });
+    qa('[data-on]').forEach(i => i.onchange = () => { d.list[+i.dataset.on].on = i.checked; d.list[+i.dataset.on].touched = true; save(); modal(); });
     qa('[data-ti]').forEach(i => i.onchange = () => { const x = d.list[+i.dataset.ti]; x.title = i.value; x.custom = true; save(); });
     qa('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i > 0) { [d.list[i - 1], d.list[i]] = [d.list[i], d.list[i - 1]]; save(); modal(); } });
     qa('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i < d.list.length - 1) { [d.list[i + 1], d.list[i]] = [d.list[i], d.list[i + 1]]; save(); modal(); } });
@@ -9895,13 +9905,18 @@ const Sheets = (() => {
     const insAt = i => { const ref = d.list[i], nx = { id: 'extra:' + Date.now(), kind: 'extra', disc: ref ? ref.disc : 'A', title: 'Lembar tambahan', on: true, custom: true }; d.list.splice(i + 1, 0, nx); DSEL = nx.id; save(); modal(); setTimeout(() => { const t = q('[data-ti="' + (i + 1) + '"]'); if (t) { t.scrollIntoView({ block: 'center' }); t.select(); } }, 30); };
     qa('[data-row]').forEach(tr => tr.onclick = e => { if (e.target.closest('input,button,select,a')) return; DSEL = DSEL === tr.dataset.row ? null : tr.dataset.row; modal(); });
     qa('[data-ins]').forEach(b => b.onclick = () => insAt(+b.dataset.ins));
-    qa('[data-mv]').forEach(b => b.onclick = () => { const i = +b.dataset.mv, x = d.list[i], C0 = codes(d), cur = x.on ? C0[x.id] : '', v = (window.prompt(`Pindahkan "${x.title}" ke nomor lembar (mis. ${cur || x.disc + '-05'}, atau angka urut di disiplin ${x.disc}):`, cur) || '').trim().toUpperCase(); if (!v || v === cur) return;
+    /* ARDex 1.21.30: dialog sendiri (window.prompt tidak berfungsi di aplikasi desktop) */
+    const askMv = (x, cur, done) => { const C0 = codes(d), opts = d.list.filter(y => y.on && y !== x && C0[y.id]).map(y => [C0[y.id], y.title]);
+      const m = App.modal('Pindahkan lembar', `<p class="hint"><b>${E_(cur || '—')}</b> · ${E_(x.title)}</p><div class="field"><label for="mvIn">Pindah ke nomor lembar</label><select id="mvSel"><option value="">— pilih nomor tujuan —</option>${opts.map(([c, t]) => `<option value="${E_(c)}">${E_(c)} · ${E_(t)}</option>`).join('')}</select></div><div class="field"><label for="mvIn">atau ketik nomor / urutan (mis. ${E_(cur || x.disc + '-05')} atau 5)</label><input id="mvIn" value="${E_(cur || '')}"></div><p class="hint">Lembar lain otomatis bergeser & dinomori ulang.</p>`, 'Pindahkan', () => { const v = (m.querySelector('#mvSel').value || m.querySelector('#mvIn').value).trim().toUpperCase(); setTimeout(() => done(v), 0); });
+      m.querySelector('#mvSel').onchange = e => { if (e.target.value) m.querySelector('#mvIn').value = e.target.value; };
+      m.querySelectorAll('[data-close]').forEach(b2 => b2.addEventListener('click', () => setTimeout(modal, 0))); setTimeout(() => { const i_ = m.querySelector('#mvIn'); i_ && i_.select(); }, 30); };
+    qa('[data-mv]').forEach(b => b.onclick = () => { const i = +b.dataset.mv, x = d.list[i], C0 = codes(d), cur = x.on ? C0[x.id] : ''; askMv(x, cur, v => { if (!v || v === cur) return modal();
       const rest = d.list.filter(y => y !== x), tgt = d.list.find(y => y !== x && y.on && String(C0[y.id] || '').toUpperCase() === v); let j = -1;
       if (tgt) { const t = rest.indexOf(tgt); j = d.list.indexOf(tgt) > i ? t + 1 : t; }
       else { const m = v.match(/^(?:([A-Z])\W*)?(\d+)/); if (m) { const dc = m[1] || x.disc, D = rest.filter(y => y.on && y.disc === dc), n = Math.max(1, +m[2]); if (D.length) j = n > D.length ? rest.indexOf(D[D.length - 1]) + 1 : rest.indexOf(D[n - 1]); if (m[1] && x.kind === 'extra' && DISC[m[1]]) x.disc = m[1]; } }
-      if (j < 0) return App.toast('Nomor ' + v + ' tidak ditemukan');
+      if (j < 0) { modal(); return App.toast('Nomor ' + v + ' tidak ditemukan'); }
       rest.splice(j, 0, x); d.list.length = 0; rest.forEach(y => d.list.push(y));
-      x.on = true; DSEL = x.id; save(); modal(); App.toast(`${x.title} → ${codes(d)[x.id]}`); });
+      x.on = true; DSEL = x.id; save(); modal(); App.toast(`${x.title} → ${codes(d)[x.id]}`); }); });
     if (q('#dsAdd')) q('#dsAdd').onclick = () => { const si = DSEL ? d.list.findIndex(x => x.id === DSEL) : -1; if (si >= 0) return insAt(si); const disc = (prompt0('A') || 'A'); d.list.push({ id: 'extra:' + Date.now(), kind: 'extra', disc: DISC[disc] ? disc : 'A', title: 'Lembar tambahan', on: true, custom: true }); save(); modal(); };
     if (q('#dsFmt')) q('#dsFmt').onchange = e => { d.codeFmt = e.target.value; save(); modal(); };
     qa('[data-std]').forEach(i => i.onchange = () => { d.std[i.dataset.std] = i.value; save(); });
