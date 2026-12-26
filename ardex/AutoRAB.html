@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.33</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.34</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -595,7 +595,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.33</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.34</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -7663,6 +7663,11 @@ const Proj = (() => {
     const out = { n, P, G, C, GL, N, F, info, bb: { x0, y0, z0, x1, y1, z1 } }; SC = SC || {}; SC[ck] = out; return out;
   }
   const reset = () => { SC = null; };
+  /* ARDex 1.21.34: gabung scene bangunan + rangka atap (TF=1) → satu pass hidden-line; batas kedalaman o.far hanya utk rangka */
+  function merge(A, B) { const n = A.n + B.n, P = new Float64Array(n * 9), G = new Int32Array(n), C = new Float32Array(n * 3), GL = new Uint8Array(n), N = new Float32Array(n * 3), F = new Uint8Array(n), TF = new Uint8Array(n);
+    P.set(A.P); P.set(B.P, A.n * 9); G.set(A.G); for (let i = 0; i < B.n; i++) G[A.n + i] = B.G[i] | 0x40000000; C.set(A.C); C.set(B.C, A.n * 3); GL.set(A.GL); GL.set(B.GL, A.n); N.set(A.N); N.set(B.N, A.n * 3); F.set(A.F); F.set(B.F, A.n); TF.fill(1, A.n);
+    const bb = { x0: Math.min(A.bb.x0, B.bb.x0), y0: Math.min(A.bb.y0, B.bb.y0), z0: Math.min(A.bb.z0, B.bb.z0), x1: Math.max(A.bb.x1, B.bb.x1), y1: Math.max(A.bb.y1, B.bb.y1), z1: Math.max(A.bb.z1, B.bb.z1) };
+    const info = new Map(A.info); return { n, P, G, C, GL, N, F, TF, info, bb }; }
   /* ----------------------------------------------------------- arah pandang */
   const VIEWS = { depan: { d: [0, 1, 0], r: [1, 0, 0], up: [0, 0, 1] }, belakang: { d: [0, -1, 0], r: [-1, 0, 0], up: [0, 0, 1] }, kiri: { d: [1, 0, 0], r: [0, -1, 0], up: [0, 0, 1] }, kanan: { d: [-1, 0, 0], r: [0, 1, 0], up: [0, 0, 1] },
     A: { d: [0, 1, 0], r: [1, 0, 0], up: [0, 0, 1] }, B: { d: [1, 0, 0], r: [0, -1, 0], up: [0, 0, 1] }, 'A-': { d: [0, -1, 0], r: [-1, 0, 0], up: [0, 0, 1] }, 'B-': { d: [-1, 0, 0], r: [0, 1, 0], up: [0, 0, 1] }, atas: { d: [0, 0, -1], r: [1, 0, 0], up: [0, 1, 0] } };
@@ -7676,7 +7681,7 @@ const Proj = (() => {
       const o9 = 9 * t, Z = [P[o9 + 2], P[o9 + 5], P[o9 + 8]]; if (Z[0] < zmin && Z[1] < zmin && Z[2] < zmin) continue; if (Z[0] > zmax && Z[1] > zmax && Z[2] > zmax) continue;
       const pts = [0, 1, 2].map(k => { const x = P[o9 + 3 * k], y = P[o9 + 3 * k + 1], z = P[o9 + 3 * k + 2]; return [dot(V.r, x, y, z), dot(V.up, x, y, z), dot(V.d, x, y, z), k]; });
       let poly = pts, fe = F[t];
-      if (o.far != null && pts.every(q => q[2] > o.far)) continue;   // ARDex 1.21.32: batas kedalaman (rangka atap terdekat saja)
+      if (o.far != null && (!S.TF || S.TF[t]) && pts.every(q => q[2] > o.far)) continue;   // ARDex 1.21.32: batas kedalaman (rangka atap terdekat saja)
       if (cut != null) { const ins = pts.map(q => q[2] >= cut); if (!ins.some(Boolean)) continue;
         if (!ins.every(Boolean)) { const out = [], cs = []; for (let k = 0; k < 3; k++) { const a = pts[k], b = pts[(k + 1) % 3], ia = ins[k], ib = ins[(k + 1) % 3];
             if (ia) out.push(a); if (ia !== ib) { const f = (cut - a[2]) / (b[2] - a[2]), q = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, cut, -1]; out.push(q); cs.push(q); } }
@@ -7738,7 +7743,7 @@ const Proj = (() => {
     return s;
   }
   const img = (r) => r.url ? `<image href="${r.url}" x="${r.box.u0}" y="${-r.box.v1}" width="${r.box.u1 - r.box.u0}" height="${r.box.v1 - r.box.v0}" preserveAspectRatio="none" style="image-rendering:auto"/>` : '';
-  return { scene, reset, render, cutSvg, img, VIEWS };
+  return { scene, reset, render, cutSvg, img, VIEWS, merge };
 })();
 
 /* ==== sheets.js ==== */
@@ -8185,15 +8190,16 @@ const Sheets = (() => {
   function projView(dk, n, mod, isSect) {   // tampak / potongan dari model 3D → {svg, box}; potongan: dk = id potongan
     const sc = isSect ? secOf(dk) : null, vk = isSect ? secView(sc) : dk, ck = [dk, vk, n, mod, isSect, isSect ? secCut(sc) : '', st().secFill || '', st().secAnn === false ? 0 : 1, st().leader || '', st().betonBlk ? 1 : 0, JSON.stringify((st().lvOff || {})[dk] ?? ''), JSON.stringify((st().pvAnn || {})[dk] || {}), dimFs(1), JSON.stringify(penSet()), JSON.stringify(st().fsz || {})].join('|'); if (PCACHE[ck]) { if (PCACHE[ck].mats) MATS.set(dk, PCACHE[ck].mats); return PCACHE[ck]; }
     const K = n / 1000, V = Proj.VIEWS[vk], c = isSect ? secCut(sc) * (V.d[0] + V.d[1]) : null, ink = mod ? '#0f172a' : '#111', lw = .25 * K, zG = zGround();
-    const PN = penSet(), r = Proj.render({ view: vk, cut: c, ppm: 9 * 1000 / n, n, mod, lw: .1, lwN: PN.prjN, lwF: PN.prjF }), b = { ...r.box }; let s = '';
+    /* ARDex 1.21.34: rangka atap diambil dari model 3D yang sama dan digambar dalam SATU pass dengan bangunan (garis tersembunyi benar, tanpa bekas hapusan); hanya kuda-kuda dalam 1 jarak di belakang bidang potong */
+    let SCN, FAR; if (isSect && App.state.spec.roof_shape !== 'datar' && st().secTruss !== false) { try { const fr = App.state.spec.roof_frame, rt_ = App.state.spec.roof_truss, gap = (rt_ && rt_.frame === fr && +rt_.kk_s) || (fr === 'baja_wf' ? 6.0 : fr === 'kayu' ? 3.0 : 1.2), HID = ['wall', 'open', 'col', 'beam', 'slab', 'floor', 'stair', 'rail', 'roof', 'mep', 'lsk', 'mass', 'site', 'fnd', 'ceil', 'steel'];
+        const TS_ = Proj.scene({ truss: true, roofGlass: false, hide: HID }); if (TS_.n) { SCN = Proj.merge(Proj.scene({}), TS_); FAR = c + gap * .98; } } catch (e) { console.warn('secTruss', e); } }
+    const PN = penSet(), r = Proj.render({ view: vk, cut: c, ppm: 9 * 1000 / n, n, mod, lw: .1, lwN: PN.prjN, lwF: PN.prjF, scene: SCN, far: FAR }), b = { ...r.box }; let s = '';
     /* v1.20.95: batas pandangan = bangunan (dinding/kolom/atap) + 1,5 m — lansekap/pagar/jalan yang jauh tidak membuat penanda elevasi & judul terlempar jauh */
     { const BU = bldU(V); if (BU) { b.u0 = Math.max(b.u0, BU[0] - 1.5); b.u1 = Math.min(b.u1, BU[1] + 1.5); } }
     if (isSect) s += `<defs><pattern id="earth2" width="${2 * K}" height="${2 * K}" patternUnits="userSpaceOnUse"><path d="M0 ${2 * K}L${2 * K} 0" stroke="#666" stroke-width="${.15 * K}"/></pattern></defs><rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="url(#earth2)"/>`;
     s += Proj.img(r);
     /* ARDex 1.21.32: rangka atap di potongan = model rangka 3D yang sama (kayu / baja ringan / rafter WF), hanya kuda-kuda terdekat di belakang bidang potong → rapi, tidak bertumpuk */
-    let TR = null; if (isSect && App.state.spec.roof_shape !== 'datar' && st().secTruss !== false) { try { const fr = App.state.spec.roof_frame, rt_ = App.state.spec.roof_truss, gap = (rt_ && rt_.frame === fr && +rt_.kk_s) || (fr === 'baja_wf' ? 6.0 : fr === 'kayu' ? 3.0 : 1.2), HID = ['wall', 'open', 'col', 'beam', 'slab', 'floor', 'stair', 'rail', 'roof', 'mep', 'lsk', 'mass', 'site', 'fnd', 'ceil', 'steel'];
-      TR = Proj.render({ view: vk, cut: c, far: c + gap * .98, ppm: 9 * 1000 / n, n, mod, lw: .1, lwN: PN.prjN, lwF: PN.prjN, scene: Proj.scene({ truss: true, roofGlass: false, hide: HID }) }); s += Proj.img(TR); } catch (e) { console.warn('secTruss', e); TR = null; } }
-    /* v1.21.02: potongan — di bawah muka tanah yang terlihat hanya elemen TERPOTONG (pondasi di belakang bidang potong tertutup tanah → notasi pondasi seragam) */
+    const TR = null;
     if (isSect && b.v0 < zG && !App.state.levels.some(l => l.elevation != null && +l.elevation < -.5)) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="#fff"/><rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="url(#earth2)"/>`;
     if (!isSect && b.v0 < zG) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${zG - b.v0 + 2}" fill="#fff"/>`;
     if (isSect) { const ik = mod ? '#334155' : '#111'; if (st().secFill === 'mat') { const sfx = '_' + n; s += secPatDefs(sfx, K, ik, mod); const ms = new Set(); s += Proj.cutSvg(r.cuts, ik, PN.cut * K, { sfx, mat: c => { const m_ = c.gl ? 'kaca' : secMat(r.info && r.info.get(c.g)); ms.add(m_); return m_; } }); MATS.set(dk, [...ms]); } else s += Proj.cutSvg(r.cuts, ik, PN.cut * K); if (TR && TR.cuts && TR.cuts.length) s += Proj.cutSvg(TR.cuts, ik, PN.prjN * K * 1.4); }
@@ -8702,7 +8708,7 @@ const Sheets = (() => {
             <pattern id="${id_}s" width=".3" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".3" height=".3" fill="#fff"/><path d="M0 0V.3" stroke="#9aa" stroke-width=".02"/></pattern>`;
           let s = '';
           /* jalan, trotoar, saluran kota */
-          if (SO_.geo !== false && App.state.geo && typeof Geo !== 'undefined') { defs += `<clipPath id="${id_}k"><rect x="${X0}" y="${-Y1}" width="${X1 - X0 - TW * K}" height="${Y1 - Y0}"/></clipPath>`; s += `<g clip-path="url(#${id_}k)">${Geo.underlay({ img: SO_.img !== false, ctx: true, op: .5, fill: '#eceef1', stroke: ink, sw: PW(.18) })}</g>`; }
+          if (SO_.geo !== false && App.state.geo && typeof Geo !== 'undefined') { defs += `<clipPath id="${id_}k"><path clip-rule="evenodd" d="M${X0} ${-Y1}H${X1 - TW * K}V${-Y0}H${X0}Z M${P.map(Pt).join(' L')}Z M${band(-.05, sal + tro + row).map(Pt).join(' L')}Z"/></clipPath>`;   /* ARDex 1.21.34: konteks lokasi tidak menimpa lahan & jalan */ s += `<g clip-path="url(#${id_}k)">${Geo.underlay({ img: SO_.img !== false, ctx: true, op: .5, fill: '#eceef1', stroke: ink, sw: PW(.18) })}</g>`; }
           NB.forEach(q => { s += poly(q.L, `fill="none" stroke="${ink}" stroke-width="${PW(.18)}" stroke-dasharray="${3 * K} ${1.5 * K}"`) + poly(q.B, `fill="#eceef1" stroke="${ink}" stroke-width="${PW(.25)}"`) + rotTxt([(q.B[0][0] + q.B[2][0]) / 2, (q.B[0][1] + q.B[2][1]) / 2], Math.atan2(u[1], u[0]), 'BANGUNAN TETANGGA', { fs: fs * .75 }); });
           s += poly(band(sal + tro, sal + tro + row), `fill="#f3f4f6" stroke="none"`) + poly(band(sal, sal + tro), `fill="url(#${id_}p)" stroke="none"`) + poly(band(0, sal), `fill="url(#${id_}s)" stroke="none"`);
           [...new Set([0, sal, sal + tro, sal + tro + row])].forEach((t, i) => { s += ln(at(e0, -ext, t), at(e0, eL + ext, t), `stroke="${ink}" stroke-width="${PW(i === 2 || i === 3 ? .25 : .18)}"`); });
@@ -8710,21 +8716,25 @@ const Sheets = (() => {
           const ang = Math.atan2(u[1], u[0]);
           s += rotTxt(at(e0, eL / 2, sal + tro + row * .72), ang, rowG ? `${road} — LEBAR ${fmt(row)} m` : `${road} (lebar belum diisi)`, { b: true, fs: fs * 1.15 }) + (tro ? rotTxt(at(e0, eL / 2, sal + tro / 2 + .35 * K), ang, 'TROTOAR', { fs: fs * .8 }) : '') + rotTxt(at(e0, -ext + 2.2, sal / 2 + .4 * K), ang, 'SALURAN KOTA', { fs: fs * .75 });
           /* lansekap (perkerasan / RTH) */
+          defs += `<clipPath id="${id_}L"><polygon points="${P.map(Pt).join(' ')}"/></clipPath>`; s += `<g clip-path="url(#${id_}L)">`;
           let green = 0, hard = 0; S.levels.slice(0, 2).forEach(q => (q.plan.areas || []).filter(a => !a.ignored && a.polygon && a.polygon.length > 2).forEach(a => { const kd = String(a.kind || a.type || ''), ar = Math.abs(Engine.polyArea(a.polygon)), g_ = /taman|green|rumput|grass/.test(kd); if (/grass/.test(kd)) green += ar * .5; else if (g_) green += ar; else hard += ar;
             s += poly(a.polygon, `fill="${g_ ? `url(#${id_}g)` : /aspal/.test(kd) ? '#d6d6d6' : /paving|grass/.test(kd) ? `url(#${id_}p)` : `url(#${id_}c)`}" stroke="${ink}" stroke-width="${PW(.13)}"`); }));
+          s += '</g>';   /* lansekap hanya di dalam lahan */
           /* GSB */
           const g0 = at(e0, 0, -gsb), g1 = at(e0, eL, -gsb); s += ln(g0, g1, `stroke="${ink}" stroke-width="${PW(.25)}" stroke-dasharray="${5 * K} ${1.5 * K} ${1 * K} ${1.5 * K}"`) + rotTxt(at(e0, eL * .82, -gsb - 1.6 * K), ang, `GSB ${fmt(gsb)} m`, { b: true, fs: fs * .9 }) + rotTxt(at(e0, eL * .82, 1.6 * K), ang, 'GSJ / BATAS KAVLING', { fs: fs * .8 });
           /* bangunan: atap (bidang + notasi kemiringan), dak, footprint */
           let RS = { surfs: [] }; try { RS = Engine.roofSurfaces(S) || RS; } catch (e) { }
+          /* ARDex 1.21.34: tapak bangunan (dinding terluar) + tepi dak lantai teratas, lalu bidang atap di atasnya — bentuk & posisi sesuai denah */
+          s += poly([[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]], `fill="#fff" stroke="${ink}" stroke-width="${PW(.5)}"`);
+          { const TSL = topSlabLevel(); ((TSL && TSL.plan.slabs) || []).filter(x => !x.ignored && x.polygon && x.polygon.length > 2).forEach(x => { s += poly(x.polygon, `fill="#fff" stroke="${ink}" stroke-width="${PW(.25)}"`); }); }
           (RS.surfs || []).forEach(sf => { const G = sf.G || {}, rot = G.rot || 0, c = Math.cos(rot), sn = Math.sin(rot), Q = (G.polyL || []).map(v => [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c]); if (Q.length > 2) s += poly(Q, `fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}" stroke-linejoin="round"`); });
           const TS = topSlabLevel(); let dak = '', ANN = ''; LCOL = []; try { dak = TS ? floorShape(TS, n, { force: true, dakOnly: true }) : ''; } catch (e) { }
-          if (!(RS.surfs || []).length && !dak) s += poly([[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]], `fill="#fff" stroke="${ink}" stroke-width="${PW(.5)}"`);
           (L0.plan.walls || []).filter(w => !w.ignored && w.axis).forEach(w => { s += `<polyline points="${w.axis.map(Pt).join(' ')}" fill="none" stroke="${ink}" stroke-width="${PW(.13)}" stroke-dasharray="${1.5 * K} ${1 * K}"/>`; });
           try { ANN = roofAnn(K); } catch (e) { } const LB0 = LCOL || []; LCOL = null; s += dak + ANN;
           /* ARDex 1.21.33: keterangan dak & atap → anak panah siku (naik lalu ke kanan), teks di luar lahan pada 1 garis vertikal */
           { const LB = []; LB0.forEach(q => { const o_ = LB.find(r => r.k === q.k && q.k === 'dak' && Math.hypot(r.p[0] - q.p[0], r.p[1] - q.p[1]) < 4); if (!o_) { LB.push({ ...q, L: q.L.slice() }); return; }
               if (q.el) { o_.L[0] = q.L[0]; o_.p = q.p; } q.L.slice(1).forEach(l => { if (!o_.L.some(m_ => m_[0] === l[0])) o_.L.push(l); }); });
-            const xR = Math.max(...P.map(q => q[0]), bb.x1) + 11 * K, lh = fs * 1.35; LB.sort((a, b) => a.p[1] - b.p[1]); let prevTop = -1e9;
+            const xR = Math.max(...P.map(q => q[0]), bb.x1, ...(((topSlabLevel() || {}).plan || {}).slabs || []).filter(x => !x.ignored && x.polygon).flatMap(x => x.polygon.map(q => q[0]))) + 11 * K, lh = fs * 1.35; LB.sort((a, b) => a.p[1] - b.p[1]); let prevTop = -1e9;
             LB.forEach(q => { const nL = q.L.length, below = (nL - 1) * lh + .6 * fs, above = fs * 1.15; let yk = Math.max(q.p[1] + 5 * K, prevTop + below + 1.5 * K); prevTop = yk + above;
               const a = q.p, h = 1.3 * K; s += `<g class="ann sl">${ln(a, [a[0], yk], `stroke="${ink}" stroke-width="${PW(.13)}"`)}${ln([a[0], yk], [xR - .8 * K, yk], `stroke="${ink}" stroke-width="${PW(.13)}"`)}<path d="M${a[0]} ${-a[1]}l${-h * .4} ${-h}h${h * .8}z" fill="${ink}"/>`
                 + q.L.map((l, i) => halo(xR, -(yk + (i === 0 ? .45 * fs : -(i * lh))), l[0], fs * l[2], { c: ink, a: 'start', b: !!l[1] })).join('') + '</g>';
