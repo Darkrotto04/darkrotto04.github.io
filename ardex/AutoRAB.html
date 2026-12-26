@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.23</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.24</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -565,10 +565,30 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 #plan .preHi,#plan .preHi *{stroke:#0284c7!important;stroke-width:3px!important;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #38bdf8)}
 .preTip{position:fixed;z-index:1200;pointer-events:none;background:#0f172a;color:#e2e8f0;border:1px solid #0284c7;border-radius:6px;padding:4px 8px;font-size:12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 12px rgba(0,0,0,.35)}.preTip span{opacity:.75;font-size:11px}
 .tpPrev2{width:100%}.tpPrevT{font-size:11px;font-weight:600;color:#334;margin:4px 0 0 6px}
+/* ARDex 1.21.24: dock kiri saat Properti & Project Browser sama-sama diminimalkan — dua judul vertikal, tidak tertimpa */
+.layout.dockL.brClosed.prClosed>.side{overflow:hidden;min-width:0}
+.layout.dockL.brClosed.prClosed>.side .palT{writing-mode:vertical-rl;flex-direction:row;justify-content:flex-start!important;align-items:center;gap:8px;padding:8px 4px!important;height:auto;width:100%;cursor:pointer;white-space:nowrap}
+.layout.dockL.brClosed.prClosed>.side.left{align-self:start;border-top:1px solid var(--line)}
+.layout.dockL.brClosed.prClosed .sideGrip{display:none}
+/* Editor Lembar */
+.sheetView .shWrap{display:flex;flex:1;min-height:0;min-width:0}
+.shPanel{width:262px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0;transition:width .15s}
+.shPanel>.palT{cursor:pointer;flex:none}
+.shPanel .shPB{overflow:auto;flex:1;min-height:0;padding:4px 0 10px}
+.shPanel.min{width:32px}.shPanel.min .shPB{display:none}.shPanel.min>.palT{writing-mode:vertical-rl;justify-content:flex-start;gap:8px;padding:8px 4px;height:auto;white-space:nowrap}
+.shSec{border-bottom:1px solid var(--line2,var(--line))}.shSecT{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:7px 10px 4px;cursor:pointer;user-select:none}
+.shSecT::before{content:'▾ ';font-size:9px}.shSec.fold .shSecT::before{content:'▸ '}.shSec.fold .shSecB{display:none}
+.shSecB{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 9px;align-items:center}
+.shSecB>.shSc{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px}.shSecB>.shSc select{flex:1;max-width:150px}
+.shSecB>.shOpt{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;font-size:12.5px}.shSecB>.shOpt>*{display:flex;align-items:center;gap:6px}.shSecB>.shOpt select{flex:1}
+.shSecB>.btn{flex:1 1 calc(50% - 6px);justify-content:center;text-align:center}
+.shSecB>.seg{flex:1 1 100%}.shSecB>.seg button{flex:1}
+.sheetView .shMain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}.sheetView .shMain>.shHost{flex:1;min-height:0}
+.shBar.shBarSlim{flex-wrap:nowrap;gap:6px;padding:5px 10px}.shBar.shBarSlim #shSel{min-width:0;max-width:340px;flex:0 1 340px}.shBar.shBarSlim .st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.23</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.24</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -11115,11 +11135,12 @@ function bindOpt() {
 UI.brOpen = true; UI.prOpen = true; UI.brW = 240; UI.prW = 310; UI.dock = 'left'; UI.prH = 0.55;   /* v1.20.33: dock 'left' = gaya Revit (Properti di atas, Project Browser di bawah, keduanya di kiri) */
 function renderBrowser() {
   const L = $('.layout'), dk = UI.dock !== 'split'; L.classList.toggle('dockL', dk);
-  if (dk) { const both = UI.brOpen || UI.prOpen; L.style.setProperty('--lw', (both ? Math.max(UI.brW, 260) : 30) + 'px'); L.style.setProperty('--prRows', !UI.prOpen ? '30px minmax(0,1fr)' : !UI.brOpen ? 'minmax(0,1fr) 30px' : `minmax(120px,${Math.round(UI.prH * 1000) / 10}%) minmax(80px,1fr)`); }
+  if (dk) { const both = UI.brOpen || UI.prOpen; L.style.setProperty('--lw', (both ? Math.max(UI.brW, 260) : 32) + 'px'); L.style.setProperty('--prRows', !UI.prOpen && !UI.brOpen ? 'auto minmax(0,1fr)' : !UI.prOpen ? '30px minmax(0,1fr)' : !UI.brOpen ? 'minmax(0,1fr) 30px' : `minmax(120px,${Math.round(UI.prH * 1000) / 10}%) minmax(80px,1fr)`); }
   else { L.style.setProperty('--lw', (UI.brOpen ? UI.brW : 30) + 'px'); L.style.setProperty('--rw', (UI.prOpen ? UI.prW : 30) + 'px'); }
   L.classList.toggle('brClosed', !UI.brOpen); L.classList.toggle('prClosed', !UI.prOpen);
   $('#brX').textContent = dk ? (UI.brOpen ? '▾' : '▸') : UI.brOpen ? '«' : '»'; $('#prX').textContent = dk ? (UI.prOpen ? '▾' : '▸') : UI.prOpen ? '»' : '«';
   $('#brX').onclick = () => { UI.brOpen = !UI.brOpen; uiSave(); App.render(); }; $('#prX').onclick = () => { UI.prOpen = !UI.prOpen; uiSave(); App.render(); };
+  { const tl = $('#sideL .palT'), tr = $('#sideR .palT'); if (tl) tl.onclick = e => { if (!UI.brOpen && !e.target.closest('button')) $('#brX').click(); }; if (tr) tr.onclick = e => { if (!UI.prOpen && !e.target.closest('button')) $('#prX').click(); }; }   // ARDex 1.21.24
   renderProjectTree();
 }
 function initSideResize() {
@@ -13130,7 +13151,7 @@ const RvPrint = (() => {
 /* pengait v1.21.20 */
 { const r0 = App.render.bind(App); App.render = function () { const x = r0.apply(this, arguments); try { VHide.css(); if (T8.sel.size) T8._lastSel = [...T8.sel];
       if (App.isPlan() && T8.vb) { const s = JSON.stringify(T8.vb), H = UI._vbH = UI._vbH || []; if (UI._vbNav) UI._vbNav = false; else if (UI._vbLast && UI._vbLast !== s) { H.push(UI._vbLast); if (H.length > 30) H.shift(); UI._vbF = []; } UI._vbLast = s; } } catch (e) { } return x; }; }
-{ const r1 = App.render; App.render = function () { const x = r1.apply(this, arguments); try { XTools.overlay(); } catch (e) { } return x; }; }
+{ const r1 = App.render; App.render = function () { const x = r1.apply(this, arguments); try { XTools.overlay(); } catch (e) { } try { ShPanel.init(); ShPanel.scan(); } catch (e) { } return x; }; }
 function zoomBy(f, at) { const v = T8.vb; if (!v) return; const cx = at ? at[0] : v.x + v.w / 2, cy = at ? at[1] : v.y + v.h / 2; T8.vb = { x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f, w: v.w * f, h: v.h * f }; App.render(); }
 function vbNav(dir) { const H = UI._vbH = UI._vbH || [], F = UI._vbF = UI._vbF || []; const from = dir < 0 ? H : F, to = dir < 0 ? F : H; if (!from.length) return; to.push(JSON.stringify(T8.vb)); T8.vb = JSON.parse(from.pop()); UI._vbNav = true; UI._vbLast = JSON.stringify(T8.vb); App.render(); }
 function createSimilar(e, arr) { const C = { walls: () => tool('wall', e.type ? { wallType: e.type } : null), openings: () => tool(e.kind === 'door' ? 'door' : 'window'), columns: () => tool('col', { colKind: e.kind, colB: e.size && e.size[0], colH: e.size && e.size[1] }), beams: () => tool('beam', { beamKind: e.kind, beamB: e.b, beamH: e.h }),
@@ -13447,7 +13468,38 @@ function wallLayerSvg(w, pg, sw) {
     return `<clipPath id="${id}"><polygon points="${pg}"/></clipPath><g clip-path="url(#${id})" pointer-events="none">${strips}<g stroke="var(--cad-ink,#000)" stroke-width="${sw}" fill="none">${lines}</g></g>`;
   } catch (e) { return ''; }
 }
-TypeProps.open = TP2.open;   // ARDex 1.21.21: Type Properties lanjutan
+/* ARDex 1.21.24 — Editor Lembar: opsi bar lembar dipindah ke panel kiri (bisa diminimalkan), bar atas ringkas */
+const ShPanel = (() => {
+  'use strict';
+  let open = true; try { open = localStorage.getItem('ardex.shP') !== '0'; } catch (e) { }
+  const SECS = [['kertas', 'Kertas & gaya'], ['tampil', 'Tampilan gambar'], ['teks', 'Teks & skala'], ['potong', 'Notasi potongan'], ['anot', 'Anotasi & viewport'], ['out', 'Output'], ['lain', 'Lainnya']];
+  function cls(c) { const t = (c.textContent || '').trim(), q = s => c.matches(s) || !!c.querySelector(s);
+    if (q('[data-sh="prev"]') || q('[data-sh="next"]') || c.id === 'shSel' || q('[data-z]') || q('[data-sh="all"]') || c.classList.contains('grow') || c.classList.contains('st')) return 'top';
+    if (q('[data-pp]') || q('[data-ss]') || q('#shVt')) return 'kertas';
+    if (c.classList.contains('shOpt') || q('#shDs')) return 'tampil';
+    if (q('#shTxt') || c.classList.contains('shFz') || c.id === 'shFz' || q('#shScale') || q('#shTf') || /^Tabel/.test(t)) return 'teks';
+    if (/^Potong/.test(t)) return 'potong';
+    if (/Leader|Keterangan|Gaya ket|Viewport/.test(t) || q('[data-sa]') || q('[data-ks]')) return 'anot';
+    if (q('[data-sh="print"]') || q('[data-sh="set"]')) return 'out';
+    return 'lain'; }
+  function build(host) {
+    const bar = host.querySelector(':scope > .shBar'), sh = host.querySelector(':scope > .shHost'); if (!bar || !sh || bar.dataset.shp) return; bar.dataset.shp = 1;
+    const wrap = document.createElement('div'); wrap.className = 'shWrap';
+    const P = document.createElement('aside'); P.className = 'shPanel' + (open ? '' : ' min'); P.setAttribute('aria-label', 'Editor Lembar');
+    P.innerHTML = `<div class="palT"><span>Editor Lembar</span><button class="sideX" title="${open ? 'Minimalkan' : 'Tampilkan'} panel editor lembar" aria-label="Minimalkan / tampilkan Editor Lembar">${open ? '◂' : '▸'}</button></div><div class="shPB">${SECS.map(([k, t]) => `<section class="shSec" data-sec="${k}"><div class="shSecT">${t}</div><div class="shSecB"></div></section>`).join('')}</div>`;
+    const M = document.createElement('div'); M.className = 'shMain';
+    [...bar.children].forEach(c => { const k = cls(c); if (k !== 'top') P.querySelector(`[data-sec="${k}"] .shSecB`).appendChild(c); });
+    P.querySelectorAll('.shSec').forEach(s => { if (!s.querySelector('.shSecB').children.length) s.remove(); });
+    bar.classList.add('shBarSlim'); host.insertBefore(wrap, bar); M.appendChild(bar); M.appendChild(sh); wrap.appendChild(P); wrap.appendChild(M);
+    P.querySelector('.palT').onclick = ev => { if (ev.target.closest('select,input')) return; open = !open; try { localStorage.setItem('ardex.shP', open ? '1' : '0'); } catch (e) { } P.classList.toggle('min', !open); const b = P.querySelector('.sideX'); b.textContent = open ? '◂' : '▸'; b.title = (open ? 'Minimalkan' : 'Tampilkan') + ' panel editor lembar'; };
+    P.querySelectorAll('.shSecT').forEach(t => t.onclick = () => t.parentElement.classList.toggle('fold'));
+  }
+  function scan() { const v = document.getElementById('view'); if (v && v.classList.contains('sheetView')) build(v); }
+  function init() { const v = document.getElementById('view'); if (!v || init._o) return; init._o = new MutationObserver(scan); init._o.observe(v, { childList: true }); scan(); }
+  return { build, init, scan };
+})();
+TypeProps.open = TP2.open;
+try { ShPanel.init(); } catch (e) { } document.addEventListener('DOMContentLoaded', () => ShPanel.init());   // ARDex 1.21.21: Type Properties lanjutan
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
 setTimeout(() => App.render(), 0);
 (function init() {
