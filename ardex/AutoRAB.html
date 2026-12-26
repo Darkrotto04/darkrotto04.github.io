@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.26</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.27</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -589,10 +589,11 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 .geoPrev{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;font-size:12px;text-align:center}
 .geoPrev img{width:100%;height:100%;object-fit:cover}.geoPin{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid #fff;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px #dc2626}
 @media(max-width:800px){.geoG{grid-template-columns:1fr}}
+.ccWrap{max-height:60vh;overflow:auto;border:1px solid var(--line)}.ccT{width:100%;border-collapse:collapse;font-size:12.5px}.ccT th,.ccT td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.ccT tr.bad td:nth-child(3){color:#d97706;font-weight:700}.ccT tr.ok td:nth-child(3){color:#16a34a}.ccT code{font-size:12px}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.26</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.27</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -9731,7 +9732,7 @@ const Sheets = (() => {
   function shot3d() { const c = document.querySelector('#glHost canvas'); if (!c) return null; try { if (UI.gl && UI.gl.v && UI.gl.v.draw) UI.gl.v.draw(); return c.toDataURL('image/jpeg', .9); } catch (e) { return null; } }
 
   /* ---------------------------------------------------------------- dokumen */
-  function css(d, L) { return cssBase(d, L) + (typeof Draft !== 'undefined' ? Draft.css(d) : '') + `
+  function css(d, L) { return cssBase(d, L) + (typeof Draft !== 'undefined' ? Draft.css(d) : '') + (typeof CadCraft !== 'undefined' ? CadCraft.css(d) : '') + `
 .kplan{position:absolute;left:1mm;top:1mm;z-index:4;background:#fff;border:.25mm solid #000;padding:.6mm;font-family:Arial,Helvetica,sans-serif;color:#000}.kplan svg{display:block}.kplan .kpt{font-size:6pt;font-weight:700;letter-spacing:.08em;border-bottom:.2mm solid #000;margin-bottom:.4mm}.kplan .kpl{font-size:5.5pt;letter-spacing:.04em;margin-top:.3mm;text-align:center}
 ` + (d.style === 'kantor' ? `
 .sheet.kantor .frame{border:.5mm solid #000;border-radius:0}.sheet.kantor .band{display:none}
@@ -11722,6 +11723,7 @@ function exportRab(k, draft) {
 }
 /* DXF 2D (R12 ASCII, meter): muka dinding, kusen bukaan, kolom, ruang, grid — bisa dibuka di AutoCAD/BricsCAD dan diimpor ulang */
 function exportDxf2D(S) {
+  if (typeof CadCraft !== 'undefined') return CadCraft.dxf(S);   // ARDex 1.21.27: layer standar CADCraft (A-WALL, A-DOOR, S-COLS, S-GRID, A-ANNO-DIMS …)
   const L = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'], f = v => (+v).toFixed(4);
   const line = (a, b, ly) => L.push('0', 'LINE', '8', ly, '10', f(a[0]), '20', f(a[1]), '30', '0', '11', f(b[0]), '21', f(b[1]), '31', '0');
   const pl = (pts, ly, closed) => { L.push('0', 'POLYLINE', '8', ly, '66', '1', '70', closed ? '1' : '0'); pts.forEach(p => L.push('0', 'VERTEX', '8', ly, '10', f(p[0]), '20', f(p[1]), '30', '0')); L.push('0', 'SEQEND', '8', ly); };
@@ -13586,6 +13588,7 @@ const ShPanel = (() => {
     [...bar.children].forEach(c => { const k = cls(c); if (k !== 'top') P.querySelector(`[data-sec="${k}"] .shSecB`).appendChild(c); });
     P.querySelectorAll('.shSec').forEach(s => { if (!s.querySelector('.shSecB').children.length) s.remove(); });
     try { const sel = bar.querySelector('#shSel'), it = sel && Sheets.st().list.find(y => y.id === sel.value); if (it && /^site(Int)?$/.test(it.kind)) siteSec(P, it.kind === 'siteInt'); } catch (e) { console.warn(e); }
+    try { CadCraft.section(P); } catch (e) { console.warn(e); }
     bar.classList.add('shBarSlim'); host.insertBefore(wrap, bar); M.appendChild(bar); M.appendChild(sh); wrap.appendChild(M); wrap.appendChild(P);
     P.querySelector('.palT').onclick = ev => { if (ev.target.closest('select,input')) return; open = !open; try { localStorage.setItem('ardex.shP', open ? '1' : '0'); } catch (e) { } P.classList.toggle('min', !open); const b = P.querySelector('.sideX'); b.textContent = open ? '▸' : '◂'; b.title = (open ? 'Minimalkan' : 'Tampilkan') + ' panel editor lembar'; };
     P.querySelectorAll('.shSecT').forEach(t => t.onclick = () => t.parentElement.classList.toggle('fold'));
@@ -13678,6 +13681,105 @@ const Geo = (() => {
     if (m.querySelector('#gCtxF').checked) { msg('Mengambil bangunan sekitar (OSM)…'); try { G.ctx = await fetchCtx(G); G.ctxOn = true; } catch (e) { msg('Bangunan sekitar gagal: ' + e.message); } } 
     CAD.snapshot && CAD.snapshot(); App.state.geo = G; cells = null; cellsKey = ''; App.commit('edit', `Lokasi proyek: ${G.lat.toFixed(5)}, ${G.lon.toFixed(5)} · ${G.size} m${G.ctx ? ' · ' + G.ctx.length + ' bangunan sekitar' : ''}`); msg(`Selesai. ${G.img ? 'Citra ✓' : 'Citra ✗'} · ${(G.ctx || []).length} blok bangunan sekitar.`); }
   return { open, underlay, mesh3d, map, fetchImg, fetchCtx, PROV };
+})();
+/* ARDex 1.21.27 — CADCraft drafting standard: otomatis aktif saat produksi gambar / sheet.
+   Standar layer (NCS/AIA: A-WALL, A-DOOR, A-DIMS, S-COLS, S-GRID …), pena ISO 128 (0,13–0,70 mm), huruf teknis (ISO 3098), monokrom,
+   cek kelengkapan lembar (kop, skala, grid, dimensi, utara) dan ekspor DXF R12 dengan tabel LAYER + LTYPE. */
+const CadCraft = (() => {
+  'use strict';
+  /* [layer, warna ACI, linetype, pena mm (CTB), keterangan] */
+  const LAYERS = [
+    ['A-WALL', 7, 'CONTINUOUS', .35, 'Dinding terpotong'], ['A-WALL-PATT', 8, 'CONTINUOUS', .09, 'Arsir dinding'], ['A-WALL-FINI', 8, 'CONTINUOUS', .13, 'Garis lapisan plester / finishing'],
+    ['A-DOOR', 3, 'CONTINUOUS', .18, 'Pintu (daun & ayunan)'], ['A-GLAZ', 4, 'CONTINUOUS', .18, 'Jendela / kaca'], ['A-DOOR-IDEN', 3, 'CONTINUOUS', .18, 'Kode pintu / jendela'],
+    ['S-COLS', 7, 'CONTINUOUS', .35, 'Kolom struktur'], ['S-COLS-PATT', 8, 'CONTINUOUS', .09, 'Arsir kolom'], ['A-COLS', 7, 'CONTINUOUS', .25, 'Kolom praktis'],
+    ['S-BEAM', 6, 'DASHED', .18, 'Balok (proyeksi)'], ['S-SLAB', 8, 'DASHED', .13, 'Plat (proyeksi)'], ['S-FNDN', 6, 'CONTINUOUS', .25, 'Pondasi'],
+    ['S-GRID', 1, 'CENTER', .13, 'As / grid'], ['S-GRID-IDEN', 1, 'CONTINUOUS', .25, 'Gelembung as'],
+    ['A-AREA', 9, 'CONTINUOUS', .09, 'Batas ruang (tidak dicetak tebal)'], ['A-AREA-IDEN', 7, 'CONTINUOUS', .18, 'Nama ruang, elevasi, luas'],
+    ['A-FLOR-STRS', 5, 'CONTINUOUS', .18, 'Tangga & ramp'], ['A-FLOR-HRAL', 5, 'CONTINUOUS', .18, 'Railing'], ['P-SANR-FIXT', 6, 'CONTINUOUS', .18, 'Sanitair'],
+    ['A-ANNO-DIMS', 2, 'CONTINUOUS', .13, 'Dimensi'], ['A-ANNO-TEXT', 7, 'CONTINUOUS', .18, 'Teks / keterangan'], ['A-ANNO-SYMB', 7, 'CONTINUOUS', .25, 'Simbol: utara, potongan, elevasi'],
+    ['A-ANNO-TTLB', 7, 'CONTINUOUS', .5, 'Kop / title block'], ['C-PROP', 30, 'PHANTOM', .5, 'Batas lahan'], ['C-PROP-SBCK', 30, 'DASHED', .25, 'Garis sempadan (GSB)'], ['L-SITE', 82, 'CONTINUOUS', .13, 'Lansekap / perkerasan']];
+  const LTYPES = [['CONTINUOUS', 'Solid line', []], ['DASHED', '__ __ __', [.6, -.3]], ['CENTER', '____ _ ____ _', [1.25, -.25, .25, -.25]], ['PHANTOM', '_____ _ _ _____', [1.25, -.25, .25, -.25, .25, -.25]], ['HIDDEN', '_ _ _ _', [.25, -.125]]];
+  const PEN = [.09, .13, .18, .25, .35, .5, .7];
+  const TXT = { title: 5, sub: 3.5, label: 2.5, dim: 2.5, small: 1.8 };   // tinggi huruf ISO 3098 (mm kertas)
+  const FONT = `"ISOCPEUR","osifont","Arial Narrow","Liberation Sans Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif`;
+  const opt = () => { const N = App.state.notation = App.state.notation || {}; N.cc = Object.assign({ on: true, mono: true, font: true }, N.cc || {}); return N.cc; };
+  /* ---- gaya lembar (disuntik ke dokumen sheet) */
+  function css(d) { const o = opt(); if (!o.on) return '';
+    return `
+/* CADCraft: standar gambar teknis */
+:root{--ccF:${FONT}}
+${o.font ? `html,body,.sheet,.tbk,.kplan,.sheet svg text,.sheet table{font-family:var(--ccF)!important;letter-spacing:.01em}` : ''}
+.sheet .band{display:none!important}.sheet .frame{border-radius:0!important;border:.5mm solid #000!important}
+.sheet .vpT,.sheet .vpTitle{font-family:var(--ccF)!important}
+${o.mono ? `.sheet:not([data-disc="M"]){--cad-hatch:#3a3a3a;--cad-wall:#fff;--ac:#000;--dc:#000}.sheet:not([data-disc="M"]) svg:not(.keepC){filter:grayscale(1) contrast(1.06)}.sheet img.logo,.sheet .tbk img{filter:none}` : ''}
+`; }
+  /* ---- cek standar per lembar */
+  function check(ids) { const d = Sheets.st(), C = Sheets.codes(d), S = App.state, out = [], add = (x, it, ok, tip) => out.push({ code: C[x.id] || x.id, title: x.title, it, ok, tip });
+    const std = d.std || {}, L = ids ? d.list.filter(x => ids.includes(x.id)) : d.list.filter(x => x.on), LW = (S.annStyles || {}).lw || {}, PLAN = /^(plan|doorPlan|floorpat|ceil|strcol|strbeam|strslab|fnd|elec|plumb|plumbW|plumbR|hvac|roofTop)$/;
+    const tb = [['owner', 'Pemilik proyek'], ['title', 'Nama proyek'], ['loc', 'Lokasi proyek'], ['designer', 'Arsitek / perencana'], ['drafter', 'Digambar'], ['checker', 'Diperiksa']].filter(([k]) => !String(std[k] || '').trim());
+    L.forEach(x => { let st_ = null; try { st_ = Sheets.status(x); } catch (e) { }
+      if (st_ && st_[0] !== 'ok') add(x, 'Isi lembar', false, st_[1]);
+      if (PLAN.test(x.kind)) { const sh = (d.shOpt || {})[x.id] || {}; add(x, 'Grid & dimensi', sh.grid !== false && sh.dims !== false && (S.grids || []).length > 0, (S.grids || []).length ? 'Grid/dimensi dimatikan di lembar ini' : 'Belum ada grid as (Anotasi → Grid + dimensi otomatis)'); }
+      if (/^(plan|site|siteInt|roofTop)$/.test(x.kind)) add(x, 'Arah utara', true, 'Simbol utara otomatis'); });
+    const g = { kode: 'PROYEK', title: 'Standar umum' };
+    out.unshift({ ...g, code: '—', it: 'Kop gambar (semua lembar)', ok: !tb.length, tip: 'Belum diisi: ' + tb.map(t => t[1]).join(', ') + ' (Set gambar → Standar & kop)' });
+    out.push({ ...g, code: '—', it: 'Pena dinding terpotong', ok: !LW.wallCut || (LW.wallCut >= .25 && LW.wallCut <= .5), tip: `ISO 128: 0,25–0,50 mm (sekarang ${LW.wallCut || .25} mm)` });
+    out.push({ ...g, code: '—', it: 'Huruf teknis & monokrom', ok: opt().on && opt().font, tip: 'Aktifkan Mode CADCraft (huruf teknis ISO 3098)' });
+    out.push({ ...g, code: '—', it: 'Ukuran teks lembar', ok: !(+d.txt) || (+d.txt >= .8 && +d.txt <= 1.5), tip: 'Tinggi huruf minimum 1,8 mm pada skala cetak (Teks 80–150%)' });
+    return out; }
+  function checkModal(ids) { const R = check(ids), bad = R.filter(r => !r.ok);
+    App.modal('CADCraft — cek standar gambar', `<p class="hint">${bad.length ? `<b>${bad.length}</b> catatan dari ${R.length} pemeriksaan.` : '✓ Semua pemeriksaan lolos.'} Standar: layer NCS/AIA, pena ISO 128, huruf ISO 3098, kelengkapan kop & anotasi.</p>
+      <div class="ccWrap"><table class="ccT"><thead><tr><th>Lembar</th><th>Pemeriksaan</th><th></th><th>Keterangan / saran</th></tr></thead><tbody>${R.map(r => `<tr class="${r.ok ? 'ok' : 'bad'}"><td>${esc(r.code)}</td><td>${esc(r.it)}</td><td>${r.ok ? '✓' : '!'}</td><td>${r.ok ? '' : esc(r.tip)}</td></tr>`).join('')}</tbody></table></div>`, 'Tutup', () => { }, true); }
+  /* ---- tabel layer (dialog) */
+  function layerModal() { App.modal('CADCraft — standar layer & pena', `<div class="ccWrap"><table class="ccT"><thead><tr><th>Layer</th><th>Warna (ACI)</th><th>Linetype</th><th>Pena</th><th>Isi</th></tr></thead><tbody>${LAYERS.map(l => `<tr><td><code>${l[0]}</code></td><td>${l[1]}</td><td>${l[2]}</td><td>${String(l[3]).replace('.', ',')} mm</td><td>${esc(l[4])}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Dipakai otomatis di ekspor DXF. Tinggi huruf: judul ${TXT.title} mm · sub ${TXT.sub} mm · label/dimensi ${TXT.label} mm · catatan kecil ${TXT.small} mm. Pena ISO 128: ${PEN.map(p => String(p).replace('.', ',')).join(' · ')} mm.</p>`, 'Tutup', () => { }, true); }
+  /* ---- DXF R12 dengan TABLES (LTYPE + LAYER) */
+  function dxf(S, o = {}) { const sc = (o.scale || 100) / 1000, H = mm => mm * sc, f = v => (+v).toFixed(4), E = [];
+    const line = (a, b, ly) => E.push('0', 'LINE', '8', ly, '10', f(a[0]), '20', f(a[1]), '30', '0', '11', f(b[0]), '21', f(b[1]), '31', '0');
+    const pl = (pts, ly, closed) => { if (pts.length < 2) return; E.push('0', 'POLYLINE', '8', ly, '66', '1', '10', '0', '20', '0', '30', '0', '70', closed ? '1' : '0'); pts.forEach(p => E.push('0', 'VERTEX', '8', ly, '10', f(p[0]), '20', f(p[1]), '30', '0')); E.push('0', 'SEQEND', '8', ly); };
+    const circ = (c, r, ly) => E.push('0', 'CIRCLE', '8', ly, '10', f(c[0]), '20', f(c[1]), '30', '0', '40', f(r));
+    const arc = (c, r, a0, a1, ly) => E.push('0', 'ARC', '8', ly, '10', f(c[0]), '20', f(c[1]), '30', '0', '40', f(r), '50', f(a0), '51', f(a1));
+    const text = (p, s, h, ly, al = 1, rot = 0) => E.push('0', 'TEXT', '8', ly, '10', f(p[0]), '20', f(p[1]), '30', '0', '40', f(h), '1', String(s).replace(/[\r\n]/g, ' ').replace(/²/g, '2').replace(/³/g, '3').replace(/±/g, '%%p').replace(/°/g, '%%d').normalize('NFD').replace(/[^\x20-\x7e]/g, ''), '50', f(rot), '7', 'ISO', '72', String(al), '73', '2', '11', f(p[0]), '21', f(p[1]), '31', '0');
+    const dim = (a, b, off, ly = 'A-ANNO-DIMS') => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) return; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], A_ = [a[0] + n[0] * off, a[1] + n[1] * off], B_ = [b[0] + n[0] * off, b[1] + n[1] * off], t = H(1.2);
+      line(a, [A_[0] + n[0] * t, A_[1] + n[1] * t], ly); line(b, [B_[0] + n[0] * t, B_[1] + n[1] * t], ly); line(A_, B_, ly); [A_, B_].forEach(q => line([q[0] - (u[0] + n[0]) * t, q[1] - (u[1] + n[1]) * t], [q[0] + (u[0] + n[0]) * t, q[1] + (u[1] + n[1]) * t], ly));
+      text([(A_[0] + B_[0]) / 2 + n[0] * H(1.4), (A_[1] + B_[1]) / 2 + n[1] * H(1.4)], String(Math.round(L * 1000)), H(TXT.dim), ly, 1, Math.atan2(u[1], u[0]) * 180 / Math.PI); };
+    let dx = 0; const lvs = S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored)), grids = S.grids || [];
+    lvs.forEach(l => { const p = l.plan, W = (p.walls || []).filter(w => !w.ignored && w.axis), pts = W.flatMap(w => w.axis); if (!pts.length) return; const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), off = q => [q[0] + dx, q[1]];
+      W.forEach(w => { const T = +w.thickness || .15; for (let s = 1; s < w.axis.length; s++) { const a = w.axis[s - 1], b = w.axis[s], Lw = Math.hypot(b[0] - a[0], b[1] - a[1]); if (Lw < 1e-3) continue; const u = [(b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw], n = [-u[1], u[0]], at = (d_, side) => off([a[0] + u[0] * d_ + n[0] * T / 2 * side, a[1] + u[1] * d_ + n[1] * T / 2 * side]);
+        const ops = s === 1 ? (p.openings || []).filter(o => o.wall_id === w.id && !o.ignored).map(o => [Math.max(0, o.offset), Math.min(Lw, o.offset + o.width), o]).sort((x, y) => x[0] - y[0]) : []; let s0 = 0;
+        ops.forEach(([o0, o1, o]) => { if (o0 > s0) { line(at(s0, 1), at(o0, 1), 'A-WALL'); line(at(s0, -1), at(o0, -1), 'A-WALL'); } line(at(o0, 1), at(o0, -1), 'A-WALL'); line(at(o1, 1), at(o1, -1), 'A-WALL');
+          const wd = o1 - o0, c = [(o0 + o1) / 2], mid = off([a[0] + u[0] * c[0], a[1] + u[1] * c[0]]);
+          if (o.kind === 'door') { const hinge = at(o0, 1), tip = [hinge[0] + n[0] * wd, hinge[1] + n[1] * wd], a0 = Math.atan2(u[1], u[0]) * 180 / Math.PI; line(hinge, tip, 'A-DOOR'); arc(hinge, wd, a0, a0 + 90, 'A-DOOR'); }
+          else { [.33, -.33].forEach(k => line(at(o0, k), at(o1, k), 'A-GLAZ')); line(at(o0, 1), at(o1, 1), 'A-GLAZ'); line(at(o0, -1), at(o1, -1), 'A-GLAZ'); }
+          if (o.code) text([mid[0] - n[0] * (T / 2 + H(4)), mid[1] - n[1] * (T / 2 + H(4))], o.code, H(TXT.label), 'A-DOOR-IDEN'); s0 = o1; });
+        if (s0 < Lw) { line(at(s0, 1), at(Lw, 1), 'A-WALL'); line(at(s0, -1), at(Lw, -1), 'A-WALL'); } } });
+      (p.columns || []).filter(c => !c.ignored && c.center).forEach(c => { const [x, y] = c.center, [b, h] = c.size || [.15, .15], R = [[x - b / 2, y - h / 2], [x + b / 2, y - h / 2], [x + b / 2, y + h / 2], [x - b / 2, y + h / 2]].map(off), st = c.kind === 'struktur'; pl(R, st ? 'S-COLS' : 'A-COLS', true); line(R[0], R[2], st ? 'S-COLS-PATT' : 'A-COLS'); line(R[1], R[3], st ? 'S-COLS-PATT' : 'A-COLS'); });
+      (p.rooms || []).filter(r => !r.ignored && r.polygon).forEach(r => { const c = off(r.polygon.reduce((a, q) => [a[0] + q[0] / r.polygon.length, a[1] + q[1] / r.polygon.length], [0, 0])); pl(r.polygon.map(off), 'A-AREA', true); text(c, String(r.name || '').toUpperCase(), H(TXT.label), 'A-AREA-IDEN'); text([c[0], c[1] - H(3.2)], `${(Math.abs(Engine.polyArea(r.polygon))).toFixed(2).replace('.', ',')} m²`, H(TXT.small), 'A-AREA-IDEN'); });
+      (p.stairs || []).filter(t => t.polygon).forEach(t => pl(t.polygon.map(off), 'A-FLOR-STRS', true));
+      (p.railings || []).filter(t => t.path).forEach(t => pl(t.path.map(off), 'A-FLOR-HRAL', false));
+      (p.fixtures || []).filter(x => !x.ignored && x.pos && /^(san|plb|plumb)/.test(((Engine.CAT.fixture || {})[x.kind] || {}).g || '')).forEach(x => { circ(off(x.pos), .12, 'P-SANR-FIXT'); });
+      (p.beams || []).filter(x => !x.ignored && x.axis).forEach(x => pl(x.axis.map(off), 'S-BEAM', false));
+      if (l === lvs[0]) { const site = (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon; if (site) pl(site.map(off), 'C-PROP', true); }
+      grids.forEach(g => { if (!g.a || !g.b) return; const a = off(g.a), b = off(g.b), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], r = H(4); line(a, b, 'S-GRID'); const c = [b[0] + u[0] * r, b[1] + u[1] * r]; circ(c, r, 'S-GRID-IDEN'); text(c, g.label || g.name || g.tag || '', H(TXT.sub), 'S-GRID-IDEN'); });
+      dim(off([x0, y1]), off([x1, y1]), H(14)); dim(off([x0, y0]), off([x0, y1]), H(14));
+      text(off([(x0 + x1) / 2, y0 - H(16)]), 'DENAH ' + String(l.name).toUpperCase(), H(TXT.title), 'A-ANNO-TEXT'); text(off([(x0 + x1) / 2, y0 - H(22)]), `SKALA 1 : ${o.scale || 100}`, H(TXT.small + .7), 'A-ANNO-TEXT');
+      dx += x1 - x0 + H(60); });
+    const T = ['0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LTYPE', '70', String(LTYPES.length)];
+    LTYPES.forEach(([n, d_, pat]) => { T.push('0', 'LTYPE', '2', n, '70', '0', '3', d_, '72', '65', '73', String(pat.length), '40', f(pat.reduce((a, v) => a + Math.abs(v), 0))); pat.forEach(v => T.push('49', f(v))); });
+    T.push('0', 'ENDTAB', '0', 'TABLE', '2', 'STYLE', '70', '1', '0', 'STYLE', '2', 'ISO', '70', '0', '40', '0', '41', '0.85', '50', '0', '71', '0', '42', '2.5', '3', 'isocp.shx', '4', '', '0', 'ENDTAB', '0', 'TABLE', '2', 'LAYER', '70', String(LAYERS.length + 1), '0', 'LAYER', '2', '0', '70', '0', '62', '7', '6', 'CONTINUOUS');
+    LAYERS.forEach(([n, c, lt]) => T.push('0', 'LAYER', '2', n, '70', '0', '62', String(c), '6', lt)); T.push('0', 'ENDTAB', '0', 'ENDSEC');
+    const Hd = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '6', '9', '$LTSCALE', '40', f((o.scale || 100) / 100), '9', '$TEXTSTYLE', '7', 'ISO', '0', 'ENDSEC'];
+    return [...Hd, ...T, '0', 'SECTION', '2', 'ENTITIES', ...E, '0', 'ENDSEC', '0', 'EOF'].join('\r\n') + '\r\n'; }
+  /* ---- panel di Editor Lembar */
+  function section(P) { const o = opt(), sec = document.createElement('section'); sec.className = 'shSec'; sec.dataset.sec = 'cc';
+    sec.innerHTML = `<div class="shSecT">CADCraft · standar gambar</div><div class="shSecB"><div class="shOpt"><label><input type="checkbox" data-cc="on" ${o.on ? 'checked' : ''}> Mode gambar teknis (otomatis)</label><label><input type="checkbox" data-cc="font" ${o.font ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Huruf teknis ISO 3098</label><label><input type="checkbox" data-cc="mono" ${o.mono ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Monokrom (hitam-putih)</label></div>
+      <button class="btn sm" data-cca="chk">Cek lembar ini</button><button class="btn sm" data-cca="all">Cek semua</button><button class="btn sm" data-cca="lay">Layer & pena</button><button class="btn sm" data-cca="dxf">DXF berlayer</button></div>`;
+    const pb = P.querySelector('.shPB'); pb.appendChild(sec); sec.querySelector('.shSecT').onclick = () => sec.classList.toggle('fold');
+    sec.querySelectorAll('[data-cc]').forEach(i => i.onchange = () => { opt()[i.dataset.cc] = i.checked; App.commit('edit', 'CADCraft: ' + i.parentElement.textContent.trim()); });
+    sec.querySelector('[data-cca="chk"]').onclick = () => { const s_ = document.getElementById('shSel'); checkModal(s_ ? [s_.value] : null); };
+    sec.querySelector('[data-cca="all"]').onclick = () => checkModal(null); sec.querySelector('[data-cca="lay"]').onclick = layerModal;
+    sec.querySelector('[data-cca="dxf"]').onclick = () => App.download(`Denah_${safeName(App.state.name || 'ARDex')}_CADCraft.dxf`, dxf(App.state)); }
+  return { LAYERS, LTYPES, PEN, TXT, FONT, css, check, checkModal, layerModal, dxf, section, opt };
 })();
 TypeProps.open = TP2.open;
 try { ShPanel.init(); } catch (e) { } document.addEventListener('DOMContentLoaded', () => ShPanel.init());   // ARDex 1.21.21: Type Properties lanjutan
@@ -13795,6 +13897,7 @@ const Cmd = (() => {
     ['rab', ['rab'], 'RAB & harga', () => App.go('rab')],
     ['boq', ['boq'], 'BOQ', () => App.go('boq')],
     ['help', ['?', 'help', 'bantuan'], 'Daftar perintah', () => helpModal()],
+    ['cadcraft', ['cc', 'cadcraft'], 'CADCraft: cek standar gambar semua lembar', () => CadCraft.checkModal(null)], ['cclayer', ['ccl', 'layerstd'], 'CADCraft: tabel layer & pena standar', () => CadCraft.layerModal()],
     ['geo', ['geo', 'lokasi', 'location'], 'Lokasi proyek (koordinat → citra & bangunan sekitar)', () => Geo.open()],
     ['align', ['al', 'align'], 'Align (Revit AL)', () => XTools.start('align')], ['mirrorpick', ['mm', 'mirrorpick'], 'Mirror — Pick Axis', () => XTools.start('mirrorpick')], ['mirrordraw', ['dm'], 'Mirror — Draw Axis', () => CAD.startCmd('mirror')],
     ['match', ['ma', 'match'], 'Match Type Properties', () => XTools.start('match')], ['splitel', ['sl'], 'Split Element', () => tool('split')], ['splitgap', ['sg'], 'Split with Gap', () => XTools.start('splitgap')],
