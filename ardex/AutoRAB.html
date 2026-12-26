@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.35</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.36</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -595,7 +595,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.35</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.36</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -8599,8 +8599,16 @@ const Sheets = (() => {
       <div class="two">${row('Skala', scaleTxt || '–')}${row('Tanggal', dt)}</div>
       <div class="tr code" style="${mod ? `background:${d.accent};color:#fff` : ''}"><small>No. gambar · lembar ${page}/${tot}</small><b>${E_(code)}</b></div></div>`;
   }
+  /* ARDex 1.21.36: KUNCI LEMBAR — isi gambar (viewport, anotasi, geseran) dibekukan apa adanya; patch/rilis baru & perubahan generator tidak mengubah lembar terkunci sampai kunci dibuka (kop/judul tetap ikut data proyek) */
+  const SH_LAST = {};
+  const lockKeys = id => Object.keys(App.state.sheetLock || {}).filter(k => k.startsWith(id + ':'));
+  const isLocked = id => lockKeys(id).length > 0;
+  function lockSheet(id, on) { const S = App.state; if (on) { const ks = Object.keys(SH_LAST).filter(k => k.startsWith(id + ':')); if (!ks.length) return false; S.sheetLock = S.sheetLock || {}; const t = new Date().toISOString().slice(0, 16).replace('T', ' '); ks.forEach(k => { S.sheetLock[k] = { inner: SH_LAST[k], t }; }); }
+    else lockKeys(id).forEach(k => delete S.sheetLock[k]); return true; }
   function sheet(d, L, x, code, page, tot, inner, scaleTxt) {
-    if (typeof Draft !== 'undefined') try { inner = Draft.page(code, inner, L); } catch (e) { console.warn(e); }
+    const bc_ = x && x.id ? (codes(d)[x.id] || '') : '', lk_ = x && x.id ? x.id + ':' + (bc_ && String(code).startsWith(bc_) ? String(code).slice(bc_.length) || '0' : code) : null,   /* kunci per halaman di dalam lembar (tidak bergeser bila nomor lembar berubah) */ LK_ = lk_ && (App.state.sheetLock || {})[lk_];
+    if (LK_ && LK_.inner != null) inner = LK_.inner;
+    else { if (typeof Draft !== 'undefined') try { inner = Draft.page(code, inner, L); } catch (e) { console.warn(e); } if (lk_) SH_LAST[lk_] = inner; }
     const mod = d.style === 'modern', dc = DISC[x.disc] || DISC.G;
     return `<section class="sheet ${mod ? 'modern' : 'classic'}${d.style === 'kantor' ? ' kantor' : ''}" id="sh-${E_(code)}" data-code="${E_(code)}" data-title="${E_(x.title)}" data-disc="${x.disc}" style="width:${L.W}mm;height:${L.H}mm;--dc:${dc[1]}">
       <div class="frame" style="left:${L.m}mm;top:${L.m}mm;width:${L.W - 2 * L.m}mm;height:${L.H - 2 * L.m}mm"></div>${mod ? `<div class="band" style="left:${L.m}mm;top:${L.m}mm;width:${L.W - 2 * L.m - L.tbw}mm"></div>` : ''}
@@ -9684,14 +9692,23 @@ const Sheets = (() => {
     // sanitair di dalam ruang
     const inR = p => p[0] >= B.x0 - .05 && p[0] <= B.x1 + .05 && p[1] >= B.y0 - .05 && p[1] <= B.y1 + .05, labs = [];
     (P.fixtures || []).filter(f => !f.ignored && f.pos && inR(f.pos)).forEach(f => { const x = U(f.pos), k = f.kind, z0 = el; let g = '';
-      if (k === 'kloset') g = `<rect x="${x - .19}" y="${Y(z0 + .4)}" width=".38" height=".4" rx=".06" fill="#fff" stroke="${ink}" stroke-width="${.3 * K}"/><rect x="${x - .2}" y="${Y(z0 + .78)}" width=".4" height=".36" fill="#fff" stroke="${ink}" stroke-width="${.3 * K}"/>`;
+      if (k === 'kloset') {   /* ARDex 1.21.36: simbol kloset duduk sesungguhnya — tampak samping (profil mangkuk + tangki + dudukan) atau tampak depan, mengikuti arah hadap kloset di denah */
+        const ro = Engine.fixtureRot(f, P.walls) * Math.PI / 180, fr = [-Math.sin(ro), Math.cos(ro)], du = ax === 'A' ? fr[0] : fr[1], sw = .3 * K, st_ = `fill="#fff" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"`;
+        if (Math.abs(du) > .7) { const sg = du > 0 ? 1 : -1, bk = x - sg * .35, T = (t, z) => `${bk + sg * t} ${Y(z0 + z)}`;
+          g = `<path d="M${T(.01, .41)}L${T(.19, .41)}L${T(.19, .80)}L${T(.01, .80)}Z" ${st_}/><path d="M${T(0, .80)}L${T(.20, .80)}L${T(.20, .83)}L${T(0, .83)}Z" ${st_}/>`
+            + `<path d="M${T(.21, 0)}L${T(.53, 0)}Q${T(.57, .16)} ${T(.64, .28)}Q${T(.69, .35)} ${T(.68, .41)}L${T(.20, .41)}Q${T(.18, .30)} ${T(.25, .20)}Q${T(.27, .10)} ${T(.21, 0)}Z" ${st_}/>`
+            + `<path d="M${T(.13, .41)}L${T(.70, .41)}Q${T(.71, .425)} ${T(.70, .44)}L${T(.13, .44)}Z" ${st_}/><path d="M${T(.11, .44)}L${T(.13, .44)}L${T(.16, .78)}" fill="none" stroke="${ink}" stroke-width="${sw * .6}" stroke-dasharray="${.8 * K} ${.5 * K}"/>`
+            + `<path d="M${T(.40, .41)}Q${T(.46, .25)} ${T(.36, .12)}" fill="none" stroke="${ink}" stroke-width="${sw * .5}"/><path d="M${T(.08, .83)}L${T(.12, .83)}L${T(.12, .85)}L${T(.08, .85)}Z" fill="${ink}"/><line x1="${bk}" y1="${Y(z0 + .25)}" x2="${bk - sg * .02}" y2="${Y(z0 + .25)}" stroke="${ink}" stroke-width="${sw}"/>`; }
+        else g = `<path d="M${x - .21} ${Y(z0 + .41)}H${x + .21}V${Y(z0 + .80)}H${x - .21}Z" ${st_}/><path d="M${x - .22} ${Y(z0 + .80)}H${x + .22}V${Y(z0 + .83)}H${x - .22}Z" ${st_}/><circle cx="${x}" cy="${Y(z0 + .815)}" r=".018" fill="none" stroke="${ink}" stroke-width="${sw * .6}"/>`
+            + `<path d="M${x - .11} ${Y(z0)}H${x + .11}Q${x + .12} ${Y(z0 + .2)} ${x + .16} ${Y(z0 + .27)}Q${x + .19} ${Y(z0 + .33)} ${x + .19} ${Y(z0 + .41)}H${x - .19}Q${x - .19} ${Y(z0 + .33)} ${x - .16} ${Y(z0 + .27)}Q${x - .12} ${Y(z0 + .2)} ${x - .11} ${Y(z0)}Z" ${st_}/>`
+            + `<path d="M${x - .20} ${Y(z0 + .41)}H${x + .20}Q${x + .215} ${Y(z0 + .425)} ${x + .20} ${Y(z0 + .44)}H${x - .20}Q${x - .215} ${Y(z0 + .425)} ${x - .20} ${Y(z0 + .41)}Z" ${st_}/><line x1="${x - .13}" y1="${Y(z0 + .06)}" x2="${x + .13}" y2="${Y(z0 + .06)}" stroke="${ink}" stroke-width="${sw * .5}"/>`; }
       else if (k === 'kloset_jongkok') g = `<path d="M${x - .25} ${Y(z0 + .02)}h.5l-.05 .08h-.4z" fill="#fff" stroke="${ink}" stroke-width="${.3 * K}" transform="translate(0 -.08)"/>`;
       else if (k === 'wastafel' || k === 'sink') g = `<path d="M${x - .25} ${Y(z0 + .85)}h.5l-.05 .16h-.4z" fill="#fff" stroke="${ink}" stroke-width="${.3 * K}"/><rect x="${x - .05}" y="${Y(z0 + .69)}" width=".1" height="${.69}" fill="#fff" stroke="${ink}" stroke-width="${.2 * K}"/><path d="M${x} ${Y(z0 + .85)}v-.15h.08" fill="none" stroke="${ink}" stroke-width="${.3 * K}"/>`;
       else if (k === 'shower') g = `<path d="M${x} ${Y(z0 + 1.0)}V${Y(z0 + 2.1)}h.18" fill="none" stroke="${ink}" stroke-width="${.4 * K}"/><path d="M${x + .12} ${Y(z0 + 2.1)}h.14l-.04 .05h-.06z" fill="${ink}"/><circle cx="${x}" cy="${Y(z0 + 1.0)}" r=".03" fill="${ink}"/>`;
       else if (k === 'fd') g = `<path d="M${x - .06} ${Y(z0)}l.06 -.04l.06 .04z" fill="${ink}"/>`;
       else if (k === 'kran') g = `<path d="M${x} ${Y(z0 + .6)}h.1v.05" fill="none" stroke="${ink}" stroke-width="${.4 * K}"/>`;
       else if (k === 'exhaust') g = `<rect x="${x - .12}" y="${Y(ceil - .05)}" width=".24" height=".2" fill="#fff" stroke="${ink}" stroke-width="${.25 * K}"/>`;
-      if (g) { s += g; labs.push({ p: [x, Y(k === 'shower' ? z0 + 2.1 : k === 'kloset' ? z0 + .78 : k === 'wastafel' || k === 'sink' ? z0 + .85 : k === 'exhaust' ? ceil : z0 + .05)], t: (C.fixture[k] || {}).label || k, cx: (u0 + u1) / 2, cy: Y(ceil / 2) }); } });
+      if (g) { s += g; labs.push({ p: [x, Y(k === 'shower' ? z0 + 2.1 : k === 'kloset' ? z0 + .83 : k === 'wastafel' || k === 'sink' ? z0 + .85 : k === 'exhaust' ? ceil : z0 + .05)], t: (C.fixture[k] || {}).label || k, cx: (u0 + u1) / 2, cy: Y(ceil / 2) }); } });
     const fin = (C.floor[(S.spec.room_override[l.code + ':' + r.id] || {}).finish || r.finish || sp.floor_finish_wet] || {}).label || 'Keramik lantai', ceilT = (C.ceiling[(S.spec.room_override[l.code + ':' + r.id] || {}).ceiling || r.ceiling || sp.ceiling_default] || {}).label || 'Plafon';
     labs.push({ p: [u0 + (u1 - u0) * .7, Y(el + tile * .5)], t: `Keramik dinding s/d +${F(tile, 2)}`, cx: (u0 + u1) / 2, cy: Y(ceil), dir: [1, -1] }, { p: [u0 + (u1 - u0) * .3, Y(el)], t: String(fin).replace(/^Pekerjaan /i, ''), cx: (u0 + u1) / 2, cy: Y(ceil), dir: [-1, 1] },
       { p: [u1 - .05, Y(el + .2)], t: 'Waterproofing coating naik 30 cm', cx: (u0 + u1) / 2, cy: Y(ceil), dir: [1, 1] }, { p: [u0 + (u1 - u0) * .55, Y(ceil)], t: String(ceilT).replace(/^Plafon /i, 'Plafon ') + ` CH +${F(ceil, 2)}`, cx: (u0 + u1) / 2, cy: Y(0), dir: [1, -1] }, { p: [u0 + (u1 - u0) * .6, Y(el + tile + (ceil - tile) / 2)], t: 'Plester + aci + cat tahan lembab', cx: (u0 + u1) / 2, cy: Y(0), dir: [1, -1] });
@@ -10194,7 +10211,7 @@ const Sheets = (() => {
   function printSet() { const { b, html } = makeDoc(); let f = document.getElementById('printFrame'); if (f) f.remove(); f = document.createElement('iframe'); f.id = 'printFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(f); const dd = f.contentDocument; dd.open(); dd.write(html); dd.close(); setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { App.toast('Browser menolak cetak — gunakan Unduh HTML'); } }, 400); }
   function downloadBoth() { const d = st(), p0 = d.paper; try { ['A3', 'A4'].forEach(pp => { d.paper = pp; const { b, html } = makeDoc(); const nm = String(d.std.title || App.state.name || 'proyek').replace(/[^\w\-]+/g, '_'); App.download(`SetGambar_${d.std.phase || 'DED'}_${nm}_${pp}_${d.style}.html`, html); }); } finally { d.paper = p0; save(); } App.toast('Set gambar A3 & A4 diunduh'); }
   function download() { const { b, html } = makeDoc(); const nm = String(b.d.std.title || App.state.name || 'proyek').replace(/[^\w\-]+/g, '_'); App.download(`SetGambar_${b.d.std.phase || 'DED'}_${nm}_${b.d.style}.html`, html); }
-  return { renderPlanKind, calloutModal, callouts, PKIND, placedViews, placedVp, northDeg, compassOf, trussSpec, roofModels, renderProjView, sections, addSection, secCut, ELN, modal, renderView, openSheet, sheetDoc, computeBBS, build, viewerHTML, defaultList, codes, status, st, elevSvg, sectSvg, KIND, DISC, SLOTS, makeDoc };
+  return { lockSheet, isLocked, renderPlanKind, calloutModal, callouts, PKIND, placedViews, placedVp, northDeg, compassOf, trussSpec, roofModels, renderProjView, sections, addSection, secCut, ELN, modal, renderView, openSheet, sheetDoc, computeBBS, build, viewerHTML, defaultList, codes, status, st, elevSvg, sectSvg, KIND, DISC, SLOTS, makeDoc };
 })();
 
 /* ==== disc.js ==== */
@@ -15156,7 +15173,8 @@ const Draft = (() => {
     inner = inner.replace(/<div class="((?:ktbl|leg|sdata)[^"]*)" style="left:([-\d.e]+)mm;top:([-\d.e]+)mm/g, (s0, cl, x, y) => { const i = bi++, o = BX[i] || {}; return `<div class="${cl}" data-bx="${i}" style="left:${+x + (+o.dx || 0)}mm;top:${+y + (+o.dy || 0)}mm`; });
     let ti = 0; const TX = lay.txt || {};
     inner = inner.replace(/<text([^>]*)>([^<]*)<\/text>/g, (s0, at, tx) => { const i = ti++, o = TX[i]; let a2 = ` data-ti="${i}"` + at; if (o && (o.dx || o.dy)) a2 += ` transform="translate(${o.dx || 0} ${o.dy || 0})"`; if (/transform=/.test(at) && o && (o.dx || o.dy)) a2 = ` data-ti="${i}"` + at.replace(/transform="([^"]*)"/, `transform="translate(${o.dx || 0} ${o.dy || 0}) $1"`); return `<text${a2}>${o && o.s != null ? E(o.s) : tx}</text>`; });
-    let ai = 0; const AN = lay.an || {}; inner = inner.replace(/<g class="ann">([\s\S]*?)<\/g><!--\/ann-->/g, (s0, body) => { const i = ai++, o = AN[i]; if (o && o.hide) return ''; let b = body;   // v1.20.46: keterangan otomatis bisa digeser / disembunyikan
+    let ai = 0; const AN = lay.an || {}, AO = {}; inner = inner.replace(/<g class="ann">([\s\S]*?)<\/g><!--\/ann-->/g, (s0, body) => { const i0 = ai++, tx_ = body.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); let h_ = 5381; for (let c_ = 0; c_ < tx_.length; c_++) h_ = ((h_ * 33) ^ tx_.charCodeAt(c_)) >>> 0; const hk = 'h' + h_.toString(36), oc = AO[hk] = (AO[hk] || 0) + 1, i = hk + (oc > 1 ? '_' + oc : '');   /* ARDex 1.21.36: kunci keterangan = isi teks (stabil walau urutan berubah di patch baru) */
+      if (AN[i] == null && AN[i0] != null && tx_) { AN[i] = AN[i0]; delete AN[i0]; } const o = AN[i]; if (o && o.hide) return ''; let b = body;   // v1.20.46: keterangan otomatis bisa digeser / disembunyikan
       const od = [+(o && o.dx) || 0, +(o && o.dy) || 0], op = [+(o && o.px) || 0, +(o && o.py) || 0];   /* ARDex 1.21.35: teks (dx,dy) & titik tunjuk (px,py) bisa digeser terpisah */
       b = b.replace(/<polyline class="annL" points="([^"]+)"/, (m, pts) => { const P = pts.trim().split(/\s+/).map(q => q.split(',').map(Number)); if (P.length < 2) return m; const Q = od[0] || od[1] || op[0] || op[1] ? reLeader(P, od, op) : P; return `<polyline class="annL" data-p0="${pts}" points="${Q.map(q => q.join(',')).join(' ')}"`; });
       if (od[0] || od[1]) b = b.replace('<g class="annT">', `<g class="annT" transform="translate(${od[0]} ${od[1]})">`).replace(/(<line class="annL"[^>]*?)x2="([-\d.e]+)" y2="([-\d.e]+)"/, (m, pre, x, y) => `${pre}x2="${+x + od[0]}" y2="${+y + od[1]}"`);
@@ -15232,9 +15250,9 @@ const Draft = (() => {
       if (!grip && !mk && (v || pv) && ev.shiftKey) { const el = pv || v; ED.sel = pv ? { pv: +pv.dataset.pv } : { vp: +v.dataset.vi }; drag = { k: 'vp', p, el, R: vpRect(el) };   /* v1.21.04: Shift+seret = pindah kotak viewport */ ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }
       const an = !grip && !mk && !(tx && ev.altKey) ? ev.target.closest('g.ann[data-an]') : null;
       if (an && ev.target.closest('.annP')) { const svg = an.ownerSVGElement, M = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const pg = an.querySelector('.annP'), ln = an.querySelector('polyline.annL'), tg = an.querySelector('.annT'), mt = g_ => { const m_ = ((g_ && g_.getAttribute('transform')) || '').match(/translate\(([-\d.e]+)[ ,]+([-\d.e]+)\)/); return m_ ? [+m_[1], +m_[2]] : [0, 0]; };
-        ED.sel = { an: +an.dataset.an }; drag = { k: 'anP', el: an, pg, ln, i: +an.dataset.an, s0: pt.matrixTransform(M), svg, M, p0: mt(pg), dT: mt(tg) }; ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }   /* ARDex 1.21.35: seret titik tunjuk keterangan */
+        ED.sel = { an: an.dataset.an }; drag = { k: 'anP', el: an, pg, ln, i: an.dataset.an, s0: pt.matrixTransform(M), svg, M, p0: mt(pg), dT: mt(tg) }; ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }   /* ARDex 1.21.35: seret titik tunjuk keterangan */
       if (an) { const svg = an.ownerSVGElement, M = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const tg = an.querySelector('.annT'), ln = an.querySelector('.annL'), m0 = (tg.getAttribute('transform') || '').match(/translate\(([-\d.e]+)[ ,]+([-\d.e]+)\)/);
-        ED.sel = { an: +an.dataset.an }; drag = { k: 'an', el: an, tg, ln, i: +an.dataset.an, s0: pt.matrixTransform(M), svg, M, b0: m0 ? [+m0[1], +m0[2]] : [0, 0], l0: ln ? (ln.tagName === 'polyline' ? ln.getAttribute('points') : [+ln.getAttribute('x2'), +ln.getAttribute('y2')]) : null }; ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }
+        ED.sel = { an: an.dataset.an }; drag = { k: 'an', el: an, tg, ln, i: an.dataset.an, s0: pt.matrixTransform(M), svg, M, b0: m0 ? [+m0[1], +m0[2]] : [0, 0], l0: ln ? (ln.tagName === 'polyline' ? ln.getAttribute('points') : [+ln.getAttribute('x2'), +ln.getAttribute('y2')]) : null }; ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }
       if (!grip && !mk && !tx && pv) { ED.sel = { pv: +pv.dataset.pv }; drag = ev.target.closest('.vpd') ? { k: 'pan', p, el: pv, sv: pv.querySelector('.vpd svg') } : { k: 'vp', p, el: pv, R: vpRect(pv) };   /* v1.21.04: seret gambar = geser isi; seret judul/tepi = pindah viewport */ ev.preventDefault(); ev.stopPropagation(); markSel(); drawBar(); return; }
       if (grip && selVp()) { const R = vpRect(selVp()); drag = { k: 'grip', p, R, el: selVp(), g: grip.dataset.grip }; }
       else if (mk) { ED.sel = { mi: +mk.dataset.mi }; drag = { k: 'mark', p, el: mk, i: +mk.dataset.mi }; }
@@ -15330,6 +15348,10 @@ const Draft = (() => {
   function hookSheets() { if (typeof Sheets === 'undefined' || Sheets._draftHook) return; Sheets._draftHook = true; const r0 = Sheets.renderView;
     Sheets.renderView = function (host, id) { const r = r0.apply(this, arguments); const bar = host.querySelector('.shBar'), f = host.querySelector('#shFrame');
       if (bar) { const b = document.createElement('button'); b.className = 'btn sm' + (ED.on ? ' primary' : ''); b.textContent = ED.on ? '✎ Viewport & Anotasi: ON' : '✎ Viewport & Anotasi'; b.title = 'Geser viewport, crop, skala per viewport, tambah teks / leader / dimensi / utara / level / awan revisi, edit teks (klik ganda), geser label (Alt + seret)'; b.onclick = () => { ED.on = !ED.on; ED.sel = null; App.render(); }; bar.insertBefore(b, bar.querySelector('[data-sh="print"]'));
+        const lkd = Sheets.isLocked && Sheets.isLocked(id), bl = document.createElement('button'); bl.className = 'btn sm' + (lkd ? ' primary' : ''); bl.textContent = lkd ? '🔒 Terkunci' : '🔓 Kunci lembar';
+        bl.title = lkd ? 'Lembar dibekukan (tidak berubah oleh update / patch baru). Klik untuk membuka kunci & membuat ulang dari model.' : 'Bekukan lembar ini apa adanya (viewport, anotasi, geseran) — tidak berubah lagi saat ada update / patch baru sampai kunci dibuka';
+        bl.onclick = () => { if (lkd) { if (!confirm('Buka kunci lembar? Gambar akan dibuat ulang dari model & versi aplikasi saat ini.')) return; Sheets.lockSheet(id, false); App.commit('edit', 'Buka kunci lembar'); App.toast('Kunci lembar dibuka'); } else { ED.on = false; if (!Sheets.lockSheet(id, true)) return App.toast('Buka lembar dulu sampai tampil, lalu kunci'); App.commit('edit', 'Kunci lembar'); App.toast('Lembar dikunci — tidak berubah oleh update'); } App.render(); };
+        bar.insertBefore(bl, bar.querySelector('[data-sh="print"]')); if (lkd) { b.disabled = true; b.title = 'Lembar terkunci — buka kunci dulu untuk mengedit'; if (ED.on) ED.on = false; }
         const bv = document.createElement('button'); bv.className = 'btn sm'; bv.textContent = '＋ Viewport'; bv.title = 'Tempatkan viewport baru (denah / tampak / potongan / detail dari model) di lembar ini — pilih view & skala lalu klik posisi di lembar'; bv.onclick = () => { const d_ = Sheets.st(), C_ = Sheets.codes(d_); vpPickModal(C_[id]); }; bar.insertBefore(bv, bar.querySelector('[data-sh="print"]')); }   // v1.20.57
       if (f) f.addEventListener('load', () => { try { attach(f); } catch (e) { console.warn(e); } }); return r; }; }
 
