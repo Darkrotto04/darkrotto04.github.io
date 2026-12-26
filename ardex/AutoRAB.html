@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.42</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.43</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -197,6 +197,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .glPane{position:relative;min-width:0;min-height:0;border-left:1px solid var(--line);background:#cfd9e3}.glPane.full{position:absolute;inset:0;border:0}
 .glWrap{position:absolute;inset:0}.glWrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .glBar{position:absolute;top:6px;left:6px;right:6px;display:flex;gap:3px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.glStage .glBar,.glStage .vCube,.glStage .lvTag,.glStage .glHint{z-index:5}.glStage .v3bar{z-index:6!important}/* ARDex 1.21.43: overlay HQ/perspektif (kanvas z-index 1) tidak lagi menutupi tombol view */
 .glBar>*{pointer-events:auto}.glBar button,.glBar label{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;padding:2px 7px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .glBar button.on{background:var(--blue2);border-color:var(--blue);color:var(--blue3)}.glBar select{border:0;background:none;font-size:11px;color:inherit}
 .glHint{position:absolute;left:8px;bottom:6px;font-size:10.5px;color:#334;background:#ffffffb0;padding:1px 6px;border-radius:4px;pointer-events:none}
@@ -595,7 +596,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.42</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.43</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
