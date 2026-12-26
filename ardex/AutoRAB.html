@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.56</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.57</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.56</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.57</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2529,7 +2529,13 @@ const View3D = (() => {
     let z = 0; const lv = state.levels.map(l => { const o = { l, z0: z }; z += +l.floor_to_floor; return o; });
     const top = lv.filter(o => (o.l.plan.walls || []).length).pop();
     const upto = opt.upto == null ? lv.length - 1 : opt.upto;
-    const C = (k, id, lvl) => sel.has(lvl + ':' + id) ? COL.sel : COL[k];
+    /* ARDex 1.21.57: warna 3D mengikuti Material Browser (warna Appearance / Shading) */
+    const MSTATE = (App.state && App.state.materials) || {}, H2R = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '')); return m ? [parseInt(m[1].slice(0, 2), 16) / 255, parseInt(m[1].slice(2, 4), 16) / 255, parseInt(m[1].slice(4, 6), 16) / 255] : null; };
+    const MCOL = (mk, explicit) => { if (!mk || typeof MatBrowser === 'undefined') return null; const o = MSTATE[mk]; if (!explicit && !(o && (o.app || o.shade))) return null; try { const g = MatBrowser.get(mk); return H2R(g.shade && g.shade.useRender === false ? g.shade.color : g.app.color); } catch (e) { return null; } };
+    const DEFMK = { col: 'beton', beam: 'beton', slab: 'beton', beton: 'beton', steel: 'baja', glass: 'kaca', door: 'kayu', kayu: 'kayu', wall: 'cat', wallx: 'cat' };
+    const wallMat = w => { let tp = {}; try { const f = w.family && typeof familiesOf === 'function' ? familiesOf('wall').find(x => x.name === w.family) : null; tp = { ...((f && f.tp) || {}), ...(w.tp || {}) }; } catch (e) { } const L_ = Array.isArray(tp.layers) ? tp.layers : null; if (!L_ || !L_.length) return null;
+      const ci = L_.map((l, i) => l.fn === 'core' ? i : -1).filter(i => i >= 0), side = w.exterior ? L_.slice(0, ci.length ? ci[0] : L_.length) : L_.slice(ci.length ? ci[ci.length - 1] + 1 : 0).reverse(), out = side.filter(l => l.fn !== 'core' && !l.str); return out.length ? out[0].mat : null; };
+    const C = (k, id, lvl, mk, ex) => sel.has(lvl + ':' + id) ? COL.sel : (MCOL(mk || DEFMK[k], ex) || COL[k]);
     const X = !!opt.xray;
     const site = (lv[0] && lv[0].l.plan.site && lv[0].l.plan.site.polygon) || sp.site_polygon;
     /* v1.20.59: lubang U-ditch pada permukaan tapak & area lansekap (supaya penampang U terlihat, bukan tertutup rumput) */
@@ -2553,7 +2559,7 @@ const View3D = (() => {
         const a = w.axis[0], b = w.axis[1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 1e-3) return;
         const [wb, wt] = Engine.wallZ(w, H, Hf), zb = z0 + wb, zt = z0 + wt, Hw = wt - wb;
         const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], at = s => [a[0] + u[0] * s, a[1] + u[1] * s], pid = pickColor(L, w.id), isSel = sel.has(L + ':' + w.id);
-        const WT = Engine.CAT.wall[w.type] || {}, kind = w.type === 'beton' ? 'beton' : w.exterior ? 'wallx' : 'wall', col = C(kind, w.id, L), jn = JN.get(w.id), hh = w.thickness / 2, nn = [-u[1], u[0]];
+        const WT = Engine.CAT.wall[w.type] || {}, kind = w.type === 'beton' ? 'beton' : w.exterior ? 'wallx' : 'wall', wm_ = wallMat(w), col = C(kind, w.id, L, wm_, !!wm_), jn = JN.get(w.id), hh = w.thickness / 2, nn = [-u[1], u[0]];
         const side = (s, k) => s <= 1e-6 && jn ? jn.a[k > 0 ? 'L' : 'R'] : s >= len - 1e-6 && jn ? jn.b[k > 0 ? 'L' : 'R'] : [a[0] + u[0] * s + nn[0] * hh * k, a[1] + u[1] * s + nn[1] * hh * k];
         const PF = Engine.wallProf(w), topZ = s_ => z0 + Engine.roofProfAt(PF, s_);
         const seg = (s0, s1, z0_, z1_, c_, g_) => { if (!PF || z1_ !== zt) return m.prism([side(s0, 1), side(s1, 1), side(s1, -1), side(s0, -1)], z0_, z1_, c_, pid, g_);
@@ -13900,7 +13906,7 @@ const MatBrowser = (() => {
           <div id="mbL" style="flex:1;max-height:470px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:6px">${L.map(x => `<div data-mk="${E(x.key)}" style="display:flex;gap:10px;align-items:center;padding:6px 8px;cursor:pointer;${x.key === sel ? 'background:#dbeafe;' : ''}border-bottom:1px solid var(--line,#f1f5f9)">${sphere(x.app.color)}<span style="min-width:0"><b style="font-weight:${x.key === sel ? 700 : 500}">${E(x.name)}</b><br><small class="hint">${E(x.cls)}${x.builtin ? '' : ' · material proyek'}</small></span></div>`).join('')}</div>
           <div class="miniActions"><button class="btn sm" data-ma="new">＋ Material baru</button><button class="btn sm" data-ma="dup">Duplikat</button><button class="btn sm danger" data-ma="del" ${m.builtin ? 'disabled title="Material bawaan tidak bisa dihapus"' : ''}>Hapus</button></div></div>
         <div style="min-width:0"><div class="miniActions" style="border-bottom:1px solid var(--line,#e5e7eb);padding-bottom:6px">${[['id', 'Identity'], ['gr', 'Graphics'], ['ap', 'Appearance'], ['ph', 'Physical'], ['th', 'Thermal']].map(([k, t]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-mt="${k}" style="${tab === k ? 'font-weight:700' : ''}">${t}</button>`).join('')}</div><div style="max-height:500px;overflow:auto;padding-right:6px">${panel(m)}</div></div></div>`;
-      const md = App.modal('Material Browser — ' + m.name, body, 'OK', () => { apply(); try { App.save(); } catch (e) { } setTimeout(() => onPick && onPick(sel), 0); }, true);
+      const md = App.modal('Material Browser — ' + m.name, body, 'OK', () => { apply(); try { if (JSON.stringify(st()) !== snap) App.commit('spec', 'Material diubah (Material Browser)'); else App.save(); } catch (e) { } setTimeout(() => onPick && onPick(sel), 0); }, true);
       md.querySelector('.modal').style.width = 'min(1080px,100%)';
       md.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { const S = App.state; S.materials = JSON.parse(snap); Object.keys(MatLib).forEach(k => { if (!BASE[k] && !S.materials[k]) delete MatLib[k]; else if (BASE[k] && !S.materials[k]) MatLib[k] = BASE[k].slice(); }); apply(); setTimeout(() => onCancel && onCancel(), 0); }));
       const qi = md.querySelector('#mbQ'); qi.oninput = () => { q = qi.value.toLowerCase(); const pos = qi.selectionStart; draw(); const n = document.querySelector('#modal #mbQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
