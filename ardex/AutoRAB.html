@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.48</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.49</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.48</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.49</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5809,7 +5809,7 @@ const CAD = (() => {
       <text x="${c[0]}" y="${-c[1] - fs * .25}" font-size="${fs}" text-anchor="middle" fill="var(--ink)" font-weight="600">${esc(r.name)}</text><text x="${c[0]}" y="${-c[1] + fs * .9}" font-size="${fs * .78}" text-anchor="middle" fill="var(--muted)" class="mono">${Engine.polyArea(r.polygon).toFixed(2).replace('.', ',')} m²</text></g>`;
     });
     // v1.20.66: Denah finishing lantai / plafon tertaut model — pola per ruang (grid ubin/papan), titik SP bisa digeser, jumlah & waste
-    if (typeof UI !== 'undefined' && UI.vtpl && !UI.vtpl.cv && UI.vtpl.lv === lv.id && !T._prn && typeof TPLV !== 'undefined' && TPLV[UI.vtpl.m] && TPLV[UI.vtpl.m].tag && T.vis.anno !== false) { try { g += `<g class="strTagV" pointer-events="none">${Sheets.strTags(lv, Math.max(20, fs * 650), TPLV[UI.vtpl.m].tag)}</g>`; } catch (e) { console.warn(e); } }   /* ARDex 1.21.48: notasi K/B/S/T otomatis */
+    if (typeof UI !== 'undefined' && UI.vtpl && !UI.vtpl.cv && UI.vtpl.lv === lv.id && !T._prn && typeof TPLV !== 'undefined' && TPLV[UI.vtpl.m] && TPLV[UI.vtpl.m].tag && T.vis.anno !== false) { try { MK('str'); g += `<g class="strTagV" style="cursor:move">${Sheets.strTags(lv, Math.max(20, fs * 420), TPLV[UI.vtpl.m].tag)}</g>`; MK('ars'); } catch (e) { console.warn(e); } }   /* ARDex 1.21.48: notasi K/B/S/T otomatis */
     if (typeof UI !== 'undefined' && UI.vfin && UI.vfin.lv === lv.id && UI.vfin.m === 'wfin' && typeof Draft !== 'undefined') { live(p.rooms).forEach(r => { if (!r.polygon || r.polygon.length < 3) return; const c = r.polygon.reduce((a, q) => [a[0] + q[0] / r.polygon.length, a[1] + q[1] / r.polygon.length], [0, 0]); g += `<text x="${c[0]}" y="${-c[1]}" font-size="${fs * .8}" text-anchor="middle" fill="#64748b" pointer-events="none" letter-spacing=".05">${String(r.name || '').toUpperCase().replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`; }); g += Draft.wfinSvg(lv, Math.max(.06, fs * .55), { edit: !T._prn }); }   /* ARDex 1.21.47: denah finishing dinding (model) */
     if (typeof UI !== 'undefined' && UI.vfin && UI.vfin.lv === lv.id && UI.vfin.m !== 'wfin' && !T._prn) { const fm = UI.vfin.m, keys = [], PAL = ['#93c5fd', '#fcd34d', '#86efac', '#f9a8d4', '#a5b4fc', '#fdba74', '#6ee7b7', '#d8b4fe', '#fca5a5', '#7dd3fc'];
       live(p.rooms).forEach(r => { if (!r.polygon || r.polygon.length < 3) return; const G = FinPat.of(lv, r, fm), key = G && G.key, sl = S(r.id); let ki = keys.indexOf(key); if (ki < 0) { keys.push(key); ki = keys.length - 1; }
@@ -6467,6 +6467,9 @@ const CAD = (() => {
           if (h.dataset.h[0] === 'p' && (dbl || ev.ctrlKey || ev.altKey)) { T._lastH = null; if (A_.length <= (e0.polygon ? 3 : 2)) { A.toast('Minimal ' + (e0.polygon ? 3 : 2) + ' titik'); return; } snapshot(); A_.splice(i, 1); return A.commit('geom', `Titik ${i + 1} ${e0.id.toUpperCase()} dihapus`); }
           if (h.dataset.h[0] === 'm') { snapshot(); const a = A_[i], b = A_[(i + 1) % A_.length]; A_.splice(i + 1, 0, [r3((a[0] + b[0]) / 2), r3((a[1] + b[1]) / 2)]); D = { handle: 'p' + (i + 1), moved: false, ins: { arr: A_, i: i + 1 } }; svgEl.setPointerCapture(ev.pointerId); return; } } }
       if (h && !panBtn) { snapshot(); { const e0 = el([...T.sel][0]); T.dragOrg = e0 && h.dataset.h === 'c' ? (e0.center || e0.pos || []).slice(0, 2) : null; } D = { handle: h.dataset.h, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; }
+      { const sg = ev.target.closest && ev.target.closest('.strTagV [data-stag]');   /* ARDex 1.21.49: seret label struktur (K1 25/25, B1 (20/35)) — klik ganda = kembali otomatis */
+        if (sg && !panBtn && !T.cmd && ev.button === 0) { const e = el(sg.dataset.stag); if (e) { if (T._stT && T._stT.id === e.id && Date.now() - T._stT.t < 400) { T._stT = null; snapshot(); delete e.lbl_off; return A.commit('geom', `Label ${e.id.toUpperCase()} kembali otomatis`); } T._stT = { id: e.id, t: Date.now() };
+            const o0 = (sg.dataset.o || '0,0').split(',').map(Number); snapshot(); D = { stag: e, p0: svgPt(ev), off0: o0, x: ev.clientX, y: ev.clientY, moved: false }; svgEl.setPointerCapture(ev.pointerId); return; } } }
       { const wfe = ev.target.closest && ev.target.closest('[data-wft],[data-wfh]');   /* ARDex 1.21.47: seret notasi / ujung panah finishing dinding */
         if (wfe && !panBtn && !T.cmd && ev.button === 0 && UI.vfin && UI.vfin.m === 'wfin') { const lv_ = A.level(), isT = !!wfe.dataset.wft, key = wfe.dataset.wft || wfe.dataset.wfh;
           if (!isT && ev.altKey) { snapshot(); Draft.wfHide(lv_.id, key, wfe.dataset.g); return A.commit('spec', 'Panah finishing dinding dihapus'); }
@@ -6484,6 +6487,7 @@ const CAD = (() => {
     svgEl.addEventListener('pointermove', ev => {
       upd(); T.shiftK = ev.shiftKey; if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
       if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 0) { zoom(pinch.d / d); pinch.d = d; } return; }
+      if (D && D.stag) { if (Math.abs(ev.clientX - D.x) + Math.abs(ev.clientY - D.y) > 3) D.moved = true; if (D.moved) { const q = svgPt(ev); D.stag.lbl_off = [r3(D.off0[0] + q[0] - D.p0[0]), r3(D.off0[1] + q[1] - D.p0[1])]; A.renderViewOnly(); } return; }
       if (D && D.wf) { if (Math.abs(ev.clientX - D.x) + Math.abs(ev.clientY - D.y) > 3) D.moved = true; if (D.moved) { const q = svgPt(ev); D.ex = ev.clientX; D.ey = ev.clientY; Draft.wfSet(D.lv, D.wf, D.isT, D.b0[0] + q[0] - D.p0[0], D.b0[1] + q[1] - D.p0[1]); A.renderViewOnly(); } return; }
       if (D && D.sp) { if (Math.abs(ev.clientX - D.x) + Math.abs(ev.clientY - D.y) > 3) D.moved = true; if (D.moved) { let q = svgPt(ev); const P_ = D.sp.polygon, xs = P_.map(v => v[0]), ys = P_.map(v => v[1]), G0 = D.g0;   // v1.20.68: osnap — garis nat pola, tepi & tengah ruang, sisi dinding
           const tol = T.snap === false ? 0 : 10 * (T.vb.w / Math.max(1, svgEl.clientWidth)), LX = [Math.min(...xs), Math.max(...xs), (Math.min(...xs) + Math.max(...xs)) / 2], LY = [Math.min(...ys), Math.max(...ys), (Math.min(...ys) + Math.max(...ys)) / 2];
@@ -6508,6 +6512,7 @@ const CAD = (() => {
     const end = ev => {
       T.shiftK = ev.shiftKey; pointers.delete(ev.pointerId); if (pinch) { if (pointers.size < 2) pinch = null; return; }
       const d = D; D = null; try { svgEl.releasePointerCapture(ev.pointerId); } catch (e) { }
+      if (d && d.stag) { if (!d.moved) { T.hist.pop(); return; } return A.commit('geom', `Label ${d.stag.id.toUpperCase()} digeser`); }
       if (d && d.wf) { if (!d.moved) { T.hist.pop(); return; } if (d.isT && d.ex != null) { const hit = document.elementsFromPoint(d.ex, d.ey).map(e => e.closest && e.closest('[data-wft]')).find(e => e && e.dataset.wft !== d.wf && e.dataset.code === d.code); if (hit) { Draft.wfSet(d.lv, d.wf, true, d.b0[0], d.b0[1]); Draft.wfMerge(d.lv, d.wf, hit.dataset.wft); return A.commit('spec', `Notasi ${d.code} digabung`); } }
         return A.commit('spec', d.isT ? 'Notasi finishing dinding digeser' : 'Ujung panah finishing dinding digeser'); }
       if (d && d.sp) { if (d.moved) return A.commit('spec', `${d.sp.name}: pola ${UI.vfin && UI.vfin.m === 'ceil' ? 'plafon' : 'lantai'} digeser`); T.hist.pop(); return A.selChanged(); }
@@ -8547,16 +8552,18 @@ const Sheets = (() => {
   function strLabelsK(lv, n, SK, only) {   // label "B1 (30/60)" / "K2 25/45" tanpa saling tumpuk
     const P = lv.plan, K = n / 1000, z = 1.6 * K * FZ('tag'), ink = '#111', placed = []; let s = '';   // v1.21.09: ukuran label kolom/balok/plat bisa diatur (Ukuran teks…)
     const put = (x, y, w, h, html) => { const B = { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 }; if (!boxFree(B, placed)) return; placed.push(B); s += html; };
+    const W = (id, dx, dy, h) => `<g class="stg" data-stag="${id}" data-o="${Math.round(dx * 1000) / 1000},${Math.round(dy * 1000) / 1000}">${h}</g>`;   /* ARDex 1.21.49: label struktur bisa digeser (lbl_off) */
     if (!only || only === 'col') { const CL = (P.columns || []).filter(c => !c.ignored); CL.forEach(c => placed.push({ x0: c.center[0] - c.size[0] / 2, x1: c.center[0] + c.size[0] / 2, y0: c.center[1] - c.size[1] / 2, y1: c.center[1] + c.size[1] / 2 }));   // v1.20.57: tiap kolom PASTI berlabel — coba 8 posisi, lalu leader menjauh
       CL.forEach(c => { const lab = `${SK.code[SK.keyC(c)] || ''} ${Math.round(c.size[0] * 100)}/${Math.round(c.size[1] * 100)}`.trim(), w = tw(lab, z), hx = c.size[0] / 2 + w / 2 + .3 * K, hy = c.size[1] / 2 + z * .6, cx = c.center[0], cy = c.center[1];
+        if (c.lbl_off) { const [ox, oy] = c.lbl_off, x = cx + ox, y = cy + oy, far = Math.hypot(ox, oy) > Math.max(...c.size) / 2 + w / 2 + z; placed.push({ x0: x - w / 2, x1: x + w / 2, y0: y - z * .6, y1: y + z * .6 }); s += W(c.id, ox, oy, (far ? `<line x1="${cx}" y1="${-cy}" x2="${x - Math.sign(ox) * w / 2}" y2="${-y}" stroke="${ink}" stroke-width="${.1 * K}"/>` : '') + halo(x, -y + z * .35, lab, z, { c: ink, b: true })); return; }
         const cand = [[hx, hy], [-hx, hy], [hx, -hy], [-hx, -hy], [0, hy + z * .2], [0, -hy - z * .2], [hx, 0], [-hx, 0]];
-        for (const [dx, dy] of cand) { const B = { x0: cx + dx - w / 2, x1: cx + dx + w / 2, y0: cy + dy - z * .6, y1: cy + dy + z * .6 }; if (boxFree(B, placed)) { placed.push(B); s += halo(cx + dx, -(cy + dy) + z * .35, lab, z, { c: ink, b: true }); return; } }
+        for (const [dx, dy] of cand) { const B = { x0: cx + dx - w / 2, x1: cx + dx + w / 2, y0: cy + dy - z * .6, y1: cy + dy + z * .6 }; if (boxFree(B, placed)) { placed.push(B); s += W(c.id, dx, dy, halo(cx + dx, -(cy + dy) + z * .35, lab, z, { c: ink, b: true })); return; } }
         for (let r = 2; r < 12; r++) for (const [ax, ay] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = cx + ax * (hx + r * z), y = cy + ay * (hy + r * z * .9), B = { x0: x - w / 2, x1: x + w / 2, y0: y - z * .6, y1: y + z * .6 }; if (!boxFree(B, placed)) continue; placed.push(B);
-          s += `<line x1="${cx}" y1="${-cy}" x2="${x - ax * w / 2}" y2="${-y}" stroke="${ink}" stroke-width="${.1 * K}"/>` + halo(x, -y + z * .35, lab, z, { c: ink, b: true }); return; }
-        s += halo(cx + hx, -(cy + hy) + z * .35, lab, z, { c: ink, b: true }); }); }
-    if (!only || only === 'beam') (P.beams || []).filter(b => !b.ignored).forEach(b => { const [a, c] = b.axis, L = Math.hypot(c[0] - a[0], c[1] - a[1]), lab = `${SK.code[SK.keyB(b)] || 'B'} (${Math.round(b.b * 100)}/${Math.round(b.h * 100)})`, w = tw(lab, z * .9); if (w > L * .9) return;
-      const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], ang = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI, A = ang > 90 || ang < -90 ? ang + 180 : ang, hz = Math.abs(Math.cos(ang * Math.PI / 180)) > .7, bw = hz ? w : z, bh = hz ? z : w;
-      put(m[0], m[1], bw, bh, `<text x="${m[0]}" y="${-m[1] - z * .3}" font-size="${z * .9}" text-anchor="middle" fill="${ink}" stroke="#fff" stroke-width="${z * .25}" paint-order="stroke" transform="rotate(${-A} ${m[0]} ${-m[1]})">${E_(lab)}</text>`); });
+          s += W(c.id, x - cx, y - cy, `<line x1="${cx}" y1="${-cy}" x2="${x - ax * w / 2}" y2="${-y}" stroke="${ink}" stroke-width="${.1 * K}"/>` + halo(x, -y + z * .35, lab, z, { c: ink, b: true })); return; }
+        s += W(c.id, hx, hy, halo(cx + hx, -(cy + hy) + z * .35, lab, z, { c: ink, b: true })); }); }
+    if (!only || only === 'beam') (P.beams || []).filter(b => !b.ignored).forEach(b => { const [a, c] = b.axis, L = Math.hypot(c[0] - a[0], c[1] - a[1]), lab = `${SK.code[SK.keyB(b)] || 'B'} (${Math.round(b.b * 100)}/${Math.round(b.h * 100)})`, w = tw(lab, z * .9), o_ = b.lbl_off; if (w > L * .9 && !o_) return;
+      const m = [(a[0] + c[0]) / 2 + (o_ ? +o_[0] : 0), (a[1] + c[1]) / 2 + (o_ ? +o_[1] : 0)], ang = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI, A = ang > 90 || ang < -90 ? ang + 180 : ang, hz = Math.abs(Math.cos(ang * Math.PI / 180)) > .7, bw = hz ? w : z, bh = hz ? z : w;
+      const tx_ = W(b.id, o_ ? +o_[0] : 0, o_ ? +o_[1] : 0, `<text x="${m[0]}" y="${-m[1] - z * .3}" font-size="${z * .9}" text-anchor="middle" fill="${ink}" stroke="#fff" stroke-width="${z * .25}" paint-order="stroke" transform="rotate(${-A} ${m[0]} ${-m[1]})">${E_(lab)}</text>`); if (o_) { placed.push({ x0: m[0] - bw / 2, x1: m[0] + bw / 2, y0: m[1] - bh / 2, y1: m[1] + bh / 2 }); s += tx_; } else put(m[0], m[1], bw, bh, tx_); });
     return s;
   }
   /* v1.20.98: gaya tabel keterangan (font, ukuran, tebal, miring, bingkai) — toolbar lembar → "Gaya keterangan…" */
