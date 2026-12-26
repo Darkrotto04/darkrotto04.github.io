@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.18</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.19</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -520,10 +520,24 @@ body:not(.noXh) #plan{cursor:none}
 .hmList.list{display:flex;flex-direction:column;gap:6px}.hmList.list .hmC{display:flex;align-items:center}.hmList.list .hmT{width:72px;height:54px;margin:6px}.hmList.list .hmMeta{flex:1}.hmEmpty{padding:30px;text-align:center;color:var(--muted)}
 body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:14px;align-items:start}.fgn img{width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}.fgn table th{text-align:left;white-space:nowrap;padding-right:10px;color:var(--muted);font-weight:500}
 @media (max-width:760px){.homeScr{grid-template-columns:1fr;grid-template-rows:auto 1fr}.hmL{padding:14px 0}.hmN{flex-direction:row;overflow:auto}.hmL .grow,.hmLinks,.hmChk{display:none}.fgn{grid-template-columns:1fr}}
+.homeOn #modal,.homeOn #toast{visibility:visible}body.homeOn .modalBack{z-index:960}body.homeOn .toast{z-index:970}.hmTpl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opModal{width:min(980px,100%)!important}.opWrap{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:62vh;margin:-4px -4px 0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.opNav{display:flex;flex-direction:column;background:var(--panel2);border-right:1px solid var(--line);padding:6px 0}.opNav button{text-align:left;border:0;background:none;color:var(--ink);padding:8px 14px;font:inherit;cursor:pointer}.opNav button:hover{background:var(--line2)}.opNav button.on{background:var(--blue);color:#fff}
+.opBody{padding:12px 16px;overflow:auto;max-height:66vh}.opBox{border:1px solid var(--line);border-radius:4px;margin:0 0 12px;padding:8px 12px 10px}.opBox legend{padding:0 6px;font-weight:600;font-size:13px}
+.opRow{display:flex;align-items:center;gap:8px;margin:6px 0}.opRow>label{min-width:210px;color:var(--ink)}.opRow input:not([type=checkbox]):not([type=range]):not([type=color]),.opRow select{flex:0 1 300px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 7px;font:inherit}.opRow input[type=range]{flex:0 1 260px}.opRow input[type=color]{width:46px;height:26px;padding:0;border:1px solid var(--line);border-radius:3px;background:none}
+.opChk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.opChk small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}.opChk b{font-weight:500}.opList{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:var(--panel)}
+.opT{width:100%;border-collapse:collapse;font-size:13px}.opT th,.opT td{padding:4px 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}.opT th{color:var(--muted);font-weight:500;white-space:nowrap}.opOk{color:#16a34a;font-weight:700}.opNo{color:#dc2626;font-weight:700}
+@media (max-width:760px){.opWrap{grid-template-columns:1fr}.opNav{flex-direction:row;overflow:auto}.opRow{flex-wrap:wrap}.opRow>label{min-width:0;width:100%}}
+.vCube{position:absolute;z-index:5;width:var(--vs,86px);height:calc(var(--vs,86px) + 26px);perspective:420px;opacity:var(--vo,.5);transition:opacity .15s;user-select:none}.vCube:hover{opacity:1}
+.vCube[data-pos=tr]{right:14px;top:44px}.vCube[data-pos=tl]{left:14px;top:44px}.vCube[data-pos=br]{right:14px;bottom:44px}.vCube[data-pos=bl]{left:14px;bottom:44px}
+.vcBox{position:absolute;left:18%;top:10%;width:64%;height:calc(var(--vs,86px)*.64);transform-style:preserve-3d}.vcF{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 calc(var(--vs,86px)*.105)/1 system-ui,sans-serif;letter-spacing:.3px;color:#334155;background:#f1f5f9ee;border:1px solid #64748b;cursor:pointer;backface-visibility:hidden}.vcF:hover{background:#bfdbfe;color:#1d4ed8}
+.vc-front{transform:translateZ(calc(var(--vs,86px)*.32))}.vc-back{transform:rotateY(180deg) translateZ(calc(var(--vs,86px)*.32))}.vc-right{transform:rotateY(90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-left{transform:rotateY(-90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-top{transform:rotateX(90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-bottom{transform:rotateX(-90deg) translateZ(calc(var(--vs,86px)*.32))}
+.vcRing{position:absolute;left:4%;top:28%;width:92%;height:calc(var(--vs,86px)*.92);border:2px solid #94a3b8;border-radius:50%;pointer-events:none}.vcN{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font:700 11px system-ui;color:#dc2626;background:#fff;border-radius:3px;padding:0 2px}
+.vcHome{position:absolute;left:0;top:0;width:20px;height:20px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#334155;font-size:12px;line-height:1;cursor:pointer;padding:0}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.18</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.19</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2906,7 +2920,7 @@ const View3D = (() => {
     function hqReady() { if (HQ) return HQ; if (window.ARDexRTX && window.ARDexRTX.createHQ) { try { HQ = window.ARDexRTX.createHQ(canvas); } catch (e) { console.warn('HQ', e); HQ = null; O.hq = false; } return HQ; }
       if (!hqLoad && typeof RTXUI !== 'undefined') { hqLoad = true; RTXUI.load().then(() => draw()).catch(e => { console.warn(e); O.hq = false; }); } return null; }
     function draw(pick) {
-      const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      const dpr = Math.min(+((window.OPT || {}).dprMax) || 2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
       if (!pick && buf && hqWanted() && hqReady()) {   // render HQ, lalu kanvas ini transparan: hanya kedalaman model (untuk menutup garis) + overlay
         const th_ = document.documentElement.dataset.theme, dk = th_ ? th_ === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches, fov = O.fov || .75;
@@ -2993,11 +3007,12 @@ const View3D = (() => {
     function pushHist() { hist.push(snapCam()); if (hist.length > 40) hist.shift(); }
     function nav(mode, dx, dy) {
       const s = cam.r * 0.0016;
-      if (mode === 'orbit') { cam.th -= dx * 0.008; cam.ph = Math.max(-0.2, Math.min(1.5, cam.ph + dy * 0.008)); }
-      else if (mode === 'pan') { const ct = Math.cos(cam.th), st = Math.sin(cam.th); cam.t[0] -= dx * ct * s; cam.t[2] -= -dx * st * s; cam.t[1] += dy * s; }
-      else if (mode === 'zoom') cam.r = Math.max(0.5, cam.r * Math.exp(dy * 0.005));
-      else if (mode === 'look') { const e = eye(); cam.th += dx * 0.004; cam.ph = Math.max(-1.3, Math.min(1.3, cam.ph - dy * 0.004)); const d = dirOf(); cam.t = [e[0] - cam.r * d[0], e[1] - cam.r * d[1], e[2] - cam.r * d[2]]; }
-      else if (mode === 'walk') { const f = [-Math.sin(cam.th), 0, -Math.cos(cam.th)], k = -dy * 0.02; cam.t[0] += f[0] * k; cam.t[2] += f[2] * k; }
+      const NO = window.OPT || {}, ko = +NO.navOrbit || 1, kp = +NO.navPan || 1, kz = (+NO.navZoom || 1) * (NO.navZoomInv ? -1 : 1), kw = +NO.navWalk || 1, iv = NO.navInvert ? -1 : 1;   // v1.21.19: Options → Navigasi 3D
+      if (mode === 'orbit') { cam.th -= dx * 0.008 * ko; cam.ph = Math.max(-0.2, Math.min(1.5, cam.ph + dy * 0.008 * ko * iv)); }
+      else if (mode === 'pan') { const ct = Math.cos(cam.th), st = Math.sin(cam.th); cam.t[0] -= dx * ct * s * kp; cam.t[2] -= -dx * st * s * kp; cam.t[1] += dy * s * kp; }
+      else if (mode === 'zoom') cam.r = Math.max(0.5, cam.r * Math.exp(dy * 0.005 * kz));
+      else if (mode === 'look') { const e = eye(); cam.th += dx * 0.004 * ko; cam.ph = Math.max(-1.3, Math.min(1.3, cam.ph - dy * 0.004 * ko * iv)); const d = dirOf(); cam.t = [e[0] - cam.r * d[0], e[1] - cam.r * d[1], e[2] - cam.r * d[2]]; }
+      else if (mode === 'walk') { const f = [-Math.sin(cam.th), 0, -Math.cos(cam.th)], k = -dy * 0.02 * kw; cam.t[0] += f[0] * k; cam.t[2] += f[2] * k; }
       else if (mode === 'updown') cam.t[1] -= dy * 0.01;
       draw(); hooks.onCam && hooks.onCam(snapCam());
     }
@@ -5358,7 +5373,7 @@ const CAD = (() => {
   }
   /* ---------------------------------------------------------------- riwayat */
   const XK = ['sections', 'annStyles', 'notation', 'sheetLayout', 'sheetLayoutV', 'extra', 'overrides', 'disabled', 'region', 'markup', 'ppn', 'rounding', 'priceOv', 'priceIdx', 'customAhsp'], xtra = () => { const o = {}; XK.forEach(k => { if (A.state[k] !== undefined) o[k] = A.state[k]; }); return o; };
-  function snapshot() { T.hist.push(JSON.stringify({ lv: A.level().id, plan: P(), grids: A.state.grids || [], x: xtra() })); if (T.hist.length > 100) T.hist.shift(); T.redo = []; }
+  function snapshot() { T.hist.push(JSON.stringify({ lv: A.level().id, plan: P(), grids: A.state.grids || [], x: xtra() })); while (T.hist.length > (+T.undoMax || 100)) T.hist.shift(); T.redo = []; }
   function restore(s, stack) { const j = JSON.parse(s), lv = A.state.levels.find(l => l.id === j.lv); if (!lv) return; stack.push(JSON.stringify({ lv: lv.id, plan: lv.plan, grids: A.state.grids || [], x: xtra() })); lv.plan = j.plan; A.state.grids = j.grids; if (j.x) XK.forEach(k => { if (k in j.x) A.state[k] = j.x[k]; else delete A.state[k]; }); T.sel.clear(); T.pts = []; T.cmd = null; A.active = lv.id; }
   function undo() { const s = T.hist.pop(); if (!s) return A.toast('Tidak ada yang bisa dibatalkan'); restore(s, T.redo); A.commit('undo', 'Undo'); }
   function redo() { const s = T.redo.pop(); if (!s) return A.toast('Tidak ada yang bisa diulang'); restore(s, T.hist); A.commit('redo', 'Redo'); }
@@ -10438,8 +10453,8 @@ App.render = function () {
   const S = App.state; UI.tabs = UI.tabs.filter(k => !k.startsWith('plan:') || S.levels.some(l => l.id === k.slice(5))); if (!UI.tabs.length) UI.tabs = ['plan:' + S.levels[0].id]; if (!UI.tabs.includes(UI.cur)) UI.cur = UI.tabs[0];
   if (UI.cur.startsWith('plan:')) switchLevel(UI.cur.slice(5)); if (UI.cur.startsWith('page:')) App.page = UI.cur.slice(5);
   // ribbon kontekstual: saat memilih dengan alat Pilih -> tab Ubah
-  if (T8.sel.size && !UI.lastSelSize && T8.tool === 'select' && UI.rib !== 'ubah' && App.isPlan()) { UI.prevRib = UI.rib; UI.rib = 'ubah'; }
-  if (!T8.sel.size && UI.lastSelSize && UI.prevRib && UI.rib === 'ubah' && !T8.cmd) { UI.rib = UI.prevRib; UI.prevRib = null; }
+  if (T8.sel.size && !UI.lastSelSize && T8.tool === 'select' && UI.rib !== 'ubah' && App.isPlan() && (window.OPT || {}).ctxTab !== false) { UI.prevRib = UI.rib; UI.rib = 'ubah'; }
+  if (!T8.sel.size && UI.lastSelSize && UI.prevRib && UI.rib === 'ubah' && !T8.cmd && (window.OPT || {}).ribBack !== 'stay') { UI.rib = UI.prevRib; UI.prevRib = null; }
   UI.lastSelSize = T8.sel.size;
   renderTitle(); renderRibbon(); renderOptbar(); renderBrowser(); renderTabs(); renderView(); renderPalette(); renderStatus();
 };
@@ -11467,7 +11482,7 @@ function fileMenu() {
       <p class="note" style="margin-top:8px">Import: PDF, JPG/PNG, DXF, IFC, OBJ, SketchUp SKP (2021+, dibaca langsung), Revit RVT/RFA (info & pratinjau; model lewat ekspor IFC), Detection JSON, Project JSON. DWG: simpan sebagai DXF dulu. Export 3D: IFC, FBX (D5 Render), OBJ.</p>
     </div><div class="bsr"><b>Proyek terakhir</b><div id="bsRecent" class="hint">memuat…</div><div class="miniActions" style="margin-top:10px"><button class="btn sm" id="bSample">Muat contoh proyek</button></div></div></div>`, null, null, true);
   const go = (id, fn) => { $('#' + id, m).onclick = () => { m.classList.remove('on'); fn(); }; };
-  go('bNew', () => Docs.newDoc()); if ($('#bHome', m)) go('bHome', () => Home.open());
+  go('bNew', () => Home.newFromTemplate()); if ($('#bHome', m)) go('bHome', () => Home.open());
   go('bOpen', fileManager); go('bSave', () => saveLib(false)); go('bSaveAs', () => saveLib(true)); go('bImp', () => Stage.importFile()); go('bExp', exportMenu); go('bPrint', () => Print.modal()); go('bOpt', optionsModal); go('bUpd', () => Upd.modal()); go('bExit', () => Docs.close()); go('bSample', loadSample);
   Files.init().then(mode => Files.list().then(L => { const r = $('#bsRecent', m); if (!r) return; r.innerHTML = (mode === 'memory' ? '<div class="validation warn">Penyimpanan permanen diblokir di halaman ini — pustaka hanya bertahan selama halaman terbuka. Gunakan Save As → simpan juga ke komputer.</div>' : '') + (L.slice(0, 8).map(p => `<button class="bsi" data-rid="${p.id}">${ic('folder', 16)} <span><b>${esc(p.name)}</b><small>${esc(p.folder || '/')} · ${new Date(p.updated).toLocaleString('id-ID')}</small></span></button>`).join('') || 'Belum ada proyek di pustaka.');
     $$('[data-rid]', r).forEach(b => b.onclick = () => { m.classList.remove('on'); openLib(b.dataset.rid); }); })).catch(e => { const r = $('#bsRecent', m); if (r) r.textContent = 'Gagal membaca pustaka: ' + e.message; });
@@ -11534,7 +11549,7 @@ function exportDxf2D(S) {
 }
 /* v1.21.18: FBX biner 7.4 — format impor langsung D5 Render (juga 3ds Max, Lumion, Twinmotion, Blender, Unreal). Satu objek per material ARDex agar material mudah diganti di D5. */
 function exportFbx(S) { try {
-    const m = View3D.build(S, { roof: true, site: true, truss: false, hide: ['mep'] }), G = Fbx.groupsOf(m, View3D.COL), r = Fbx.write(G, { yup: true, title: S.name || 'ARDex' });
+    const O_ = window.OPT || {}, m = View3D.build(S, { roof: true, site: O_.fbxSite !== false, truss: false, hide: O_.fbxMep ? [] : ['mep'] }), G = Fbx.groupsOf(m, View3D.COL), r = Fbx.write(G, { yup: true, title: S.name || 'ARDex' });
     App.download(`Model_${safeName(S.name)}.fbx`, new Blob([r.bytes], { type: 'application/octet-stream' })); App.toast(`FBX diekspor: ${r.objects} objek/material (satuan cm, Y-atas) — buka di D5 Render: Import → pilih file .fbx`);
   } catch (e) { console.error(e); App.toast('Gagal ekspor FBX: ' + e.message); } }
 function exportObj(S) {
@@ -11542,7 +11557,8 @@ function exportObj(S) {
   [m, m.glass].forEach((mm, gi) => { out.push('g ' + (gi ? 'kaca' : 'solid')); const base = out.filter(l => l[0] === 'v').length; for (let i = 0; i < mm.p.length; i += 3) out.push(`v ${mm.p[i].toFixed(4)} ${mm.p[i + 1].toFixed(4)} ${mm.p[i + 2].toFixed(4)}`); const n = mm.p.length / 3; for (let i = 0; i < n; i += 3) out.push(`f ${base + i + 1} ${base + i + 2} ${base + i + 3}`); });
   return out.join('\n') + '\n';
 }
-function optionsModal() {
+function optionsModal() { return Opt.modal(); }
+function optionsModalOld() {
   const r = document.documentElement;
   App.modal('Options', `<div class="form2"><div class="field"><label for="opTh">Tema</label><select id="opTh"><option value="">Ikuti sistem</option><option value="light" ${r.dataset.theme === 'light' ? 'selected' : ''}>Terang</option><option value="dark" ${r.dataset.theme === 'dark' ? 'selected' : ''}>Gelap</option></select></div>
     <div class="field"><label for="opSt">Gaya grafis denah</label><select id="opSt"><option value="revit">Revit (garis + arsir)</option><option value="warna" ${T8.style === 'warna' ? 'selected' : ''}>Warna per kategori</option></select></div>
@@ -12205,7 +12221,7 @@ const RTXUI = (() => {
       cam, fov: v ? (v.opts().fov || .75) : .75, north: north(), site, footprint: fp, download: (n, b) => App.download(n, b), save: () => App.save() }; }
   async function open() { if (!window.WebGL2RenderingContext) return App.toast('Perangkat / browser ini tidak mendukung WebGL2 — render realistis tidak bisa dijalankan'); if (typeof DecompressionStream === 'undefined') return App.toast('Browser terlalu lama — perbarui Chrome / Edge untuk render realistis');
     if (!UI.gl || !UI.gl.v) { UI.open('3d'); await new Promise(r => setTimeout(r, 400)); }
-    App.toast('Memuat mesin render…'); try { const R = await load(); return R.open(ctx()); } catch (e) { console.error(e); App.toast('Gagal memuat render: ' + e.message); } }
+    App.toast('Memuat mesin render…'); try { const R = await load(); { const S_ = App.state, O_ = window.OPT || {}; if (!(S_.render && S_.render.opt)) { S_.render = S_.render || {}; S_.render.opt = { preset: O_.rPreset || 'normal', hour: +O_.rHour || 9.5, cloud: O_.rCloud ?? .25, ev: +O_.rEv || 0, tone: O_.rTone || 'agx', trees: O_.rTrees !== false, shrubs: O_.rTrees !== false, people: O_.rPeople !== false, cars: O_.rCars !== false }; } } return R.open(ctx()); } catch (e) { console.error(e); App.toast('Gagal memuat render: ' + e.message); } }
   return { open, load };
 })();
 /* ==== skp.js ==== */
@@ -12440,11 +12456,11 @@ const Home = (() => {
   }
   function act(k) {
     if (k === 'close') return close();
-    if (k === 'new') { close(); return Docs.newDoc(); }
+    if (k === 'new') return newFromTemplate();
     if (k === 'open') return openAny();
     if (k === 'rvt' || k === 'skp') return openAny(k === 'rvt' ? '.rvt,.rfa,.rte' : '.skp');
     if (k === 'imp') { close(); return Stage.importFile(); }
-    if (k === 'lib') { close(); return fileManager(); }
+    if (k === 'lib') return fileManager();   // jendela tampil di atas halaman awal; halaman awal tertutup saat proyek dibuka
     if (k === 'sample') { close(); return loadSample(); }
     if (k === 'upd') return typeof Upd !== 'undefined' && Upd.modal();
     if (k === 'help') return typeof Cmd !== 'undefined' && Cmd.helpModal && Cmd.helpModal();
@@ -12455,8 +12471,14 @@ const Home = (() => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept || '.json,.ifc,.dxf,.obj,.skp,.rvt,.rfa,.pdf,.jpg,.jpeg,.png,.dwg';
     inp.onchange = () => { const f = inp.files[0]; if (!f) return; close(); Stage.importFile(f); }; inp.click();
   }
+  async function newFromTemplate() {
+    const T = ((window.OPT || {}).templates || []); if (!T.length) { close(); return Docs.newDoc(); }
+    const m = App.modal('Proyek baru', `<p>Pilih template:</p><div class="hmTpl"><button class="btn" data-tp="">Proyek kosong</button>${T.map((t, i) => `<button class="btn" data-tp="${i + 1}">${E(t.name)}</button>`).join('')}</div><p class="hint">Atur daftar template di Options → File Locations.</p>`, null);
+    m.querySelectorAll('[data-tp]').forEach(b => b.onclick = async () => { m.classList.remove('on'); const t = T[+b.dataset.tp - 1]; if (!t) { close(); return Docs.newDoc(); }
+      try { const r = await Files.load(t.id); if (!r) return App.toast('Template tidak ditemukan di pustaka'); const j = JSON.parse(r.data); delete j.fileId; delete j.fileName; delete j.diskName; j.name = 'Proyek baru (' + t.name + ')'; j.audit = []; setProject(j, 'Proyek baru dari template ' + t.name); } catch (e) { App.toast('Gagal memuat template: ' + e.message); } }); }
   async function list() {
-    const host = el && el.querySelector('#hmList'); if (!host) return; const view = ls(LS.view, 'grid'), sort = ls(LS.sort, 'date'), P = pins();
+    const host = el && el.querySelector('#hmList'); if (!host) return;
+    if ((window.OPT || {}).recentHome === false) { host.className = 'hmList'; host.innerHTML = '<div class="hmEmpty"><p>Daftar file terbaru dimatikan.</p><p class="hint">Aktifkan di Options → User Interface → “Tampilkan daftar file terbaru di Halaman awal”.</p></div>'; return; } const view = ls(LS.view, 'grid'), sort = ls(LS.sort, 'date'), P = pins();
     el.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     let L = []; try { await Files.init(); L = await Files.list(); } catch (e) { }
     const S = App.state, cur = S && S.levels && S.levels.some(l => ((l.plan || {}).walls || []).length) ? { id: '__cur', name: S.name || S.fileName || 'Proyek terakhir', sub: 'Lanjutkan — proyek terakhir (tersimpan otomatis)', updated: Date.now(), cur: true } : null;
@@ -12479,7 +12501,193 @@ const Home = (() => {
   function close() { if (!el) return; el.classList.remove('on'); document.body.classList.remove('homeOn'); try { App.render(); } catch (e) { } }
   const isOpen = () => !!(el && el.classList.contains('on'));
   function boot() { if (ls(LS.show, '1') !== '0' && !/[?&]nohome\b/.test(location.search)) open(); }
-  return { open, close, isOpen, boot, thumb, list };
+  return { open, close, isOpen, boot, thumb, list, newFromTemplate };
+})();
+
+/* ==== opt.js ==== */
+/* ARDex 1.21.19 — Options (gaya Revit): General, User Interface (+ Keyboard Shortcuts), Colors, Graphics, Hardware, File Locations, Rendering,
+   Check Spelling, Navigasi 3D (SteeringWheels), ViewCube, Macros, Pembaruan. Disimpan per perangkat (localStorage 'ardex.opt'); window.OPT dibaca modul lain. */
+const Opt = (() => {
+  'use strict';
+  const KEY = 'ardex.opt';
+  const DEF = {
+    saveRem: 30, user: '', undo: 100, defDisc: 'all',
+    tabsOff: [], tips: 'normal', recentHome: true, ctxTab: true, ribBack: 'prev', keys: {},
+    theme: '', canvas: 'light', bg: '#ffffff', sel: '#0a84ff', selSemi: true, presel: '#3b82f6', snap: '#d99a00', track: '#2f9e57',
+    aa: true, dprMax: 2, accel: true, visOnly: true,
+    templates: [], workDir: '',
+    rPreset: 'normal', rHour: 9.5, rCloud: 0.25, rEv: 0, rTone: 'agx', rTrees: true, rPeople: true, rCars: true, fbxSite: true, fbxMep: false,
+    spell: true, spellLang: 'id', dict: '',
+    navOrbit: 1, navZoom: 1, navPan: 1, navWalk: 1, navInvert: false, navZoomInv: false,
+    vcShow: true, vcPos: 'tr', vcSize: 'm', vcOpacity: 0.5, vcFit: false, vcAnim: true, vcCompass: true,
+    macros: [], macroOn: true,
+  };
+  let O = load();
+  function load() { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return { ...DEF }; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (e) { } apply(); }
+  const get = () => O;
+  /* ---------- terapkan ---------- */
+  function apply() {
+    window.OPT = O; const r = document.documentElement;
+    if (O.theme) r.dataset.theme = O.theme; else delete r.dataset.theme;
+    let st = document.getElementById('optCss'); if (!st) { st = document.createElement('style'); st.id = 'optCss'; document.head.appendChild(st); }
+    const dark = O.canvas === 'dark', bg = O.canvas === 'custom' ? O.bg : dark ? '#1b1f24' : '#ffffff';
+    st.textContent = `:root{--sel:${O.sel};--snapmk:${O.snap};--track:${O.track};--presel:${O.presel};${O.canvas !== 'light' ? `--cad-bg:${bg};` : ''}${dark ? '--cad-ink:#e5e7eb;' : ''}}`
+      + (O.tabsOff || []).map(k => `#ribTabs [data-rt="${k}"]{display:none}`).join('')
+      + (O.aa ? '' : '.planWrap svg,.viewHost svg{shape-rendering:crispEdges}')
+      + (O.selSemi ? '' : '[data-sel="1"],.sel{fill-opacity:1}')
+      + (O.tips === 'none' ? '.ribTip{display:none!important}' : O.tips === 'min' ? '.ribTip p,.ribTip small{display:none}' : '');
+    document.body.spellcheck = !!O.spell; r.lang = O.spellLang || 'id';
+    document.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(i => { i.spellcheck = !!O.spell; });
+    if (typeof T8 !== 'undefined') T8.undoMax = +O.undo || 100;
+    if (typeof Cmd !== 'undefined' && Cmd.ALIAS && Cmd.CMDS) { Object.keys(Cmd.ALIAS).forEach(a => { if (Cmd.ALIAS[a] && Cmd.ALIAS[a]._u) delete Cmd.ALIAS[a]; });
+      Object.entries(O.keys || {}).forEach(([id, al]) => { const c = Cmd.CMDS.find(x => x[0] === id); if (!c) return; (al || []).forEach(a => { a = String(a).toLowerCase().trim(); if (!a || (Cmd.ALIAS[a] && !Cmd.ALIAS[a]._u)) return; const cc = Object.assign([...c], { _u: 1 }); Cmd.ALIAS[a] = cc; }); }); }
+    ViewCube.sync();
+  }
+  /* pengingat simpan */
+  let remT = null, dirtySince = 0;
+  function remTick() { try { const d = typeof Docs !== 'undefined' && Docs.cur; if (!d || !d.dirty) { dirtySince = 0; return; } if (!dirtySince) dirtySince = Date.now(); const m = +O.saveRem || 0;
+      if (m && Date.now() - dirtySince >= m * 60000) { dirtySince = Date.now(); App.toast(`Pengingat: proyek belum disimpan ke file selama ${m} menit — tekan Ctrl+S`); } } catch (e) { } }
+  function boot() { try { if (!localStorage.getItem(KEY)) { O.theme = document.documentElement.dataset.theme || ''; O.user = O.user || ''; } } catch (e) { } apply(); clearInterval(remT); remT = setInterval(() => { remTick(); }, 30000); setInterval(() => ViewCube.sync(), 800);
+    try { if (O.defDisc && O.defDisc !== 'all' && typeof Disc !== 'undefined' && Disc.DV && !Disc.DV._optSet) { Disc.DV.main = O.defDisc; Disc.DV._optSet = 1; } } catch (e) { } }
+  /* ---------- UI ---------- */
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const chk = (k, l, d = '') => `<label class="opChk"><input type="checkbox" data-o="${k}" ${O[k] ? 'checked' : ''}> <span><b>${l}</b>${d ? `<small>${d}</small>` : ''}</span></label>`;
+  const sel = (k, l, opts) => `<div class="opRow"><label for="o_${k}">${l}</label><select id="o_${k}" data-o="${k}">${opts.map(([v, t]) => `<option value="${v}" ${String(O[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  const num = (k, l, a = {}) => `<div class="opRow"><label for="o_${k}">${l}</label><input id="o_${k}" type="number" data-o="${k}" value="${O[k]}" step="${a.step || 1}" min="${a.min ?? ''}" max="${a.max ?? ''}" style="width:90px">${a.u ? ` <span class="hint">${a.u}</span>` : ''}</div>`;
+  const rng = (k, l, a) => `<div class="opRow"><label for="o_${k}">${l}</label><span class="hint">${a.lo}</span><input id="o_${k}" type="range" data-o="${k}" min="${a.min}" max="${a.max}" step="${a.step}" value="${O[k]}"><span class="hint">${a.hi}</span> <output>${O[k]}</output></div>`;
+  const txt = (k, l, ph = '') => `<div class="opRow"><label for="o_${k}">${l}</label><input id="o_${k}" data-o="${k}" value="${E(O[k])}" placeholder="${E(ph)}"></div>`;
+  const col = (k, l) => `<div class="opRow"><label for="o_${k}">${l}</label><input id="o_${k}" type="color" data-o="${k}" value="${O[k]}"> <code class="hint">${O[k].toUpperCase()}</code></div>`;
+  const box = (t, h) => `<fieldset class="opBox"><legend>${t}</legend>${h}</fieldset>`;
+  const TABN = [['gen', 'General'], ['ui', 'User Interface'], ['col', 'Colors'], ['gfx', 'Graphics'], ['hw', 'Hardware'], ['loc', 'File Locations'], ['rnd', 'Rendering'], ['spl', 'Check Spelling'], ['nav', 'Navigasi 3D (SteeringWheels)'], ['vc', 'ViewCube'], ['mac', 'Macros'], ['upd', 'Pembaruan (Cloud)']];
+  let TAB = 'gen', D = null;   // D = salinan kerja
+  function gpu() { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return null; const x = g.getExtension('WEBGL_debug_renderer_info');
+      return { ren: x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER), ven: x ? g.getParameter(x.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR), v2: !!c.getContext('webgl2') || /WebGL 2/.test(g.getParameter(g.VERSION)), tex: g.getParameter(g.MAX_TEXTURE_SIZE), ver: g.getParameter(g.VERSION) }; } catch (e) { return null; } }
+  function body(k) {
+    const S = App.state, ok = b => b ? '<span class="opOk">✔</span>' : '<span class="opNo">✖</span>';
+    if (k === 'gen') return box('Notifikasi', sel('saveRem', 'Pengingat simpan', [[0, 'Tidak pernah'], [15, '15 menit'], [30, '30 menit'], [60, '1 jam'], [120, '2 jam']]))
+      + box('Nama pengguna', txt('user', 'Nama', 'mis. guntur.satrio') + '<p class="hint">Dipakai sebagai “Digambar” di kop lembar bila kolom itu masih kosong, dan dicatat di riwayat audit.</p>')
+      + box('Riwayat', num('undo', 'Jumlah langkah Undo maksimum', { min: 20, max: 500, step: 10 }))
+      + box('Tampilan awal', sel('defDisc', 'Disiplin tampilan bawaan', [['all', 'Koordinasi (semua)'], ...(typeof Disc !== 'undefined' ? Disc.LIST.map(d => [d[0], d[1]]) : [])]) + sel('_vm', 'Viewport bawaan', [['2d', 'Hanya 2D'], ['both', '2D + 3D'], ['3d', 'Hanya 3D']]) + sel('_reg', 'Wilayah harga proyek aktif', Object.entries(DATA.regions).map(([v, r]) => [v, r.name])));
+    if (k === 'ui') return box('Konfigurasi — tab & alat', `<div class="opList">${RIBTABS.filter(t => !['file', 'ubah'].includes(t[0])).map(([v, t]) => `<label class="opChk"><input type="checkbox" data-tab="${v}" ${(D.tabsOff || []).includes(v) ? '' : 'checked'}> Tab ${t} dan alatnya</label>`).join('')}</div>`
+        + `<div class="opRow"><label>Keyboard Shortcuts</label><button class="btn sm" id="opKeys">Customize…</button></div>` + sel('tips', 'Bantuan tooltip', [['none', 'Tidak ada'], ['min', 'Minimal (nama saja)'], ['normal', 'Normal (nama, cara pakai, shortcut)']]) + chk('recentHome', 'Tampilkan daftar file terbaru di Halaman awal'))
+      + box('Perpindahan tab ribbon', '<p class="hint">Setelah selesai memilih / keluar dari perintah…</p>' + sel('ribBack', 'Lingkungan proyek', [['prev', 'Kembali ke tab sebelumnya'], ['stay', 'Tetap di tab Ubah']]) + chk('ctxTab', 'Tampilkan tab kontekstual "Ubah | …" saat memilih elemen'))
+      + box('Gaya denah', sel('_st', 'Gaya grafis denah', [['revit', 'Revit (garis + arsir)'], ['warna', 'Warna per kategori']]));
+    if (k === 'col') return sel('theme', 'Tema UI aktif', [['', 'Ikuti sistem'], ['light', 'Terang'], ['dark', 'Gelap']])
+      + box('Warna kanvas', sel('canvas', 'Skema warna kanvas', [['light', 'Terang'], ['dark', 'Gelap'], ['custom', 'Kustom (pakai Latar)']]) + col('bg', 'Latar') + col('sel', 'Seleksi') + chk('selSemi', 'Semi-transparan') + col('presel', 'Pra-seleksi (kursor di atas)') + col('snap', 'Penanda snap') + col('track', 'Garis bantu / mengedit')
+        + '<div class="miniActions"><button class="btn sm" id="opColReset">Kembalikan warna bawaan</button></div>');
+    if (k === 'gfx') return box('Performa navigasi', chk('visOnly', 'Sederhanakan tampilan saat navigasi 3D', 'Resolusi 3D diturunkan sementara saat orbit / pan / zoom agar tetap lancar pada model besar.'))
+      + box('Mode grafis', chk('aa', 'Garis halus dengan anti-aliasing', 'Matikan untuk garis tajam (lebih ringan di komputer lama).'))
+      + box('Anotasi', num('_ann', 'Ukuran anotasi / tag', { min: 50, max: 300, step: 10, u: '%' }) + sel('_du', 'Satuan dimensi', [['cm', 'cm'], ['mm', 'mm'], ['m', 'm']]) + chk('_grid', 'Grid layar') + chk('_snap', 'Snap (F3)') + chk('_ortho', 'Ortho (F8)') + chk('_all', 'Semua elemen bisa dipilih (Edit semua elemen)'));
+    if (k === 'hw') { const g = gpu(); return box('Perangkat keras', `<table class="opT"><tr><th>Kartu grafis</th><td>${E(g ? g.ren : 'WebGL tidak tersedia')}</td></tr><tr><th>Vendor</th><td>${E(g ? g.ven : '-')}</td></tr><tr><th>Versi</th><td>${E(g ? g.ver : '-')}</td></tr><tr><th>Prosesor</th><td>${navigator.hardwareConcurrency || '?'} thread${navigator.deviceMemory ? ' · RAM ≥ ' + navigator.deviceMemory + ' GB' : ''}</td></tr><tr><th>Layar</th><td>${screen.width}×${screen.height} · skala ${window.devicePixelRatio || 1}×</td></tr></table>
+        <p><b>Status:</b> ${g && g.v2 ? 'Konfigurasi memenuhi syarat akselerasi hardware.' : 'Sebagian fitur 3D / render realistis mungkin tidak berjalan.'}</p><table class="opT"><tr><td>WebGL 2</td><td>${ok(g && g.v2)}</td></tr><tr><td>Tekstur maks ${g ? g.tex : 0} px (≥ 4096)</td><td>${ok(g && g.tex >= 4096)}</td></tr><tr><td>Dekompresi (render & SKP)</td><td>${ok(typeof DecompressionStream !== 'undefined')}</td></tr><tr><td>Akses file komputer</td><td>${ok(typeof window.showSaveFilePicker === 'function')}</td></tr></table>`)
+        + box('Akselerasi', chk('accel', 'Gunakan akselerasi hardware (WebGL) untuk 3D') + sel('dprMax', 'Resolusi 3D maksimum', [[1, 'Standar (1×) — paling ringan'], [1.5, 'Tinggi (1,5×)'], [2, 'Retina (2×)'], [3, 'Maksimum (3×)']])); }
+    if (k === 'loc') { const tl = D.templates || []; return box('Template proyek', `<p class="hint">Template muncul sebagai pilihan saat <b>Baru…</b> (Halaman awal / File → New).</p><table class="opT" id="opTpl"><tr><th>Nama</th><th>Sumber (pustaka)</th><th></th></tr>${tl.map((t, i) => `<tr><td>${E(t.name)}</td><td>${E(t.src)}</td><td><button class="btn xs" data-tu="${i}">↑</button><button class="btn xs" data-td="${i}">↓</button><button class="btn xs" data-tx="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="3" class="hint">Belum ada — Baru… memakai proyek kosong.</td></tr>'}</table><div class="miniActions"><select id="opTplSrc"><option value="">+ Tambah dari pustaka…</option></select></div>`)
+        + box('Lokasi file', `<div class="opRow"><label>Folder kerja di komputer</label><input readonly value="${E(Files.dir ? Files.dir.name : O.workDir || '(belum dipilih)')}"><button class="btn sm" id="opDir">Browse…</button></div><div class="opRow"><label>Penyimpanan pustaka</label><input readonly value="${E(Files.mode || '…')} (browser)"></div><p class="hint">Browser hanya bisa menulis ke folder yang Anda pilih sendiri (izin diminta sekali per sesi).</p>`); }
+    if (k === 'rnd') return box('Render realistis — bawaan proyek baru', sel('rPreset', 'Kualitas', [['draft', 'Draft (cepat)'], ['normal', 'Normal'], ['ultra', 'Ultra (lambat, paling bersih)']]) + num('rHour', 'Jam matahari', { min: 5, max: 19, step: 0.5, u: 'WIB' }) + num('rCloud', 'Awan (0–1)', { min: 0, max: 1, step: 0.05 }) + num('rEv', 'Eksposur (EV)', { min: -4, max: 4, step: 0.25 }) + sel('rTone', 'Tone mapping', [['agx', 'AgX'], ['aces', 'ACES'], ['neutral', 'Neutral']]) + chk('rTrees', 'Pohon & semak') + chk('rPeople', 'Manusia') + chk('rCars', 'Kendaraan') + '<p class="hint">Dipakai bila proyek belum punya pengaturan render sendiri.</p>')
+      + box('Ekspor ke D5 Render / Lumion / Twinmotion (.fbx)', chk('fbxSite', 'Sertakan tapak (site, taman, paving)') + chk('fbxMep', 'Sertakan MEP (pipa, fixture)'));
+    if (k === 'spl') return box('Pengaturan', chk('spell', 'Periksa ejaan saat mengetik', 'Memakai pemeriksa ejaan browser / sistem operasi pada kolom teks (catatan, keterangan, judul lembar).') + sel('spellLang', 'Kamus utama', [['id', 'Bahasa Indonesia'], ['en', 'English']]))
+      + box('Kamus tambahan', '<p class="hint">Istilah teknis pribadi (satu per baris) — ditandai benar oleh pemeriksa ARDex di RKS & catatan.</p><textarea data-o="dict" rows="6" style="width:100%">' + E(O.dict) + '</textarea>');
+    if (k === 'nav') return box('Kecepatan', rng('navOrbit', 'Orbit', { min: 0.2, max: 3, step: 0.1, lo: 'lambat', hi: 'cepat' }) + rng('navPan', 'Geser (pan)', { min: 0.2, max: 3, step: 0.1, lo: 'lambat', hi: 'cepat' }) + rng('navZoom', 'Zoom', { min: 0.2, max: 3, step: 0.1, lo: 'lambat', hi: 'cepat' }) + rng('navWalk', 'Walk / jalan', { min: 0.1, max: 10, step: 0.1, lo: '0,1', hi: '10' }))
+      + box('Perilaku', chk('navInvert', 'Balik sumbu vertikal (tarik mouse ke belakang untuk melihat ke atas)') + chk('navZoomInv', 'Balik arah roda zoom'));
+    if (k === 'vc') return box('Tampilan ViewCube', chk('vcShow', 'Tampilkan ViewCube di tampilan 3D') + sel('vcPos', 'Posisi di layar', [['tr', 'Kanan atas'], ['tl', 'Kiri atas'], ['br', 'Kanan bawah'], ['bl', 'Kiri bawah']]) + sel('vcSize', 'Ukuran', [['s', 'Kecil'], ['m', 'Sedang'], ['l', 'Besar']]) + sel('vcOpacity', 'Opasitas saat tidak aktif', [[0.25, '25 %'], [0.5, '50 %'], [0.75, '75 %'], [1, '100 %']]))
+      + box('Saat mengklik ViewCube', chk('vcFit', 'Zoom pas ke model saat ganti arah') + chk('vcAnim', 'Transisi beranimasi')) + box('Kompas', chk('vcCompass', 'Tampilkan kompas (arah utara proyek) bersama ViewCube'));
+    if (k === 'mac') return box('Keamanan', chk('macroOn', 'Aktifkan macro', 'Macro = urutan perintah command line ARDex (satu perintah per baris) yang bisa dijalankan sekali klik.'))
+      + box('Daftar macro', `<table class="opT">${(D.macros || []).map((m, i) => `<tr><td><b>${E(m.name)}</b><br><code class="hint">${E(m.cmds.split('\n').slice(0, 3).join(' · '))}</code></td><td style="white-space:nowrap"><button class="btn xs" data-mr="${i}">▶ Jalankan</button><button class="btn xs" data-me="${i}">Ubah</button><button class="btn xs" data-mx="${i}">✕</button></td></tr>`).join('') || '<tr><td class="hint">Belum ada macro.</td></tr>'}</table><div class="opRow"><label for="opMn">Nama</label><input id="opMn" placeholder="mis. Siapkan cetak"></div><textarea id="opMc" rows="4" style="width:100%" placeholder="snap&#10;vv&#10;3d"></textarea><div class="miniActions"><button class="btn sm" id="opMadd">Simpan macro</button></div>`);
+    if (k === 'upd') return box('Pembaruan ARDex', `<p>Versi terpasang: <b>${E((document.querySelector('.titlebar .ver') || {}).textContent || '')}</b></p><div class="miniActions"><button class="btn sm" id="opUpd">Cek pembaruan sekarang…</button></div><p class="hint">Sumber pembaruan, pembaruan otomatis & rollback diatur di jendela Cek update.</p>`)
+      + box('Proyek di cloud', `<p class="hint">Proyek tersimpan di pustaka browser (${E(Files.mode || '…')}). Untuk berbagi / cadangan: File → Save As → simpan ke komputer atau folder OneDrive / Google Drive yang tersinkron.</p>`);
+    return '';
+  }
+  /* field virtual (_xxx) = pengaturan yang sudah ada di aplikasi */
+  const VIRT = { _vm: () => UI.vmode, _reg: () => App.state.region, _st: () => T8.style || 'revit', _ann: () => Math.round((+T8.annScale || 1) * 100), _du: () => T8.dimUnit || 'cm', _grid: () => !!T8.gridScreen, _snap: () => !!T8.snap, _ortho: () => !!T8.ortho, _all: () => !!T8.selAll };
+  function modal(tab) {
+    if (tab) TAB = tab; if (!D) D = JSON.parse(JSON.stringify(O)); Object.keys(VIRT).forEach(k => { if (!(k in D)) D[k] = VIRT[k](); });
+    const save0 = O; O = D;   // render memakai salinan kerja
+    const h = `<div class="opWrap"><nav class="opNav">${TABN.map(([k, t]) => `<button data-ot="${k}" class="${k === TAB ? 'on' : ''}">${t}</button>`).join('')}</nav><div class="opBody">${body(TAB)}</div></div>`;
+    O = save0;
+    const m = App.modal('Options', h, 'OK', () => { commit(); }, true); m.querySelector('.modal').classList.add('opModal');
+    const bodyEl = m.querySelector('.opBody');
+    m.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => modal(b.dataset.ot));
+    m.querySelectorAll('[data-o]').forEach(i => { const k = i.dataset.o, f = () => { D[k] = i.type === 'checkbox' ? i.checked : i.type === 'number' || i.type === 'range' ? +i.value : i.tagName === 'SELECT' && /^-?[\d.]+$/.test(i.value) && typeof DEF[k] === 'number' ? +i.value : i.value; const o = i.parentElement.querySelector('output'); if (o) o.textContent = i.value; const c = i.parentElement.querySelector('code'); if (c && i.type === 'color') c.textContent = i.value.toUpperCase(); };
+      i.addEventListener('input', f); i.addEventListener('change', f); });
+    m.querySelectorAll('[data-tab]').forEach(i => i.onchange = () => { const s = new Set(D.tabsOff || []); i.checked ? s.delete(i.dataset.tab) : s.add(i.dataset.tab); D.tabsOff = [...s]; });
+    const on = (id, fn) => { const b = m.querySelector('#' + id); if (b) b.onclick = fn; };
+    on('opKeys', () => keysModal());
+    on('opColReset', () => { ['bg', 'sel', 'selSemi', 'presel', 'snap', 'track', 'canvas'].forEach(k => D[k] = DEF[k]); modal(); });
+    on('opDir', async () => { try { const d = await Files.pickDir(); D.workDir = d.name; modal(); } catch (e) { } });
+    on('opUpd', () => typeof Upd !== 'undefined' && Upd.modal());
+    m.querySelectorAll('[data-tu],[data-td],[data-tx]').forEach(b => b.onclick = () => { const L = D.templates, i = +(b.dataset.tu ?? b.dataset.td ?? b.dataset.tx); if (b.dataset.tx != null) L.splice(i, 1); else { const j = b.dataset.tu != null ? i - 1 : i + 1; if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; } modal(); });
+    const ts = m.querySelector('#opTplSrc'); if (ts) Files.list().then(L => { ts.innerHTML += L.map(r => `<option value="${E(r.id)}">${E(r.title || r.name)}</option>`).join(''); ts.onchange = () => { const r = L.find(x => x.id === ts.value); if (r) { D.templates.push({ id: r.id, name: r.title || r.name, src: (r.folder || '/') + r.name }); modal(); } }; }).catch(() => { });
+    m.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => runMacro(D.macros[+b.dataset.mr]));
+    m.querySelectorAll('[data-mx]').forEach(b => b.onclick = () => { D.macros.splice(+b.dataset.mx, 1); modal(); });
+    m.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { const x = D.macros[+b.dataset.me]; m.querySelector('#opMn').value = x.name; m.querySelector('#opMc').value = x.cmds; });
+    on('opMadd', () => { const n = m.querySelector('#opMn').value.trim(), c = m.querySelector('#opMc').value.trim(); if (!n || !c) return App.toast('Isi nama & perintah macro'); const i = D.macros.findIndex(x => x.name === n); if (i >= 0) D.macros[i].cmds = c; else D.macros.push({ name: n, cmds: c }); modal(); });
+    const closeB = m.querySelectorAll('[data-close]'); closeB.forEach(b => b.addEventListener('click', () => { D = null; }));
+    if (bodyEl) bodyEl.scrollTop = 0;
+    return m;
+  }
+  function commit() {
+    const v = D; D = null;
+    UI.vmode = v._vm; UI.split = UI.vmode === 'both'; T8.style = v._st; T8.annScale = Math.max(.5, Math.min(3, (+v._ann || 100) / 100)); T8.dimUnit = v._du; T8.gridScreen = v._grid; T8.snap = v._snap; T8.ortho = v._ortho; T8.selAll = v._all; if (T8.selAll && typeof clearSelLock === 'function') clearSelLock();
+    const reg = v._reg; Object.keys(VIRT).forEach(k => delete v[k]); O = { ...DEF, ...v }; save();
+    try { uiSave(); ui3Save(); Cmd.saveCfg(); } catch (e) { }
+    if (O.user) { try { const st = Sheets.st().std; if (!st.drafter) st.drafter = O.user; } catch (e) { } }
+    if (reg && reg !== App.state.region) { App.state.region = reg; App.commit('spec', 'Wilayah harga: ' + DATA.regions[reg].name); } else { try { renderRibbon(); } catch (e) { } App.render(); }
+    if (typeof UI !== 'undefined' && UI.gl && UI.gl.v) { try { UI.gl.v.draw(); } catch (e) { } }
+    App.toast('Options disimpan');
+  }
+  /* ---------- Keyboard shortcuts ---------- */
+  function keysModal() {
+    const C = (typeof Cmd !== 'undefined' && Cmd.CMDS) || [], K = (D || O).keys || {}; let q = '';
+    const rows = () => C.filter(c => !q || (c[2] + ' ' + c[1].join(' ') + ' ' + (K[c[0]] || []).join(' ')).toLowerCase().includes(q)).map(c => `<tr><td>${E(c[2])}</td><td class="mono">${E(c[1].join(', ').toUpperCase())}</td><td><input class="mono" data-k="${E(c[0])}" value="${E((K[c[0]] || []).join(', ').toUpperCase())}" placeholder="tambahan, mis. PP" style="width:130px"></td></tr>`).join('');
+    const m = App.modal('Keyboard Shortcuts', `<div class="opRow"><label for="kq">Cari</label><input id="kq" placeholder="Ketik nama perintah"></div><div class="tableWrap" style="max-height:52vh;overflow:auto"><table class="table sm"><thead><tr><th>Perintah</th><th>Shortcut bawaan</th><th>Shortcut Anda</th></tr></thead><tbody id="kRows">${rows()}</tbody></table></div>
+      <p class="hint">Shortcut diketik di mana saja saat denah aktif lalu Enter / Spasi (gaya Revit: dua huruf). Pisahkan beberapa shortcut dengan koma.</p><div class="miniActions"><button class="btn sm" id="kImp">Import…</button><button class="btn sm" id="kExp">Export…</button><button class="btn sm" id="kRst">Hapus semua shortcut tambahan</button></div>`, 'OK', () => {
+      const tgt = D || O; tgt.keys = { ...K }; if (!D) save(); setTimeout(() => modal('ui'), 0); }, true);
+    const bind = () => m.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { const a = i.value.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean), clash = a.find(x => Cmd.ALIAS[x] && !Cmd.ALIAS[x]._u && Cmd.ALIAS[x][0] !== i.dataset.k);
+      if (clash) { App.toast(`"${clash.toUpperCase()}" sudah dipakai ${Cmd.ALIAS[clash][2]}`); i.value = (K[i.dataset.k] || []).join(', ').toUpperCase(); return; } if (a.length) K[i.dataset.k] = a; else delete K[i.dataset.k]; });
+    bind(); m.querySelector('#kq').oninput = e => { q = e.target.value.toLowerCase(); m.querySelector('#kRows').innerHTML = rows(); bind(); };
+    m.querySelector('#kExp').onclick = () => App.download('ARDex_shortcuts.json', JSON.stringify(K, null, 1));
+    m.querySelector('#kImp').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => i.files[0].text().then(t => { try { Object.assign(K, JSON.parse(t)); m.querySelector('#kRows').innerHTML = rows(); bind(); } catch (e) { App.toast('File shortcut tidak valid'); } }); i.click(); };
+    m.querySelector('#kRst').onclick = () => { Object.keys(K).forEach(k => delete K[k]); m.querySelector('#kRows').innerHTML = rows(); bind(); };
+  }
+  function runMacro(mc) { if (!mc) return; if (!O.macroOn && !(D && D.macroOn)) return App.toast('Macro dinonaktifkan di Options → Macros'); const L = mc.cmds.split(/\r?\n/).map(s => s.trim()).filter(Boolean); let i = 0;
+    const step = () => { if (i >= L.length) return App.toast(`Macro "${mc.name}" selesai (${L.length} perintah)`); const c = L[i++]; try { Cmd.execute(c); } catch (e) { App.toast('Macro berhenti di: ' + c); return; } setTimeout(step, 120); };
+    document.getElementById('modal').classList.remove('on'); setTimeout(step, 60); }
+  return { get, save, apply, boot, modal, keysModal, runMacro, DEF };
+})();
+
+/* ---------------------------------------------------------------- ViewCube (gaya Revit) di tampilan 3D */
+const ViewCube = (() => {
+  'use strict';
+  let el = null, raf = 0, last = '';
+  const FACES = [['top', 'ATAS', 0, 1.5], ['front', 'DEPAN', 0, 0.05], ['right', 'KANAN', Math.PI / 2, 0.05], ['back', 'BELAKANG', Math.PI, 0.05], ['left', 'KIRI', -Math.PI / 2, 0.05]];
+  function host() { return typeof UI !== 'undefined' && UI.gl && UI.gl.wrap ? UI.gl.wrap.querySelector('.glStage') : null; }
+  function make(stg) {
+    el = document.createElement('div'); el.className = 'vCube';
+    el.innerHTML = `<div class="vcRing"><span class="vcN">U</span></div><div class="vcBox">${[['top', 'ATAS'], ['front', 'DEPAN'], ['right', 'KANAN'], ['back', 'BELAKANG'], ['left', 'KIRI'], ['bottom', 'BAWAH']].map(([k, t]) => `<div class="vcF vc-${k}" data-vf="${k}">${t}</div>`).join('')}</div><button class="vcHome" data-vf="iso" title="Tampilan awal (iso)">⌂</button>`;
+    stg.appendChild(el);
+    el.querySelectorAll('[data-vf]').forEach(f => f.onclick = e => { e.stopPropagation(); go(f.dataset.vf); });
+  }
+  function go(k) {
+    const v = UI.gl && UI.gl.v; if (!v) return; const O = window.OPT || {}, c = v.getCam(), F = FACES.find(f => f[0] === k);
+    const to = k === 'iso' ? { th: -0.75, ph: 0.62 } : k === 'bottom' ? { th: c.th, ph: -0.19 } : { th: F[2], ph: F[3] };
+    let dth = to.th - c.th; while (dth > Math.PI) dth -= 2 * Math.PI; while (dth < -Math.PI) dth += 2 * Math.PI;
+    const end = () => { if (O.vcFit && v.fit) v.fit(); };
+    if (!O.vcAnim) { v.setCam({ ...c, th: c.th + dth, ph: to.ph }); return end(); }
+    const t0 = performance.now(), D = 350; const step = t => { const u = Math.min(1, (t - t0) / D), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; v.setCam({ ...c, th: c.th + dth * e, ph: c.ph + (to.ph - c.ph) * e }); if (u < 1) requestAnimationFrame(step); else end(); }; requestAnimationFrame(step);
+  }
+  function tick() {
+    raf = 0; const stg = host(), O = window.OPT || {}; if (!stg || !O.vcShow || !(UI.gl && UI.gl.v)) { if (el) el.style.display = 'none'; return; }
+    if (!el || !stg.contains(el)) { if (el) el.remove(); make(stg); }
+    const c = UI.gl.v.getCam(), sz = { s: 64, m: 86, l: 112 }[O.vcSize] || 86, key = [c.th.toFixed(3), c.ph.toFixed(3), O.vcPos, sz, O.vcOpacity, O.vcCompass].join();
+    el.style.display = ''; if (key !== last) { last = key;
+      el.style.setProperty('--vs', sz + 'px'); el.style.setProperty('--vo', O.vcOpacity ?? .5); el.dataset.pos = O.vcPos || 'tr';
+      el.querySelector('.vcBox').style.transform = `rotateX(${(-c.ph * 180 / Math.PI).toFixed(2)}deg) rotateY(${(-c.th * 180 / Math.PI).toFixed(2)}deg)`;
+      const nd = (() => { try { return Sheets.northDeg() || 0; } catch (e) { return 0; } })(), ring = el.querySelector('.vcRing'); ring.style.display = O.vcCompass ? '' : 'none'; ring.style.transform = `rotateX(68deg) rotateZ(${(c.th * 180 / Math.PI - nd).toFixed(1)}deg)`; }
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() { if (!raf) raf = requestAnimationFrame(tick); }
+  return { sync, go };
 })();
 
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
@@ -12488,7 +12696,7 @@ setTimeout(() => App.render(), 0);
   const s = App.load(); App.state = s || newProject(); const S = App.state; S.version = '0.9'; S.grids = S.grids || []; S.spec.str_types = S.spec.str_types || {}; S.levels.forEach(l => l.plan = normalizePlan(l.plan));
   App.active = S.levels[0].id; CAD.init(App); uiLoad();
   if (!s) { UI.tabs = ['page:dashboard', 'plan:' + S.levels[0].id]; UI.cur = 'page:dashboard'; }
-  App.recompute(); bootRender(); initSideResize(); Files.init(); setTimeout(() => { try { Home.boot(); } catch (e) { console.warn(e); } }, 0);   // v1.21.18: halaman awal gaya Revit
+  App.recompute(); bootRender(); initSideResize(); Files.init(); setTimeout(() => { try { Opt.boot(); } catch (e) { console.warn(e); } try { Home.boot(); } catch (e) { console.warn(e); } }, 0);   // v1.21.18: halaman awal gaya Revit
   if ((S.links || []).length) Link.restore().then(() => App.render());
   $('#mProps').onclick = () => { UI.prOpen = true; $('.layout').classList.toggle('showProps'); $('.layout').classList.remove('showBrowser'); renderBrowser(); renderPalette(); };
   $('#mBrowser').onclick = () => { UI.brOpen = true; $('.layout').classList.toggle('showBrowser'); $('.layout').classList.remove('showProps'); renderBrowser(); };
@@ -12926,7 +13134,7 @@ const Cmd = (() => {
     log('Command line siap — ketik perintah (mis. W dinding, M pindah, C salin) atau ? untuk bantuan.');
     refresh();
   }
-  return { init, execute, refresh, saveCfg, ctxMenu, S, typedPoint, parseParam, prompt, ctx, CMDS, helpModal };
+  return { init, execute, refresh, saveCfg, ctxMenu, S, typedPoint, parseParam, prompt, ctx, CMDS, ALIAS, helpModal };
 })();
 Cmd.init();
 
