@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.27</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.28</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -593,7 +593,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.27</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.28</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -3821,17 +3821,23 @@ const Interop = (() => {
 
   /* ================================================================ ekspor IFC4 */
   function exportIfc(state) {
-    let n = 0; const L = [], add = s => { n++; L.push(`#${n}=${s};`); return n; };
-    const g = () => { const c = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'; let s = ''; for (let i = 0; i < 22; i++) s += c[Math.floor(Math.random() * 64)]; return `'${s}'`; };
+    let n = 0; const L = [], LAY = {}, pend = [], add = s => { n++; L.push(`#${n}=${s};`); track(s, n); return n; };
+    /* ARDex 1.21.28: lapisan presentasi CADCraft (IfcPresentationLayerAssignment) — layer sama dengan ekspor DXF */
+    const LMAP = [[/^IFCWALL\(/, 'A-WALL'], [/^IFCCURTAINWALL\(/, 'A-GLAZ-CWMG'], [/^IFCOPENINGELEMENT\(/, 'A-WALL-OPNG'], [/^IFCDOOR\(/, 'A-DOOR'], [/^IFCWINDOW\(/, 'A-GLAZ'], [/^IFCCOLUMN\([^,]*,[^,]*,'Kolom struktur'/, 'S-COLS'], [/^IFCCOLUMN\(/, 'A-COLS'],
+      [/^IFCSLAB\(/, 'S-SLAB'], [/^IFCBEAM\([^,]*,[^,]*,[^,]*,[^,]*,'sloof'/, 'S-FNDN'], [/^IFCBEAM\(/, 'S-BEAM'], [/^IFCSPACE\(/, 'A-AREA'], [/^IFCSTAIR\(/, 'A-FLOR-STRS'], [/^IFCRAILING\(/, 'A-FLOR-HRAL'], [/^IFCSANITARYTERMINAL\(/, 'P-SANR-FIXT'], [/^IFCLIGHTFIXTURE\(/, 'E-LITE-FIXT'], [/^IFCGRID\(/, 'S-GRID']];
+    function track(s, id) { if (/^IFCSHAPEREPRESENTATION\(/.test(s)) { pend.push(id); return; } const m = LMAP.find(x => x[0].test(s)); if (!m) return; if (pend.length) (LAY[m[1]] = LAY[m[1]] || []).push(...pend); pend.length = 0; }
+    const g = () => { const c = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'; let s = c[Math.floor(Math.random() * 4)]; for (let i = 1; i < 22; i++) s += c[Math.floor(Math.random() * 64)]; return `'${s}'`; };
     const q = s => `'${String(s).replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\')}'`, f = v => (+v).toFixed(4);
     const P3 = (x, y, z) => add(`IFCCARTESIANPOINT((${f(x)},${f(y)},${f(z)}))`), P2 = (x, y) => add(`IFCCARTESIANPOINT((${f(x)},${f(y)}))`), D3 = (x, y, z) => add(`IFCDIRECTION((${f(x)},${f(y)},${f(z)}))`);
-    const own = add(`IFCPERSON($,'AutoRAB',$,$,$,$,$,$)`), org = add(`IFCORGANIZATION($,'AutoRAB',$,$,$)`), po = add(`IFCPERSONANDORGANIZATION(#${own},#${org},$)`), app = add(`IFCAPPLICATION(#${org},'0.8','AutoRAB','AutoRAB')`);
-    const oh = add(`IFCOWNERHISTORY(#${po},#${app},$,.ADDED.,$,$,$,${Math.floor(Date.now() / 1000)})`);
-    const lu = add(`IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)`), au = add(`IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)`), ua = add(`IFCUNITASSIGNMENT((#${lu},#${au}))`);
+    const own = add(`IFCPERSON($,'ARDex',$,$,$,$,$,$)`), org = add(`IFCORGANIZATION($,'ARDex',$,$,$)`), po = add(`IFCPERSONANDORGANIZATION(#${own},#${org},$)`), app = add(`IFCAPPLICATION(#${org},'1.21','ARDex','ARDex')`);
+    const oh = add(`IFCOWNERHISTORY(#${po},#${app},$,.ADDED.,${Math.floor(Date.now() / 1000)},$,$,${Math.floor(Date.now() / 1000)})`);
+    const lu = add(`IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)`), au = add(`IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)`), vu = add(`IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)`), ua = add(`IFCUNITASSIGNMENT((#${lu},#${au},#${vu}))`);
+    const QT = (el, nm, A) => { const ids = A.filter(x => isFinite(x[2]) && x[2] > 0).map(([t, k, v]) => add(t === 'L' ? `IFCQUANTITYLENGTH('${k}',$,$,${f(v)},$)` : t === 'A' ? `IFCQUANTITYAREA('${k}',$,$,${f(v)},$)` : t === 'V' ? `IFCQUANTITYVOLUME('${k}',$,$,${f(v)},$)` : `IFCQUANTITYCOUNT('${k}',$,$,${Math.round(v)},$)`)); if (!ids.length) return; const eq = add(`IFCELEMENTQUANTITY(${g()},#${oh},'${nm}',$,'ARDex QTO (rumus: lihat Description per item RAB)',(${ids.map(i => '#' + i).join(',')}))`); add(`IFCRELDEFINESBYPROPERTIES(${g()},#${oh},$,$,(#${el}),#${eq})`); };
+    const pArea = P => Math.abs(P.reduce((a, q, i) => { const r = P[(i + 1) % P.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0) / 2);
     const wcs = add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`), ctx = add(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#${wcs},$)`);
     const body = add(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,#${ctx},$,.MODEL_VIEW.,$)`), axc = add(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Axis','Model',*,*,*,*,#${ctx},$,.GRAPH_VIEW.,$)`);
     const proj = add(`IFCPROJECT(${g()},#${oh},${q(state.name)},$,$,$,$,(#${ctx}),#${ua})`);
-    const sitePl = add(`IFCLOCALPLACEMENT($,#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`), site = add(`IFCSITE(${g()},#${oh},'Tapak',$,$,#${sitePl},$,$,.ELEMENT.,$,$,$,$,$)`);
+    const sitePl = add(`IFCLOCALPLACEMENT($,#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`), geo_ = state.geo && isFinite(state.geo.lat) ? state.geo : null, dms = v => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s_ = Math.floor(((a - d) * 60 - m) * 60), u = Math.round((((a - d) * 60 - m) * 60 - s_) * 1e6), k = v < 0 ? -1 : 1; return `(${k * d},${k * m},${k * s_},${k * u})`; }, site = add(`IFCSITE(${g()},#${oh},'Tapak',$,$,#${sitePl},$,$,.ELEMENT.,${geo_ ? dms(geo_.lat) : '$'},${geo_ ? dms(geo_.lon) : '$'},$,$,$)`);
     const bPl = add(`IFCLOCALPLACEMENT(#${sitePl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`), bld = add(`IFCBUILDING(${g()},#${oh},${q(state.name)},$,$,#${bPl},$,$,.ELEMENT.,$,$,$)`);
     add(`IFCRELAGGREGATES(${g()},#${oh},$,$,#${proj},(#${site}))`); add(`IFCRELAGGREGATES(${g()},#${oh},$,$,#${site},(#${bld}))`);
     const st = []; let z = 0;
@@ -3847,6 +3853,7 @@ const Interop = (() => {
         const sol = add(`IFCEXTRUDEDAREASOLID(#${prof},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)},#${D3(0, 0, 1)},${f(H)})`);
         const shape = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${axis},#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`);
         const wid = add(`${w.type === 'curtain' ? 'IFCCURTAINWALL' : 'IFCWALL'}(${g()},#${oh},${q((Engine.CAT.wall[w.type] || {}).label || 'Dinding')},$,${q(w.type)},#${wp},#${shape},${q(w.id)},$)`); els.push(wid); wallIds[w.id] = { wid, wp, a, ux, uy, t: w.thickness };
+        { const OA = (p.openings || []).filter(o => act(o) && o.wall_id === w.id).reduce((s_, o) => { const os = (state.spec.opening_spec || {})[o.code] || {}, hh = +(os.height ?? o.height ?? (o.kind === 'door' ? 2.1 : 1.2)); return s_ + (+o.width || 0) * hh; }, 0); QT(wid, 'Qto_WallBaseQuantities', [['L', 'Length', Lw], ['L', 'Width', +w.thickness], ['L', 'Height', H], ['A', 'GrossSideArea', Lw * H], ['A', 'NetSideArea', Lw * H - OA], ['V', 'GrossVolume', Lw * H * w.thickness], ['V', 'NetVolume', (Lw * H - OA) * w.thickness]]); }
         const pv = add(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.${w.exterior ? 'T' : 'F'}.),$)`), ps = add(`IFCPROPERTYSET(${g()},#${oh},'Pset_WallCommon',$,(#${pv}))`); add(`IFCRELDEFINESBYPROPERTIES(${g()},#${oh},$,$,(#${wid}),#${ps})`);
       });
       (p.openings || []).filter(act).forEach(o => {
@@ -3862,28 +3869,35 @@ const Interop = (() => {
       });
       (p.columns || []).filter(act).forEach(c => { const cp = add(`IFCLOCALPLACEMENT(#${pl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(c.center[0], c.center[1], 0)},$,$)`)})`), prof = add(`IFCRECTANGLEPROFILEDEF(.AREA.,$,#${add(`IFCAXIS2PLACEMENT2D(#${P2(0, 0)},$)`)},${f(c.size[0])},${f(c.size[1])})`);
         const sol = add(`IFCEXTRUDEDAREASOLID(#${prof},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)},#${D3(0, 0, 1)},${f(c.kind === 'struktur' ? l.floor_to_floor : H)})`);
-        els.push(add(`IFCCOLUMN(${g()},#${oh},${q(c.kind === 'struktur' ? 'Kolom struktur' : 'Kolom praktis')},$,$,#${cp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(c.id)},$)`)); });
+        const cid = add(`IFCCOLUMN(${g()},#${oh},${q(c.kind === 'struktur' ? 'Kolom struktur' : 'Kolom praktis')},$,$,#${cp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(c.id)},$)`); els.push(cid); const ch = c.kind === 'struktur' ? +l.floor_to_floor : H; QT(cid, 'Qto_ColumnBaseQuantities', [['L', 'Length', ch], ['A', 'CrossSectionArea', c.size[0] * c.size[1]], ['A', 'OuterSurfaceArea', 2 * (c.size[0] + c.size[1]) * ch], ['V', 'GrossVolume', c.size[0] * c.size[1] * ch]]); });
       (p.rooms || []).filter(act).forEach(r => { const rp = add(`IFCLOCALPLACEMENT(#${pl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`), poly = add(`IFCPOLYLINE((${r.polygon.concat([r.polygon[0]]).map(q2 => '#' + P2(q2[0], q2[1])).join(',')}))`);
         const prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#${poly})`), sol = add(`IFCEXTRUDEDAREASOLID(#${prof},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)},#${D3(0, 0, 1)},${f(H)})`);
-        const sp = add(`IFCSPACE(${g()},#${oh},${q(r.id)},$,$,#${rp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(r.name)},.ELEMENT.,.INTERNAL.,$)`); add(`IFCRELAGGREGATES(${g()},#${oh},$,$,#${s},(#${sp}))`); });
+        const sp = add(`IFCSPACE(${g()},#${oh},${q(r.id)},$,$,#${rp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(r.name)},.ELEMENT.,.INTERNAL.,$)`); add(`IFCRELAGGREGATES(${g()},#${oh},$,$,#${s},(#${sp}))`); const ra = pArea(r.polygon); QT(sp, 'Qto_SpaceBaseQuantities', [['L', 'Height', H], ['A', 'GrossFloorArea', ra], ['A', 'NetFloorArea', ra], ['V', 'GrossVolume', ra * H]]); });
       (p.slabs || []).filter(act).forEach(x => { const poly = add(`IFCPOLYLINE((${x.polygon.concat([x.polygon[0]]).map(q2 => '#' + P2(q2[0], q2[1])).join(',')}))`), prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#${poly})`);
         const sol = add(`IFCEXTRUDEDAREASOLID(#${prof},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, -(x.t || 0.12))},$,$)`)},#${D3(0, 0, 1)},${f(x.t || 0.12)})`), xp = add(`IFCLOCALPLACEMENT(#${pl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`);
-        els.push(add(`IFCSLAB(${g()},#${oh},'Plat lantai',$,$,#${xp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(x.id)},.FLOOR.)`)); });
+        const xid = add(`IFCSLAB(${g()},#${oh},'Plat lantai',$,$,#${xp},#${add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)},${q(x.id)},.FLOOR.)`); els.push(xid); const xa = pArea(x.polygon), xt = +(x.t || .12); QT(xid, 'Qto_SlabBaseQuantities', [['L', 'Depth', xt], ['L', 'Perimeter', x.polygon.reduce((a_, q2, i) => { const r2 = x.polygon[(i + 1) % x.polygon.length]; return a_ + Math.hypot(r2[0] - q2[0], r2[1] - q2[1]); }, 0)], ['A', 'GrossArea', xa], ['A', 'NetArea', xa], ['V', 'GrossVolume', xa * xt], ['V', 'NetVolume', xa * xt]]); });
       const ext = (poly, z0, h) => { const pp = add(`IFCPOLYLINE((${poly.concat([poly[0]]).map(q2 => '#' + P2(q2[0], q2[1])).join(',')}))`), prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#${pp})`);
         const sol = add(`IFCEXTRUDEDAREASOLID(#${prof},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, z0)},$,$)`)},#${D3(0, 0, 1)},${f(h)})`); return [add(`IFCLOCALPLACEMENT(#${pl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`), add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${body},'Body','SweptSolid',(#${sol}))`)}))`)]; };
       const band = (a, b, w) => { const L2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L2 * w / 2, ny = (b[0] - a[0]) / L2 * w / 2; return [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]; };
       (p.stairs || []).filter(act).forEach(x => { const [xp, sh] = ext(x.polygon, 0, +l.floor_to_floor); els.push(add(`IFCSTAIR(${g()},#${oh},'Tangga beton',$,$,#${xp},#${sh},${q(x.id)},.STRAIGHT_RUN_STAIR.)`)); });
       (p.beams || []).filter(act).forEach(x => { const hh = +x.h, z0 = x.kind === 'sloof' ? -hh : x.kind === 'ringbalk' ? H : x.kind === 'balok' ? +l.floor_to_floor - hh : H - hh, [xp, sh] = ext(band(x.axis[0], x.axis[1], +x.b), z0, hh);
-        els.push(add(`IFCBEAM(${g()},#${oh},${q(Engine.CAT.beamKind[x.kind] || 'Balok')},$,${q(x.kind)},#${xp},#${sh},${q(x.id)},.BEAM.)`)); });
+        const bid = add(`IFCBEAM(${g()},#${oh},${q(Engine.CAT.beamKind[x.kind] || 'Balok')},$,${q(x.kind)},#${xp},#${sh},${q(x.id)},.BEAM.)`); els.push(bid); const bl = Math.hypot(x.axis[1][0] - x.axis[0][0], x.axis[1][1] - x.axis[0][1]); QT(bid, 'Qto_BeamBaseQuantities', [['L', 'Length', bl], ['A', 'CrossSectionArea', +x.b * hh], ['V', 'GrossVolume', bl * +x.b * hh]]); });
       (p.railings || []).filter(act).forEach(x => x.path.slice(1).forEach((b, i) => { const [xp, sh] = ext(band(x.path[i], b, 0.05), 0, 1.0); els.push(add(`IFCRAILING(${g()},#${oh},'Railing',$,$,#${xp},#${sh},${q(x.id)},.GUARDRAIL.)`)); }));
       (p.fixtures || []).filter(act).forEach(x => { const T = { kloset: 'IFCSANITARYTERMINAL', kloset_jongkok: 'IFCSANITARYTERMINAL', wastafel: 'IFCSANITARYTERMINAL', shower: 'IFCSANITARYTERMINAL', sink: 'IFCSANITARYTERMINAL', lampu: 'IFCLIGHTFIXTURE' }[x.kind]; if (!T) return; const r = 0.2, c = x.pos, [xp, sh] = ext([[c[0] - r, c[1] - r], [c[0] + r, c[1] - r], [c[0] + r, c[1] + r], [c[0] - r, c[1] + r]], x.kind === 'lampu' ? H - 0.1 : 0, x.kind === 'lampu' ? 0.1 : 0.4);
         els.push(add(`${T}(${g()},#${oh},${q((Engine.CAT.fixture[x.kind] || {}).label || x.kind)},$,$,#${xp},#${sh},${q(x.id)},.NOTDEFINED.)`)); });
+      if (!st.length && (state.grids || []).length) { const GR = state.grids.filter(q2 => q2.a && q2.b), vert = q2 => Math.abs(q2.b[0] - q2.a[0]) < Math.abs(q2.b[1] - q2.a[1]), U = GR.filter(vert), V = GR.filter(q2 => !vert(q2));   // ARDex 1.21.28: grid as (IfcGrid) di layer S-GRID
+        const ax = q2 => add(`IFCGRIDAXIS(${q(q2.label || q2.name || q2.tag || q2.id || '')},#${add(`IFCPOLYLINE((#${P2(q2.a[0], q2.a[1])},#${P2(q2.b[0], q2.b[1])}))`)},.T.)`);
+        if (U.length && V.length) { const ua_ = U.map(ax), va_ = V.map(ax), fp = add(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('FootPrint','Model',*,*,*,*,#${ctx},$,.PLAN_VIEW.,$)`), curves = add(`IFCGEOMETRICCURVESET((${GR.map(q2 => '#' + add(`IFCPOLYLINE((#${P2(q2.a[0], q2.a[1])},#${P2(q2.b[0], q2.b[1])}))`)).join(',')}))`);
+          const gsh = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(#${add(`IFCSHAPEREPRESENTATION(#${fp},'FootPrint','GeometricCurveSet',(#${curves}))`)}))`), gpl = add(`IFCLOCALPLACEMENT(#${pl},#${add(`IFCAXIS2PLACEMENT3D(#${P3(0, 0, 0)},$,$)`)})`);
+          els.push(add(`IFCGRID(${g()},#${oh},'Grid as',$,$,#${gpl},#${gsh},(${ua_.map(i => '#' + i).join(',')}),(${va_.map(i => '#' + i).join(',')}),$,.RECTANGULAR.)`)); } }
       if (els.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${g()},#${oh},$,$,(${els.map(e => '#' + e).join(',')}),#${s})`);
       st.push(s); z += +l.floor_to_floor;
     });
     add(`IFCRELAGGREGATES(${g()},#${oh},$,$,#${bld},(${st.map(s => '#' + s).join(',')}))`);
+    const LD = typeof CadCraft !== 'undefined' ? Object.fromEntries(CadCraft.LAYERS.map(x => [x[0], x[4]])) : {};
+    Object.entries(LAY).forEach(([nm, ids]) => { if (ids.length) add(`IFCPRESENTATIONLAYERASSIGNMENT('${nm}',${q(LD[nm] || nm)},(${[...new Set(ids)].map(i => '#' + i).join(',')}),$)`); });
     const ts = new Date().toISOString().slice(0, 19);
-    return `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');\nFILE_NAME('${(state.name || 'autorab').replace(/'/g, '')}.ifc','${ts}',('AutoRAB'),('AutoRAB'),'AutoRAB 0.8','AutoRAB','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${L.join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
+    return `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');\nFILE_NAME('${(state.name || 'ardex').replace(/[^\x20-\x7e]/g, '').replace(/'/g, '')}.ifc','${ts}',('ARDex'),('ARDex'),'ARDex IFC4 + CADCraft layers','ARDex','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${L.join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
   }
 
   // v1.15: penyelarasan koordinat antar model disiplin (shared coordinates tidak ada di IFC).
@@ -8483,7 +8497,7 @@ const Sheets = (() => {
     const DI = [['A', 'ARSITEKTUR'], ['S', 'STRUKTUR'], ['M', 'MEP']], cur = x.disc === 'L' ? 'A' : x.disc === 'C' ? 'S' : x.disc,   /* v1.20.3: kop kantor 3 disiplin; lansekap → ARS, sipil → STR */ stmt = String(s.statement || '').split(/\n+/).filter(Boolean);
     const ttl = String(x.title || '').toUpperCase();
     return `<div class="tbk" style="right:${L.m}mm;top:${L.m}mm;width:${L.tbw}mm;height:${H}mm;font-size:${(5.4 * Math.min(1.6, sc)).toFixed(2)}pt">
-      ${cell('KETERANGAN', E_(x.note || ''), 'ket', `height:${(30 * sc).toFixed(1)}mm`)}
+      ${cell('KETERANGAN', E_(x.note || '') + (typeof CadCraft !== 'undefined' && CadCraft.qtoHtml ? CadCraft.qtoHtml(x) : ''), 'ket', `height:${(30 * sc).toFixed(1)}mm`)}
       <div class="kc stmt" style="height:${(62 * sc).toFixed(1)}mm"><small>PERNYATAAN</small><div class="st">${stmt.map((t, i) => `<p class="${/^\d+\./.test(t) ? 'li' : ''}">${E_(t)}</p>`).join('')}</div><div class="ttd"><span>TTD. PEMILIK</span><b>( ${E_(s.owner || '.....................')} )</b></div></div>
       ${cell('NAMA PROYEK', `<b class="cb">${E_(s.title || S.name)}</b>`)}
       ${cell('LOKASI PROYEK', `<b class="cb">${E_(s.loc || S.location || '')}</b>${s.addr ? `<span class="cs">${E_(s.addr)}</span>` : ''}`)}
@@ -11700,7 +11714,7 @@ function gate(kind, run) {
 }
 function exportMenu() {
   const S = App.state, base = safeName(S.name), lv = App.level();
-  const items = [['2D', [['svg1', `Denah ${lv.name} (.svg)`], ['svgall', 'Semua denah (.svg per lantai)'], ['dxf', 'Denah 2D semua lantai (.dxf, satuan m)']]], ['3D', [['ifc', 'Model IFC4 (.ifc)'], ['fbx', 'D5 Render / 3ds Max / Lumion / Twinmotion (.fbx)'], ['obj', 'Model 3D mesh (.obj)']]],
+  const items = [['2D', [['svg1', `Denah ${lv.name} (.svg)`], ['svgall', 'Semua denah (.svg per lantai)'], ['dxf', 'Denah 2D semua lantai (.dxf, layer CADCraft)'], ['pydxf', 'Skrip Python ezdxf (.py, DXF R2010 + lineweight)']]], ['3D', [['pyifc', 'Skrip Python ifcopenshell (.py)'], ['ifc', 'Model IFC4 (.ifc)'], ['fbx', 'D5 Render / 3ds Max / Lumion / Twinmotion (.fbx)'], ['obj', 'Model 3D mesh (.obj)']]],
     ['PIM / AIM', [['asset', 'Register aset PIM/AIM (.csv)']]], ['RAB', [['xlsx', 'RAB Excel (.xlsx)'], ['rabcsv', 'RAB (.csv)'], ['boqcsv', 'BOQ / QTO (.csv)']]], ['Proyek', [['json', 'Project file (.arp.json)']]]];
   const m = App.modal('Export File', `${items.map(([g, xs]) => `<div class="secH">${g}${g === 'RAB' || g === 'PIM / AIM' ? ' · melalui validation gate' : ''}</div><div class="miniActions" style="margin:6px 0 10px">${xs.map(([k, t]) => `<button class="btn" data-ex="${k}">${t}</button>`).join('')}</div>`).join('')}`, null, null, true);
   $$('[data-ex]', m).forEach(b => b.onclick = () => { const k = b.dataset.ex; m.classList.remove('on');
@@ -11708,6 +11722,8 @@ function exportMenu() {
     if (k === 'svgall') return S.levels.forEach((l, i) => setTimeout(() => App.download(`Denah_${base}_${l.code}.svg`, Exporter.planSvg(l)), i * 400));
     if (k === 'dxf') return App.download(`Denah_${base}.dxf`, exportDxf2D(S));
     if (k === 'ifc') return exportIfc();
+    if (k === 'pyifc') return App.download(`${safeName(S.name)}_ifc.py`, CadCraft.pyIfc(S));
+    if (k === 'pydxf') return App.download(`${safeName(S.name)}_dxf.py`, CadCraft.pyDxf(S));
     if (k === 'obj') return App.download(`Model_${base}.obj`, exportObj(S));
     if (k === 'fbx') return exportFbx(S);
     if (k === 'asset') return gate('PIM/AIM', d => exportAssets(d));
@@ -11804,7 +11820,7 @@ async function fileManager() {
 }
 /* ---------------------------------------------------------------- ekspor IFC: tambah Pset PIM/AIM */
 { const ex0 = Interop.exportIfc; Interop.exportIfc = function (state) { let txt = ex0(state); const add = [], S = state; let n = +(txt.match(/#(\d+)=/g) || []).map(s => +s.slice(1, -1)).reduce((a, b) => Math.max(a, b), 0);
-    const q = s => `'${String(s).replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\')}'`, g = () => { const c = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'; let s = ''; for (let i = 0; i < 22; i++) s += c[Math.floor(Math.random() * 64)]; return `'${s}'`; };
+    const q = s => `'${String(s).replace(/'/g, "''").replace(/[^\x20-\x7e]/g, c => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\')}'`, g = () => { const c = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'; let s = c[Math.floor(Math.random() * 4)]; for (let i = 1; i < 22; i++) s += c[Math.floor(Math.random() * 64)]; return `'${s}'`; };
     const byTag = new Map(); (txt.match(/#\d+=IFC(?:WALL|CURTAINWALL|DOOR|WINDOW|COLUMN|SLAB|BEAM|STAIR|RAILING|SANITARYTERMINAL|LIGHTFIXTURE)\([^\n]*/g) || []).forEach(l => { const id = +l.match(/^#(\d+)/)[1], tags = l.match(/'([a-z]{1,2}\d+)'/g); if (tags) byTag.set(tags[tags.length - 1].slice(1, -1), id); });
     S.levels.forEach(l => CAD.KINDS.forEach(([, k]) => (l.plan[k] || []).forEach(e => { if (!e.pim && !e.aim) return; const id = byTag.get(e.id); if (!id) return;
       [['Pset_AutoRAB_PIM', e.pim], ['Pset_AutoRAB_AIM', e.aim]].forEach(([nm, o]) => { if (!o || !Object.keys(o).length) return; const pv = Object.entries(o).map(([a, v]) => { n++; add.push(`#${n}=IFCPROPERTYSINGLEVALUE(${q(a)},$,IFCLABEL(${q(v)}),$);`); return n; });
@@ -13702,7 +13718,7 @@ const CadCraft = (() => {
   const PEN = [.09, .13, .18, .25, .35, .5, .7];
   const TXT = { title: 5, sub: 3.5, label: 2.5, dim: 2.5, small: 1.8 };   // tinggi huruf ISO 3098 (mm kertas)
   const FONT = `"ISOCPEUR","osifont","Arial Narrow","Liberation Sans Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif`;
-  const opt = () => { const N = App.state.notation = App.state.notation || {}; N.cc = Object.assign({ on: true, mono: true, font: true }, N.cc || {}); return N.cc; };
+  const opt = () => { const N = App.state.notation = App.state.notation || {}; N.cc = Object.assign({ on: true, mono: true, font: true, qto: true }, N.cc || {}); return N.cc; };
   /* ---- gaya lembar (disuntik ke dokumen sheet) */
   function css(d) { const o = opt(); if (!o.on) return '';
     return `
@@ -13772,15 +13788,331 @@ ${o.mono ? `.sheet:not([data-disc="M"]){--cad-hatch:#3a3a3a;--cad-wall:#fff;--ac
     return [...Hd, ...T, '0', 'SECTION', '2', 'ENTITIES', ...E, '0', 'ENDSEC', '0', 'EOF'].join('\r\n') + '\r\n'; }
   /* ---- panel di Editor Lembar */
   function section(P) { const o = opt(), sec = document.createElement('section'); sec.className = 'shSec'; sec.dataset.sec = 'cc';
-    sec.innerHTML = `<div class="shSecT">CADCraft · standar gambar</div><div class="shSecB"><div class="shOpt"><label><input type="checkbox" data-cc="on" ${o.on ? 'checked' : ''}> Mode gambar teknis (otomatis)</label><label><input type="checkbox" data-cc="font" ${o.font ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Huruf teknis ISO 3098</label><label><input type="checkbox" data-cc="mono" ${o.mono ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Monokrom (hitam-putih)</label></div>
-      <button class="btn sm" data-cca="chk">Cek lembar ini</button><button class="btn sm" data-cca="all">Cek semua</button><button class="btn sm" data-cca="lay">Layer & pena</button><button class="btn sm" data-cca="dxf">DXF berlayer</button></div>`;
+    sec.innerHTML = `<div class="shSecT">CADCraft · standar gambar</div><div class="shSecB"><div class="shOpt"><label><input type="checkbox" data-cc="on" ${o.on ? 'checked' : ''}> Mode gambar teknis (otomatis)</label><label><input type="checkbox" data-cc="font" ${o.font ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Huruf teknis ISO 3098</label><label><input type="checkbox" data-cc="mono" ${o.mono ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Monokrom (hitam-putih)</label><label><input type="checkbox" data-cc="qto" ${o.qto !== false ? 'checked' : ''} ${o.on ? '' : 'disabled'}> Ringkasan QTO di kop (Keterangan)</label></div>
+      <button class="btn sm" data-cca="chk">Cek lembar ini</button><button class="btn sm" data-cca="all">Cek semua</button><button class="btn sm" data-cca="lay">Layer & pena</button><button class="btn sm" data-cca="dxf">DXF berlayer</button><button class="btn sm" data-cca="qto">QTO lembar ini</button><button class="btn sm" data-cca="ifc">IFC berlayer + QTO</button><button class="btn sm" data-cca="pyi">Skrip ifcopenshell</button><button class="btn sm" data-cca="pyd">Skrip ezdxf</button></div>`;
     const pb = P.querySelector('.shPB'); pb.appendChild(sec); sec.querySelector('.shSecT').onclick = () => sec.classList.toggle('fold');
     sec.querySelectorAll('[data-cc]').forEach(i => i.onchange = () => { opt()[i.dataset.cc] = i.checked; App.commit('edit', 'CADCraft: ' + i.parentElement.textContent.trim()); });
     sec.querySelector('[data-cca="chk"]').onclick = () => { const s_ = document.getElementById('shSel'); checkModal(s_ ? [s_.value] : null); };
     sec.querySelector('[data-cca="all"]').onclick = () => checkModal(null); sec.querySelector('[data-cca="lay"]').onclick = layerModal;
+    const cur = () => { const s_ = document.getElementById('shSel'); return s_ ? Sheets.st().list.find(y => y.id === s_.value) : null; };
+    sec.querySelector('[data-cca="qto"]').onclick = () => CadCraft.qtoModal(cur());
+    sec.querySelector('[data-cca="ifc"]').onclick = () => exportIfc();
+    sec.querySelector('[data-cca="pyi"]').onclick = () => App.download(`${safeName(App.state.name)}_ifc.py`, CadCraft.pyIfc(App.state));
+    sec.querySelector('[data-cca="pyd"]').onclick = () => App.download(`${safeName(App.state.name)}_dxf.py`, CadCraft.pyDxf(App.state));
     sec.querySelector('[data-cca="dxf"]').onclick = () => App.download(`Denah_${safeName(App.state.name || 'ARDex')}_CADCraft.dxf`, dxf(App.state)); }
   return { LAYERS, LTYPES, PEN, TXT, FONT, css, check, checkModal, layerModal, dxf, section, opt };
 })();
+/* ARDex 1.21.28 — CADCraft: ringkasan QTO per gambar + skrip Python (ifcopenshell / ezdxf) siap jalan dari model aktif */
+Object.assign(CadCraft, (() => {
+  'use strict';
+  const r2 = v => Math.round(v * 1000) / 1000, segLen = P => P.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - P[i][0], q[1] - P[i][1]), 0), area = P => Math.abs(P.reduce((a, q, i) => { const r = P[(i + 1) % P.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0) / 2);
+  const opDim = (S, o) => { const os = ((S.spec || {}).opening_spec || {})[o.code] || {}, bv = o.kind === 'bv' || /^BV/i.test(o.code || ''); return { h: +(os.height ?? o.height ?? (o.kind === 'door' ? 2.1 : bv ? .4 : 1.2)), sill: +(os.sill ?? o.sill ?? (o.kind === 'door' ? 0 : bv ? 1.8 : .9)) }; };
+  /* QTO per lantai — rumus:
+     dinding: Lnet = Σ panjang as; A_bruto = L × H; A_netto = A_bruto − Σ(lebar × tinggi bukaan); V = A_netto × tebal
+     kolom: V = b × h × tinggi (struktur: tinggi lantai; praktis: tinggi dinding) · plat: V = luas × tebal · balok: V = panjang × b × h · lantai: Σ luas ruang */
+  function qtoLevel(lv) { const S = App.state, p = lv.plan || {}, act = e => e && !e.ignored, H = +lv.wall_height || 3, FF = +lv.floor_to_floor || H;
+    const W = (p.walls || []).filter(w => act(w) && w.axis), L = W.reduce((a, w) => a + segLen(w.axis), 0), O = (p.openings || []).filter(act), OA = O.reduce((a, o) => a + (+o.width || 0) * opDim(S, o).h, 0);
+    const Vw = W.reduce((a, w) => a + segLen(w.axis) * H * (+w.thickness || .15), 0) - O.reduce((a, o) => { const w = W.find(x => x.id === o.wall_id); return a + (+o.width || 0) * opDim(S, o).h * (w ? +w.thickness || .15 : .15); }, 0);
+    const C = (p.columns || []).filter(c => act(c) && c.size), Cs = C.filter(c => c.kind === 'struktur'), Cp = C.filter(c => c.kind !== 'struktur'), Vc = Cs.reduce((a, c) => a + c.size[0] * c.size[1] * FF, 0), Vp = Cp.reduce((a, c) => a + c.size[0] * c.size[1] * H, 0);
+    const SL = (p.slabs || []).filter(x => act(x) && x.polygon), Vs = SL.reduce((a, x) => a + area(x.polygon) * +(x.t || .12), 0), B = (p.beams || []).filter(x => act(x) && x.axis), Vb = B.reduce((a, x) => a + segLen(x.axis) * (+x.b || 0) * (+x.h || 0), 0);
+    const R = (p.rooms || []).filter(r => act(r) && r.polygon), FA = R.reduce((a, r) => a + area(r.polygon), 0), FX = (p.fixtures || []).filter(act);
+    return { L, H, Ab: L * H, OA, An: L * H - OA, Vw, nDoor: O.filter(o => o.kind === 'door').length, nWin: O.filter(o => o.kind !== 'door').length, nCs: Cs.length, nCp: Cp.length, Vc, Vp, Vs, Vb, FA, nRoom: R.length, nFx: FX.length }; }
+  const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+  function qtoRows(x) { const S = App.state, lv = x.lv ? S.levels.find(l => l.id === x.lv) : null; if (!lv) return null; const q = qtoLevel(lv), k = x.kind;
+    if (/^(strcol|strbeam|strslab|fnd)$/.test(k)) return [['Kolom struktur', `${q.nCs} bh · ${fmt(q.Vc)} m³`], ['Kolom praktis', `${q.nCp} bh · ${fmt(q.Vp)} m³`], ['Balok / sloof / ring', `${fmt(q.Vb)} m³`], ['Plat lantai', `${fmt(q.Vs)} m³`]];
+    if (/^(plumb|plumbW|plumbR|elec|hvac|elv)$/.test(k)) return [['Titik fixture', `${q.nFx} titik`], ['Ruang', `${q.nRoom}`], ['Luas lantai', `${fmt(q.FA)} m²`]];
+    if (/^(plan|doorPlan|floorpat|ceil)$/.test(k)) return [['Luas lantai (ruang)', `${fmt(q.FA)} m²`], ['Dinding (as)', `${fmt(q.L)} m`], ['Dinding netto', `${fmt(q.An)} m²`], ['Pintu / jendela', `${q.nDoor} / ${q.nWin} unit`], ['Kolom str. / praktis', `${q.nCs} / ${q.nCp} bh`]];
+    return null; }
+  function qtoHtml(x) { const o = CadCraft.opt(); if (!o.on || o.qto === false) return ''; const R = qtoRows(x); if (!R) return '';
+    return `<table class="ccQ" style="width:100%;border-collapse:collapse;margin-top:.6mm;font-size:.9em"><caption style="text-align:left;font-weight:700;letter-spacing:.04em">RINGKASAN QTO (otomatis dari model)</caption>${R.map(r => `<tr><td style="border-top:.1mm solid #000;padding:.2mm 0">${r[0]}</td><td style="border-top:.1mm solid #000;text-align:right;white-space:nowrap">${r[1]}</td></tr>`).join('')}</table>`; }
+  function qtoModal(x) { const S = App.state, lv = x && x.lv ? S.levels.find(l => l.id === x.lv) : null, L = lv ? [lv] : S.levels.filter(l => (l.plan.walls || []).some(w => !w.ignored)); const rows = L.map(l => [l, qtoLevel(l)]);
+    const T = [['Dinding — panjang as', 'm', 'Σ L', q => q.L], ['Dinding — luas bruto', 'm²', 'L × H', q => q.Ab], ['Bukaan pintu/jendela', 'm²', 'Σ b × h', q => q.OA], ['Dinding — luas netto', 'm²', 'L × H − Σ bukaan', q => q.An], ['Dinding — volume netto', 'm³', 'A_netto × t', q => q.Vw], ['Pintu', 'unit', 'n', q => q.nDoor], ['Jendela / BV', 'unit', 'n', q => q.nWin], ['Kolom struktur', 'm³', 'b × h × tinggi lantai', q => q.Vc], ['Kolom praktis', 'm³', 'b × h × tinggi dinding', q => q.Vp], ['Balok / sloof / ring', 'm³', 'L × b × h', q => q.Vb], ['Plat', 'm³', 'luas × tebal', q => q.Vs], ['Lantai (luas ruang)', 'm²', 'Σ luas poligon ruang', q => q.FA]];
+    const csv = [['Item', 'Satuan', 'Rumus', ...rows.map(r => r[0].name)].join(';'), ...T.map(t => [t[0], t[1], t[2], ...rows.map(r => fmt(t[3](r[1]), 3))].join(';'))].join('\n');
+    const m = App.modal('CADCraft — ringkasan QTO' + (lv ? ' · ' + lv.name : ''), `<div class="ccWrap"><table class="ccT"><thead><tr><th>Item</th><th>Satuan</th><th>Rumus</th>${rows.map(r => `<th style="text-align:right">${esc(r[0].name)}</th>`).join('')}</tr></thead><tbody>${T.map(t => `<tr><td>${t[0]}</td><td>${t[1]}</td><td><code>${t[2]}</code></td>${rows.map(r => `<td style="text-align:right">${fmt(t[3](r[1]), t[1] === 'unit' ? 0 : 2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">Volume geometri murni (tanpa waste factor). RAB lengkap dengan AHSP & waste ada di modul RAB.</p>`, 'Unduh CSV', () => App.download(`QTO_${safeName(S.name)}${lv ? '_' + safeName(lv.name) : ''}.csv`, '\ufeff' + csv), true); }
+  /* ---- data model ringkas untuk skrip */
+  function data(S) { let z = 0; const lv = S.levels.map(l => { const p = l.plan || {}, act = e => e && !e.ignored, H = +l.wall_height || 3, FF = +l.floor_to_floor || H, o = { name: l.name, z: r2(z), h: H, ff: FF,
+      walls: (p.walls || []).filter(w => act(w) && w.axis && w.axis.length > 1).map(w => ({ id: w.id, pts: w.axis.map(q => [r2(q[0]), r2(q[1])]), t: +w.thickness || .15, type: w.type || '', label: ((Engine.CAT.wall || {})[w.type] || {}).label || 'Dinding' })),
+      openings: (p.openings || []).filter(act).map(o_ => ({ wall: o_.wall_id, off: r2(+o_.offset || 0), w: r2(+o_.width || .8), ...opDim(S, o_), kind: o_.kind === 'door' ? 'door' : 'window', code: o_.code || '' })),
+      columns: (p.columns || []).filter(c => act(c) && c.center && c.size).map(c => ({ id: c.id, c: [r2(c.center[0]), r2(c.center[1])], b: c.size[0], h: c.size[1], str: c.kind === 'struktur' })),
+      slabs: (p.slabs || []).filter(x => act(x) && x.polygon).map(x => ({ id: x.id, poly: x.polygon.map(q => [r2(q[0]), r2(q[1])]), t: +(x.t || .12) })),
+      beams: (p.beams || []).filter(x => act(x) && x.axis).map(x => ({ id: x.id, a: x.axis[0], b: x.axis[x.axis.length - 1], w: +x.b || .15, h: +x.h || .3, kind: x.kind || 'balok' })),
+      rooms: (p.rooms || []).filter(r => act(r) && r.polygon).map(r => ({ id: r.id, name: r.name || '', poly: r.polygon.map(q => [r2(q[0]), r2(q[1])]) })) }; z += FF; return o; }).filter(l => l.walls.length || l.columns.length || l.slabs.length);
+    const g = S.geo && isFinite(S.geo.lat) ? { lat: S.geo.lat, lon: S.geo.lon } : null, site = (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon || null;
+    return { name: S.name || 'ARDex', generator: 'ARDex ' + (document.title.match(/\d+\.\d+\.\d+/) || [''])[0], levels: lv, grids: (S.grids || []).filter(q => q.a && q.b).map(q => ({ tag: q.label || q.name || q.tag || q.id || '', a: q.a, b: q.b })), site, geo: g, layers: CadCraft.LAYERS }; }
+  const json = S => JSON.stringify(data(S)).replace(/'''/g, "' ' '");
+  function pyIfc(S) { return `#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ARDex -> IFC4 via ifcopenshell (CADCraft: layer NCS/AIA + Qto_*BaseQuantities).
+Dibuat otomatis dari model ARDex. Jalankan:
+    pip install ifcopenshell numpy
+    python ${safeName(S.name)}_ifc.py  [output.ifc]
+Rumus QTO:
+    Dinding  : GrossSideArea = L x H ; NetSideArea = L x H - sum(b x h bukaan) ; NetVolume = NetSideArea x t
+    Kolom    : GrossVolume = b x h x tinggi
+    Plat     : GrossVolume = luas x tebal
+    Balok    : GrossVolume = L x b x h
+"""
+import json, math, sys
+import numpy as np
+import ifcopenshell
+from ifcopenshell.api import root, unit, context, aggregate, spatial, geometry, feature, layer, pset, project
+
+D = json.loads(r'''${json(S)}''')
+OUT = sys.argv[1] if len(sys.argv) > 1 else D["name"].replace(" ", "_") + "_CADCraft.ifc"
+
+def mat(x, y, z, ux=1.0, uy=0.0):
+    m = np.eye(4)
+    m[0][0], m[1][0], m[0][1], m[1][1] = ux, uy, -uy, ux
+    m[0][3], m[1][3], m[2][3] = x, y, z
+    return m
+
+def area(P):
+    return abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) / 2
+
+f = project.create_file(version="IFC4")
+proj = root.create_entity(f, ifc_class="IfcProject", name=D["name"])
+unit.assign_unit(f)
+model = context.add_context(f, context_type="Model")
+body = context.add_context(f, context_type="Model", context_identifier="Body", target_view="MODEL_VIEW", parent=model)
+site = root.create_entity(f, ifc_class="IfcSite", name="Tapak")
+bld = root.create_entity(f, ifc_class="IfcBuilding", name=D["name"])
+aggregate.assign_object(f, products=[site], relating_object=proj)
+aggregate.assign_object(f, products=[bld], relating_object=site)
+if D.get("geo"):
+    def dms(v):
+        a = abs(v); d = int(a); m = int((a - d) * 60); s = int(((a - d) * 60 - m) * 60); u = int(round(((((a - d) * 60 - m) * 60) - s) * 1e6)); k = -1 if v < 0 else 1
+        return (k * d, k * m, k * s, k * u)
+    site.RefLatitude, site.RefLongitude = dms(D["geo"]["lat"]), dms(D["geo"]["lon"])
+
+LAYDESC = {l[0]: l[4] for l in D["layers"]}
+_lay = {}
+def lay(name):
+    if name not in _lay:
+        _lay[name] = layer.add_layer(f, name=name)
+        _lay[name].Description = LAYDESC.get(name, name)
+    return _lay[name]
+
+def put(prod, rep, lname, m, storey, contain=True):
+    geometry.assign_representation(f, product=prod, representation=rep)
+    if contain:
+        spatial.assign_container(f, products=[prod], relating_structure=storey)
+    geometry.edit_object_placement(f, product=prod, matrix=m)
+    layer.assign_layer(f, items=[rep], layer=lay(lname))
+
+def qto(prod, name, props):
+    q = pset.add_qto(f, product=prod, name=name)
+    pset.edit_qto(f, qto=q, properties={k: round(float(v), 4) for k, v in props.items() if v and v > 0})
+
+SUM = []
+for L in D["levels"]:
+    st = root.create_entity(f, ifc_class="IfcBuildingStorey", name=L["name"])
+    st.Elevation = L["z"]
+    aggregate.assign_object(f, products=[st], relating_object=bld)
+    geometry.edit_object_placement(f, product=st, matrix=mat(0, 0, L["z"]))
+    z, H = L["z"], L["h"]
+    walls, tot = {}, {"L": 0, "An": 0, "Vw": 0, "Vc": 0, "Vs": 0, "Vb": 0, "FA": 0}
+    for w in L["walls"]:
+        P, t = w["pts"], w["t"]
+        for i in range(1, len(P)):
+            a, b = P[i - 1], P[i]
+            Lw = math.hypot(b[0] - a[0], b[1] - a[1])
+            if Lw < 1e-3:
+                continue
+            ux, uy = (b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw
+            el = root.create_entity(f, ifc_class="IfcCurtainWall" if w["type"] == "curtain" else "IfcWall", name=w["label"])
+            el.Tag = w["id"]
+            put(el, geometry.add_wall_representation(f, context=body, length=Lw, height=H, thickness=t, offset=-t / 2), "A-WALL", mat(a[0], a[1], z, ux, uy), st)
+            if i == 1:
+                walls[w["id"]] = (el, a, ux, uy, t)
+            oa = sum(o["w"] * o["h"] for o in L["openings"] if o["wall"] == w["id"]) if i == 1 else 0
+            qto(el, "Qto_WallBaseQuantities", {"Length": Lw, "Width": t, "Height": H, "GrossSideArea": Lw * H, "NetSideArea": Lw * H - oa, "GrossVolume": Lw * H * t, "NetVolume": (Lw * H - oa) * t})
+            tot["L"] += Lw; tot["An"] += Lw * H - oa; tot["Vw"] += (Lw * H - oa) * t
+    for o in L["openings"]:
+        if o["wall"] not in walls:
+            continue
+        wel, a, ux, uy, t = walls[o["wall"]]
+        x0, y0 = a[0] + ux * o["off"], a[1] + uy * o["off"]
+        op = root.create_entity(f, ifc_class="IfcOpeningElement", name="Bukaan " + o["code"])
+        put(op, geometry.add_wall_representation(f, context=body, length=o["w"], height=o["h"], thickness=t + 0.1, offset=-(t + 0.1) / 2), "A-WALL-OPNG", mat(x0, y0, z + o["sill"], ux, uy), st, contain=False)
+        feature.add_feature(f, feature=op, element=wel)
+        fill = root.create_entity(f, ifc_class="IfcDoor" if o["kind"] == "door" else "IfcWindow", name=o["code"])
+        fill.OverallWidth, fill.OverallHeight = o["w"], o["h"]
+        put(fill, geometry.add_wall_representation(f, context=body, length=o["w"], height=o["h"], thickness=0.05, offset=-0.025), "A-DOOR" if o["kind"] == "door" else "A-GLAZ", mat(x0, y0, z + o["sill"], ux, uy), st)
+        feature.add_filling(f, opening=op, element=fill)
+    for c in L["columns"]:
+        hc = L["ff"] if c["str"] else H
+        el = root.create_entity(f, ifc_class="IfcColumn", name="Kolom struktur" if c["str"] else "Kolom praktis")
+        el.Tag = c["id"]
+        b, h = c["b"], c["h"]
+        put(el, geometry.add_slab_representation(f, context=body, depth=hc, polyline=[(-b / 2, -h / 2), (b / 2, -h / 2), (b / 2, h / 2), (-b / 2, h / 2)]), "S-COLS" if c["str"] else "A-COLS", mat(c["c"][0], c["c"][1], z), st)
+        qto(el, "Qto_ColumnBaseQuantities", {"Length": hc, "CrossSectionArea": b * h, "GrossVolume": b * h * hc})
+        tot["Vc"] += b * h * hc
+    for s in L["slabs"]:
+        el = root.create_entity(f, ifc_class="IfcSlab", name="Plat lantai", predefined_type="FLOOR")
+        el.Tag = s["id"]
+        put(el, geometry.add_slab_representation(f, context=body, depth=s["t"], polyline=[tuple(q) for q in s["poly"]]), "S-SLAB", mat(0, 0, z - s["t"]), st)
+        A = area(s["poly"])
+        qto(el, "Qto_SlabBaseQuantities", {"Depth": s["t"], "GrossArea": A, "NetArea": A, "GrossVolume": A * s["t"], "NetVolume": A * s["t"]})
+        tot["Vs"] += A * s["t"]
+    for bm in L["beams"]:
+        a, b = bm["a"], bm["b"]
+        Lb = math.hypot(b[0] - a[0], b[1] - a[1])
+        if Lb < 1e-3:
+            continue
+        ux, uy = (b[0] - a[0]) / Lb, (b[1] - a[1]) / Lb
+        z0 = z - bm["h"] if bm["kind"] == "sloof" else z + H if bm["kind"] == "ringbalk" else z + L["ff"] - bm["h"] if bm["kind"] == "balok" else z + H - bm["h"]
+        el = root.create_entity(f, ifc_class="IfcBeam", name=bm["kind"])
+        el.Tag = bm["id"]
+        put(el, geometry.add_wall_representation(f, context=body, length=Lb, height=bm["h"], thickness=bm["w"], offset=-bm["w"] / 2), "S-FNDN" if bm["kind"] == "sloof" else "S-BEAM", mat(a[0], a[1], z0, ux, uy), st)
+        qto(el, "Qto_BeamBaseQuantities", {"Length": Lb, "CrossSectionArea": bm["w"] * bm["h"], "GrossVolume": Lb * bm["w"] * bm["h"]})
+        tot["Vb"] += Lb * bm["w"] * bm["h"]
+    for r in L["rooms"]:
+        sp = root.create_entity(f, ifc_class="IfcSpace", name=r["id"])
+        sp.LongName = r["name"]
+        aggregate.assign_object(f, products=[sp], relating_object=st)
+        put(sp, geometry.add_slab_representation(f, context=body, depth=H, polyline=[tuple(q) for q in r["poly"]]), "A-AREA", mat(0, 0, z), st, contain=False)
+        A = area(r["poly"])
+        qto(sp, "Qto_SpaceBaseQuantities", {"Height": H, "NetFloorArea": A, "GrossFloorArea": A, "GrossVolume": A * H})
+        tot["FA"] += A
+    SUM.append((L["name"], tot))
+
+if D["grids"] and D["levels"]:
+    first = f.by_type("IfcBuildingStorey")[0]
+    vert = lambda g: abs(g["b"][0] - g["a"][0]) < abs(g["b"][1] - g["a"][1])
+    U = [g for g in D["grids"] if vert(g)]; V = [g for g in D["grids"] if not vert(g)]
+    if U and V:
+        ax = lambda g: f.createIfcGridAxis(g["tag"], f.createIfcPolyline([f.createIfcCartesianPoint(tuple(map(float, g["a"]))), f.createIfcCartesianPoint(tuple(map(float, g["b"])))]), True)
+        grid = root.create_entity(f, ifc_class="IfcGrid", name="Grid as")
+        grid.UAxes, grid.VAxes = [ax(g) for g in U], [ax(g) for g in V]
+        spatial.assign_container(f, products=[grid], relating_structure=first)
+        geometry.edit_object_placement(f, product=grid, matrix=mat(0, 0, 0))
+
+f.write(OUT)
+print("IFC ditulis:", OUT)
+print("%-18s %10s %10s %10s %10s %10s %10s %10s" % ("Lantai", "Dind.L m", "Dind.An m2", "Dind.V m3", "Kolom m3", "Plat m3", "Balok m3", "Lantai m2"))
+for n, t in SUM:
+    print("%-18s %10.2f %10.2f %10.3f %10.3f %10.3f %10.3f %10.2f" % (n[:18], t["L"], t["An"], t["Vw"], t["Vc"], t["Vs"], t["Vb"], t["FA"]))
+`; }
+  function pyDxf(S) { return `#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ARDex -> DXF R2010 via ezdxf (CADCraft: layer NCS/AIA, lineweight ISO 128, DIMSTYLE 1:100, arsir ANSI31).
+    pip install ezdxf
+    python ${safeName(S.name)}_dxf.py [output.dxf] [skala=100]
+"""
+import json, math, sys
+import ezdxf
+from ezdxf.enums import TextEntityAlignment
+
+D = json.loads(r'''${json(S)}''')
+OUT = sys.argv[1] if len(sys.argv) > 1 else D["name"].replace(" ", "_") + "_CADCraft.dxf"
+N = int(sys.argv[2]) if len(sys.argv) > 2 else 100
+K = N / 1000.0  # 1 mm kertas dalam meter model
+
+doc = ezdxf.new("R2010", setup=True)
+doc.units = ezdxf.units.M
+doc.header["$INSUNITS"] = 6
+doc.header["$LWDISPLAY"] = 1
+doc.header["$LTSCALE"] = N / 100.0
+LW_OK = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100]
+for name, aci, lt, pen, desc in D["layers"]:
+    lw = min(LW_OK, key=lambda v: abs(v - pen * 100))
+    if name not in doc.layers:
+        doc.layers.add(name, color=aci, linetype=lt if lt in doc.linetypes else "Continuous", lineweight=lw).description = desc
+if "ISO" not in doc.styles:
+    doc.styles.add("ISO", font="isocp.shx").dxf.width = 0.85
+ds = doc.dimstyles.duplicate_entry("Standard", "ARDEX-1-%d" % N)
+ds.dxf.dimtxt, ds.dxf.dimtsz, ds.dxf.dimexe, ds.dxf.dimexo, ds.dxf.dimgap = 2.5 * K, 1.2 * K, 1.5 * K, 1.5 * K, 0.8 * K
+ds.dxf.dimlfac, ds.dxf.dimdec, ds.dxf.dimtxsty, ds.dxf.dimtad, ds.dxf.dimclrd, ds.dxf.dimclre = 1000, 0, "ISO", 1, 256, 256
+msp = doc.modelspace()
+
+def txt(s, p, h, ly, rot=0.0):
+    msp.add_text(str(s), height=h, rotation=rot, dxfattribs={"layer": ly, "style": "ISO"}).set_placement(p, align=TextEntityAlignment.MIDDLE_CENTER)
+
+def poly(P, ly, closed=True):
+    msp.add_lwpolyline(P, close=closed, dxfattribs={"layer": ly})
+
+def hatch(P, ly, pat="ANSI31", sc=None):
+    h = msp.add_hatch(dxfattribs={"layer": ly})
+    h.set_pattern_fill(pat, scale=sc or 0.25 * K * 10)
+    h.paths.add_polyline_path(P, is_closed=True)
+
+def area(P):
+    return abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) / 2
+
+dx = 0.0
+for L in D["levels"]:
+    pts = [q for w in L["walls"] for q in w["pts"]] or [c["c"] for c in L["columns"]]
+    if not pts:
+        continue
+    x0, x1 = min(q[0] for q in pts), max(q[0] for q in pts)
+    y0, y1 = min(q[1] for q in pts), max(q[1] for q in pts)
+    o = lambda q: (q[0] + dx, q[1])
+    ops = {}
+    for op in L["openings"]:
+        ops.setdefault(op["wall"], []).append(op)
+    for w in L["walls"]:
+        P, t = w["pts"], w["t"]
+        for i in range(1, len(P)):
+            a, b = P[i - 1], P[i]
+            Lw = math.hypot(b[0] - a[0], b[1] - a[1])
+            if Lw < 1e-3:
+                continue
+            u = ((b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw); n = (-u[1], u[0])
+            at = lambda s, side: o((a[0] + u[0] * s + n[0] * t / 2 * side, a[1] + u[1] * s + n[1] * t / 2 * side))
+            cuts = sorted([(max(0, q["off"]), min(Lw, q["off"] + q["w"]), q) for q in (ops.get(w["id"], []) if i == 1 else [])], key=lambda c: c[0])
+            s0 = 0.0
+            for c0, c1, q in cuts + [(Lw, Lw, None)]:
+                if c0 - s0 > 1e-3:
+                    R = [at(s0, 1), at(c0, 1), at(c0, -1), at(s0, -1)]
+                    poly(R, "A-WALL"); hatch(R, "A-WALL-PATT")
+                if q:
+                    wd = c1 - c0
+                    if q["kind"] == "door":
+                        hinge = at(c0, 1); a0 = math.degrees(math.atan2(u[1], u[0]))
+                        msp.add_line(hinge, (hinge[0] + n[0] * wd, hinge[1] + n[1] * wd), dxfattribs={"layer": "A-DOOR"})
+                        msp.add_arc(hinge, wd, a0, a0 + 90, dxfattribs={"layer": "A-DOOR"})
+                    else:
+                        for k in (1, 0.33, -0.33, -1):
+                            msp.add_line(at(c0, k), at(c1, k), dxfattribs={"layer": "A-GLAZ"})
+                    m = at((c0 + c1) / 2, -1)
+                    txt(q["code"], (m[0] - n[0] * 4 * K, m[1] - n[1] * 4 * K), 2.5 * K, "A-DOOR-IDEN")
+                s0 = max(s0, c1)
+    for c in L["columns"]:
+        b, h = c["b"], c["h"]; cx, cy = c["c"]
+        R = [o((cx - b / 2, cy - h / 2)), o((cx + b / 2, cy - h / 2)), o((cx + b / 2, cy + h / 2)), o((cx - b / 2, cy + h / 2))]
+        poly(R, "S-COLS" if c["str"] else "A-COLS")
+        hatch(R, "S-COLS-PATT" if c["str"] else "A-COLS", "SOLID" if c["str"] else "ANSI31")
+    for bm in L["beams"]:
+        msp.add_line(o(bm["a"]), o(bm["b"]), dxfattribs={"layer": "S-FNDN" if bm["kind"] == "sloof" else "S-BEAM"})
+    for r in L["rooms"]:
+        P = [o(q) for q in r["poly"]]
+        poly(P, "A-AREA")
+        cx = sum(q[0] for q in P) / len(P); cy = sum(q[1] for q in P) / len(P)
+        txt(r["name"].upper(), (cx, cy + 1.5 * K), 2.5 * K, "A-AREA-IDEN")
+        txt(("%.2f m2" % area(r["poly"])).replace(".", ","), (cx, cy - 2.0 * K), 1.8 * K, "A-AREA-IDEN")
+    for g in D["grids"]:
+        a, b = o(g["a"]), o(g["b"])
+        msp.add_line(a, b, dxfattribs={"layer": "S-GRID"})
+        Lg = math.hypot(b[0] - a[0], b[1] - a[1]) or 1; u = ((b[0] - a[0]) / Lg, (b[1] - a[1]) / Lg); r = 4 * K
+        c = (b[0] + u[0] * r, b[1] + u[1] * r)
+        msp.add_circle(c, r, dxfattribs={"layer": "S-GRID-IDEN"}); txt(g["tag"], c, 3.5 * K, "S-GRID-IDEN")
+    if L is D["levels"][0] and D.get("site"):
+        poly([o(q) for q in D["site"]], "C-PROP")
+    st = "ARDEX-1-%d" % N
+    msp.add_linear_dim(base=(x0 + dx, y1 + 14 * K), p1=o((x0, y1)), p2=o((x1, y1)), dimstyle=st, dxfattribs={"layer": "A-ANNO-DIMS"}).render()
+    msp.add_linear_dim(base=(x0 + dx - 14 * K, y0), p1=o((x0, y0)), p2=o((x0, y1)), angle=90, dimstyle=st, dxfattribs={"layer": "A-ANNO-DIMS"}).render()
+    vx = sorted({round(g["a"][0], 3) for g in D["grids"] if abs(g["b"][0] - g["a"][0]) < 1e-6})
+    for a_, b_ in zip(vx, vx[1:]):
+        msp.add_linear_dim(base=(x0 + dx, y1 + 7 * K), p1=o((a_, y1)), p2=o((b_, y1)), dimstyle=st, dxfattribs={"layer": "A-ANNO-DIMS"}).render()
+    txt("DENAH " + L["name"].upper(), ((x0 + x1) / 2 + dx, y0 - 16 * K), 5 * K, "A-ANNO-TEXT")
+    txt("SKALA 1 : %d" % N, ((x0 + x1) / 2 + dx, y0 - 22 * K), 2.5 * K, "A-ANNO-TEXT")
+    dx += (x1 - x0) + 60 * K
+
+doc.saveas(OUT)
+print("DXF ditulis:", OUT, "| layer:", ", ".join(sorted({e.dxf.layer for e in msp})))
+`; }
+  return { qtoLevel, qtoRows, qtoHtml, qtoModal, data, pyIfc, pyDxf };
+})());
 TypeProps.open = TP2.open;
 try { ShPanel.init(); } catch (e) { } document.addEventListener('DOMContentLoaded', () => ShPanel.init());   // ARDex 1.21.21: Type Properties lanjutan
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
@@ -13897,6 +14229,7 @@ const Cmd = (() => {
     ['rab', ['rab'], 'RAB & harga', () => App.go('rab')],
     ['boq', ['boq'], 'BOQ', () => App.go('boq')],
     ['help', ['?', 'help', 'bantuan'], 'Daftar perintah', () => helpModal()],
+    ['ccqto', ['qto', 'ccq'], 'CADCraft: ringkasan QTO semua lantai (rumus + CSV)', () => CadCraft.qtoModal(null)],
     ['cadcraft', ['cc', 'cadcraft'], 'CADCraft: cek standar gambar semua lembar', () => CadCraft.checkModal(null)], ['cclayer', ['ccl', 'layerstd'], 'CADCraft: tabel layer & pena standar', () => CadCraft.layerModal()],
     ['geo', ['geo', 'lokasi', 'location'], 'Lokasi proyek (koordinat → citra & bangunan sekitar)', () => Geo.open()],
     ['align', ['al', 'align'], 'Align (Revit AL)', () => XTools.start('align')], ['mirrorpick', ['mm', 'mirrorpick'], 'Mirror — Pick Axis', () => XTools.start('mirrorpick')], ['mirrordraw', ['dm'], 'Mirror — Draw Axis', () => CAD.startCmd('mirror')],
