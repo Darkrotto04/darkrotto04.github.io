@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.44</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.45</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -596,7 +596,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.44</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.45</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -8824,7 +8824,10 @@ const Sheets = (() => {
         const siteSheet = (mode) => { const SO_ = (App.state.notation || {}).site || {}, INT = mode === 'int', TS_ = Math.max(.5, Math.min(1.3, +SO_.tbl || .7));
           const sp = S.spec || {}, si = S.site || {}, bb = bldBox(), WL = S.levels.filter(q => (q.plan.walls || []).some(w => !w.ignored)), L0 = WL[0] || S.levels[0], pl0 = S.levels[0].plan;
           let P = (pl0.site && pl0.site.polygon) || sp.site_polygon, auto = false;
-          if (!P || P.length < 3) { auto = !(+si.w > 0 && +si.l > 0); const dB = bb.y1 - bb.y0, w = +si.w > 0 ? +si.w : bb.x1 - bb.x0 + 2, l = +si.l > 0 ? +si.l : dB + 5, fr0 = +si.front > 0 ? +si.front : +si.l > 0 ? Math.max(0, Math.min(3, l - dB)) : 3, x0 = (bb.x0 + bb.x1) / 2 - w / 2, y0 = bb.y0 - fr0; P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + l], [x0, y0 + l]]; }   /* ARDex 1.21.33: ukuran lahan dari data apa adanya (tidak ditambah) */
+          if (!P || P.length < 3) {   /* ARDex 1.21.45: lahan = batas model (semua elemen proyek di semua lantai, tanpa tambahan margin); ukuran data lahan dipakai apa adanya, diratakan ke pojok model */
+            const MX = [], addP = A_ => (A_ || []).forEach(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) && MX.push(q)); S.levels.forEach(lv_ => { const p_ = lv_.plan || {}; ['walls', 'beams', 'steel'].forEach(k => (p_[k] || []).filter(e => !e.ignored && !e.ctx).forEach(e => addP(e.axis))); ['slabs', 'areas', 'masses', 'rooms'].forEach(k => (p_[k] || []).filter(e => !e.ignored && !e.ctx && !e.sign && e.kind !== 'luas').forEach(e => addP(e.polygon))); (p_.lines || []).filter(e => !e.ignored && !e.ctx).forEach(e => addP(e.path)); });
+            const mb = MX.length ? { x0: Math.min(...MX.map(q => q[0])), x1: Math.max(...MX.map(q => q[0])), y0: Math.min(...MX.map(q => q[1])), y1: Math.max(...MX.map(q => q[1])) } : bb, mw = mb.x1 - mb.x0, md = mb.y1 - mb.y0;
+            auto = !(+si.w > 0 && +si.l > 0); const w = +si.w > 0 ? +si.w : mw, l = +si.l > 0 ? +si.l : md, x0 = mb.x0, y0 = mb.y0 - (+si.front > 0 ? +si.front : 0); P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + l], [x0, y0 + l]]; }   /* ARDex 1.21.33: ukuran lahan dari data apa adanya (tidak ditambah) */
           const NP = P.length, cen = P.reduce((a, q) => [a[0] + q[0] / NP, a[1] + q[1] / NP], [0, 0]), LL = Math.abs(Engine.polyArea(P));
           const e0 = P[0], e1 = P[1], eL = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1, u = [(e1[0] - e0[0]) / eL, (e1[1] - e0[1]) / eL]; let nr = [-u[1], u[0]]; if ((cen[0] - e0[0]) * nr[0] + (cen[1] - e0[1]) * nr[1] > 0) nr = [-nr[0], -nr[1]];
           const rowG = +si.road_w || +sp.road_w || 0, row = rowG || 3, sal = .6, tro = rowG && rowG < 4 ? 0 : 1.5, gsb = +si.gsb || +sp.gsb || Math.max(1, Math.round(row / 2 * 2) / 2), ext = 3, road = String(si.road_name || sp.road_name || 'JALAN').toUpperCase();   // lebar jalan sesuai data (tidak dibulatkan / ditambah)
@@ -8863,7 +8866,7 @@ const Sheets = (() => {
           /* bangunan: atap (bidang + notasi kemiringan), dak, footprint */
           let RS = { surfs: [] }; try { RS = Engine.roofSurfaces(S) || RS; } catch (e) { }
           /* ARDex 1.21.34: tapak bangunan (dinding terluar) + tepi dak lantai teratas, lalu bidang atap di atasnya — bentuk & posisi sesuai denah */
-          s += poly([[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]], `fill="#fff" stroke="${ink}" stroke-width="${PW(.5)}"`);
+          (L0.plan.walls || []).filter(w => !w.ignored && !w.ctx && w.axis && w.axis.length >= 2).forEach(w => { const [a_, b_] = [w.axis[0], w.axis[w.axis.length - 1]], Lw = Math.hypot(b_[0] - a_[0], b_[1] - a_[1]) || 1, t2 = (+w.thickness || .15) / 2, nv = [-(b_[1] - a_[1]) / Lw * t2, (b_[0] - a_[0]) / Lw * t2]; s += poly([[a_[0] + nv[0], a_[1] + nv[1]], [b_[0] + nv[0], b_[1] + nv[1]], [b_[0] - nv[0], b_[1] - nv[1]], [a_[0] - nv[0], a_[1] - nv[1]]], `fill="${ink}" stroke="${ink}" stroke-width="${PW(.18)}"`); });   /* dinding persis dari model (bukan kotak bbox) */
           { const TSL = topSlabLevel(); ((TSL && TSL.plan.slabs) || []).filter(x => !x.ignored && x.polygon && x.polygon.length > 2).forEach(x => { s += poly(x.polygon, `fill="#fff" stroke="${ink}" stroke-width="${PW(.25)}"`); }); }
           (RS.surfs || []).forEach(sf => { const G = sf.G || {}, rot = G.rot || 0, c = Math.cos(rot), sn = Math.sin(rot), Q = (G.polyL || []).map(v => [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c]); if (Q.length > 2) s += poly(Q, `fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}" stroke-linejoin="round"`); });
           const TS = topSlabLevel(); let dak = '', ANN = ''; LCOL = []; try { dak = TS ? floorShape(TS, n, { force: true, dakOnly: true }) : ''; } catch (e) { }
