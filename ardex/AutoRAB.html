@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.25</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.26</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -585,10 +585,14 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 .shSecB>.seg{flex:1 1 100%}.shSecB>.seg button{flex:1}
 .sheetView .shMain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}.sheetView .shMain>.shHost{flex:1;min-height:0}
 .shBar.shBarSlim{flex-wrap:nowrap;gap:6px;padding:5px 10px}.shBar.shBarSlim #shSel{min-width:0;max-width:340px;flex:0 1 340px}.shBar.shBarSlim .st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.geoModal{width:min(1020px,96vw)!important}.geoG{display:grid;grid-template-columns:1fr 340px;gap:14px}.geoG .span2{grid-column:1 / -1}
+.geoPrev{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;font-size:12px;text-align:center}
+.geoPrev img{width:100%;height:100%;object-fit:cover}.geoPin{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid #fff;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px #dc2626}
+@media(max-width:800px){.geoG{grid-template-columns:1fr}}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.25</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.26</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -2822,6 +2826,7 @@ const View3D = (() => {
         drawRoof(G, sp, top.z0 + +top.l.wall_height + G.zOff, roofCol(sp, sel.has('null:roof')), pickColor(null, 'roof'), gb);
       }
     }
+    if (typeof Geo !== 'undefined') try { Geo.mesh3d(m, state, opt || {}, pickColor); } catch (e) { console.warn('geo3d', e); }   // ARDex 1.21.26: lokasi
     m.ghostOn = false; m.levelZ = lv.map(o => o.z0);
     /* v1.20.26: Hide in View (elemen) — buang segitiga milik elemen tersembunyi */
     if (opt.hideEl && opt.hideEl.length) { const H = new Set(opt.hideEl), keyOf = (T, i) => { const k = Math.round(T.id[i] * 255) + (Math.round(T.id[i + 1] * 255) << 8) + (Math.round(T.id[i + 2] * 255) << 16), q = PICK[k - 1]; return q ? q.level + ':' + q.id : ''; };
@@ -4616,7 +4621,11 @@ const pSetup = {
           <div class="field"><label for="siL">Panjang tapak (m)</label><input id="siL" type="number" step="0.1" data-site="l" value="${S.site.l || ''}" placeholder="mis. 15"></div>
           <div class="field"><label for="siX">Pojok kiri-bawah x (m)</label><input id="siX" type="number" step="0.1" data-site="x0" value="${S.site.x0 ?? -1}"></div>
           <div class="field"><label for="siY">Pojok kiri-bawah y (m)</label><input id="siY" type="number" step="0.1" data-site="y0" value="${S.site.y0 ?? -1}"></div>
-          <div class="field"><label for="siR">Elevasi muka jalan (m, thd ±0,00 lantai)</label><input id="siR" type="number" step="0.05" data-site="road_el" value="${S.site.road_el ?? ''}" placeholder="−0,15"></div></div>
+          <div class="field"><label for="siR">Elevasi muka jalan (m, thd ±0,00 lantai)</label><input id="siR" type="number" step="0.05" data-site="road_el" value="${S.site.road_el ?? ''}" placeholder="−0,15"></div>
+          <div class="field"><label for="siRw">Lebar jalan depan (m)</label><input id="siRw" type="number" step="0.1" data-site="road_w" value="${S.site.road_w || ''}" placeholder="mis. 3"></div>
+          <div class="field"><label for="siRn">Nama jalan</label><input id="siRn" data-site-t="road_name" value="${esc(S.site.road_name || '')}" placeholder="mis. Jl. Melur Tugu V"></div>
+          <div class="field"><label for="siG">GSB (m)</label><input id="siG" type="number" step="0.1" data-site="gsb" value="${S.site.gsb || ''}" placeholder="otomatis ½ lebar jalan"></div>
+          <div class="field"><label>Lokasi (koordinat)</label><button class="btn sm" id="siGeo" type="button">${S.geo && S.geo.lat != null ? '📍 ' + (+S.geo.lat).toFixed(5) + ', ' + (+S.geo.lon).toFixed(5) : '📍 Atur lokasi…'}</button></div></div>
           <p class="note">Koordinat mengikuti denah LT1 (titik 0 di as kiri-bawah). Kosongkan lebar/panjang bila lansekap tidak dihitung.${App.res.summary.site_area ? ` Luas tapak ${fmt(App.res.summary.site_area, 2)} m².` : ''}</p></div></div>
       </div>`;
   },
@@ -4630,6 +4639,7 @@ const pSetup = {
       App.modal('Salin denah', `<p>Denah ${esc(l.name)} akan diganti dengan salinan ${esc(src.name)} (typical floor). Lanjutkan?</p>`, 'Salin', () => { l.plan = JSON.parse(JSON.stringify(src.plan)); l.plan.stairs = []; l.source = 'salin ' + src.code; App.commit('level', `${l.name} disalin dari ${src.name}`, l); }); s.value = ''; });
     $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [S.levels[i - 1], S.levels[i]] = [S.levels[i], S.levels[i - 1]]; App.commit('level', 'Urutan lantai diubah'); });
     $$('[data-del]').forEach(b => b.onclick = () => { const l = S.levels.find(x => x.id === b.dataset.del); App.modal('Hapus lantai', `<p>Hapus ${esc(l.name)} beserta ${counts(l)} elemennya? Tindakan ini tidak bisa dibatalkan.</p>`, 'Hapus', () => { S.levels = S.levels.filter(x => x !== l); if (App.active === l.id) App.active = S.levels[0].id; App.commit('level', l.name + ' dihapus'); }); });
+    $$('[data-site-t]').forEach(i => i.onchange = () => { S.site[i.dataset.siteT] = i.value.trim(); App.commit('setup', 'Tapak diperbarui'); }); if ($('#siGeo')) $('#siGeo').onclick = () => Geo.open();
     $$('[data-site]').forEach(i => i.onchange = () => { S.site[i.dataset.site] = i.value === '' ? 0 : +i.value; if (i.dataset.site === 'road_el') S.site.road_set = i.value !== ''; App.commit('setup', 'Tapak diperbarui'); });
   },
 };
@@ -5723,7 +5733,8 @@ const CAD = (() => {
        { const [a_, c_] = b.axis, L_ = Math.hypot(c_[0] - a_[0], c_[1] - a_[1]) || 1, nx = -(c_[1] - a_[1]) / L_ * b.b / 2, ny = (c_[0] - a_[0]) / L_ * b.b / 2;   // v1.21.10: garis tepi balok
          g += [1, -1].map(k_ => `<line x1="${a_[0] + k_ * nx}" y1="${-(a_[1] + k_ * ny)}" x2="${c_[0] + k_ * nx}" y2="${-(c_[1] + k_ * ny)}" stroke="${S(b.id) ? 'var(--sel)' : INK}" stroke-width="${LWP * .9}" vector-effect="non-scaling-stroke" pointer-events="none"/>`).join(''); } });
     MK('str'); if (T.vis.steel) live(p.steel).forEach(b => { g += `<line data-id="${b.id}" x1="${b.axis[0][0]}" y1="${-b.axis[0][1]}" x2="${b.axis[1][0]}" y2="${-b.axis[1][1]}" stroke="${S(b.id) ? 'var(--sel)' : 'var(--steel)'}" stroke-width=".1"/>`; });
-    MK('ars'); const OW = T._prn ? Math.max(.004, (+LWS.wallCut || .25) * .55 * (+T.annScale || 1) / 10) : Math.max(.006, .8 * SCALE), WL = live(p.walls);   // ARDex 1.21.23: garis tepi dinding = pena potong (lebih tipis, proporsional)
+    if (!T._prn && typeof Geo !== 'undefined' && A.state.geo && A.level() === A.state.levels[0]) g = Geo.underlay() + g;   // ARDex 1.21.26: citra & bangunan sekitar di denah tapak
+      MK('ars'); const OW = T._prn ? Math.max(.004, (+LWS.wallCut || .25) * .55 * (+T.annScale || 1) / 10) : Math.max(.006, .8 * SCALE), WL = live(p.walls);   // ARDex 1.21.23: garis tepi dinding = pena potong (lebih tipis, proporsional)
     if (T.vis.wall && RV) {
       const L_ = (w, width, stroke, extra = '') => `<line x1="${w.axis[0][0]}" y1="${-w.axis[0][1]}" x2="${w.axis[1][0]}" y2="${-w.axis[1][1]}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="square" ${extra}/>`;
       // join-aware: poligon dinding dari sambungan L/T/X (sama dengan 3D). Garis tepi semua dinding dulu, lalu isian -> sambungan menyatu.
@@ -7730,6 +7741,7 @@ const Sheets = (() => {
     notes: ['G', '01', 'b', 'Catatan umum & spesifikasi teknis', 0, 'Dari spesifikasi proyek', 'auto', 'r'],
     legend: ['G', '02', '', 'Legenda & simbol standar', 0, 'Simbol, singkatan', 'auto', 'r'],
     site: ['G', '03', '', 'Site plan & key plan', 0, 'Tapak, bangunan, orientasi', 'auto', 'r'],
+    siteInt: ['G', '03', 'b', 'Site plan — data & intensitas bangunan', 0, 'Site plan + tabel KDB/KLB/KDH, GSB, ROW', 'auto', 'r'],   // ARDex 1.21.26
     topo: ['G', '04', '', 'Topografi & kontur', 0, 'Dari surveyor — unggah gambar', 'man', 'g'],
     siteman: ['G', '05', '', 'Site management & logistik', 0, 'Dari kontraktor/MK — unggah gambar', 'man', 'g'],
     coverA: ['A', '00', '', 'Sampul Arsitektur', 0, 'Sampul bidang arsitektur + daftar lembar ARS', 'auto', 'r'],   // v1.20.55: sampul per bidang
@@ -7846,7 +7858,7 @@ const Sheets = (() => {
       case 'doorPlan': return n('openings') ? ['ok', `${n('openings')} bukaan`] : ['warn', 'belum ada pintu/jendela di lantai ini'];
       case 'index': case 'legend': return ['ok', 'otomatis'];
       case 'notes': case 'snotes': return ['ok', 'dari spesifikasi proyek'];
-      case 'site': return (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon ? ['ok', 'tapak ada'] : ['warn', 'tapak belum digambar (Landscape → Tapak) — berisi bangunan saja'];
+      case 'siteInt': case 'site': return (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon ? ['ok', 'tapak ada'] : ['warn', 'tapak belum digambar (Landscape → Tapak) — berisi bangunan saja'];
       case 'plan': return n('walls') ? [(S.grids || []).length && n('dims') ? 'ok' : 'warn', (S.grids || []).length && n('dims') ? `${n('walls')} dinding, ${n('rooms')} ruang, ${n('dims')} dimensi` : 'belum ada grid/dimensi → Anotasi → Grid + dimensi otomatis'] : ['warn', 'belum ada dinding'];
       case 'roof': return has('roofs') ? ['ok', 'atap digambar'] : has('walls') ? ['ok', 'atap otomatis dari spesifikasi'] : ['warn', 'belum ada dinding/atap'];
       case 'roofSect': return roofModels().length ? ['ok', 'rangka diajukan dari ' + (roofModels()[0].src === 'model' ? 'atap model' : 'spesifikasi')] : ['warn', 'belum ada atap berkemiringan'];
@@ -8559,8 +8571,8 @@ const Sheets = (() => {
       return [{ inner: `<div class="notes" style="left:${A.x}mm;top:${A.y}mm;width:${A.w}mm;height:${A.h}mm"><h2>${k === 'notes' ? 'CATATAN UMUM & SPESIFIKASI TEKNIS' : 'CATATAN UMUM STRUKTUR'}</h2><div class="cols">${li.map(([h, a]) => `<div><h3>${E_(h)}</h3><ol>${a.map(t => `<li>${E_(t)}</li>`).join('')}</ol></div>`).join('')}</div></div>`, scale: '–' }]; }
     if (k === 'legend') return [{ inner: legendHTML(A), scale: '–' }];
     if (k === 'roofSect') return roofSectSheets(A, d);
-    if (['plan', 'doorPlan', 'site', 'roof', 'roofTop', 'floorpat', 'ceil', 'strcol', 'strbeam', 'strslab', 'fnd', 'elec', 'plumb', 'plumbW', 'plumbR', 'hvac', 'elv', 'pave', 'drain', 'green'].includes(k)) {
-      const l = k === 'fnd' ? Engine.fndLevel(S) : ['site', 'pave', 'drain', 'green'].includes(k) ? S.levels[0] : k === 'roof' ? S.levels[S.levels.length - 1] : lv; const o = { func: k === 'plan' || k === 'site' };
+    if (['plan', 'doorPlan', 'site', 'siteInt', 'roof', 'roofTop', 'floorpat', 'ceil', 'strcol', 'strbeam', 'strslab', 'fnd', 'elec', 'plumb', 'plumbW', 'plumbR', 'hvac', 'elv', 'pave', 'drain', 'green'].includes(k)) {
+      const l = k === 'fnd' ? Engine.fndLevel(S) : ['site', 'siteInt', 'pave', 'drain', 'green'].includes(k) ? S.levels[0] : k === 'roof' ? S.levels[S.levels.length - 1] : lv; const o = { func: k === 'plan' || k === 'site' };
       const INK_ = mod ? '#0f172a' : '#111', fg0 = f => (Engine.CAT.fixture[f.kind] || {}).g || '';
       if (k === 'plan') {   // v1.18: denah arsitektur gaya gambar kerja — hanya elemen ARS + kolom; grid, dimensi, tag ruang, garis potong, penanda tampak, utara
         o.vis = { beam: false, slab: false, steel: false, mep: false, lsk: false, roof: false, fnd: false, mass: false, grid: false, roomTag: false, opTag: !!(typeof Draft !== 'undefined' && Draft.NT().opening.tag) };   // v1.20.11: denah utama tanpa notasi kode kusen (P1/J1/BV1) — ada di lembar Jadwal kusen
@@ -8580,23 +8592,24 @@ const Sheets = (() => {
             g += halo(c[0], -c[1], `DAK BETON t = ${Math.round(t * 100)} cm`, 2.2 * K, { c: INK_, b: true }) + halo(c[0], -(c[1] - 3.2 * K), `EL. ${elTxt(zt)} · waterproofing · i = 1–2 %`, 1.8 * K, { c: INK_ }); }); return g; }; }
         const by = {}; (l.plan.openings || []).filter(q => !q.ignored && !q.embed).forEach(q => { const kk = q.code || q.kind; (by[kk] = by[kk] || { q, n: 0 }).n++; });
         o.ket = Object.keys(by).sort((a, b_) => a.localeCompare(b_, 'id', { numeric: true })).map(kk => { const { q, n: c_ } = by[kk], D_ = opDims(q); return [kk, `${D_.kd === 'door' ? 'PINTU' : D_.kd === 'bv' ? 'BOVENLIGHT' : 'JENDELA'} ${cm(D_.w)} × ${cm(D_.h)} cm${D_.kd !== 'door' ? ' · ambang ' + cm(D_.si) + ' cm' : ''}`, `${c_} bh`]; }); }
-      if (k === 'site' || k === 'roof' || k === 'roofTop') {   // v1.18: tampak atas dari model 3D (atap & dak asli IFC); rangka atap dari batang baja/rangka model
+      if (k === 'site' || k === 'siteInt' || k === 'roof' || k === 'roofTop') {   // v1.18: tampak atas dari model 3D (atap & dak asli IFC); rangka atap dari batang baja/rangka model
         const one = (title, sub, sceneOpt, ann) => { const B = Proj.scene(sceneOpt).bb.x1 > -1e8 ? Proj.scene(sceneOpt).bb : null; if (!B || !isFinite(B.x0)) return null; const pad = k === 'site' ? 18 : 8, w = B.x1 - B.x0 + 2 * pad, h = B.y1 - B.y0 + 2 * pad, n = pickN(w, h, A.w - 2, A.h - 11), K = n / 1000, tv = topView(n, mod, sceneOpt);
           let svg = tv.s + (ann ? ann(n, K, B) : ''); const site = (S.levels[0].plan.site && S.levels[0].plan.site.polygon) || S.spec.site_polygon; if (k === 'site' && site) svg = `<polygon points="${site.map(q => `${q[0]},${-q[1]}`).join(' ')}" fill="none" stroke="${INK_}" stroke-width="${.5 * K}" stroke-dasharray="${4 * K} ${1.5 * K} ${K} ${1.5 * K}"/>` + svg;
           svg += northArrow(B.x1 + pad - 8 * K, -(B.y1 + pad - 10 * K), K, INK_);
           const geo = { svg, box: { x0: B.x0 - pad, x1: B.x1 + pad, z0: B.y0 - pad, z1: B.y1 + pad } }, vw = Math.min(A.w, w * 1000 / n + 6), vh = Math.min(A.h, h * 1000 / n + 15); return { inner: vpBox(svgView(geo, vw - 2, vh - 11, n), title, sub, n, A.x + (A.w - vw) / 2, A.y + (A.h - vh) / 2, vw, vh), scale: '1:' + n }; };
         /* ARDex 1.21.25 — Site plan vektor lengkap: batas & dimensi lahan, jalan/ROW/trotoar/saluran, GSB, atap + notasi bidang & kemiringan, dak, lansekap, utilitas, aliran air, peil, tabel KDB/KLB/KDH, legenda */
-        const siteSheet = () => {
+        const siteSheet = (mode) => { const SO_ = (App.state.notation || {}).site || {}, INT = mode === 'int', TS_ = Math.max(.5, Math.min(1.3, +SO_.tbl || .7));
           const sp = S.spec || {}, si = S.site || {}, bb = bldBox(), WL = S.levels.filter(q => (q.plan.walls || []).some(w => !w.ignored)), L0 = WL[0] || S.levels[0], pl0 = S.levels[0].plan;
           let P = (pl0.site && pl0.site.polygon) || sp.site_polygon, auto = false;
           if (!P || P.length < 3) { auto = true; const w = Math.max(+si.w || 0, bb.x1 - bb.x0 + 2), l = Math.max(+si.l || 0, bb.y1 - bb.y0 + 5), x0 = (bb.x0 + bb.x1) / 2 - w / 2, y0 = bb.y0 - (+si.front || 3); P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + l], [x0, y0 + l]]; }
           const NP = P.length, cen = P.reduce((a, q) => [a[0] + q[0] / NP, a[1] + q[1] / NP], [0, 0]), LL = Math.abs(Engine.polyArea(P));
           const e0 = P[0], e1 = P[1], eL = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1, u = [(e1[0] - e0[0]) / eL, (e1[1] - e0[1]) / eL]; let nr = [-u[1], u[0]]; if ((cen[0] - e0[0]) * nr[0] + (cen[1] - e0[1]) * nr[1] > 0) nr = [-nr[0], -nr[1]];
-          const row = +sp.road_w || +si.road_w || 6, sal = .6, tro = 1.5, gsb = +sp.gsb || +si.gsb || Math.max(1, Math.round(row / 2 * 2) / 2), ext = 3, road = String(sp.road_name || si.road || 'JALAN AKSES').toUpperCase();
+          const rowG = +si.road_w || +sp.road_w || 0, row = rowG || 3, sal = .6, tro = rowG && rowG < 4 ? 0 : 1.5, gsb = +si.gsb || +sp.gsb || Math.max(1, Math.round(row / 2 * 2) / 2), ext = 3, road = String(si.road_name || sp.road_name || 'JALAN').toUpperCase();   // lebar jalan sesuai data (tidak dibulatkan / ditambah)
           const at = (p, s, t) => [p[0] + u[0] * s + nr[0] * t, p[1] + u[1] * s + nr[1] * t], band = (t0, t1) => [at(e0, -ext, t0), at(e0, eL + ext, t0), at(e0, eL + ext, t1), at(e0, -ext, t1)];
-          const pts = [...P, ...band(0, sal + tro + row + 1), [bb.x0, bb.y0], [bb.x1, bb.y1]], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+          const far0 = P.reduce((m_, q) => Math.max(m_, (q[0] - e0[0]) * -nr[0] + (q[1] - e0[1]) * -nr[1]), 0), NB = SO_.neigh ? [-1, 1].map(sd => { const sh = sd < 0 ? -eL : eL; return { L: [at(e0, sh, 0), at(e0, sh + eL, 0), at(e0, sh + eL, -far0), at(e0, sh, -far0)], B: [at(e0, sh + .3, -Math.min(gsb, far0 * .3)), at(e0, sh + eL - .3, -Math.min(gsb, far0 * .3)), at(e0, sh + eL - .3, -far0 + 1.2), at(e0, sh + .3, -far0 + 1.2)] }; }) : [];
+          const pts = [...P, ...band(0, sal + tro + row + 1), [bb.x0, bb.y0], [bb.x1, bb.y1], ...NB.flatMap(q => q.L)], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
           let X0 = Math.min(...xs) - 4, X1 = Math.max(...xs) + 4, Y0 = Math.min(...ys) - 4, Y1 = Math.max(...ys) + 4;
-          let n = pickN(X1 - X0, Y1 - Y0, A.w - 2, A.h - 11), K = n / 1000; const TW = 64; n = pickN(X1 - X0 + TW * K, Y1 - Y0, A.w - 2, A.h - 11); K = n / 1000; X1 += TW * K;
+          let n = pickN(X1 - X0, Y1 - Y0, A.w - 2, A.h - 11), K = n / 1000; const TW = INT ? Math.round(64 * TS_) : 0; n = pickN(X1 - X0 + TW * K, Y1 - Y0, A.w - 2, A.h - 11); K = n / 1000; X1 += TW * K;
           const ink = INK_, PW = mm => (mm * K).toFixed(4), fs = 2.1 * K, Pt = q => `${q[0].toFixed(3)},${(-q[1]).toFixed(3)}`, poly = (Q, a) => `<polygon points="${Q.map(Pt).join(' ')}" ${a}/>`, ln = (a, b, at_) => `<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" ${at_}/>`;
           const fmt = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ','), txt = (p, t, o = {}) => halo(p[0], -p[1], t, o.fs || fs, { c: ink, ...o });
           const rotTxt = (p, ang, t, o = {}) => { let a = ang * 180 / Math.PI; if (a > 90) a -= 180; if (a < -90) a += 180; return `<g transform="translate(${p[0]} ${-p[1]}) rotate(${-a})">${halo(0, 0, t, o.fs || fs, { c: ink, ...o })}</g>`; };
@@ -8610,11 +8623,13 @@ const Sheets = (() => {
             <pattern id="${id_}s" width=".3" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".3" height=".3" fill="#fff"/><path d="M0 0V.3" stroke="#9aa" stroke-width=".02"/></pattern>`;
           let s = '';
           /* jalan, trotoar, saluran kota */
+          if (SO_.geo !== false && App.state.geo && typeof Geo !== 'undefined') { defs += `<clipPath id="${id_}k"><rect x="${X0}" y="${-Y1}" width="${X1 - X0 - TW * K}" height="${Y1 - Y0}"/></clipPath>`; s += `<g clip-path="url(#${id_}k)">${Geo.underlay({ img: SO_.img !== false, ctx: true, op: .5, fill: '#eceef1', stroke: ink, sw: PW(.18) })}</g>`; }
+          NB.forEach(q => { s += poly(q.L, `fill="none" stroke="${ink}" stroke-width="${PW(.18)}" stroke-dasharray="${3 * K} ${1.5 * K}"`) + poly(q.B, `fill="#eceef1" stroke="${ink}" stroke-width="${PW(.25)}"`) + rotTxt([(q.B[0][0] + q.B[2][0]) / 2, (q.B[0][1] + q.B[2][1]) / 2], Math.atan2(u[1], u[0]), 'BANGUNAN TETANGGA', { fs: fs * .75 }); });
           s += poly(band(sal + tro, sal + tro + row), `fill="#f3f4f6" stroke="none"`) + poly(band(sal, sal + tro), `fill="url(#${id_}p)" stroke="none"`) + poly(band(0, sal), `fill="url(#${id_}s)" stroke="none"`);
-          [0, sal, sal + tro, sal + tro + row].forEach((t, i) => { s += ln(at(e0, -ext, t), at(e0, eL + ext, t), `stroke="${ink}" stroke-width="${PW(i === 2 || i === 3 ? .25 : .18)}"`); });
+          [...new Set([0, sal, sal + tro, sal + tro + row])].forEach((t, i) => { s += ln(at(e0, -ext, t), at(e0, eL + ext, t), `stroke="${ink}" stroke-width="${PW(i === 2 || i === 3 ? .25 : .18)}"`); });
           s += ln(at(e0, -ext, sal + tro + row / 2), at(e0, eL + ext, sal + tro + row / 2), `stroke="${ink}" stroke-width="${PW(.13)}" stroke-dasharray="${3 * K} ${2 * K}"`);
           const ang = Math.atan2(u[1], u[0]);
-          s += rotTxt(at(e0, eL / 2, sal + tro + row * .72), ang, `${road} — ROW ${fmt(row)} m`, { b: true, fs: fs * 1.15 }) + rotTxt(at(e0, eL / 2, sal + tro / 2 + .35 * K), ang, 'TROTOAR', { fs: fs * .8 }) + rotTxt(at(e0, -ext + 2.2, sal / 2 + .4 * K), ang, 'SALURAN KOTA', { fs: fs * .75 });
+          s += rotTxt(at(e0, eL / 2, sal + tro + row * .72), ang, rowG ? `${road} — LEBAR ${fmt(row)} m` : `${road} (lebar belum diisi)`, { b: true, fs: fs * 1.15 }) + (tro ? rotTxt(at(e0, eL / 2, sal + tro / 2 + .35 * K), ang, 'TROTOAR', { fs: fs * .8 }) : '') + rotTxt(at(e0, -ext + 2.2, sal / 2 + .4 * K), ang, 'SALURAN KOTA', { fs: fs * .75 });
           /* lansekap (perkerasan / RTH) */
           let green = 0, hard = 0; S.levels.slice(0, 2).forEach(q => (q.plan.areas || []).filter(a => !a.ignored && a.polygon && a.polygon.length > 2).forEach(a => { const kd = String(a.kind || a.type || ''), ar = Math.abs(Engine.polyArea(a.polygon)), g_ = /taman|green|rumput|grass/.test(kd); if (/grass/.test(kd)) green += ar * .5; else if (g_) green += ar; else hard += ar;
             s += poly(a.polygon, `fill="${g_ ? `url(#${id_}g)` : /aspal/.test(kd) ? '#d6d6d6' : /paving|grass/.test(kd) ? `url(#${id_}p)` : `url(#${id_}c)`}" stroke="${ink}" stroke-width="${PW(.13)}"`); }));
@@ -8627,7 +8642,6 @@ const Sheets = (() => {
           if (!(RS.surfs || []).length && !dak) s += poly([[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]], `fill="#fff" stroke="${ink}" stroke-width="${PW(.5)}"`);
           (L0.plan.walls || []).filter(w => !w.ignored && w.axis).forEach(w => { s += `<polyline points="${w.axis.map(Pt).join(' ')}" fill="none" stroke="${ink}" stroke-width="${PW(.13)}" stroke-dasharray="${1.5 * K} ${1 * K}"/>`; });
           s += dak; try { s += roofAnn(K); } catch (e) { }
-          s += txt([(bb.x0 + bb.x1) / 2, bb.y0 + 4.2 * K], (d.std.title || S.name || 'BANGUNAN').toUpperCase(), { b: true, fs: fs * 1.25 }) + txt([(bb.x0 + bb.x1) / 2, bb.y0 + 1.6 * K], `${WL.length} LANTAI · PEIL ±0,00`, { fs: fs * .85 });
           /* pohon & utilitas */
           const FX = S.levels.slice(0, 2).flatMap(q => (q.plan.fixtures || []).filter(f => !f.ignored && f.pos));
           FX.filter(f => /pohon|tree|palem|perdu|tanaman/i.test(f.kind + ' ' + ((Engine.CAT.fixture[f.kind] || {}).label || ''))).forEach(f => { const r = +f.r || 1.2; s += `<circle cx="${f.pos[0]}" cy="${-f.pos[1]}" r="${r}" fill="none" stroke="#3f7d3a" stroke-width="${PW(.18)}" stroke-dasharray="${.6 * K} ${.4 * K}"/>` + ln([f.pos[0] - r * .3, f.pos[1]], [f.pos[0] + r * .3, f.pos[1]], `stroke="#3f7d3a" stroke-width="${PW(.13)}"`) + ln([f.pos[0], f.pos[1] - r * .3], [f.pos[0], f.pos[1] + r * .3], `stroke="#3f7d3a" stroke-width="${PW(.13)}"`); });
@@ -8638,33 +8652,34 @@ const Sheets = (() => {
           P.forEach((q, i) => { const b = P[(i + 1) % NP]; s += i === 0 ? dimE(q, b, -(gsb + 4 * K) * 0 - 4.5 * K) : dimE(q, b, 4.5 * K); });
           s += `<g><circle cx="${e0[0]}" cy="${-e0[1]}" r="${1.1 * K}" fill="#fff" stroke="${ink}" stroke-width="${PW(.25)}"/><path d="M${e0[0]} ${-e0[1] - 1.1 * K}V${-e0[1] + 1.1 * K}M${e0[0] - 1.1 * K} ${-e0[1]}H${e0[0] + 1.1 * K}" stroke="${ink}" stroke-width="${PW(.18)}"/></g>` + halo(e0[0] + 2 * K, -e0[1] - 1.6 * K, 'BM / PATOK', fs * .75, { c: ink, a: 'start' });
           const far = P.reduce((b, q) => (q[0] - e0[0]) * -nr[0] + (q[1] - e0[1]) * -nr[1] > (b[0] - e0[0]) * -nr[0] + (b[1] - e0[1]) * -nr[1] ? q : b, P[0]), depth = (far[0] - e0[0]) * -nr[0] + (far[1] - e0[1]) * -nr[1];
-          s += rotTxt(at(e0, eL / 2, -depth + 3.5 * K), ang, `LUAS LAHAN ± ${fmt(LL)} m²${auto ? ' (asumsi — gambar batas tapak di Landscape → Tapak)' : ''}`, { b: true, fs: fs * .95 });
+          s += rotTxt(at(e0, eL / 2, -depth + 3.5 * K), ang, `LUAS LAHAN ± ${fmt(LL)} m²${auto ? ' (asumsi)' : ''}`, { b: true, fs: fs * .95 });
           /* akses masuk + aliran air hujan */
           const ia = at(e0, eL * .25, sal + tro * .8), ib = at(e0, eL * .25, -gsb * .7), ar = (a, b, w_) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, v = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], h = 1.4 * K; return ln(a, b, `stroke="${ink}" stroke-width="${PW(w_)}"`) + poly([b, [b[0] - v[0] * h * 1.6 - v[1] * h * .6, b[1] - v[1] * h * 1.6 + v[0] * h * .6], [b[0] - v[0] * h * 1.6 + v[1] * h * .6, b[1] - v[1] * h * 1.6 - v[0] * h * .6]], `fill="${ink}"`); };
           s += ar(ia, ib, .35) + rotTxt(at(e0, eL * .25 + 2.2 * K, (sal + tro * .8 - gsb * .7) / 2), ang + Math.PI / 2, 'MASUK / KELUAR', { b: true, fs: fs * .8 });
           [.08, .92].forEach(f_ => { const a = at(e0, eL * f_, -depth * .7), b = at(e0, eL * f_, -.4); s += `<g stroke-dasharray="${2 * K} ${1 * K}">${ln(a, b, `stroke="#1d4ed8" stroke-width="${PW(.18)}"`)}</g>` + ar(at(e0, eL * f_, -1.2), at(e0, eL * f_, sal * .5), .18).replace(/stroke="[^"]*"/, 'stroke="#1d4ed8"').replace(/fill="[^"]*"/, 'fill="#1d4ed8"'); });
-          s += rotTxt(at(e0, eL * .92 - 1.8 * K, -depth * .45), ang + Math.PI / 2, 'ARAH ALIRAN AIR HUJAN → SALURAN KOTA', { fs: fs * .7, c: '#1d4ed8' });
+          s += rotTxt(at(e0, eL * .92 - 1.8 * K, -depth * .45), ang + Math.PI / 2, 'ALIRAN AIR HUJAN', { fs: fs * .7, c: '#1d4ed8' });
           /* titik elevasi */
-          const lvE = +(S.levels[0].elev || 0), tanah = lvE < 0 ? lvE : -(+sp.peil_tanah || .15), jalan = +sp.road_elev || tanah - .15, spot = (p, t) => `<path d="M${p[0]} ${-p[1]}l${-1 * K} ${-1.6 * K}h${2 * K}z" fill="#fff" stroke="${ink}" stroke-width="${PW(.18)}"/>` + halo(p[0] + 1.6 * K, -p[1] - 1.9 * K, t, fs * .8, { c: ink, a: 'start' });
+          const lvE = +(S.levels[0].elev || 0), tanah = lvE < 0 ? lvE : -(+sp.peil_tanah || .15), jalan = si.road_set && si.road_el != null ? +si.road_el : +sp.road_elev || tanah - .15, spot = (p, t) => `<path d="M${p[0]} ${-p[1]}l${-1 * K} ${-1.6 * K}h${2 * K}z" fill="#fff" stroke="${ink}" stroke-width="${PW(.18)}"/>` + halo(p[0] + 1.6 * K, -p[1] - 1.9 * K, t, fs * .8, { c: ink, a: 'start' });
           const el = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v)).replace('-', '');
           s += spot([bb.x1 - 4 * K, bb.y1 - 3 * K], '±0,00 (peil lantai)') + spot(at(e0, eL * .6, -gsb * .45), el(tanah) + ' (tanah)') + spot(at(e0, eL * .6, sal + tro + row * .3), el(jalan) + ' (jalan)');
-          /* tabel informasi teknis + legenda */
+          /* tabel informasi teknis + legenda (hanya versi intensitas; ukuran bisa diatur) */
+          const fsT = fs * TS_;
           const area = lv => (lv.plan.rooms || []).filter(r => !r.ignored && r.polygon).reduce((a, r) => a + Math.abs(Engine.polyArea(r.polygon)), 0) + (lv.plan.walls || []).filter(w => !w.ignored && w.axis).reduce((a, w) => a + w.axis.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - w.axis[i][0], q[1] - w.axis[i][1]), 0) * (+w.thickness || .15) * .5, 0);
           const LDB = WL.length ? area(WL[0]) : 0, LLT = WL.reduce((a, l) => a + area(l), 0), hasL = green > 0 || hard > 0, KDH = hasL ? green / LL : Math.max(0, (LL - LDB - hard) / LL);
           const rows = [['Luas lahan', fmt(LL) + ' m²'], ['Luas dasar bangunan (LDB)', fmt(LDB) + ' m²'], ['Luas total lantai (LLT)', fmt(LLT) + ' m²'], ['KDB = LDB / LL', fmt(LDB / LL * 100) + ' %'], ['KLB = LLT / LL', (Math.round(LLT / LL * 100) / 100).toFixed(2).replace('.', ',')], ['KDH' + (hasL ? '' : ' (estimasi sisa lahan)'), fmt(KDH * 100) + ' %'], ['Jumlah lantai', String(WL.length)], ['GSB rencana', fmt(gsb) + ' m'], ['Lebar jalan (ROW)', fmt(row) + ' m']];
-          const tx = X1 - TW * K + 2 * K, ty = -(Y1 - 2 * K), rh = 4.4 * K, tw = (TW - 4) * K; let tb = `<g><rect x="${tx}" y="${ty}" width="${tw}" height="${rh * (rows.length + 1)}" fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}"/>` + halo(tx + tw / 2, ty + rh * .7, 'INFORMASI TEKNIS TAPAK', fs, { c: ink, b: true });
-          rows.forEach((r, i) => { const y = ty + rh * (i + 1); tb += `<line x1="${tx}" y1="${y}" x2="${tx + tw}" y2="${y}" stroke="${ink}" stroke-width="${PW(.13)}"/>` + halo(tx + 1.2 * K, y + rh * .68, r[0], fs * .85, { c: ink, a: 'start' }) + halo(tx + tw - 1.2 * K, y + rh * .68, r[1], fs * .85, { c: ink, a: 'end', b: true }); });
+          const tx = X1 - TW * K + 2 * K, ty = -(Y1 - 2 * K), rh = 4.4 * K * TS_, tw = (TW - 4) * K; let tb = `<g><rect x="${tx}" y="${ty}" width="${tw}" height="${rh * (rows.length + 1)}" fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}"/>` + halo(tx + tw / 2, ty + rh * .7, 'INFORMASI TEKNIS TAPAK', fsT, { c: ink, b: true });
+          rows.forEach((r, i) => { const y = ty + rh * (i + 1); tb += `<line x1="${tx}" y1="${y}" x2="${tx + tw}" y2="${y}" stroke="${ink}" stroke-width="${PW(.13)}"/>` + halo(tx + 1.2 * K, y + rh * .68, r[0], fsT * .85, { c: ink, a: 'start' }) + halo(tx + tw - 1.2 * K, y + rh * .68, r[1], fsT * .85, { c: ink, a: 'end', b: true }); });
           const LG = [['line', 'Batas lahan / kavling', `stroke-width="${PW(.5)}" stroke-dasharray="${6 * K} ${1.5 * K} ${K} ${1.5 * K}"`], ['line', 'Garis sempadan bangunan (GSB)', `stroke-width="${PW(.25)}" stroke-dasharray="${5 * K} ${1.5 * K} ${K} ${1.5 * K}"`], ['rect', 'Atap / massa bangunan', `fill="#fff" stroke-width="${PW(.35)}"`], ['line', 'Dinding lantai dasar (di bawah atap)', `stroke-width="${PW(.13)}" stroke-dasharray="${1.5 * K} ${K}"`], ['rect', 'RTH / taman', `fill="url(#${id_}g)" stroke-width="${PW(.13)}"`], ['rect', 'Perkerasan paving / trotoar', `fill="url(#${id_}p)" stroke-width="${PW(.13)}"`], ['rect', 'Rabat / beton', `fill="url(#${id_}c)" stroke-width="${PW(.13)}"`], ['rect', 'Jalan aspal', `fill="#e5e7eb" stroke-width="${PW(.13)}"`], ['rect', 'Saluran kota', `fill="url(#${id_}s)" stroke-width="${PW(.13)}"`], ['arrow', 'Aliran air hujan', ''], ['spot', 'Titik elevasi', ''], ...utUsed.map(t => ['ut', t[2], t[1]])];
-          const ly = ty + rh * (rows.length + 1) + 4 * K; tb += `<rect x="${tx}" y="${ly}" width="${tw}" height="${rh * (LG.length + 1)}" fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}"/>` + halo(tx + tw / 2, ly + rh * .7, 'LEGENDA', fs, { c: ink, b: true });
-          LG.forEach((g, i) => { const y = ly + rh * (i + 1) + rh / 2, x = tx + 2 * K, w = 10 * K; tb += g[0] === 'line' ? `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${ink}" ${g[2]}/>` : g[0] === 'rect' ? `<rect x="${x}" y="${y - 1.3 * K}" width="${w}" height="${2.6 * K}" stroke="${ink}" ${g[2]}/>` : g[0] === 'arrow' ? `<path d="M${x} ${y}H${x + w - 1.5 * K}" stroke="#1d4ed8" stroke-width="${PW(.18)}"/><path d="M${x + w} ${y}l${-1.8 * K} ${-.8 * K}v${1.6 * K}z" fill="#1d4ed8"/>` : g[0] === 'spot' ? `<path d="M${x + w / 2} ${y + .8 * K}l${-1 * K} ${-1.6 * K}h${2 * K}z" fill="#fff" stroke="${ink}" stroke-width="${PW(.18)}"/>` : `<rect x="${x + w / 2 - 1.6 * K}" y="${y - 1.6 * K}" width="${3.2 * K}" height="${3.2 * K}" fill="#fff" stroke="${ink}" stroke-width="${PW(.25)}"/>` + halo(x + w / 2, y + .6 * K, g[2], fs * .6, { c: ink, b: true });
-            tb += halo(x + w + 2 * K, y + .7 * K, g[1], fs * .82, { c: ink, a: 'start' }); });
-          tb += '</g>'; const needH = (ly - ty) + rh * (LG.length + 1) + 6 * K; if (needH > Y1 - Y0) { Y0 = Y1 - needH; }
+          const ly = ty + rh * (rows.length + 1) + 4 * K; tb += `<rect x="${tx}" y="${ly}" width="${tw}" height="${rh * (LG.length + 1)}" fill="#fff" stroke="${ink}" stroke-width="${PW(.35)}"/>` + halo(tx + tw / 2, ly + rh * .7, 'LEGENDA', fsT, { c: ink, b: true });
+          LG.forEach((g, i) => { const y = ly + rh * (i + 1) + rh / 2, x = tx + 2 * K, w = 10 * K; tb += g[0] === 'line' ? `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${ink}" ${g[2]}/>` : g[0] === 'rect' ? `<rect x="${x}" y="${y - 1.3 * K}" width="${w}" height="${2.6 * K}" stroke="${ink}" ${g[2]}/>` : g[0] === 'arrow' ? `<path d="M${x} ${y}H${x + w - 1.5 * K}" stroke="#1d4ed8" stroke-width="${PW(.18)}"/><path d="M${x + w} ${y}l${-1.8 * K} ${-.8 * K}v${1.6 * K}z" fill="#1d4ed8"/>` : g[0] === 'spot' ? `<path d="M${x + w / 2} ${y + .8 * K}l${-1 * K} ${-1.6 * K}h${2 * K}z" fill="#fff" stroke="${ink}" stroke-width="${PW(.18)}"/>` : `<rect x="${x + w / 2 - 1.6 * K}" y="${y - 1.6 * K}" width="${3.2 * K}" height="${3.2 * K}" fill="#fff" stroke="${ink}" stroke-width="${PW(.25)}"/>` + halo(x + w / 2, y + .6 * K, g[2], fsT * .6, { c: ink, b: true });
+            tb += halo(x + w + 2 * K, y + .7 * K, g[1], fsT * .82, { c: ink, a: 'start' }); });
+          tb += '</g>'; const needH = (ly - ty) + rh * (LG.length + 1) + 6 * K; if (INT && needH > Y1 - Y0) { Y0 = Y1 - needH; }
           s += northArrow(X1 - TW * K - 10 * K, -(Y1 - 12 * K), K, ink);
-          const svg = `<defs>${defs}</defs>` + s + tb, w = X1 - X0, h = Y1 - Y0; n = pickN(w, h, A.w - 2, A.h - 11);
+          const svg = `<defs>${defs}</defs>` + s + (INT ? tb : ''), w = X1 - X0, h = Y1 - Y0; n = pickN(w, h, A.w - 2, A.h - 11);
           const geo = { svg, box: { x0: X0, x1: X1, z0: Y0, z1: Y1 } }, vw = Math.min(A.w, w * 1000 / n + 6), vh = Math.min(A.h, h * 1000 / n + 15);
-          return { inner: vpBox(svgView(geo, vw - 2, vh - 11, n), 'SITE PLAN', 'batas lahan · sempadan · akses · elevasi · utilitas tapak · KDB/KLB/KDH', n, A.x + (A.w - vw) / 2, A.y + (A.h - vh) / 2, vw, vh), scale: '1:' + n };
+          return { inner: vpBox(svgView(geo, vw - 2, vh - 11, n), INT ? 'SITE PLAN — DATA & INTENSITAS' : 'SITE PLAN', INT ? 'luas lahan · KDB · KLB · KDH · GSB · ROW' : '', n, A.x + (A.w - vw) / 2, A.y + (A.h - vh) / 2, vw, vh), scale: '1:' + n };
         };
-        if (k === 'site') { try { const r0_ = siteSheet(); if (r0_) return [r0_]; } catch (e) { console.warn('siteSheet', e); }
+        if (k === 'site' || k === 'siteInt') { try { const r0_ = siteSheet(k === 'siteInt' ? 'int' : 'img'); if (r0_) return [r0_]; } catch (e) { console.warn('siteSheet', e); }
           const r_ = one('SITE PLAN', 'tampak atas bangunan dari model', {}, (n, K, B) => { const bb = bldBox(); return halo((bb.x0 + bb.x1) / 2, -(bb.y0 - 6 * K), (d.std.title || S.name || 'BANGUNAN').toUpperCase(), 2.6 * K, { b: true, c: INK_ }); }); return [r_ || { inner: '', scale: '–' }]; }
         if (k === 'roofTop') { const r_ = one('DENAH ATAP (TAMPAK ATAS)', 'atap, dak & talang dari model · arah kemiringan & material', {}, (n, K) => { const SO = (d.shOpt || {})[x.id] || {}, TL = S.levels[S.levels.length - 1]; GP_NODIM = SO.dims === false; GP_NOGRID = SO.grid === false; GP_SIDE = SO.dside || d.dside || 'top'; try { let g = SO.grid === false && SO.dims === false ? '' : gridPlan(n, INK_); if (!g && SO.dims !== false && TL) g = autoDims(TL, n, INK_, 12); const TS = topSlabLevel(); return g + roofAnn(K) + (TS ? floorShape(TS, n, { force: true, dakOnly: true }) : ''); } finally { GP_NODIM = GP_NOGRID = false; GP_SIDE = 'top'; } }); return [r_ || { inner: '', scale: '–' }]; }   // v1.21.01: toggle Grid/Dimensi berlaku di denah atap
         const RF = roofFrameSheets(A, d);   // v1.20.3: denah rangka diajukan + keterangan (selalu halaman pertama)
@@ -10477,7 +10492,7 @@ const IC = {
   socket: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/>', panel: '<rect x="5" y="3" width="14" height="18"/><path d="M8 7h8M8 11h8M8 15h3"/>',
   cable: '<path d="M3 17c4 0 4-10 8-10s4 10 8 10" stroke-dasharray="3 2"/>', data: '<rect x="4" y="5" width="16" height="14"/><path d="M8 15v-4h8v4M10 11V9h4v2"/>', tv: '<rect x="3" y="5" width="18" height="12"/><path d="M8 21h8"/>',
   cctv: '<path d="M3 8l12-4 2 6-12 4zM10 12l1 5H6"/>', ac: '<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M7 16l-1 3M12 16v3M17 16l1 3"/>', fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-5 5-5 5-2s-5 2-5 2M14 12c5 0 5 5 2 5s-2-5-2-5M12 14c0 5-5 5-5 2s5-2 5-2M10 12c-5 0-5-5-2-5s2 5 2 5"/>',
-  site: '<path d="M3 6l7-3 11 4-2 13-15-3z" stroke-dasharray="3 2"/>', garden: '<path d="M4 20c0-6 3-9 8-9s8 3 8 9M12 11V5M9 7l3-2 3 2"/>', paving: '<path d="M3 4h8v6H3zM13 4h8v6h-8zM7 12h8v6H7zM3 12h2v6H3zM17 12h4v6h-4z"/>', road: '<path d="M8 3L4 21M16 3l4 18M12 4v3M12 10v4M12 17v3"/>',
+  site: '<path d="M3 6l7-3 11 4-2 13-15-3z" stroke-dasharray="3 2"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', garden: '<path d="M4 20c0-6 3-9 8-9s8 3 8 9M12 11V5M9 7l3-2 3 2"/>', paving: '<path d="M3 4h8v6H3zM13 4h8v6h-8zM7 12h8v6H7zM3 12h2v6H3zM17 12h4v6h-4z"/>', road: '<path d="M8 3L4 21M16 3l4 18M12 4v3M12 10v4M12 17v3"/>',
   rabat: '<path d="M3 9h18v8H3z"/><path d="M6 13h2M11 12h1M15 14h2"/>', fence: '<path d="M4 21V6l2-2 2 2v15M11 21V6l2-2 2 2v15M18 21V6l2-2 2 2v15M2 10h20M2 16h20"/>', ditch: '<path d="M3 7v10h18V7M7 7v6h10V7"/>', curb: '<path d="M3 15h7v-4h11"/><path d="M3 19h18"/>',
   pju: '<path d="M8 21V5h8M16 5v3"/><path d="M13 8h6l-1 2h-4z"/>', tree: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6"/>', shrub: '<path d="M4 18c0-4 2-6 4-6 0-3 2-4 4-4s4 1 4 4c2 0 4 2 4 6z"/>', well: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" stroke-dasharray="2 2"/>',
   img: '<rect x="3" y="4" width="18" height="16"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="2"/>', calib: '<path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>', moveimg: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
@@ -10539,7 +10554,7 @@ function ribbonBase() {
     mep: [['Auto Design', [act('adesign3', 'Auto MEP…', 'colauto', () => AutoDesign.modal())]], ['Plumbing', [pipe('bersih', 'Pipa air bersih'), pipe('kotor', 'Pipa air kotor'), pipe('bekas', 'Pipa air bekas'), pipe('hujan', 'Pipa air hujan'), fx('kran', 'Kran dalam', 'pipe'), fx('kran_taman', 'Kran taman', 'pipe'), fx('roofdrain', 'Roof drain', 'drain'), fx('cleanout', 'Clean out', 'drain'), fx('toren', 'Toren', 'tank'), fx('septic', 'Septic tank', 'septic'), fx('bakkontrol', 'Bak kontrol', 'drain'), fx('pompa', 'Pompa', 'pump')]],
     ['Elektrikal', [fx('lampu', 'Titik lampu', 'lamp'), fx('saklar', 'Saklar', 'switch'), fx('stop', 'Stop kontak', 'socket'), fx('stopac', 'Stop kontak AC', 'socket'), fx('panel', 'Panel / MCB', 'panel'), pipe('listrik', 'Jalur kabel')]],
     ['Elektronik', [fx('data', 'Titik data', 'data'), fx('tv', 'Titik TV', 'tv'), fx('cctv', 'CCTV', 'cctv')]], ['Mekanikal', [fx('ac', 'AC split', 'ac'), fx('exhaust', 'Exhaust fan', 'fan')]]],
-    lsk: [['Tapak', [tb('site', 'Batas tapak', 'site')]], ['Perkerasan & taman', [tb('area', 'Taman', 'garden', { areaKind: 'taman' }, 't'), tb('area', 'Paving', 'paving', { areaKind: 'paving' }, 'p'), tb('area', 'Jalan aspal', 'road', { areaKind: 'aspal' }, 'a'), tb('area', 'Rabat beton', 'rabat', { areaKind: 'rabat' }, 'r')]],
+    lsk: [['Tapak', [tb('site', 'Batas tapak', 'site'), act('geoLoc', 'Lokasi (koordinat)', 'globe', () => Geo.open())]], ['Perkerasan & taman', [tb('area', 'Taman', 'garden', { areaKind: 'taman' }, 't'), tb('area', 'Paving', 'paving', { areaKind: 'paving' }, 'p'), tb('area', 'Jalan aspal', 'road', { areaKind: 'aspal' }, 'a'), tb('area', 'Rabat beton', 'rabat', { areaKind: 'rabat' }, 'r')]],
     ['Batas & saluran', [tb('line', 'Pagar', 'fence', { lineKind: 'pagar' }, 'p'), tb('line', 'Pagar depan', 'fence', { lineKind: 'pagar_depan' }, 'd'), tb('line', 'Saluran', 'ditch', { lineKind: 'saluran' }, 's'), tb('line', 'Kanstin', 'curb', { lineKind: 'kanstin' }, 'k')]],
     ['Elemen', [fx('pju', 'PJU / lampu taman', 'pju'), fx('pohon', 'Pohon', 'tree'), fx('perdu', 'Perdu', 'shrub'), fx('resapan', 'Sumur resapan', 'well')]]],
     sis: [['Link file', [act('lnk', 'Link file…', 'link', () => linkModal()), act('lnkr', 'Muat ulang link', 'redo', () => linkReloadAll(), !(App.state.links || []).length)]], ['Gambar latar', [act('ulimg', 'PDF / gambar', 'img', () => App.go('input')), tb('calib', 'Kalibrasi', 'calib'), tb('img', 'Geser gambar', 'moveimg'), act('uop', 'Transparansi', 'eye', underlayOpacity, !App.level().underlay)]],
@@ -13570,13 +13585,99 @@ const ShPanel = (() => {
     const M = document.createElement('div'); M.className = 'shMain';
     [...bar.children].forEach(c => { const k = cls(c); if (k !== 'top') P.querySelector(`[data-sec="${k}"] .shSecB`).appendChild(c); });
     P.querySelectorAll('.shSec').forEach(s => { if (!s.querySelector('.shSecB').children.length) s.remove(); });
+    try { const sel = bar.querySelector('#shSel'), it = sel && Sheets.st().list.find(y => y.id === sel.value); if (it && /^site(Int)?$/.test(it.kind)) siteSec(P, it.kind === 'siteInt'); } catch (e) { console.warn(e); }
     bar.classList.add('shBarSlim'); host.insertBefore(wrap, bar); M.appendChild(bar); M.appendChild(sh); wrap.appendChild(M); wrap.appendChild(P);
     P.querySelector('.palT').onclick = ev => { if (ev.target.closest('select,input')) return; open = !open; try { localStorage.setItem('ardex.shP', open ? '1' : '0'); } catch (e) { } P.classList.toggle('min', !open); const b = P.querySelector('.sideX'); b.textContent = open ? '▸' : '◂'; b.title = (open ? 'Minimalkan' : 'Tampilkan') + ' panel editor lembar'; };
     P.querySelectorAll('.shSecT').forEach(t => t.onclick = () => t.parentElement.classList.toggle('fold'));
   }
+  function siteSec(P, INT) { const N = App.state.notation = App.state.notation || {}, O = N.site = N.site || {}, G = App.state.geo, sec = document.createElement('section'); sec.className = 'shSec'; sec.dataset.sec = 'site';
+    sec.innerHTML = `<div class="shSecT">Site plan</div><div class="shSecB"><div class="shOpt"><label><input type="checkbox" data-so="neigh" ${O.neigh ? 'checked' : ''}> Blok bangunan tetangga kiri-kanan</label>
+      <label title="${G ? '' : 'Atur lokasi dulu'}"><input type="checkbox" data-so="img" ${O.img !== false ? 'checked' : ''} ${G && G.img ? '' : 'disabled'}> Citra satelit / peta lokasi</label><label title="${G ? '' : 'Atur lokasi dulu'}"><input type="checkbox" data-so="geo" ${O.geo !== false ? 'checked' : ''} ${G ? '' : 'disabled'}> Bangunan sekitar (lokasi)</label></div>
+      ${INT ? `<label class="shSc">Ukuran tabel <select data-so="tbl">${[.5, .6, .7, .8, .9, 1, 1.15, 1.3].map(v => `<option value="${v}" ${Math.abs((+O.tbl || .7) - v) < .01 ? 'selected' : ''}>${Math.round(v * 100)}%</option>`).join('')}</select></label>` : ''}
+      <button class="btn sm" data-sa2="road">Data jalan & GSB…</button><button class="btn sm" data-sa2="geo">📍 Lokasi…</button></div>`;
+    const pb = P.querySelector('.shPB'); pb.insertBefore(sec, pb.firstChild);
+    sec.querySelector('.shSecT').onclick = () => sec.classList.toggle('fold');
+    sec.querySelectorAll('[data-so]').forEach(i => i.onchange = () => { const k = i.dataset.so; O[k] = i.type === 'checkbox' ? i.checked : +i.value; App.commit('edit', 'Opsi site plan'); });
+    sec.querySelector('[data-sa2="geo"]').onclick = () => Geo.open();
+    sec.querySelector('[data-sa2="road"]').onclick = () => { const S = App.state, si = S.site = S.site || {}; const m = App.modal('Data jalan & sempadan', `<div class="form2"><div class="field"><label for="rdW">Lebar jalan depan (m)</label><input id="rdW" type="number" step="0.1" value="${si.road_w || ''}" placeholder="mis. 3"></div><div class="field"><label for="rdN">Nama jalan</label><input id="rdN" value="${esc(si.road_name || '')}"></div>
+      <div class="field"><label for="rdG">GSB (m)</label><input id="rdG" type="number" step="0.1" value="${si.gsb || ''}" placeholder="kosong = ½ lebar jalan"></div><div class="field"><label for="rdE">Elevasi muka jalan (m thd ±0,00)</label><input id="rdE" type="number" step="0.05" value="${si.road_el ?? ''}"></div></div><p class="hint">Lebar jalan dipakai apa adanya — tidak dibulatkan atau ditambah.</p>`, 'Simpan', () => {
+        const v = id => m.querySelector(id).value; si.road_w = +v('#rdW') || 0; si.road_name = v('#rdN').trim(); si.gsb = +v('#rdG') || 0; if (v('#rdE') !== '') { si.road_el = +v('#rdE'); si.road_set = true; } App.commit('setup', 'Data jalan & GSB'); }); }; }
   function scan() { const v = document.getElementById('view'); if (v && v.classList.contains('sheetView')) build(v); }
   function init() { const v = document.getElementById('view'); if (!v || init._o) return; init._o = new MutationObserver(scan); init._o.observe(v, { childList: true }); scan(); }
   return { build, init, scan };
+})();
+/* ARDex 1.21.26 — Lokasi proyek (gaya Lumion / SketchUp Geo-location): koordinat → citra satelit / peta + blok massa bangunan sekitar (OSM) di denah tapak, site plan & 3D */
+const Geo = (() => {
+  'use strict';
+  const PROV = { esri: ['Citra satelit (Esri World Imagery)', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 19], osm: ['Peta jalan (OpenStreetMap)', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', 19], custom: ['URL tile sendiri ({z}/{x}/{y})', '', 20] };
+  const g = () => App.state.geo || null;
+  const north = () => { try { return Sheets.northDeg ? +Sheets.northDeg() || 0 : 0; } catch (e) { return 0; } };
+  function map(G) { const a = (G.useNorth === false ? 0 : north()) * Math.PI / 180, N = [Math.sin(a), Math.cos(a)], E = [Math.cos(a), -Math.sin(a)], k = Math.cos(G.lat * Math.PI / 180) * 111320;
+    return { a, toL: (lat, lon) => { const dx = (lon - G.lon) * k, dy = (lat - G.lat) * 110574; return [(+G.ox || 0) + dx * E[0] + dy * N[0], (+G.oy || 0) + dx * E[1] + dy * N[1]]; }, off: (dx, dy) => [(+G.ox || 0) + dx * E[0] + dy * N[0], (+G.oy || 0) + dx * E[1] + dy * N[1]] }; }
+  const inPoly = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (((a[1] > p[1]) !== (b[1] > p[1])) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1] || 1e-9) + a[0]) c = !c; } return c; };
+  /* ---- citra: tile Web Mercator → kanvas persegi S×S m berpusat di titik lokasi */
+  const mx = (lon, z) => (lon + 180) / 360 * 256 * 2 ** z, my = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+  function loadImg(url) { return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => rej(new Error('timeout')), 15000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); rej(new Error('gagal memuat tile')); }; im.src = url; }); }
+  async function fetchImg(G) { const S = +G.size || 200, cos = Math.cos(G.lat * Math.PI / 180), tpl = G.prov === 'custom' ? G.url : PROV[G.prov || 'esri'][1], zmax = PROV[G.prov || 'esri'][2];
+    if (!tpl || !/\{z\}/.test(tpl)) throw new Error('URL tile tidak valid'); let z = Math.round(Math.log2(156543.03 * cos * 1100 / S)); z = Math.max(13, Math.min(zmax, z));
+    const la0 = G.lat + S / 2 / 110574, la1 = G.lat - S / 2 / 110574, lo0 = G.lon - S / 2 / (111320 * cos), lo1 = G.lon + S / 2 / (111320 * cos), X0 = mx(lo0, z), X1 = mx(lo1, z), Y0 = my(la0, z), Y1 = my(la1, z);
+    const tx0 = Math.floor(X0 / 256), tx1 = Math.floor(X1 / 256), ty0 = Math.floor(Y0 / 256), ty1 = Math.floor(Y1 / 256); if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 80) throw new Error('area terlalu luas untuk zoom ini');
+    const W = Math.ceil(X1 - X0), H = Math.ceil(Y1 - Y0), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); const jobs = [];
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) jobs.push(loadImg(tpl.replace('{z}', z).replace('{x}', tx).replace('{y}', ty).replace('{s}', 'abc'[(tx + ty) % 3])).then(im => cx.drawImage(im, tx * 256 - X0, ty * 256 - Y0)).catch(() => null));
+    await Promise.all(jobs); const out = document.createElement('canvas'), N = 1024; out.width = N; out.height = N; out.getContext('2d').drawImage(cv, 0, 0, N, N);
+    let url; try { url = out.toDataURL('image/jpeg', .78); } catch (e) { throw new Error('penyedia tile tidak mengizinkan CORS'); } return { url, z }; }
+  /* ---- bangunan sekitar (OpenStreetMap / Overpass) */
+  async function fetchCtx(G) { const S = (+G.size || 200) / 2, cos = Math.cos(G.lat * Math.PI / 180), s = G.lat - S / 110574, n = G.lat + S / 110574, w = G.lon - S / (111320 * cos), e = G.lon + S / (111320 * cos);
+    const q = `[out:json][timeout:25];(way["building"](${s},${w},${n},${e}););out geom;`, r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    if (!r.ok) throw new Error('Overpass ' + r.status); const j = await r.json(), M = map(G), site = siteP();
+    return (j.elements || []).filter(x => x.geometry && x.geometry.length > 3).map(x => { const P = x.geometry.map(p => M.toL(p.lat, p.lon)); if (P.length > 3 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < .01) P.pop(); const t = x.tags || {};
+      const h = parseFloat(t.height) || (parseFloat(t['building:levels']) || 0) * 3.2 || 6; return { P: P.map(q => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100]), h: Math.round(h * 10) / 10, nm: t.name || '' }; })
+      .filter(b => { if (!site) return true; const c = b.P.reduce((a, q) => [a[0] + q[0] / b.P.length, a[1] + q[1] / b.P.length], [0, 0]); return !inPoly(c, site); }); }
+  const siteP = () => { const S = App.state, pl = S.levels[0].plan; return (pl.site && pl.site.polygon) || S.spec.site_polygon || null; };
+  /* ---- tampilan: denah (underlay) & site plan */
+  function underlay(o = {}) { const G = g(); if (!G || G.lat == null) return ''; const M = map(G), S = +G.imgS || +G.size || 200, ox = +G.ox || 0, oy = +G.oy || 0, a = M.a * 180 / Math.PI; let s = '';
+    if (G.img && (o.img ?? G.imgPlan !== false)) s += `<image href="${G.img}" x="${ox - S / 2}" y="${-oy - S / 2}" width="${S}" height="${S}" preserveAspectRatio="none" opacity="${o.op ?? (+G.imgOp || .85)}" transform="rotate(${a} ${ox} ${-oy})" pointer-events="none"/>`;
+    if ((o.ctx ?? G.ctxOn !== false) && (G.ctx || []).length) s += `<g pointer-events="none" fill="${o.fill || 'rgba(148,163,184,.25)'}" stroke="${o.stroke || '#64748b'}" stroke-width="${o.sw || .06}">${G.ctx.map(b => `<polygon points="${b.P.map(q => `${q[0]},${-q[1]}`).join(' ')}"/>`).join('')}</g>`;
+    return s; }
+  /* ---- 3D: tanah bercitra (grid warna) + massa bangunan sekitar */
+  let cells = null, cellsKey = '';
+  function decode() { const G = g(); if (!G || !G.img) { cells = null; cellsKey = ''; return; } if (cellsKey === G.img.length + ':' + G.img.slice(-40)) return; cellsKey = G.img.length + ':' + G.img.slice(-40); cells = null;
+    const im = new Image(); im.onload = () => { const N = 96, cv = document.createElement('canvas'); cv.width = N; cv.height = N; const c = cv.getContext('2d'); c.drawImage(im, 0, 0, N, N); try { cells = { N, d: c.getImageData(0, 0, N, N).data }; if (typeof V3 !== 'undefined' || UI.cur === '3d') App.render(); } catch (e) { cells = null; } }; im.src = G.img; }
+  function mesh3d(m, state, opt, pickColor) { const G = state.geo; if (!G || G.lat == null || opt.geo === false) return; const M = map(G), zg = -0.09;
+    if (G.img3d !== false && G.img) { decode(); if (cells) { const { N, d } = cells, S = +G.imgS || +G.size || 200, st = S / N, pid = pickColor(null, 'geo'); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4, col = [d[k] / 255, d[k + 1] / 255, d[k + 2] / 255], x0 = -S / 2 + i * st, y0 = S / 2 - j * st, A = M.off(x0, y0), B = M.off(x0 + st, y0), C = M.off(x0 + st, y0 - st), D = M.off(x0, y0 - st);
+          m.quad([D[0], D[1], zg], [C[0], C[1], zg], [B[0], B[1], zg], [A[0], A[1], zg], col, pid); } } }
+    if (G.ctxOn !== false && (G.ctx || []).length) { const hx = String(G.ctxCol || '#cbd5e1').replace('#', ''), col = [parseInt(hx.slice(0, 2), 16) / 255, parseInt(hx.slice(2, 4), 16) / 255, parseInt(hx.slice(4, 6), 16) / 255], mode = G.ctxMode || 'solid', pid = pickColor(null, 'geoctx');
+      const prev = m.ghostOn; if (mode === 'ghost') m.ghostOn = true; G.ctx.forEach(b => { try { m.prism(b.P, zg, zg + Math.max(2.5, +b.h || 6), col, pid, mode === 'glass'); } catch (e) { } }); m.ghostOn = prev; } }
+  /* ---- dialog */
+  function open() { const S = App.state, G0 = S.geo || {}, sp = siteP(), d0 = sp ? sp[0] : [0, 0];
+    const m = App.modal('Lokasi proyek (geo-location)', `<div class="geoG"><div class="form2">
+      <div class="field span2"><label for="gQ">Cari alamat / tempel koordinat atau link Google Maps</label><div style="display:flex;gap:6px"><input id="gQ" placeholder="mis. -6.1196, 106.9061  ·  Jl. Melur Tugu, Koja, Jakarta Utara  ·  https://maps.google.com/...@-6.11,106.90" style="flex:1"><button class="btn sm" id="gFind">Cari</button></div></div>
+      <div class="field"><label for="gLat">Lintang (lat)</label><input id="gLat" type="number" step="any" value="${G0.lat ?? ''}"></div><div class="field"><label for="gLon">Bujur (lon)</label><input id="gLon" type="number" step="any" value="${G0.lon ?? ''}"></div>
+      <div class="field"><label for="gOx">Titik lokasi = koordinat model X (m)</label><input id="gOx" type="number" step="0.1" value="${G0.ox ?? d0[0]}"></div><div class="field"><label for="gOy">… Y (m)</label><input id="gOy" type="number" step="0.1" value="${G0.oy ?? d0[1]}"></div>
+      <div class="field"><label for="gSz">Luas area yang diambil</label><select id="gSz">${[60, 100, 150, 200, 300, 400, 500].map(v => `<option value="${v}" ${(+G0.size || 150) === v ? 'selected' : ''}>${v} × ${v} m</option>`).join('')}</select></div>
+      <div class="field"><label for="gPv">Sumber citra</label><select id="gPv">${Object.entries(PROV).map(([k, v]) => `<option value="${k}" ${(G0.prov || 'esri') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+      <div class="field span2" id="gUrlF" ${G0.prov === 'custom' ? '' : 'hidden'}><label for="gUrl">URL tile ({z} {x} {y})</label><input id="gUrl" value="${esc(G0.url || '')}" placeholder="https://.../{z}/{x}/{y}.png"></div>
+      <label class="chk"><input type="checkbox" id="gNo" ${G0.useNorth === false ? '' : 'checked'}> Ikuti arah utara proyek</label><label class="chk"><input type="checkbox" id="gCtxF" ${G0.ctx || !G0.lat ? 'checked' : ''}> Ambil bangunan sekitar (OSM) sebagai blok massa</label>
+      <div class="field"><label for="gCm">Material blok massa</label><select id="gCm">${[['solid', 'Solid (warna)'], ['glass', 'Transparan / kaca'], ['ghost', 'Ghost (pudar)']].map(([k, t]) => `<option value="${k}" ${(G0.ctxMode || 'solid') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label for="gCc">Warna blok</label><input id="gCc" type="color" value="${G0.ctxCol || '#cbd5e1'}"></div>
+      <label class="chk"><input type="checkbox" id="gIp" ${G0.imgPlan === false ? '' : 'checked'}> Citra di denah tapak</label><label class="chk"><input type="checkbox" id="gI3" ${G0.img3d === false ? '' : 'checked'}> Citra sebagai tanah di 3D</label>
+      <div class="field"><label for="gOp">Opasitas citra di denah</label><input id="gOp" type="range" min="0.2" max="1" step="0.05" value="${G0.imgOp || .85}"></div></div>
+      <div class="geoPrev" id="gPrev">${G0.img ? `<img src="${G0.img}" alt="citra lokasi">` : '<span>Pratinjau citra muncul setelah diambil</span>'}<i class="geoPin"></i></div></div>
+      <p class="hint">Citra & data bangunan diambil langsung oleh browser dari Esri / OpenStreetMap (perlu internet). Google Earth/Maps tidak menyediakan tile bebas tanpa API key — gunakan opsi URL tile sendiri bila punya. Blok massa bangunan sekitar hanya konteks visual (tidak masuk QTO/RAB).</p><p class="hint" id="gMsg"></p>`, 'Ambil & terapkan', () => { run(m); return false; }, true);
+    m.querySelector('.modal').classList.add('geoModal');
+    const $m = s => m.querySelector(s), msg = t => { $m('#gMsg').textContent = t; };
+    $m('#gPv').onchange = e => { $m('#gUrlF').hidden = e.target.value !== 'custom'; };
+    $m('#gFind').onclick = async () => { const q = $m('#gQ').value.trim(); if (!q) return; const mm = q.match(/@?(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/); if (mm) { $m('#gLat').value = mm[1]; $m('#gLon').value = mm[2]; msg('Koordinat terbaca.'); return; }
+      msg('Mencari…'); try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q)), j = await r.json(); if (!j.length) return msg('Alamat tidak ditemukan.'); $m('#gLat').value = (+j[0].lat).toFixed(6); $m('#gLon').value = (+j[0].lon).toFixed(6); msg('Ditemukan: ' + j[0].display_name); } catch (e) { msg('Pencarian gagal: ' + e.message); } };
+    const del = document.createElement('button'); del.className = 'btn danger'; del.textContent = 'Hapus lokasi'; del.onclick = () => { delete App.state.geo; m.classList.remove('on'); App.commit('edit', 'Lokasi proyek dihapus'); }; const ft = m.querySelector('#mOk').parentElement; ft.insertBefore(del, ft.firstChild);
+    const sv = document.createElement('button'); sv.className = 'btn'; sv.textContent = 'Simpan pengaturan saja'; sv.onclick = () => { apply(m, App.state.geo || {}); m.classList.remove('on'); App.commit('edit', 'Pengaturan lokasi'); }; ft.insertBefore(sv, m.querySelector('#mOk')); }
+  function apply(m, G) { const v = s => m.querySelector(s); Object.assign(G, { lat: +v('#gLat').value, lon: +v('#gLon').value, ox: +v('#gOx').value || 0, oy: +v('#gOy').value || 0, size: +v('#gSz').value, prov: v('#gPv').value, url: v('#gUrl').value.trim(), useNorth: v('#gNo').checked, ctxMode: v('#gCm').value, ctxCol: v('#gCc').value, imgPlan: v('#gIp').checked, img3d: v('#gI3').checked, imgOp: +v('#gOp').value }); App.state.geo = G; return G; }
+  async function run(m) { const msg = t => { m.querySelector('#gMsg').textContent = t; }, G = apply(m, { ...(App.state.geo || {}) });
+    if (!isFinite(G.lat) || !isFinite(G.lon) || Math.abs(G.lat) > 85 || (!G.lat && !G.lon)) return msg('Isi koordinat lokasi dulu (lat, lon).');
+    msg('Mengambil citra…'); try { const r = await fetchImg(G); G.img = r.url; G.imgS = G.size; G.z = r.z; m.querySelector('#gPrev').innerHTML = `<img src="${r.url}" alt="citra lokasi"><i class="geoPin"></i>`; } catch (e) { msg('Citra gagal: ' + e.message); }
+    if (m.querySelector('#gCtxF').checked) { msg('Mengambil bangunan sekitar (OSM)…'); try { G.ctx = await fetchCtx(G); G.ctxOn = true; } catch (e) { msg('Bangunan sekitar gagal: ' + e.message); } } 
+    CAD.snapshot && CAD.snapshot(); App.state.geo = G; cells = null; cellsKey = ''; App.commit('edit', `Lokasi proyek: ${G.lat.toFixed(5)}, ${G.lon.toFixed(5)} · ${G.size} m${G.ctx ? ' · ' + G.ctx.length + ' bangunan sekitar' : ''}`); msg(`Selesai. ${G.img ? 'Citra ✓' : 'Citra ✗'} · ${(G.ctx || []).length} blok bangunan sekitar.`); }
+  return { open, underlay, mesh3d, map, fetchImg, fetchCtx, PROV };
 })();
 TypeProps.open = TP2.open;
 try { ShPanel.init(); } catch (e) { } document.addEventListener('DOMContentLoaded', () => ShPanel.init());   // ARDex 1.21.21: Type Properties lanjutan
@@ -13694,6 +13795,7 @@ const Cmd = (() => {
     ['rab', ['rab'], 'RAB & harga', () => App.go('rab')],
     ['boq', ['boq'], 'BOQ', () => App.go('boq')],
     ['help', ['?', 'help', 'bantuan'], 'Daftar perintah', () => helpModal()],
+    ['geo', ['geo', 'lokasi', 'location'], 'Lokasi proyek (koordinat → citra & bangunan sekitar)', () => Geo.open()],
     ['align', ['al', 'align'], 'Align (Revit AL)', () => XTools.start('align')], ['mirrorpick', ['mm', 'mirrorpick'], 'Mirror — Pick Axis', () => XTools.start('mirrorpick')], ['mirrordraw', ['dm'], 'Mirror — Draw Axis', () => CAD.startCmd('mirror')],
     ['match', ['ma', 'match'], 'Match Type Properties', () => XTools.start('match')], ['splitel', ['sl'], 'Split Element', () => tool('split')], ['splitgap', ['sg'], 'Split with Gap', () => XTools.start('splitgap')],
     ['arraydlg', ['ar', 'arr'], 'Array (dialog linear / radial)', () => XTools.arrayModal()], ['scale', ['re', 'sc', 'scale'], 'Scale', () => XTools.scaleModal()], ['trimmulti', ['tm'], 'Trim/Extend Multiple', () => XTools.start('trimmulti')], ['measure', ['me', 'measure', 'ukur'], 'Measure Between Two References', () => XTools.start('measure')],
