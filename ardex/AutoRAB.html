@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.58</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.59</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.58</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.59</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6923,8 +6923,18 @@ const Str = (() => {
 
   /* ------------------------------------------------------------ pengaturan */
   const DEF = { sys: 'SRPMM', fy: 420, fyt: 280, gc: 24, sdl: 1.5, ll: 1.92, llRoof: 0.96, wall: 2.5, roofW: 0.5, SDS: '', SD1: '', Ie: 1.0, rho: 1.0, cat: 'II',
-    qall: '', bh: [], cpt: [], alphaCpt: '', SF: 2.5, nh: '', EsSoil: '', fsMey: 1.0, steelFy: 240, steelFu: 370, Lb: '', defl: 240, ovr: {}, optTarget: 0.95, optLow: 0.5, optSave: 10, lockCol: false, lockBeam: false, colMin: 200, optGroup: true, priceC: '', priceS: '', priceF: '', optCats: { slab: true, beam: true, col: true, fnd: true, steel: true } };
+    qall: '', bh: [], cpt: [], alphaCpt: '', SF: 2.5, nh: '', EsSoil: '', fsMey: 1.0, steelFy: 240, steelFu: 370, Lb: '', defl: 240, ovr: {}, optTarget: 0.95, optLow: 0.5, optSave: 10, lockCol: false, lockBeam: false, colMin: 200, optGroup: true, priceC: '', priceS: '', priceF: '', optCats: { slab: true, beam: true, col: true, fnd: true, steel: true }, lat: 'portal', cmUnit: 'solid', cmSoil: 'B', PGA: '' };
   const SYS = { SRPMK: { R: 8, O: 3, Cd: 5.5, l: 'SRPMK — Sistem Rangka Pemikul Momen Khusus (KDS D–F)' }, SRPMM: { R: 5, O: 3, Cd: 4.5, l: 'SRPMM — Menengah (KDS ≤ C)' }, SRPMB: { R: 3, O: 3, Cd: 2.5, l: 'SRPMB — Biasa (KDS A–B)' } };
+  /* ARDex 1.21.59: dinding bata terkekang (confined masonry) — tidak tercantum eksplisit di SNI 1726:2019 Tabel 12; dipakai R = 2 / Ω0 = 2,5 / Cd = 1,75 (setara dinding geser batu bata bertulang biasa, konservatif) */
+  const SYS_CM = { R: 2, O: 2.5, Cd: 1.75, l: 'Dinding bata terkekang (confined masonry)' };
+  const LAT = [['portal', 'Portal beton (SRPMM / SRPMK)'], ['cm', 'Dinding bata terkekang (confined masonry)']];
+  const latOf = bm => { const o = (cfg().ovr || {})[bm.id]; return o && (o.lat === 'cm' || o.lat === 'portal') ? o.lat : (cfg().lat === 'cm' ? 'cm' : 'portal'); };
+  /* EERI 2011 Seismic Design Guide for Low-Rise Confined Masonry Buildings, Tabel 6 — indeks kerapatan dinding minimum d (%) per arah.
+     baris: [bata merah / blok beton pejal (I–III)], [blok beton pejal II–III, berlubang I, bata berlubang I], [berlubang II–III]; [1 lantai, 2 lantai];
+     kolom: rendah (PGA ≤ 0,08g), sedang tanah A, sedang tanah B/C, tinggi (≤ 0,4g) tanah A, tinggi tanah B/C */
+  const T6 = [[[1.0, 1.0, 1.0, 1.5, 2.5], [1.5, 1.5, 2.0, 3.0, 4.5]], [[1.0, 1.0, 2.0, 2.0, 3.5], [1.5, 1.5, 3.5, 4.0, 6.5]], [[1.0, 1.5, 2.5, 3.0, 5.0], [2.0, 3.0, 5.0, 6.0, 9.5]]];
+  const CMUNIT = [['solid', 'Bata merah / blok beton pejal'], ['hollow1', 'Bata ringan / batako / blok berlubang (mutu I)'], ['hollow2', 'Blok / bata berlubang (mutu II–III)']];
+  const CMSOIL = [['A', 'A — batuan / tanah keras (SA–SB)'], ['B', 'B — granular padat (SC–SD)'], ['C', 'C — lempung / pasir lunak (SE)']];
   const NH = [['', '— pilih jenis tanah —'], ['2000', 'Pasir kering/lembap — lepas (1800–2200)'], ['6250', 'Pasir kering/lembap — sedang (5500–7000)'], ['16500', 'Pasir kering/lembap — padat (15000–18000)'], ['1200', 'Pasir terendam — lepas (1000–1400)'], ['4000', 'Pasir terendam — sedang (3500–4500)'], ['10500', 'Pasir terendam — padat (9000–12000)']];
   function cfg() { const S = App.state; if (!S.struct || typeof S.struct !== 'object') S.struct = {}; Object.keys(DEF).forEach(k => { if (S.struct[k] === undefined) S.struct[k] = JSON.parse(JSON.stringify(DEF[k])); }); ['bh', 'cpt'].forEach(k => { if (!Array.isArray(S.struct[k])) S.struct[k] = []; }); if (!S.struct.ovr || typeof S.struct.ovr !== 'object') S.struct.ovr = {}; return S.struct; }
   const fcOf = sp => (typeof Eng !== 'undefined' ? Eng.fcOf(sp) : 20);
@@ -6998,7 +7008,7 @@ const Str = (() => {
   // beban merata ekivalen pelat ke tepi (amplop 45°): sisi pendek = segitiga, sisi panjang = trapesium (momen ekivalen)
   const weqEdge = (q, lx, ly, shortEdge) => shortEdge ? q * lx / 3 : q * lx / 6 * (3 - (lx / ly) ** 2);
   function analyse() {
-    const M = model(), { c, fc, Ec, n, LV, cols, beams, slabs } = M, sys = SYS[c.sys] || SYS.SRPMM, SDS = num(c.SDS), SD1 = num(c.SD1);
+    const M = model(), { c, fc, Ec, n, LV, cols, beams, slabs } = M, sys = c.lat === 'cm' ? SYS_CM : (SYS[c.sys] || SYS.SRPMM), SDS = num(c.SDS), SD1 = num(c.SD1);
     const qD = s => s.t * c.gc + c.sdl, qL = () => c.ll;
     /* --- beban balok (gravitasi, kN/m) */
     beams.forEach(bm => { const dx = bm.b[0] - bm.a[0], dy = bm.b[1] - bm.a[1], hor = Math.abs(dx) >= Math.abs(dy); bm.dir = hor ? 'X' : 'Y';
@@ -7057,7 +7067,8 @@ const Str = (() => {
       const kdsS = SDS < 0.167 ? 'A' : SDS < 0.33 ? 'B' : SDS < 0.5 ? 'C' : 'D', kdsL = SD1 < 0.067 ? 'A' : SD1 < 0.133 ? 'B' : SD1 < 0.2 ? 'C' : 'D', KDS = [kdsS, kdsL].sort().pop();
       Object.assign(Q, { Ct, x, Ta, Cu, T, Cs0, CsMax, CsMin, Cs, V, k, KDS, kdsS, kdsL });
       const allowed = { A: ['SRPMB', 'SRPMM', 'SRPMK'], B: ['SRPMB', 'SRPMM', 'SRPMK'], C: ['SRPMM', 'SRPMK'], D: ['SRPMK'] }[KDS];
-      if (!allowed.includes(c.sys)) Q.notes.push(`KDS ${KDS}: sistem ${c.sys} TIDAK diizinkan (SNI 1726:2019 Tabel 12) — gunakan ${allowed.join(' / ')}.`);
+      if (c.lat === 'cm') Q.notes.push(`KDS ${KDS}: sistem dinding bata terkekang dihitung dengan pendekatan preskriptif EERI 2011 + Permen PUPR 05/PRT/M/2016 (bangunan sederhana ≤ 2 lantai). SNI 1726:2019 Tabel 12 tidak mencantumkan sistem ini secara eksplisit — dipakai R = 2 (konservatif). Bangunan > 2 lantai / tidak sederhana: gunakan portal beton.`);
+      else if (!allowed.includes(c.sys)) Q.notes.push(`KDS ${KDS}: sistem ${c.sys} TIDAK diizinkan (SNI 1726:2019 Tabel 12) — gunakan ${allowed.join(' / ')}.`);
       // geser tingkat → kolom (kekakuan 12·Ec·0,7Ig/h³), momen = V·h/2, simpangan
       Q.story = []; for (let li = 0; li < n; li++) { const Vs = W.filter(q => q.j > li).reduce((s, q) => s + q.F, 0), cs = colsOf(li), H = LV[li].H * 1000;
         const sto = { li, V: Vs, H: LV[li].H }; ['X', 'Y'].forEach(d => { const kk = cs.map(cl => { const D = (d === 'X' ? cl.bx : cl.by) * 1000, Wd = (d === 'X' ? cl.by : cl.bx) * 1000, I = 0.7 * Wd * D ** 3 / 12; return 12 * Ec * I / H ** 3; }), K = kk.reduce((s, v) => s + v, 0);
@@ -7065,9 +7076,35 @@ const Str = (() => {
           const de = K ? Vs * 1000 / K : 0, Dl = sys.Cd * de / c.Ie, lim = 0.020 * H; sto['d' + d] = { de, D: Dl, lim, ok: Dl <= lim, K }; });
         Q.story.push(sto); }
       // momen gempa balok dari keseimbangan joint (metode portal)
-      beams.filter(bm => bm.kind !== 'sloof').forEach(bm => { const jl = bm.li + 1; bm.ME = [0, 1].map(k => { const p = k ? bm.b : bm.a, cb = colAt(jl - 1, p), ca = jl < n ? colAt(jl, p) : null, Mj = ((cb && cb.ME ? cb.ME[bm.dir] : 0) + (ca && ca.ME ? ca.ME[bm.dir] : 0)); const nB = 1 + (bm.nb[k] ? 1 : 0); return Mj / nB; }); });
+      beams.filter(bm => bm.kind !== 'sloof').forEach(bm => { const jl = bm.li + 1; bm.ME = [0, 1].map(k => { const p = k ? bm.b : bm.a, cb = colAt(jl - 1, p), ca = jl < n ? colAt(jl, p) : null, Mj = ((cb && cb.ME ? cb.ME[bm.dir] : 0) + (ca && ca.ME ? ca.ME[bm.dir] : 0)); const nB = 1 + (bm.nb[k] ? 1 : 0); return (k ? bm.cB : bm.cA) ? Mj / nB : 0; }); });   /* ARDex 1.21.59: ujung yang bertumpu pada balok lain (tanpa kolom) tidak menerima ME */
     } else Q.notes.push('Isi SDS dan SD1 (dari aplikasi Desain Spektra Indonesia / rsa.ciptakarya.pu.go.id) untuk menghitung gempa. Tanpa itu, desain hanya gravitasi.');
+    cmAnalyse(M, Q, c, beams, cols);
     return { M, Q, beams, cols, slabs, LV, n, fc, c, Ec };
+  }
+  /* ARDex 1.21.59: mode dinding bata terkekang — kerapatan dinding (EERI 2011 Tabel 6), tarik pengikat & beban luar bidang ring balk */
+  function cmAnalyse(M, Q, c, beams, cols) {
+    const { LV } = M, SDS = num(c.SDS), rho = c.rho || 1, any = c.lat === 'cm' || beams.some(bm => latOf(bm) === 'cm');
+    beams.forEach(bm => { bm.cm = false; if (bm.kind !== 'sloof' && latOf(bm) === 'cm') { bm.ME = [0, 0]; bm.cm = bm.kind === 'ringbalk'; if (bm.cm) { bm.cNeg = [0, 1].map(() => ({ neg: 1 / 24, why: 'sambungan sendi nominal ke kolom praktis' })); bm.cPos = 1 / 8; bm.cPosWhy = 'sendi-sendi wl²/8 (konservatif, tumpuan dinding diabaikan)'; bm.cV = [1, 1]; } } });
+    if (c.lat === 'cm') { cols.forEach(cl => { cl.VE = { X: 0, Y: 0 }; cl.ME = { X: 0, Y: 0 }; cl.Mg = { X: 0, Y: 0 }; });   /* joint ring balk–kolom praktis = sendi (EERI 2011 Ps 1.2.2) */ (Q.story || []).forEach(s_ => { delete s_.dX; delete s_.dY; }); }
+    if (!any) { Q.cm = null; return; }
+    const PGA = num(c.PGA) != null ? num(c.PGA) : (SDS != null ? SDS / 2.5 : null), haz = PGA == null ? null : PGA <= 0.08 ? 0 : PGA <= 0.25 ? 1 : PGA <= 0.4 ? 2 : 3, soil = c.cmSoil || 'B', unit = { solid: 0, hollow1: 1, hollow2: 2 }[c.cmUnit] ?? 0;
+    const colT = haz == null ? null : haz === 0 ? 0 : haz === 1 ? (soil === 'A' ? 1 : 2) : (soil === 'A' ? 3 : 4);
+    const lev = LV.map((L, li) => { const ws = wallsOf(L); if (!ws.length) return null; const ops = live(L.plan.openings || []), rooms = live(L.plan.rooms || []).filter(r => r.polygon && r.polygon.length > 2);
+      const piers = w => { const Lw = len(w.axis), oo = ops.filter(o => o.wall_id === w.id).map(o => [Math.max(0, +o.offset || 0), Math.min(Lw, (+o.offset || 0) + (+o.width || 0))]).sort((a, b) => a[0] - b[0]), out = []; let x = 0; oo.forEach(([a, b]) => { if (a - x > 1e-3) out.push(a - x); x = Math.max(x, b); }); if (Lw - x > 1e-3) out.push(Lw - x); return out; };
+      const Aw = { X: 0, Y: 0 }, line = ws.map(w => { const dx = w.axis[1][0] - w.axis[0][0], dy = w.axis[1][1] - w.axis[0][1], d = Math.abs(dx) >= Math.abs(dy) ? 'X' : 'Y', t = +w.thickness || +w.t || .15, a = piers(w).filter(p => p >= L.Hw / 1.5).reduce((s_, p) => s_ + p, 0) * t; Aw[d] += a; return { w, d, a, t }; });
+      let Ap = rooms.reduce((s_, r) => s_ + area(r.polygon), 0) + ws.reduce((s_, w) => s_ + len(w.axis) * (+w.thickness || +w.t || .15), 0), apWhy = 'Σ luas ruang + luas dinding';
+      if (!rooms.length) { const B = bb(ws.flatMap(w => w.axis)); Ap = (B[2] - B[0]) * (B[3] - B[1]); apWhy = 'kotak batas dinding'; }
+      return { li, name: L.name, Hw: L.Hw, Ap, apWhy, Aw, dX: Ap ? Aw.X / Ap * 100 : 0, dY: Ap ? Aw.Y / Ap * 100 : 0, line, story: rooms.length > 0 }; });
+    const storeys = lev.filter(x => x && x.story), ns = storeys.length || lev.filter(Boolean).length, dReq = colT == null ? null : T6[unit][Math.min(2, Math.max(1, ns)) - 1][colT];
+    storeys.forEach(x => { x.dReq = dReq; x.okX = dReq == null ? null : x.dX >= dReq; x.okY = dReq == null ? null : x.dY >= dReq; });
+    Q.cm = { PGA, pgaWhy: num(c.PGA) != null ? 'input' : SDS != null ? 'SDS/2,5 (pendekatan)' : '—', haz, soil, unit, ns, dReq, lev: lev.filter(Boolean), out: ns > 2 || haz === 3 };
+    if (c.lat === 'cm') { if (dReq == null) Q.notes.push('Kerapatan dinding: isi SDS atau PGA untuk menentukan d minimum (EERI 2011 Tabel 6).'); else storeys.forEach(x => { if (!x.okX || !x.okY) Q.notes.push(`${x.name}: kerapatan dinding ${!x.okX ? `X ${F(x.dX, 2)}%` : ''}${!x.okX && !x.okY ? ' & ' : ''}${!x.okY ? `Y ${F(x.dY, 2)}%` : ''} < ${F(dReq, 1)}% (EERI 2011 Tabel 6) — tambah dinding penuh arah tsb / perkecil bukaan.`); });
+      if (haz === 3) Q.notes.push('PGA > 0,4g: di luar Tabel 6 EERI — perlu studi spesifik lokasi (d minimum dipakai kolom "tinggi").'); if (ns > 2) Q.notes.push('Dinding bata terkekang preskriptif hanya untuk ≤ 2 lantai — gunakan portal beton / analisis rinci.'); }
+    beams.filter(bm => bm.cm).forEach(bm => { const L = lev[bm.li]; bm.cmHaz = haz ?? 1; bm.Tu = 0; bm.wop = 0; if (!L) { bm.TuWhy = 'tidak ada dinding di bawah ring balk'; return; }
+      const ln_ = L.line.filter(o => o.d === bm.dir && segDist([(o.w.axis[0][0] + o.w.axis[1][0]) / 2, (o.w.axis[0][1] + o.w.axis[1][1]) / 2], bm.a, bm.b) < 0.15); if (!ln_.length) { bm.TuWhy = 'tidak ada dinding segaris di bawah'; return; }
+      const aL = ln_.reduce((s_, o) => s_ + o.a, 0), AwD = L.Aw[bm.dir] || 0, Wq = Q.ok && Q.W ? Q.W[bm.li] : null, wIn = [bm.li, bm.li + 1].filter(j => LV[j]).reduce((s_, j) => s_ + wallsOf(LV[j]).filter(w => (Math.abs(w.axis[1][0] - w.axis[0][0]) >= Math.abs(w.axis[1][1] - w.axis[0][1]) ? 'X' : 'Y') === bm.dir).reduce((t_, w) => t_ + 0.5 * c.wall * LV[j].Hw * len(w.axis), 0), 0), Vs = Wq && Wq.w > 0 ? Wq.F * Math.max(0, 1 - wIn / Wq.w) : 0; bm.tw = Math.max(...ln_.map(o => o.t));
+      bm.Tu = AwD > 0 ? rho * Vs * aL / AwD : 0; bm.TuWhy = Q.ok ? `ρ·Fkolektor·Aw garis/Aw arah = ${F(rho, 2)}·${F(Vs)}·${F(aL, 3)}/${F(AwD, 3)}; Fkolektor = Fx level ${F(Wq ? Wq.F : 0)} kN × (1 − W dinding sebidang ${F(wIn)}/W level ${F(Wq ? Wq.w : 0)}) — ring balk sebagai kolektor menyalurkan gaya lantai/atap ke dinding garis ini (batas atas; inersia dinding sebidang dipikul dinding sendiri)` : 'isi SDS & SD1 untuk gaya gempa';
+      const fp = Math.max(0.4 * (SDS || 0) * (c.Ie || 1), 0.1); bm.wop = fp * c.wall * L.Hw / 2; bm.wopWhy = `Fp = maks(0,4·SDS·Ie; 0,1) = ${F(fp, 3)} × ${F(c.wall)} kN/m² × Hw/2 ${F(L.Hw / 2)} m`; });
   }
   function roofPoly(M) { const L = M.LV[M.n - 1]; if (!L) return null; const r = live(L.plan.roofs)[0]; if (r && r.polygon) return r.polygon; const ws = wallsOf(L); if (!ws.length) return null; const B = bb(ws.flatMap(w => w.axis)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; }
   function roofArea(M) { const L = M.LV[M.n - 1], r = L && live(L.plan.roofs)[0], P = roofPoly(M); if (!P) return 0; const sl = r && r.slope ? r.slope : (M.sp.roof_slope_deg || 30), oh = r && r.overhang != null ? r.overhang : (M.sp.roof_overhang || 0); const B = bb(P); return (B[2] - B[0] + 2 * oh) * (B[3] - B[1] + 2 * oh) / Math.cos(sl * PI / 180); }
@@ -7079,7 +7116,7 @@ const Str = (() => {
   function designBeam(bm, A) {
     const { fc, c, Q } = { ...A, Q: A.Q }, fy = c.fy, fyt = c.fyt, t = bm.t, sp = A.M.sp, cov = Math.max(40, (+sp.cover || .025) * 1000), ds = t.sd || 8, db = t.d || 13;
     const b = bm.bw * 1000, h = bm.h * 1000, d = h - cov - ds - db / 2, nT = t.n_top ?? Math.ceil((t.n || 4) / 2), nB = t.n_bot ?? Math.floor((t.n || 4) / 2), AsT = nT * Ab(db), AsB = nB * Ab(db);
-    const steps = [], add = (g, l, f, v, u = '', ref = '', s) => steps.push({ g, l, f, v, u, ref, s });
+    const steps = [], add = (g, l, f, v, u = '', ref = '', s) => steps.push({ g, l, f, v, u, ref, s }), sysB = bm.cm ? 'BIASA' : (latOf(bm) === 'cm' ? 'SRPMB' : c.sys), cmR = [];   /* ARDex 1.21.59 */
     const SDS = num(c.SDS) || 0, wD = bm.wD, wL = bm.wL, wu = 1.2 * wD + 1.6 * wL, ln = bm.ln, ME = bm.ME || [0, 0], rho = c.rho || 1;
     add('Beban', 'Beban mati', bm.src.join(' + '), wD, 'kN/m', 'SNI 1727:2020'); add('Beban', 'Beban hidup', `${c.ll} kN/m² × lebar tributari`, wL, 'kN/m', 'SNI 1727:2020 Tabel 4.3-1');
     add('Beban', 'qu = 1,2D + 1,6L', '', wu, 'kN/m', 'SNI 1727 Ps 2.3.1 / SNI 2847 Tabel 5.3.1'); add('Beban', 'Bentang bersih ln', `L ${F(bm.L)} − ½ lebar kolom`, ln, 'm');
@@ -7105,34 +7142,50 @@ const Str = (() => {
     // geser
     const ssT = (t.ss_t || t.ss || .15) * 1000, ssL = (t.ss_l || t.ss || .15) * 1000, Av = 2 * Ab(ds), lam = 1;
     let VuD = Vu, Vc = 0.17 * lam * Math.sqrt(fc) * b * d / 1e3, VcNote = '0,17λ√fc′·bw·d';
-    let Ve = null; if (c.sys === 'SRPMK' || c.sys === 'SRPMM') { const mpr = L => flex(b, h, L, fc, 1.25 * fy).Mn, MprN = mpr(Lneg), MprP = mpr(Lpos), wg = 1.2 * wD + 1.0 * wL; Ve = (MprN + MprP) / ln + wg * ln / 2;
-      if (c.sys === 'SRPMM') { Ve = Math.min(Ve, Vu); add('Geser', 'Ve SRPMM', 'min(ΣMn/ln + wu·ln/2; Vu dgn E×2) — pendekatan', Ve, 'kN', 'SNI 2847 Ps 18.4.2.3'); }
+    let Ve = null; if (sysB === 'SRPMK' || sysB === 'SRPMM') { const mpr = L => flex(b, h, L, fc, 1.25 * fy).Mn, MprN = mpr(Lneg), MprP = mpr(Lpos), wg = 1.2 * wD + 1.0 * wL; Ve = (MprN + MprP) / ln + wg * ln / 2;
+      if (sysB === 'SRPMM') { Ve = Math.min(Ve, Vu); add('Geser', 'Ve SRPMM', 'min(ΣMn/ln + wu·ln/2; Vu dgn E×2) — pendekatan', Ve, 'kN', 'SNI 2847 Ps 18.4.2.3'); }
       else { add('Geser', 'Mpr⁻ / Mpr⁺ (1,25fy, φ=1)', `${F(MprN)} / ${F(MprP)} kNm`, null, '', 'SNI 2847 Ps 18.6.5.1'); add('Geser', 'Ve = (Mpr⁻+Mpr⁺)/ln + wu·ln/2', `wu = 1,2D + 1,0L = ${F(wg)} kN/m`, Ve, 'kN', 'SNI 2847 Ps 18.6.5.1');
         if ((MprN + MprP) / ln >= 0.5 * Ve) { Vc = 0; VcNote = 'Vc = 0 (geser gempa ≥ ½ Ve)'; } }
       VuD = Math.max(Vu, Ve); }
     const Vs = Av * fyt * d / ssT / 1e3, Vsmax = 0.66 * Math.sqrt(fc) * b * d / 1e3, phiVn = 0.75 * (Vc + Math.min(Vs, Vsmax));
     add('Geser', 'Vc', VcNote, Vc, 'kN', 'SNI 2847 Ps 22.5.5.1'); add('Geser', `Vs sengkang Ø${ds}-${F(ssT, 0)} (2 kaki, tumpuan)`, 'Av·fyt·d/s', Vs, 'kN', 'SNI 2847 Ps 22.5.10.5.3');
     add('Geser', 'φVn tumpuan', '0,75(Vc + Vs), Vs ≤ 0,66√fc′·bw·d', phiVn, 'kN', 'SNI 2847 Ps 22.5.1.2', st(phiVn >= VuD));
-    const sMaxT = c.sys === 'SRPMK' ? Math.min(d / 4, 6 * db, 150) : c.sys === 'SRPMM' ? Math.min(d / 4, 8 * db, 24 * ds, 300) : Math.min(d / 2, 600);
-    add('Geser', 'Spasi maks sengkang tumpuan', c.sys === 'SRPMK' ? 'min(d/4; 6db; 150) sepanjang 2h' : c.sys === 'SRPMM' ? 'min(d/4; 8db; 24ds; 300) sepanjang 2h' : 'min(d/2; 600)', sMaxT, 'mm', c.sys === 'SRPMK' ? 'SNI 2847 Ps 18.6.4.4' : c.sys === 'SRPMM' ? 'SNI 2847 Ps 18.4.2.4' : 'SNI 2847 Ps 9.7.6.2.2', st(ssT <= sMaxT + 0.5));
+    const sMaxT = bm.cm ? ((bm.cmHaz ?? 1) >= 2 ? 100 : 150) : sysB === 'SRPMK' ? Math.min(d / 4, 6 * db, 150) : sysB === 'SRPMM' ? Math.min(d / 4, 8 * db, 24 * ds, 300) : Math.min(d / 2, 600);
+    if (!bm.cm) add('Geser', 'Spasi maks sengkang tumpuan', sysB === 'SRPMK' ? 'min(d/4; 6db; 150) sepanjang 2h' : sysB === 'SRPMM' ? 'min(d/4; 8db; 24ds; 300) sepanjang 2h' : 'min(d/2; 600)', sMaxT, 'mm', sysB === 'SRPMK' ? 'SNI 2847 Ps 18.6.4.4' : sysB === 'SRPMM' ? 'SNI 2847 Ps 18.4.2.4' : 'SNI 2847 Ps 9.7.6.2.2', st(ssT <= sMaxT + 0.5));
     const Vu2 = Math.max(0, VuD - wu * 2 * h / 1000), VsL = Av * fyt * d / ssL / 1e3, phiVnL = 0.75 * (0.17 * Math.sqrt(fc) * b * d / 1e3 + Math.min(VsL, Vsmax)), sMaxL = Math.min(d / 2, 600);
-    add('Geser', `φVn lapangan Ø${ds}-${F(ssL, 0)}`, `Vu di 2h = ${F(Vu2)} kN`, phiVnL, 'kN', 'SNI 2847 Ps 22.5', st(phiVnL >= Vu2 && ssL <= sMaxL + 0.5));
+    add('Geser', `φVn lapangan Ø${ds}-${F(ssL, 0)}`, `Vu di 2h = ${F(Vu2)} kN`, phiVnL, 'kN', 'SNI 2847 Ps 22.5', st(phiVnL >= Vu2 && (bm.cm || ssL <= sMaxL + 0.5)));
     const sReq = VuD / 0.75 - Vc > 0 ? Av * fyt * d / ((VuD / 0.75 - Vc) * 1e3) : 999;
     // torsi (hanya bila Tu diisi)
     if (o.T != null) { const Acp = b * h, pcp = 2 * (b + h), Tth = 0.083 * Math.sqrt(fc) * Acp * Acp / pcp / 1e6; add('Torsi', 'Ambang torsi φTth', '0,75·0,083λ√fc′·Acp²/pcp', 0.75 * Tth, 'kNm', 'SNI 2847 Ps 22.7.4', st(o.T <= 0.75 * Tth, true));
       if (o.T > 0.75 * Tth) { const x0 = b - 2 * cov - ds, y0 = h - 2 * cov - ds, Ao = 0.85 * x0 * y0, Ats = o.T * 1e6 / (0.75 * 2 * Ao * fyt), ph = 2 * (x0 + y0); add('Torsi', 'At/s perlu (1 kaki)', 'Tu/(φ·2·Ao·fyt·cotθ), θ = 45°', Ats, 'mm²/mm'); add('Torsi', 'Al perlu', '(At/s)·ph', Ats * ph, 'mm²', 'SNI 2847 Ps 22.7.6'); } }
     // syarat geometri SRPMK
-    if (c.sys === 'SRPMK') { add('SRPMK', 'ln ≥ 4d', `${F(ln * 1000, 0)} ≥ ${F(4 * d, 0)}`, null, '', 'Ps 18.6.2.1(a)', st(ln * 1000 >= 4 * d)); add('SRPMK', 'bw ≥ min(0,3h; 250)', `${F(b, 0)} ≥ ${F(Math.min(0.3 * h, 250), 0)}`, null, '', 'Ps 18.6.2.1(b)', st(b >= Math.min(0.3 * h, 250)));
+    if (sysB === 'SRPMK') { add('SRPMK', 'ln ≥ 4d', `${F(ln * 1000, 0)} ≥ ${F(4 * d, 0)}`, null, '', 'Ps 18.6.2.1(a)', st(ln * 1000 >= 4 * d)); add('SRPMK', 'bw ≥ min(0,3h; 250)', `${F(b, 0)} ≥ ${F(Math.min(0.3 * h, 250), 0)}`, null, '', 'Ps 18.6.2.1(b)', st(b >= Math.min(0.3 * h, 250)));
       add('SRPMK', 'M⁺ tumpuan ≥ ½ M⁻ tumpuan', `${F(capP.phiMn)} ≥ ${F(capN.phiMn / 2)}`, null, '', 'Ps 18.6.3.2', st(capP.phiMn >= capN.phiMn / 2)); }
-    const worst = Math.max(MuNmax / (capN.phiMn || 1e-9), MuPmax / (capP.phiMn || 1e-9), VuD / (phiVn || 1e-9));
+    if (bm.cm) { const g = 'Dinding terkekang (ring balk pengikat)', hz = bm.cmHaz ?? 1, sT = hz >= 2 ? 100 : 150, nTot = nT + nB, Tu = bm.Tu || 0;
+      add(g, 'Sistem', 'pengikat dinding bata terkekang — tanpa momen gempa portal; gaya lateral dipikul dinding (cek kerapatan dinding di Ringkasan)', null, '', 'EERI 2011 Ps 1.2.2 · Permen PUPR 05/PRT/M/2016');
+      add(g, 'Tinggi h ≥ 150 mm', `${F(h, 0)} mm`, h, 'mm', 'Permen PUPR 05/2016 (ring 12×15 cm) · EERI 2011 Ps 3.1.2.2', st(h >= 150));
+      add(g, 'Lebar b ≥ 120 mm', `${F(b, 0)} mm`, b, 'mm', 'Permen PUPR 05/2016', st(b >= 120));
+      if (bm.tw) add(g, 'Lebar b ≥ tebal dinding', `${F(b, 0)} ≥ ${F(bm.tw * 1000, 0)} mm`, null, '', 'EERI 2011 Ps 3.1.2.2', st(b >= bm.tw * 1000 - 1, true));
+      add(g, 'Tulangan memanjang ≥ 4 batang', `${nT} atas + ${nB} bawah = ${nTot}`, nTot, 'bh', 'EERI 2011 Ps 3.1.2.3', st(nTot >= 4));
+      add(g, 'Diameter tulangan ≥ 10 mm', `D${db}`, db, 'mm', 'Permen PUPR 05/2016 · EERI 2011 Ps 3.1.2.3', st(db >= 10));
+      add(g, 'Sengkang Ø ≥ 8 mm (PUPR) — min 6 mm (EERI)', `Ø${ds}`, ds, 'mm', 'Permen PUPR 05/2016 · EERI 2011 Ps 3.1.2.4', st(ds >= 8, ds >= 6));
+      add(g, `Spasi sengkang tumpuan ≤ ${sT} mm`, hz >= 2 ? 'kegempaan tinggi: s/2 di ujung dekat kolom praktis (s = 200 EERI; 150 PUPR)' : '15 cm (PUPR) ≤ 200 mm (EERI)', ssT, 'mm', 'Permen PUPR 05/2016 · EERI 2011 Ps 3.1.2.4', st(ssT <= sT + 0.5));
+      add(g, 'Spasi sengkang lapangan ≤ 150 mm', '15 cm (PUPR) ≤ 200 mm (EERI)', ssL, 'mm', 'Permen PUPR 05/2016 · EERI 2011', st(ssL <= 150.5));
+      const AsTot = AsT + AsB, phiTn = 0.9 * AsTot * fy / 1e3; add(g, 'Tu tarik pengikat', bm.TuWhy || '', Tu, 'kN', 'keseimbangan gaya (strut & tie)'); add(g, 'φTn = 0,9·As·fy', `As ${F(AsTot, 0)} mm², fy ${fy} MPa`, phiTn, 'kN', 'SNI 2847 Ps 21.2 · 22.4', st(phiTn >= Tu)); cmR.push(Tu / (phiTn || 1e-9));
+      if (bm.wop) { const Mop = bm.wop * bm.L * bm.L / 8, yS = cov + ds + db / 2, capO = flex(h, b, [{ A: 2 * Ab(db), y: yS }, { A: 2 * Ab(db), y: b - yS }], fc, fy);
+        add(g, 'w luar bidang = Fp·Wdinding·Hw/2', bm.wopWhy || '', bm.wop, 'kN/m', 'SNI 1726:2019 Ps 7.11.1'); add(g, 'Mu luar bidang = w·L²/8', `L ${F(bm.L)} m antar kolom praktis (sendi)`, Mop, 'kNm');
+        add(g, 'φMn sumbu lemah', `2D${db} tiap sisi, c = ${F(capO.c, 1)} mm, φ = ${F(capO.phi, 2)}`, capO.phiMn, 'kNm', 'SNI 2847 Ps 22.2', st(capO.phiMn >= Mop)); cmR.push(Mop / (capO.phiMn || 1e-9)); }
+      const kL = hz >= 2 ? 20 : 30; add(g, `Lebar b ≥ L/${kL} (atap rangka = diafragma fleksibel)`, `${F(b, 0)} ≥ ${F(bm.L * 1000 / kL, 0)} mm`, null, '', 'EERI 2011 Ps 3.1.1', st(b >= bm.L * 1000 / kL, true)); }
+    const worst = Math.max(MuNmax / (capN.phiMn || 1e-9), MuPmax / (capP.phiMn || 1e-9), VuD / (phiVn || 1e-9), ...cmR);
     const bad = steps.some(s => s.s === 'bad'), warn = steps.some(s => s.s === 'warn');
     const sug = []; if (AsReqN && AsReqN > AsT) sug.push(`tumpuan atas ≥ ${Math.ceil(AsReqN / Ab(db))}D${db}`); if (AsReqP && AsReqP > AsB) sug.push(`bawah ≥ ${Math.ceil(AsReqP / Ab(db))}D${db}`); if (AsReqN == null || AsReqP == null) sug.push('perbesar penampang');
     if (ssT > Math.min(sMaxT, sReq)) sug.push(`sengkang tumpuan Ø${ds}-${Math.max(50, Math.floor(Math.min(sMaxT, sReq) / 25) * 25)}`);
-    return { id: bm.id, li: bm.li, name: `${bm.kind === 'sloof' ? 'Sloof' : bm.kind === 'ringbalk' ? 'Ring balk' : 'Balok'} ${bm.id.toUpperCase()}`, sec: `${F(b, 0)}/${F(h, 0)} · ${t.name}`, L: bm.L, ratio: worst, status: bad ? 'bad' : warn ? 'warn' : 'ok', steps, sug: sug.join('; '), Mu: MuNmax, MuP: MuPmax, Vu: VuD, phiMnN: capN.phiMn, phiMnP: capP.phiMn, MnN: capN.Mn, MnP: capP.Mn, phiVn };
+    return { id: bm.id, li: bm.li, name: `${bm.kind === 'sloof' ? 'Sloof' : bm.kind === 'ringbalk' ? 'Ring balk' : 'Balok'} ${bm.id.toUpperCase()}`, sec: `${F(b, 0)}/${F(h, 0)} · ${t.name}`, L: bm.L, ratio: worst, status: bad ? 'bad' : warn ? 'warn' : 'ok', steps, sug: sug.join('; '), bkind: bm.kind, lat: latOf(bm), Mu: MuNmax, MuP: MuPmax, Vu: VuD, phiMnN: capN.phiMn, phiMnP: capP.phiMn, MnN: capN.Mn, MnP: capP.Mn, phiVn };
   }
   function designCol(cl, A, beamRes) {
     const { fc, c, Q, n, LV } = A, fy = c.fy, fyt = c.fyt, t = cl.t, sp = A.M.sp, cov = Math.max(40, (+sp.cover || .025) * 1000), ds = t.sd || 8, db = t.d || 13, nb = t.n || 4;
     const bx = cl.bx * 1000, by = cl.by * 1000, Ag = bx * by, dc = cov + ds + db / 2, steps = [], add = (g, l, f, v, u = '', ref = '', s) => steps.push({ g, l, f, v, u, ref, s });
+    const sysC = c.lat === 'cm' ? 'SRPMB' : c.sys; if (c.lat === 'cm') add('Beban', 'Sistem lateral', 'dinding bata terkekang — kolom sebagai pengekang, tanpa momen gempa portal', null, '', 'EERI 2011 Ps 1.2.2');   /* ARDex 1.21.59 */
     const SDS = num(c.SDS) || 0, rho = c.rho || 1, Pu1 = 1.2 * cl.PD + 1.6 * cl.PL, Pu1b = 1.4 * cl.PD;
     add('Beban', 'PD / PL (layan)', `area tributari ${F(cl.trib)} m², ${n - cl.li} lantai/atap di atas`, null, '', 'tributari sel 0,5 m'); add('Beban', 'PD', '', cl.PD, 'kN'); add('Beban', 'PL', '', cl.PL, 'kN');
     let Pu = Math.max(Pu1, Pu1b); const o = { P: ov(cl.id, 'Pu'), Mx: ov(cl.id, 'Mux'), My: ov(cl.id, 'Muy') }; if (o.P != null) Pu = o.P;
@@ -7144,33 +7197,33 @@ const Str = (() => {
     if (o.Mx != null) Mux = o.Mx; if (o.My != null) Muy = o.My;
     add('Gaya dalam', 'Mux (lentur arah X)', o.Mx != null ? 'input' : `maks(Mg; Pu·emin = Pu(15+0,03h) mm)${Q.ok ? ' + ρE' : ''}`, Mux, 'kNm', 'SNI 2847 Ps 6.6.4.5.4'); add('Gaya dalam', 'Muy (lentur arah Y)', '', Muy, 'kNm');
     // P–M
-    if (c.sys === 'SRPMK') add('SRPMK', 'Dimensi kolom: b ≥ 300 mm, b/h ≥ 0,4', `${F(Math.min(bx, by), 0)} mm; ${F(Math.min(bx, by) / Math.max(bx, by), 2)}`, null, '', 'Ps 18.7.2.1', st(Math.min(bx, by) >= 300 - .5 && Math.min(bx, by) / Math.max(bx, by) >= 0.4));
+    if (sysC === 'SRPMK') add('SRPMK', 'Dimensi kolom: b ≥ 300 mm, b/h ≥ 0,4', `${F(Math.min(bx, by), 0)} mm; ${F(Math.min(bx, by) / Math.max(bx, by), 2)}`, null, '', 'Ps 18.7.2.1', st(Math.min(bx, by) >= 300 - .5 && Math.min(bx, by) / Math.max(bx, by) >= 0.4));
     const pts = barsRect(bx, by, nb, dc), Ast = nb * Ab(db), rg = Ast / Ag;
-    add('Tulangan', 'Tulangan memanjang', `${nb}D${db} — As = ${F(Ast, 0)} mm², ρg = ${F(rg * 100, 2)} %`, null, '', c.sys === 'SRPMK' ? 'Ps 18.7.4.1: 1–6 %' : 'Ps 10.6.1.1: 1–8 %', st(rg >= 0.01 && rg <= (c.sys === 'SRPMK' ? 0.06 : 0.08), rg >= 0.008));
+    add('Tulangan', 'Tulangan memanjang', `${nb}D${db} — As = ${F(Ast, 0)} mm², ρg = ${F(rg * 100, 2)} %`, null, '', sysC === 'SRPMK' ? 'Ps 18.7.4.1: 1–6 %' : 'Ps 10.6.1.1: 1–8 %', st(rg >= 0.01 && rg <= (sysC === 'SRPMK' ? 0.06 : 0.08), rg >= 0.008));
     const cvX = pmCurve(by, bx, pts.map(p => p[0]), Ab(db), fc, fy), cvY = pmCurve(bx, by, pts.map(p => p[1]), Ab(db), fc, fy);
     const chk = (P, mx, my, tag) => { const cx = capAt(cvX, P), cy = capAt(cvY, P), r = (cx.phiMn ? mx / cx.phiMn : (mx > 0 ? 9 : 0)) + (cy.phiMn ? my / cy.phiMn : (my > 0 ? 9 : 0)); return { P, mx, my, cx, cy, r: P > cvX.Pmax ? 9 : r, tag }; };
     const cases = [chk(Pu, Mux, Muy * (Q.ok ? 0.3 : 1), Q.ok ? '100%X + 30%Y' : 'gravitasi'), ...(Q.ok ? [chk(Pu, Mux * 0.3, Muy, '30%X + 100%Y'), chk(PuEmin, Mux, Muy * 0.3, '0,9D − E (Pu min)')] : [])];
     add('Aksial–lentur', 'φPn,maks', '0,80·φ·[0,85fc′(Ag−Ast) + fy·Ast], φ = 0,65', cvX.Pmax, 'kN', 'SNI 2847 Ps 22.4.2', st(Pu <= cvX.Pmax));
     cases.forEach(k => add('Aksial–lentur', `Interaksi ${k.tag}`, `Pu ${F(k.P)} kN: Mux/φMnx ${F(k.mx)}/${F(k.cx.phiMn)} + Muy/φMny ${F(k.my)}/${F(k.cy.phiMn)}`, k.r, '≤ 1', 'kontur beban linier (konservatif)', st(k.r <= 1)));
     // SCWB (SRPMK)
-    let scwb = null; if (c.sys === 'SRPMK' && cl.li < n - 1) { const bs = beamRes.filter(r => r.li === cl.li && r.bm && (Math.hypot(r.bm.a[0] - cl.x, r.bm.a[1] - cl.y) < .2 || Math.hypot(r.bm.b[0] - cl.x, r.bm.b[1] - cl.y) < .2));
+    let scwb = null; if (sysC === 'SRPMK' && cl.li < n - 1) { const bs = beamRes.filter(r => r.li === cl.li && r.bm && (Math.hypot(r.bm.a[0] - cl.x, r.bm.a[1] - cl.y) < .2 || Math.hypot(r.bm.b[0] - cl.x, r.bm.b[1] - cl.y) < .2));
       ['X', 'Y'].forEach(dir => { const B = bs.filter(r => r.bm.dir === dir); if (!B.length) return; const Mnb = B.length >= 2 ? B[0].MnN + B[1].MnP : B[0].MnN, cv = dir === 'X' ? cvX : cvY, Mnc = 2 * capAt(cv, Pu).Mn / 0.65;   // nominal ≈ φMn/φ (konservatif φ=0,65)
         scwb = (scwb || 0) + 1; add('SRPMK', `ΣMnc ≥ 1,2ΣMnb (arah ${dir})`, `${F(Mnc)} ≥ ${F(1.2 * Mnb)}`, Mnc / (1.2 * Mnb), '≥ 1', 'SNI 2847 Ps 18.7.3.2', st(Mnc >= 1.2 * Mnb)); }); }
     // tulangan transversal & geser
     const H = cl.H * 1000, hb = Math.max(...A.beams.filter(b => b.li === cl.li && b.kind !== 'sloof').map(b => b.h * 1000), 0), lu = Math.max(H - hb, H * 0.6), sT = (t.ss_t || t.ss || .1) * 1000, sL = (t.ss_l || t.ss || .15) * 1000;
-    const lo = c.sys === 'SRPMK' ? Math.max(Math.max(bx, by), lu / 6, 450) : Math.max(Math.max(bx, by), lu / 6, 450);
-    if (c.sys !== 'SRPMB') add('Transversal', 'Panjang lo (zona sendi plastis)', 'maks(h; lu/6; 450)', lo, 'mm', c.sys === 'SRPMK' ? 'Ps 18.7.5.1' : 'Ps 18.4.3.3');
-    if (c.sys === 'SRPMK') { const hx = Math.max(bx, by) - 2 * dc, so = clamp(100 + (350 - hx) / 3, 100, 150), smax = Math.min(Math.min(bx, by) / 4, 6 * db, so);
+    const lo = sysC === 'SRPMK' ? Math.max(Math.max(bx, by), lu / 6, 450) : Math.max(Math.max(bx, by), lu / 6, 450);
+    if (sysC !== 'SRPMB') add('Transversal', 'Panjang lo (zona sendi plastis)', 'maks(h; lu/6; 450)', lo, 'mm', sysC === 'SRPMK' ? 'Ps 18.7.5.1' : 'Ps 18.4.3.3');
+    if (sysC === 'SRPMK') { const hx = Math.max(bx, by) - 2 * dc, so = clamp(100 + (350 - hx) / 3, 100, 150), smax = Math.min(Math.min(bx, by) / 4, 6 * db, so);
       add('Transversal', 'so = 100 + (350 − hx)/3, 100 ≤ so ≤ 150', `hx ≈ ${F(hx, 0)} mm (sengkang 2 kaki, hanya tulangan sudut terkekang)`, so, 'mm', 'Ps 18.7.5.3(c)');
       add('Transversal', 'Spasi maks di lo', 'min(b/4; 6db; so)', smax, 'mm', 'Ps 18.7.5.3', st(sT <= smax + .5));
       const bc = bx - 2 * cov, hc = by - 2 * cov, Ach = bc * hc, AshS = d => Math.max(0.3 * (Ag / Ach - 1) * fc / fyt, 0.09 * fc / fyt, (Pu * 1e3 > 0.3 * Ag * fc || fc > 70) ? 0.2 * Math.max(1, fc / 175 + 0.6) * (4 / 2) * Pu * 1e3 / (fyt * Ach) : 0) * d;   // kf·kn, kn = nl/(nl−2) dgn nl = 4 tulangan sudut terkekang
       const legs = 2; ['X', 'Y'].forEach(dir => { const dd = dir === 'X' ? by - 2 * cov : bx - 2 * cov, req = AshS(dd), prov = legs * Ab(ds) / sT; add('Transversal', `Ash/s arah ${dir}`, `perlu ${F(req, 3)} mm²/mm, pasang ${legs} kaki Ø${ds}-${F(sT, 0)} = ${F(prov, 3)}`, prov / req, '≥ 1', 'Ps 18.7.5.4 Tabel 18.7.5.4', st(prov >= req)); }); }
-    else if (c.sys === 'SRPMM') { const so = Math.min(8 * db, 24 * ds, Math.min(bx, by) / 2, 300); add('Transversal', 'Spasi maks di lo', 'min(8db; 24ds; b/2; 300)', so, 'mm', 'Ps 18.4.3.3', st(sT <= so + .5)); }
+    else if (sysC === 'SRPMM') { const so = Math.min(8 * db, 24 * ds, Math.min(bx, by) / 2, 300); add('Transversal', 'Spasi maks di lo', 'min(8db; 24ds; b/2; 300)', so, 'mm', 'Ps 18.4.3.3', st(sT <= so + .5)); }
     else { const s2 = Math.min(16 * db, 48 * ds, Math.min(bx, by)); add('Transversal', 'Spasi maks sengkang', 'min(16db; 48ds; b)', s2, 'mm', 'Ps 25.7.2.1', st(sL <= s2 + .5)); }
     // geser kolom
     const VuE = Q.ok && cl.VE ? Math.max(cl.VE.X, cl.VE.Y) * rho : 0, dX = bx - dc, Vc = 0.17 * (1 + Math.max(0, PuEmin) * 1e3 / (14 * Ag)) * Math.sqrt(fc) * by * dX / 1e3;
-    let Ve = VuE; if (c.sys === 'SRPMK') { const MprC = capAt(pmCurve(by, bx, pts.map(p => p[0]), Ab(db), fc, 1.25 * fy), Pu).Mn; Ve = Math.max(VuE, 2 * MprC / (lu / 1000)); add('Geser', 'Ve = 2Mpr/lu (fy×1,25)', `Mpr ≈ ${F(MprC)} kNm, lu = ${F(lu, 0)} mm`, Ve, 'kN', 'Ps 18.7.6.1'); }
-    const VcU = c.sys === 'SRPMK' && VuE >= 0.5 * Ve && PuEmin * 1e3 < Ag * fc / 20 ? 0 : Vc, Vs = 2 * Ab(ds) * fyt * dX / sT / 1e3, phiVn = 0.75 * (VcU + Vs);
+    let Ve = VuE; if (sysC === 'SRPMK') { const MprC = capAt(pmCurve(by, bx, pts.map(p => p[0]), Ab(db), fc, 1.25 * fy), Pu).Mn; Ve = Math.max(VuE, 2 * MprC / (lu / 1000)); add('Geser', 'Ve = 2Mpr/lu (fy×1,25)', `Mpr ≈ ${F(MprC)} kNm, lu = ${F(lu, 0)} mm`, Ve, 'kN', 'Ps 18.7.6.1'); }
+    const VcU = sysC === 'SRPMK' && VuE >= 0.5 * Ve && PuEmin * 1e3 < Ag * fc / 20 ? 0 : Vc, Vs = 2 * Ab(ds) * fyt * dX / sT / 1e3, phiVn = 0.75 * (VcU + Vs);
     add('Geser', 'φVn', `0,75(Vc + Vs); Vc = 0,17(1 + Nu/14Ag)√fc′·b·d${VcU === 0 ? ' → Vc = 0 (Ps 18.7.6.2.1)' : ''}`, phiVn, 'kN', 'Ps 22.5.6.1', st(phiVn >= Ve));
     const worst = Math.max(...cases.map(k => k.r), Ve / (phiVn || 1e-9)), bad = steps.some(s => s.s === 'bad'), warn = steps.some(s => s.s === 'warn');
     const sug = []; if (cases.some(k => k.r > 1)) { const need = Math.ceil(nb * Math.max(...cases.map(k => k.r))); sug.push(rg * Math.max(...cases.map(k => k.r)) > 0.04 ? 'perbesar penampang kolom' : `±${Math.min(need, 24)}D${db} atau perbesar`); } if (rg < 0.01) sug.push(`min ${Math.ceil(0.01 * Ag / Ab(db))}D${db} (ρ ≥ 1 %)`);
@@ -7329,9 +7382,14 @@ const Str = (() => {
     if (!rows.length) return `<p class="hint">Tidak ada elemen ${kind} di model.</p>`; const LV = App.state.levels;
     return `<div class="tableWrap strTbl"><table class="table"><thead><tr><th>Lantai</th><th>Elemen</th><th>Penampang</th><th>Rasio D/C</th><th>Status</th><th>Saran</th></tr></thead><tbody>${rows.map(r => `<tr data-sel="${E_(r.id)}" data-li="${r.li}" data-cat="${r._cat || ''}" class="${SEL === r.id ? 'on' : ''}" style="cursor:pointer" title="Klik = buka analisis & simulasi optimasi elemen ini"><td>${E_((LV[r.li] || {}).name || '')}</td><td><b>${E_(r.name)}</b></td><td>${E_(r.sec)}</td><td>${bar(r.ratio)}</td><td>${pill(r.status)}</td><td class="hint">${E_(r.sug || '')}</td></tr>`).join('')}</tbody></table></div>`;
   }
+  function cmView(C, c) { const pg = C.PGA == null ? '—' : F(C.PGA, 3) + ' g', hz = ['rendah', 'sedang', 'tinggi', 'sangat tinggi'][C.haz] || '—';
+    return `<h3>Kerapatan dinding — dinding bata terkekang</h3><div class="form4">${fld('cmUnit', 'Jenis pasangan', c.cmUnit, { sel: CMUNIT })}${fld('cmSoil', 'Tanah (EERI)', c.cmSoil, { sel: CMSOIL })}${fld('PGA', 'PGA (g) — kosong = SDS/2,5', c.PGA, { ph: 'mis. 0.30' })}<div class="field"><label>Kegempaan</label><input disabled value="${hz} · PGA ${pg} (${C.pgaWhy}) · ${C.ns} lantai"></div></div>
+      <p class="hint">d = A<sub>W</sub>/A<sub>P</sub> per arah. A<sub>W</sub> = Σ panjang segmen dinding penuh × tebal; segmen di antara bukaan dengan H/L &gt; 1,5 tidak dihitung. Minimum dari EERI 2011 Tabel 6 (bangunan sederhana: H ≤ 6 m, H/W ≤ 1,5, L/W ≤ 2).</p>
+      <div class="tableWrap"><table class="table sm"><thead><tr><th>Lantai</th><th>A<sub>P</sub> (m²)</th><th>A<sub>W</sub> X (m²)</th><th>A<sub>W</sub> Y (m²)</th><th>d X (%)</th><th>d Y (%)</th><th>d min (%)</th><th>Status</th></tr></thead><tbody>${C.lev.filter(x => x.story).map(x => `<tr><td>${E_(x.name)}</td><td class="num" title="${E_(x.apWhy)}">${F(x.Ap)}</td><td class="num">${F(x.Aw.X, 3)}</td><td class="num">${F(x.Aw.Y, 3)}</td><td class="num">${F(x.dX, 2)}</td><td class="num">${F(x.dY, 2)}</td><td class="num">${x.dReq == null ? '—' : F(x.dReq, 1)}</td><td>${x.okX == null ? pill('warn') : pill(x.okX && x.okY ? 'ok' : 'bad')}</td></tr>`).join('') || '<tr><td colspan="8" class="hint">Tidak ada lantai berdinding dengan ruang.</td></tr>'}</tbody></table></div>`; }
   function detail(r, ovKeys) {
     if (!r) return ''; const o = cfg().ovr[r.id] || {}, g = {}; r.steps.forEach(s => (g[s.g] = g[s.g] || []).push(s));
     return `<div class="strDet"><h3>${E_(r.name)} <small>${E_(r.sec)}</small> ${pill(r.status)}</h3>${Object.entries(g).map(([k, L]) => `<h4>${E_(k)}</h4><table class="table sm"><tbody>${L.map(s => `<tr class="${s.s || ''}"><td>${E_(s.l)}</td><td class="hint">${E_(s.f || '')}</td><td class="num">${s.v == null ? '' : F(s.v, Math.abs(s.v) < 10 ? 3 : 2)}</td><td>${E_(s.u || '')}</td><td class="hint">${E_(s.ref || '')}</td><td>${s.s ? pill(s.s) : ''}</td></tr>`).join('')}</tbody></table>`).join('')}
+      ${r.bkind && r.bkind !== 'sloof' ? `<h4>Sistem penahan lateral elemen ini</h4><div class="form4"><div class="field"><label>Perlakuan balok</label><select data-lat="${E_(r.id)}"><option value="">Ikut proyek (${cfg().lat === 'cm' ? 'dinding terkekang' : 'portal'})</option>${LAT.map(([k, t]) => `<option value="${k}" ${(cfg().ovr[r.id] || {}).lat === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>` : ''}
       ${ovKeys ? `<h4>Ganti gaya dalam (hasil ETABS / SAP2000) — kosongkan untuk pakai hitungan AutoRAB</h4><div class="form4">${ovKeys.map(([k, l]) => `<div class="field"><label>${l}</label><input type="number" step="any" data-ov="${E_(r.id)}" data-ok="${k}" value="${E_(o[k] ?? '')}"></div>`).join('')}</div>` : ''}
       ${r.cvX ? pmSvg(r) : ''}</div>`;
   }
@@ -7349,13 +7407,14 @@ const Str = (() => {
     if (TAB === 'ring') { const grp = [['Pelat', R.slabRes], ['Balok & sloof', R.beamRes], ['Kolom', R.colRes], ['Pondasi', R.fnd], ['Baja', R.steelRes]];
       body = `<div class="strCards">${grp.map(([t, L]) => `<div class="strCard"><b>${t}</b><span class="big">${L.length}</span><span>${pill('ok')} ${L.filter(x => x.status === 'ok').length} · ${pill('warn')} ${L.filter(x => x.status === 'warn').length} · ${pill('bad')} ${L.filter(x => x.status === 'bad').length}</span></div>`).join('')}
         <div class="strCard"><b>Gempa</b><span class="big">${Q.ok ? 'KDS ' + Q.KDS : '—'}</span><span>${Q.ok ? `V = ${F(Q.V)} kN · Cs ${F(Q.Cs, 3)}` : 'isi SDS & SD1'}</span></div></div>
-        <div class="form4">${fld('sys', 'Sistem struktur', c.sys, { sel: sysSel })}${fld('fy', 'fy tulangan ulir (MPa)', c.fy)}${fld('fyt', 'fyt sengkang polos (MPa)', c.fyt)}<div class="field"><label>Mutu beton</label><input disabled value="fc′ ${A.fc} MPa (Spesifikasi)"></div></div>
+        <div class="form4">${fld('lat', 'Sistem penahan lateral', c.lat, { sel: LAT })}${c.lat === 'cm' ? '' : fld('sys', 'Sistem struktur', c.sys, { sel: sysSel })}${fld('fy', 'fy tulangan ulir (MPa)', c.fy)}${fld('fyt', 'fyt sengkang polos (MPa)', c.fyt)}<div class="field"><label>Mutu beton</label><input disabled value="fc′ ${A.fc} MPa (Spesifikasi)"></div></div>
         ${Q.notes.map(n => `<p class="note warn">${E_(n)}</p>`).join('')}
+        ${Q.cm ? cmView(Q.cm, c) : ''}
         <h3>Elemen terkritis</h3>${table(R.all.filter(x => x.status !== 'ok').sort((a, b) => b.ratio - a.ratio).slice(0, 15), 'bermasalah')}`; }
     else if (TAB === 'beban') { body = `<div class="form4">${fld('sdl', 'SDL finishing (kN/m²)', c.sdl)}${fld('ll', 'Beban hidup lantai (kN/m²)', c.ll)}${fld('llRoof', 'Beban hidup atap (kN/m²)', c.llRoof)}${fld('wall', 'Berat dinding (kN/m²)', c.wall)}${fld('roofW', 'Berat atap (kN/m² bidang)', c.roofW)}${fld('gc', 'Berat jenis beton (kN/m³)', c.gc)}</div>
         <p class="hint">Default: LL hunian 1,92 kN/m², atap 0,96 (SNI 1727:2020 Tabel 4.3-1); dinding bata merah ½ batu 2,5 kN/m² dan atap genteng + usuk/reng 0,5 kN/m² (PPPURG 1987). SDL 1,5 = asumsi keramik + spesi + plafon + ME — sesuaikan.</p>
         <h3>Gempa — statik ekivalen (SNI 1726:2019 Ps 7.8)</h3><div class="form4">${fld('SDS', 'SDS (g)', c.SDS, { ph: 'dari Desain Spektra' })}${fld('SD1', 'SD1 (g)', c.SD1, { ph: 'dari Desain Spektra' })}${fld('Ie', 'Ie (kategori risiko II = 1,0)', c.Ie)}${fld('rho', 'ρ redundansi (KDS D: 1,3)', c.rho)}</div>
-        ${Q.ok ? `<table class="table sm"><tbody>${[['Sistem', `${c.sys}: R = ${Q.sys.R}, Ω0 = ${Q.sys.O}, Cd = ${Q.sys.Cd}`], ['KDS (SDS / SD1)', `${Q.kdsS} / ${Q.kdsL} → ${Q.KDS}`], ['Ta = Ct·hn^x', `${Q.Ct}·${F(Q.hn)}^${Q.x} = ${F(Q.Ta, 3)} s (Cu ${Q.Cu})`], ['Cs', `SDS/(R/Ie) = ${F(Q.Cs0, 4)}; maks ${F(Q.CsMax, 4)}; min ${F(Q.CsMin, 4)} → ${F(Q.Cs, 4)}`], ['W total', F(Q.Wt) + ' kN'], ['V = Cs·W', F(Q.V) + ' kN'], ['k distribusi', F(Q.k, 2)]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+        ${Q.ok ? `<table class="table sm"><tbody>${[['Sistem', `${c.lat === 'cm' ? 'Dinding bata terkekang' : c.sys}: R = ${Q.sys.R}, Ω0 = ${Q.sys.O}, Cd = ${Q.sys.Cd}`], ['KDS (SDS / SD1)', `${Q.kdsS} / ${Q.kdsL} → ${Q.KDS}`], ['Ta = Ct·hn^x', `${Q.Ct}·${F(Q.hn)}^${Q.x} = ${F(Q.Ta, 3)} s (Cu ${Q.Cu})`], ['Cs', `SDS/(R/Ie) = ${F(Q.Cs0, 4)}; maks ${F(Q.CsMax, 4)}; min ${F(Q.CsMin, 4)} → ${F(Q.Cs, 4)}`], ['W total', F(Q.Wt) + ' kN'], ['V = Cs·W', F(Q.V) + ' kN'], ['k distribusi', F(Q.k, 2)]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
         <h4>Gaya per lantai & simpangan (Δ = Cd·δe/Ie ≤ 0,020 hsx)</h4><table class="table sm"><thead><tr><th>Lantai</th><th>W (kN)</th><th>h (m)</th><th>Fx (kN)</th><th>V tingkat</th><th>Δx (mm)</th><th>Δy (mm)</th><th>Batas</th></tr></thead><tbody>${Q.W.map((w, i) => { const s_ = Q.story[i] || {}; return `<tr><td>${w.j === A.n ? 'Atap' : E_(A.LV[w.j].name)}</td><td class="num">${F(w.w)}</td><td class="num">${F(w.h)}</td><td class="num">${F(w.F)}</td><td class="num">${F(s_.V)}</td><td class="num">${s_.dX ? F(s_.dX.D, 1) : ''} ${s_.dX ? pill(s_.dX.ok ? 'ok' : 'bad') : ''}</td><td class="num">${s_.dY ? F(s_.dY.D, 1) : ''} ${s_.dY ? pill(s_.dY.ok ? 'ok' : 'bad') : ''}</td><td class="num">${s_.dX ? F(s_.dX.lim, 0) : ''}</td></tr>`; }).join('')}</tbody></table>
         <p class="hint">Simpangan dihitung sebagai shear building (balok kaku, kolom 0,70Ig) — batas bawah; simpangan sebenarnya lebih besar. Untuk gedung > 2 lantai/tidak beraturan gunakan analisis ragam spektrum (ETABS).</p>` : `<p class="note warn">Isi SDS dan SD1 untuk menghitung gempa (Desain Spektra Indonesia: rsa.ciptakarya.pu.go.id). Tanpa itu desain hanya gravitasi.</p>`}`; }
     else if (TAB === 'pelat') body = table(R.slabRes, 'pelat') + detail(R.slabRes.find(x => x.id === SEL));
@@ -7380,6 +7439,7 @@ const Str = (() => {
     host.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; SEL = null; re(); });
     host.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { const k = i.dataset.k, v = i.value; c[k] = (i.tagName === 'SELECT' && isNaN(+v)) || k === 'sys' ? v : (v === '' ? '' : +v); save(); re(); });
     host.querySelectorAll('tr[data-sel]').forEach(tr => tr.onclick = () => { SEL = tr.dataset.sel; const li = +tr.dataset.li; host.querySelectorAll('tr[data-sel].on').forEach(x => x.classList.remove('on')); tr.classList.add('on'); const tb = ['kolom', 'balok', 'pelat', 'baja'].includes(TAB) ? TAB : (tr.dataset.cat || TAB); if (['kolom', 'balok', 'pelat', 'baja'].includes(tb)) openSim(tb, li, SEL, re); else if (tb && tb !== TAB) { TAB = tb; re(); } });   /* ARDex 1.21.50: klik = dialog analisis + simulasi */
+    host.querySelectorAll('[data-lat]').forEach(i => i.onchange = () => { const id = i.dataset.lat; c.ovr[id] = c.ovr[id] || {}; if (!i.value) delete c.ovr[id].lat; else c.ovr[id].lat = i.value; save(); re(); });
     host.querySelectorAll('[data-ov]').forEach(i => i.onchange = () => { const id = i.dataset.ov, k = i.dataset.ok; c.ovr[id] = c.ovr[id] || {}; if (i.value === '') delete c.ovr[id][k]; else c.ovr[id][k] = +i.value; save(); re(); });
     host.querySelectorAll('[data-sr]').forEach(t => t.onchange = () => { const [k, i] = t.dataset.sr.split(':'); c[k][+i].rows = t.value.split(/\n/).map(l => l.trim().replace(/,/g, '.').split(/[\s;\t]+/).map(Number)).filter(r => r.length >= (k === 'bh' ? 2 : 3) && r.every(Number.isFinite)).map(r => [Math.abs(r[0]), ...r.slice(1, k === 'bh' ? 2 : 3)]); save(); re(); });
     host.querySelectorAll('[data-sn]').forEach(t => t.onchange = () => { const [k, i] = t.dataset.sn.split(':'); c[k][+i].name = t.value; save(); });
