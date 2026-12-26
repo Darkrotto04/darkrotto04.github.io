@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.22</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.23</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -568,7 +568,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.22</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.23</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5622,7 +5622,7 @@ const CAD = (() => {
       const eb = Engine.lskBase(x, A.state); if (eb != null) { const P_ = x.polygon, c = P_.reduce((a, q) => [a[0] + q[0] / P_.length, a[1] + q[1] / P_.length], [0, 0]), tx = 'EL ' + (Math.abs(eb) < .0005 ? '±0,00' : (eb > 0 ? '+' : '−') + Math.abs(eb).toFixed(2).replace('.', ','));   // v1.20.61: label elevasi area lansekap
         g += `<text x="${c[0]}" y="${-c[1]}" font-size="${fs * .8}" text-anchor="middle" fill="var(--ink)" stroke="var(--bg,#fff)" stroke-width="${fs * .18}" paint-order="stroke" style="pointer-events:none">${tx}</text>`; } });
     MK('str'); if (T.vis.slab) live(p.slabs).forEach(x => { const sf_ = typeof typeFill === 'function' && typeFill('slab', x); g += `<polygon data-id="${x.id}" points="${x.polygon.map(Pt).join(' ')}" fill="${sf_ || 'var(--slab)'}" fill-opacity="${sf_ ? .55 : .35}" stroke="${S(x.id) ? 'var(--sel)' : 'var(--muted)'}" stroke-width="${S(x.id) ? .06 : .02}" stroke-dasharray=".25 .12"/>`; });
-    MK('ars'); const RV = T.style !== 'warna', INK = 'var(--cad-ink)', AS = A.state.annStyles || {}, LWS = AS.lw || {}, LW = T._prn ? Math.max(.3, (+LWS.wallCut || .35) * 3.78) : 1, LWP = T._prn ? Math.max(.25, (+LWS.wallProj || .18) * 3.78) : LW * .8, LWA = T._prn ? Math.max(.2, (+LWS.ann || .13) * 3.78) : LW * .7;   // v1.21.02: pena potong / tampak / anotasi
+    MK('ars'); const RV = T.style !== 'warna', INK = 'var(--cad-ink)', AS = A.state.annStyles || {}, LWS = AS.lw || {}, LW = T._prn ? Math.max(.3, (+LWS.wallCut || .25) * 3.78) : 1, LWP = T._prn ? Math.max(.25, (+LWS.wallProj || .18) * 3.78) : LW * .8, LWA = T._prn ? Math.max(.2, (+LWS.ann || .13) * 3.78) : LW * .7;   // v1.21.02: pena potong / tampak / anotasi
     let TAGS = '';
     if (T.vis.room && RV && T.vis.roomTag !== false) live(p.rooms).forEach((r, i) => {   // v1.7: tag ruang = nomor (atas) · nama · luas · elevasi; bisa digeser (tag_off)
       const c0 = r.polygon.reduce((a, q) => [a[0] + q[0] / r.polygon.length, a[1] + q[1] / r.polygon.length], [0, 0]), to = Array.isArray(r.tag_off) ? r.tag_off : [0, 0], c = [c0[0] + to[0], c0[1] + to[1]], s = S(r.id), num = roomNo(r), bw = Math.max(.5, String(num).length * fs * .62 + .16);
@@ -5703,7 +5703,7 @@ const CAD = (() => {
        { const [a_, c_] = b.axis, L_ = Math.hypot(c_[0] - a_[0], c_[1] - a_[1]) || 1, nx = -(c_[1] - a_[1]) / L_ * b.b / 2, ny = (c_[0] - a_[0]) / L_ * b.b / 2;   // v1.21.10: garis tepi balok
          g += [1, -1].map(k_ => `<line x1="${a_[0] + k_ * nx}" y1="${-(a_[1] + k_ * ny)}" x2="${c_[0] + k_ * nx}" y2="${-(c_[1] + k_ * ny)}" stroke="${S(b.id) ? 'var(--sel)' : INK}" stroke-width="${LWP * .9}" vector-effect="non-scaling-stroke" pointer-events="none"/>`).join(''); } });
     MK('str'); if (T.vis.steel) live(p.steel).forEach(b => { g += `<line data-id="${b.id}" x1="${b.axis[0][0]}" y1="${-b.axis[0][1]}" x2="${b.axis[1][0]}" y2="${-b.axis[1][1]}" stroke="${S(b.id) ? 'var(--sel)' : 'var(--steel)'}" stroke-width=".1"/>`; });
-    MK('ars'); const OW = Math.max(.012, 1.3 * SCALE), WL = live(p.walls);
+    MK('ars'); const OW = T._prn ? Math.max(.004, (+LWS.wallCut || .25) * .55 * (+T.annScale || 1) / 10) : Math.max(.006, .8 * SCALE), WL = live(p.walls);   // ARDex 1.21.23: garis tepi dinding = pena potong (lebih tipis, proporsional)
     if (T.vis.wall && RV) {
       const L_ = (w, width, stroke, extra = '') => `<line x1="${w.axis[0][0]}" y1="${-w.axis[0][1]}" x2="${w.axis[1][0]}" y2="${-w.axis[1][1]}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="square" ${extra}/>`;
       // join-aware: poligon dinding dari sambungan L/T/X (sama dengan 3D). Garis tepi semua dinding dulu, lalu isian -> sambungan menyatu.
@@ -5712,6 +5712,7 @@ const CAD = (() => {
       WL.forEach(w => { const cw = w.type === 'curtain' || (Engine.CAT.wall[w.type] || {}).glass, pg = !cw && PG(w); g += pg ? `<polygon points="${pg}" fill="${INK}" stroke="${INK}" stroke-width="${2 * OW}" stroke-linejoin="miter" stroke-opacity="${w.ignored ? .3 : 1}" fill-opacity="${w.ignored ? .3 : 1}" pointer-events="none"/>` : L_(w, Math.max(w.thickness, .05) + 2 * OW, cw ? 'var(--cad-glass)' : INK, `stroke-opacity="${w.ignored ? .3 : 1}" pointer-events="none"`); });
       WL.forEach(w => { const cw = w.type === 'curtain' || (Engine.CAT.wall[w.type] || {}).glass, pat = wallPat(w);
         const pg = !cw && PG(w); g += pg ? `<polygon data-id="${w.id}" points="${pg}" fill="${pat}"${typeof typePen === 'function' ? typePen('wall', w) : ''}/>` : L_(w, Math.max(w.thickness, .05), cw ? 'var(--cad-bg)' : pat, `data-id="${w.id}"`);
+        if (pg && typeof wallLayerSvg === 'function') g += wallLayerSvg(w, pg, T._prn ? Math.max(.25, (+LWS.hatch || .09) * 3.78 * 1.2) : .6);   // ARDex 1.21.23: garis lapisan plester/finishing (2 garis tipis tiap sisi)
         if (cw) { const cwp = w.cw || {}, vs = +cwp.vs || 1.2, L = wallLen(w), nv = Math.max(1, Math.ceil(L / vs - 1e-9)); g += `<line x1="${w.axis[0][0]}" y1="${-w.axis[0][1]}" x2="${w.axis[1][0]}" y2="${-w.axis[1][1]}" stroke="var(--cad-glass)" stroke-width="${LW}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
           for (let i = 0; i <= nv; i++) { const q = [w.axis[0][0] + (w.axis[1][0] - w.axis[0][0]) * i / nv, w.axis[0][1] + (w.axis[1][1] - w.axis[0][1]) * i / nv]; g += `<rect x="${q[0] - .04}" y="${-q[1] - .04}" width=".08" height=".08" fill="${INK}" pointer-events="none"/>`; } }
         if (S(w.id)) g += L_(w, Math.max(w.thickness, .05) + 2 * OW, 'var(--sel)', 'stroke-opacity=".45" pointer-events="none"');
@@ -5751,7 +5752,7 @@ const CAD = (() => {
       g += `<g data-id="${o.id}"><line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="var(--panel)" stroke-width=".2"/>${mt}<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="${s ? 'var(--sel)' : col}" stroke-opacity="${o.ignored ? .3 : 1}" stroke-width=".09"/>${arc}
       ${nr && !s ? `<circle cx="${m[0]}" cy="${-m[1]}" r=".34" fill="none" stroke="var(--amber)" stroke-width=".05" stroke-dasharray=".12 .07"/>` : ''}<text x="${m[0]}" y="${-m[1] - .3}" font-size="${fs * .72}" text-anchor="middle" fill="${nr ? 'var(--amber)' : 'var(--muted)'}" class="mono">${esc(o.code || '?')}</text></g>`;
     });
-    if (T.vis.col) live(p.columns).forEach(c => { MK(DZ ? Disc.of('columns', c) : 'str'); const [x, y] = c.center, [sw, sh] = c.size; g += RV ? `<rect data-id="${c.id}" x="${x - sw / 2}" y="${-y - sh / 2}" width="${sw}" height="${sh}" fill="${S(c.id) ? 'var(--sel)' : (typeof typeFill === 'function' && typeFill('column', c)) || (c.kind === 'struktur' ? INK : 'url(#hatchB)')}" stroke="${S(c.id) ? 'var(--sel)' : INK}" stroke-width="${LW * (c.kind === 'struktur' ? 1.3 : 2)}" vector-effect="non-scaling-stroke" fill-opacity="${c.ignored ? .3 : 1}"/>`
+    if (T.vis.col) live(p.columns).forEach(c => { MK(DZ ? Disc.of('columns', c) : 'str'); const [x, y] = c.center, [sw, sh] = c.size; g += RV ? `<rect data-id="${c.id}" x="${x - sw / 2}" y="${-y - sh / 2}" width="${sw}" height="${sh}" fill="${S(c.id) ? 'var(--sel)' : (typeof typeFill === 'function' && typeFill('column', c)) || (c.kind === 'struktur' ? INK : 'url(#hatchB)')}" stroke="${S(c.id) ? 'var(--sel)' : INK}" stroke-width="${LW * (c.kind === 'struktur' ? .9 : .7)}" vector-effect="non-scaling-stroke" fill-opacity="${c.ignored ? .3 : 1}"/>`
       : `<rect data-id="${c.id}" x="${x - sw / 2}" y="${-y - sh / 2}" width="${sw}" height="${sh}" fill="${S(c.id) ? 'var(--sel)' : c.kind === 'struktur' ? 'var(--colstr)' : 'var(--col)'}" fill-opacity="${c.ignored ? .3 : 1}"/>`; });
     MK('ars'); live(p.counters).forEach(c_ => { const B_ = Engine.bandPoly ? Engine.bandPoly(c_.path, +c_.w || .6) : null; if (!B_) return; const sl_ = S(c_.id);   // v1.21.15: meja beton
       g += `<polygon data-id="${c_.id}" points="${B_.map(Pt).join(' ')}" fill="${sl_ ? 'var(--sel)' : 'url(#hatchB)'}" fill-opacity="${sl_ ? .25 : .55}" stroke="${sl_ ? 'var(--sel)' : INK}" stroke-width="${LWP}" vector-effect="non-scaling-stroke"/>` + (T._prn || +c_.w < .3 ? '' : `<text x="${(c_.path[0][0] + c_.path[c_.path.length - 1][0]) / 2}" y="${-(c_.path[0][1] + c_.path[c_.path.length - 1][1]) / 2}" font-size=".12" text-anchor="middle" fill="${INK}" opacity=".7" pointer-events="none">MEJA</text>`); });
@@ -13429,6 +13430,23 @@ const PreSel = (() => {
   return api;
 })();
 
+
+/* ARDex 1.21.23 — garis lapisan dinding di denah/lembar (Revit medium/fine): pita finishing tanpa arsir + garis tipis di batas lapisan, dipotong poligon sambungan */
+function wallLayerSvg(w, pg, sw) {
+  try {
+    if (!w.axis || w.axis.length !== 2 || !(+w.thickness > .06) || (Engine.CAT.wall[w.type] || {}).glass || w.type === 'curtain') return '';
+    const tp = typeTP('wall', w) || {}, lay = (tp.layers || TP2.defLayers('wall', w)).filter(l => l.fn !== 'core');
+    if (lay.length < 2) return ''; const tot = lay.reduce((a, l) => a + (+l.t || 0), 0); if (!(tot > 0)) return '';
+    const W = +w.thickness, k = W / (tot / 1000), [a, b] = w.axis, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) return '';
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], ex = W * 2, A0 = [a[0] - u[0] * ex, a[1] - u[1] * ex], B0 = [b[0] + u[0] * ex, b[1] + u[1] * ex];
+    const off = (P, d) => [P[0] + n[0] * d, P[1] + n[1] * d], pt = q => `${q[0]},${-q[1]}`, id = 'wcl_' + String(w.id).replace(/[^\w-]/g, '') + '_' + (wallLayerSvg.n = (wallLayerSvg.n || 0) + 1);
+    let y = W / 2, strips = '', lines = ''; const tk = lay.map(l => (+l.t || 0) / 1000 * k);
+    lay.forEach((l, i) => { const t = tk[i]; if (t <= 1e-5) return; const y1 = y - t; if (!l.str && !/^str/.test(l.fn)) strips += `<polygon points="${[off(A0, y), off(B0, y), off(B0, y1), off(A0, y1)].map(pt).join(' ')}" fill="var(--cad-bg,#fff)"/>`;
+      if (y1 > -W / 2 + 1e-4) lines += `<line x1="${off(A0, y1)[0]}" y1="${-off(A0, y1)[1]}" x2="${off(B0, y1)[0]}" y2="${-off(B0, y1)[1]}" vector-effect="non-scaling-stroke"/>`; y = y1; });
+    if (!lines) return '';
+    return `<clipPath id="${id}"><polygon points="${pg}"/></clipPath><g clip-path="url(#${id})" pointer-events="none">${strips}<g stroke="var(--cad-ink,#000)" stroke-width="${sw}" fill="none">${lines}</g></g>`;
+  } catch (e) { return ''; }
+}
 TypeProps.open = TP2.open;   // ARDex 1.21.21: Type Properties lanjutan
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
 setTimeout(() => App.render(), 0);
@@ -14122,7 +14140,7 @@ const Draft = (() => {
   const FONTS = { Arial: 'Arial, Helvetica, sans-serif', Inter: 'Inter, Arial, sans-serif', Roboto: 'Roboto, Arial, sans-serif', ISOCPEUR: "ISOCPEUR, 'Isocpeur', 'Arial Narrow', Arial, sans-serif", Simplex: "Simplex, 'RomanS', 'Courier New', monospace", Romans: "RomanS, Romans, 'Times New Roman', serif" };
   const ASD = { font: 'Arial', dim: { tick: 'tick', size: 2, unit: 'auto', prec: 0, ext: 1 }, tag: { size: 2, bold: true, italic: false, dec: 'koma', areaDec: 2, box: 'box' },
     sec: { line: 'dashdot', lw: .25, color: '#111', head: 'circle', dia: 5.5, l2sheet: false, lines: 'two', endseg: true }, elev: { shape: 'circle', size: 6.4, label: 'angka', len: 26 },
-    title: { font: 'Arial', size: 15, line: 'double', showScale: true, leaderEnd: 'dot', kind: 'classic' }, lw: { wallCut: .35, wallProj: .18, hatch: .09, grid: .13, ann: .13, secCut: .25, prjNear: .18, prjFar: .08 },
+    title: { font: 'Arial', size: 15, line: 'double', showScale: true, leaderEnd: 'dot', kind: 'classic' }, lw: { wallCut: .25, wallProj: .18, hatch: .09, grid: .13, ann: .13, secCut: .25, prjNear: .18, prjFar: .08 },
     snap: { end: true, mid: true, perp: true, int: true }, gridSpacing: 1, scale: { plan: '', detail: '' } };
   const NTD = { wall: { hatch: { bata: 'ansi31', hebel: 'dots', beton: 'beton', gypsum: 'none' }, tag: true, shape: 'hex', prefix: 'D' }, floor: { tag: true, shape: 'circle', prefix: 'L' }, ceil: { tag: true, shape: 'rect', prefix: 'PF' }, opening: { tag: false } };
   const deep = (a, b) => { const o = JSON.parse(JSON.stringify(a)); Object.entries(b || {}).forEach(([k, v]) => { o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? deep(o[k], v) : v; }); return o; };
