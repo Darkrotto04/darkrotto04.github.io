@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.17</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.18</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -506,10 +506,24 @@ body:not(.noXh) #plan{cursor:none}
 .rmDir{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.rmDir button{border:0;border-right:1px solid var(--line);background:var(--panel);padding:4px 10px;font-size:13px;cursor:pointer;min-width:34px}.rmDir button:last-child{border-right:0}.rmDir button.on{background:#dbeafe;color:#1d4ed8;font-weight:600}
 .glStage .vsH{bottom:0}.glStage .vsH,.glStage .vsV{z-index:4}
 .pvLeg{position:absolute;right:16px;top:10px;background:#fffffff0;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;z-index:4;pointer-events:none}.pvLeg b{display:block;margin-bottom:2px}.pvLeg svg{width:46mm;height:auto;display:block}
+.homeScr{position:fixed;inset:0;z-index:900;display:none;grid-template-columns:300px 1fr;background:var(--bg);color:var(--ink);font-size:14px}.homeScr.on{display:grid}
+.hmL{background:var(--panel2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:26px 0 18px;overflow:auto}.hmL h1{font-size:30px;margin:0 26px 18px;font-weight:700;letter-spacing:-.5px}.hmL h1 small{font-size:13px;font-weight:500;color:var(--muted)}
+.hmG{margin:0 26px 14px}.hmG h4{margin:0 0 6px;font-weight:500;color:var(--muted);font-size:13px}.hmB{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 7px;padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--ink);cursor:pointer;font:inherit}.hmB:hover{border-color:var(--blue);color:var(--blue)}
+.hmN{display:flex;flex-direction:column;margin-top:8px}.hmN button{text-align:left;padding:10px 26px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.hmN button.on{background:var(--panel);font-weight:600}.hmN button:hover{background:var(--panel)}
+.hmL .grow{flex:1}.hmChk{margin:10px 26px;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.hmLinks{border-top:1px solid var(--line);margin:6px 26px 0;padding-top:10px;display:flex;flex-direction:column;gap:6px}.hmLinks a{color:var(--blue);text-decoration:none;font-size:13px}
+.hmM{overflow:auto;padding:26px 30px}.hmTop{display:flex;align-items:center}.hmTop h2{margin:0;font-size:22px;font-weight:500;flex:1}.hmX{background:none;border:0;font-size:26px;color:var(--muted);cursor:pointer;line-height:1}
+.hmBar{display:flex;align-items:center;gap:8px;margin:16px 0 18px}.hmBar .grow{flex:1}.hmBar select,.hmBar input{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:5px 8px;font:inherit}.hmBar input{width:min(420px,40vw)}.hmV{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:4px;width:32px;height:30px;cursor:pointer}.hmV.on{border-color:var(--blue);color:var(--blue)}
+.hmList.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.hmC{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;cursor:pointer;outline:none}.hmC:hover,.hmC:focus{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.hmC.cur{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.hmT{height:150px;margin:12px 12px 0;background:#fff;display:flex;align-items:center;justify-content:center;border-radius:2px;overflow:hidden}.hmT svg{width:100%;height:100%}.hmPh{color:#9aa3ad;font-weight:700;letter-spacing:1px}
+.hmMeta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}.hmMeta b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmMeta small{color:var(--muted);font-size:12px}
+.hmPin{position:absolute;right:8px;bottom:8px;background:none;border:0;cursor:pointer;opacity:.3;filter:grayscale(1)}.hmPin.on{opacity:1;filter:none}.hmC:hover .hmPin{opacity:.8}
+.hmList.list{display:flex;flex-direction:column;gap:6px}.hmList.list .hmC{display:flex;align-items:center}.hmList.list .hmT{width:72px;height:54px;margin:6px}.hmList.list .hmMeta{flex:1}.hmEmpty{padding:30px;text-align:center;color:var(--muted)}
+body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:14px;align-items:start}.fgn img{width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}.fgn table th{text-align:left;white-space:nowrap;padding-right:10px;color:var(--muted);font-weight:500}
+@media (max-width:760px){.homeScr{grid-template-columns:1fr;grid-template-rows:auto 1fr}.hmL{padding:14px 0}.hmN{flex-direction:row;overflow:auto}.hmL .grow,.hmLinks,.hmChk{display:none}.fgn{grid-template-columns:1fr}}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.17</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.18</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6502,9 +6516,10 @@ const Stage = (() => {
     App.commit('generate', `Generate Model ${L.length} lantai: ${n} elemen → 2D, 3D, QTO, BOQ, RAB diperbarui`); UI.openPlan(L[0].id); return n;
   }
   /* ---------------------------------------------------------- Import File (semua format) */
-  function importFile() {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,.jpg,.jpeg,.png,.dxf,.dwg,.skp,.rvt,.ifc,.obj,.json';
-    inp.onchange = () => { const f = inp.files[0]; if (!f) return; const ext = (f.name.split('.').pop() || '').toLowerCase();
+  function importFile(file0) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,.jpg,.jpeg,.png,.dxf,.dwg,.skp,.rvt,.rfa,.ifc,.obj,.json';
+    inp.onchange = () => { const f = file0 instanceof Blob ? file0 : inp.files[0]; if (!f) return; const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'skp' || ext === 'rvt' || ext === 'rfa' || ext === 'rte') return openForeign(f, ext);   // v1.21.18: dibaca langsung
       if (ext === 'dxf') return importDxf(f);
       if (ext === 'ifc' || ext === 'obj') return importModelFile(f, ext);
       if (ext === 'json') return f.text().then(t => { let j; try { j = JSON.parse(t); } catch (e) { return App.toast('File bukan JSON yang valid'); } if (j.levels && j.spec) { delete j.fileId; Files.setHandle(null); j.diskName = f.name; j.src = 'disk'; j.fileName = j.fileName || f.name.replace(/\.arp\.json$|\.json$/i, ''); return setProject(j, `Proyek "${j.name}" dimuat dari ${f.name}`); } importDetectionJson(j, f.name); });
@@ -6513,7 +6528,26 @@ const Stage = (() => {
         skp: 'SKP (SketchUp) tidak bisa dibaca langsung di browser. Di SketchUp: File → Export → 3D Model → IFC (disarankan, kelompokkan & beri tag IFC) atau OBJ, lalu Import di sini.',
         rvt: 'RVT (Revit) tidak bisa dibaca langsung. Di Revit: File → Export → IFC (IFC4 Reference View / IFC2x3 Coordination View), lalu Import IFC di sini.' }[ext];
       App.modal('Format ' + ext.toUpperCase(), `<div class="validation warn">${how || 'Format tidak didukung.'}</div>`, null); };
-    inp.click();
+    if (file0 instanceof Blob) inp.onchange(); else inp.click();
+  }
+  /* v1.21.18: buka & pelajari SketchUp (.skp 2021+) dan Revit (.rvt/.rfa) */
+  async function openForeign(f, ext) {
+    if (typeof DecompressionStream === 'undefined' && ext === 'skp') return App.toast('Browser terlalu lama untuk membaca SKP — perbarui Chrome / Edge');
+    App.toast('Membaca ' + f.name + '…'); let r; try { r = await Skp.read(f); } catch (e) { console.error(e); return App.toast('Gagal membaca ' + f.name + ': ' + e.message); }
+    const row = (k, v) => v ? `<tr><th>${k}</th><td>${esc(String(v))}</td></tr>` : '';
+    if (ext === 'skp') {
+      const G = r.groups || [], ok = G.length && !r.err, area = G.reduce((a, g) => a + g.area, 0);
+      const pts = G.flatMap(g => g.pts), bb = pts.length ? [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k]))) : null;
+      const m = App.modal('SketchUp · ' + f.name, `<div class="fgn">${r.thumb ? `<img src="${r.thumb}" alt="Pratinjau model SketchUp">` : ''}<div><table class="table sm">${row('Versi SketchUp', r.ver)}${row('Geometri', ok ? `${r.nv} titik · ${r.ne} garis · ${r.nf} bidang (${G.length} kelompok terhubung)` : '')}${row('Ukuran (X×Y×Z)', bb ? bb.map(v => fmt(v, 2)).join(' × ') + ' m' : '')}${row('Luas permukaan', ok ? fmt(area, 2) + ' m²' : '')}${row('Material', (r.mats || []).slice(0, 12).join(', ') + ((r.mats || []).length > 12 ? ' …' : ''))}${row('Tag / layer', (r.layers || []).join(', '))}</table>
+        ${r.err ? `<div class="validation warn">${esc(r.err)}</div>` : `<p class="note">Bidang dibaca langsung dari model.dat lalu dikelompokkan per objek terhubung. <b>Pelajari</b> = ARDex mengenali kelompok itu sebagai dinding, kolom, balok, pelat, atap, dll. (wajib review). Komponen SketchUp yang dipakai berulang (instans) dibaca dari definisinya tanpa transformasi — untuk model dengan banyak komponen, ekspor IFC dari SketchUp tetap paling akurat.</p>`}${r.bad ? `<p class="hint">${r.bad} bidang berlubang/kurva dilewati.</p>` : ''}</div></div>`,
+        ok ? 'Pelajari jadi elemen BIM →' : null, ok ? () => { const M = Interop.objModel(G); setTimeout(() => reviewImport(f.name, M, markProxy(Interop.classify(M))), 30); } : null);
+      return m;
+    }
+    if (r.err) return App.modal('Revit · ' + f.name, `<div class="validation bad">${esc(r.err)}</div>`, null);
+    App.modal((ext === 'rfa' ? 'Family Revit · ' : 'Revit · ') + f.name, `<div class="fgn">${r.thumb ? `<img src="${r.thumb}" alt="Pratinjau Revit">` : ''}<div><table class="table sm">${row('Versi Revit', r.ver)}${row('Build', r.build)}${row('Judul', r.title)}${row('Kategori', (r.cats || []).join(', '))}${row('Jalur simpan terakhir', r.path)}${row('Worksharing', r.ws)}${row('Isi file', (r.streams || []).length + ' stream data')}</table>
+      <div class="validation warn">Geometri RVT disimpan Autodesk dalam format terkompresi tertutup (tanpa spesifikasi publik), jadi ARDex hanya bisa membaca info & pratinjaunya. Untuk memindahkan modelnya:</div>
+      <ol class="note"><li>Di Revit: <b>File → Export → IFC</b>.</li><li>Pilih <b>IFC4 Reference View</b> (atau IFC2x3 Coordination View 2.0), centang <i>Export base quantities</i>.</li><li>Klik <b>Impor IFC…</b> di bawah, lalu pilih file .ifc tersebut. ARDex mengenali dinding, kolom, balok, pelat, pintu/jendela, atap, tangga & MEP.</li></ol></div></div>`,
+      'Impor IFC…', () => { const i2 = document.createElement('input'); i2.type = 'file'; i2.accept = '.ifc'; i2.onchange = () => i2.files[0] && importModelFile(i2.files[0], 'ifc'); i2.click(); });
   }
   function importModelFile(f, ext) {
     ext = (ext || (f.name.split('.').pop() || '')).toLowerCase(); f.text().then(t => { if (ext === 'ifc') { let M; try { M = Interop.model(t); } catch (e) { return App.toast('Gagal membaca IFC: ' + e.message); } if (!M.items.length) return App.toast('Tidak ada elemen bangunan di IFC ini'); reviewImport(f.name, M, markProxy(Interop.classify(M, { disc: typeof discOfFile === 'function' ? discOfFile(f.name) : '' }))); }
@@ -6522,7 +6556,7 @@ const Stage = (() => {
   }
   /* IFC SketchUp: semua objek IfcBuildingElementProxy bernama "Undefined" -> pemulihan dari geometri, confidence dibatasi, wajib review */
   function markProxy(list) { list.forEach(x => { if (x.type === 'IFCBUILDINGELEMENTPROXY' || x.type === 'OBJ' || /^(undefined|group#?\d*|component#?\d*|)$/i.test((x.name || '').trim())) { x.proxy = true; x.conf = Math.min(x.conf, 0.6); } }); return list; }
-  return { generateAll, page, stage, importDxf, importDetectionJson, importFile, importModelFile, fromContract, fromPlans, sanitize, generate, verifyModal, all, svg, marks, overlay, markProxy };
+  return { generateAll, page, stage, importDxf, importDetectionJson, importFile, openForeign, importModelFile, fromContract, fromPlans, sanitize, generate, verifyModal, all, svg, marks, overlay, markProxy };
 })();
 
 /* ==== eng.js ==== */
@@ -11429,11 +11463,11 @@ async function saveLib(asNew) {
 /* ---------------------------------------------------------------- File menu (8 perintah) */
 function fileMenu() {
   const m = App.modal('File', `<div class="backstage"><div class="bsl">
-      ${[['bNew', 'new', 'New', ''], ['bOpen', 'folder', 'Open', 'Ctrl+O'], ['bSave', 'save', 'Save', 'Ctrl+S'], ['bSaveAs', 'save', 'Save As…', 'Ctrl+Shift+S'], ['-'], ['bImp', 'import', 'Import…', ''], ['bExp', 'export', 'Export…', ''], ['-'], ['bPrint', 'print', 'Print / Plot…', 'Ctrl+P'], ['-'], ['bOpt', 'setup', 'Options', ''], ['bUpd', 'import', 'Cek update…', ''], ['bExit', 'close', 'Close', '']].map(([id, i, t, k]) => id === '-' ? '<hr class="bsSep">' : `<button class="bsi" id="${id}">${ic(i, 18)} <span class="grow">${t}</span>${k ? `<kbd>${k}</kbd>` : ''}</button>`).join('')}
-      <p class="note" style="margin-top:8px">Import: PDF, JPG/PNG, DXF, DWG*, SKP*, RVT*, IFC, OBJ, Detection JSON, Project JSON. *dikonversi dulu (petunjuk muncul saat dipilih).</p>
+      ${[['bHome', 'home', 'Halaman awal', ''], ['bNew', 'new', 'New', ''], ['bOpen', 'folder', 'Open', 'Ctrl+O'], ['bSave', 'save', 'Save', 'Ctrl+S'], ['bSaveAs', 'save', 'Save As…', 'Ctrl+Shift+S'], ['-'], ['bImp', 'import', 'Import…', ''], ['bExp', 'export', 'Export…', ''], ['-'], ['bPrint', 'print', 'Print / Plot…', 'Ctrl+P'], ['-'], ['bOpt', 'setup', 'Options', ''], ['bUpd', 'import', 'Cek update…', ''], ['bExit', 'close', 'Close', '']].map(([id, i, t, k]) => id === '-' ? '<hr class="bsSep">' : `<button class="bsi" id="${id}">${ic(i, 18)} <span class="grow">${t}</span>${k ? `<kbd>${k}</kbd>` : ''}</button>`).join('')}
+      <p class="note" style="margin-top:8px">Import: PDF, JPG/PNG, DXF, IFC, OBJ, SketchUp SKP (2021+, dibaca langsung), Revit RVT/RFA (info & pratinjau; model lewat ekspor IFC), Detection JSON, Project JSON. DWG: simpan sebagai DXF dulu. Export 3D: IFC, FBX (D5 Render), OBJ.</p>
     </div><div class="bsr"><b>Proyek terakhir</b><div id="bsRecent" class="hint">memuat…</div><div class="miniActions" style="margin-top:10px"><button class="btn sm" id="bSample">Muat contoh proyek</button></div></div></div>`, null, null, true);
   const go = (id, fn) => { $('#' + id, m).onclick = () => { m.classList.remove('on'); fn(); }; };
-  go('bNew', () => Docs.newDoc());
+  go('bNew', () => Docs.newDoc()); if ($('#bHome', m)) go('bHome', () => Home.open());
   go('bOpen', fileManager); go('bSave', () => saveLib(false)); go('bSaveAs', () => saveLib(true)); go('bImp', () => Stage.importFile()); go('bExp', exportMenu); go('bPrint', () => Print.modal()); go('bOpt', optionsModal); go('bUpd', () => Upd.modal()); go('bExit', () => Docs.close()); go('bSample', loadSample);
   Files.init().then(mode => Files.list().then(L => { const r = $('#bsRecent', m); if (!r) return; r.innerHTML = (mode === 'memory' ? '<div class="validation warn">Penyimpanan permanen diblokir di halaman ini — pustaka hanya bertahan selama halaman terbuka. Gunakan Save As → simpan juga ke komputer.</div>' : '') + (L.slice(0, 8).map(p => `<button class="bsi" data-rid="${p.id}">${ic('folder', 16)} <span><b>${esc(p.name)}</b><small>${esc(p.folder || '/')} · ${new Date(p.updated).toLocaleString('id-ID')}</small></span></button>`).join('') || 'Belum ada proyek di pustaka.');
     $$('[data-rid]', r).forEach(b => b.onclick = () => { m.classList.remove('on'); openLib(b.dataset.rid); }); })).catch(e => { const r = $('#bsRecent', m); if (r) r.textContent = 'Gagal membaca pustaka: ' + e.message; });
@@ -11456,7 +11490,7 @@ function gate(kind, run) {
 }
 function exportMenu() {
   const S = App.state, base = safeName(S.name), lv = App.level();
-  const items = [['2D', [['svg1', `Denah ${lv.name} (.svg)`], ['svgall', 'Semua denah (.svg per lantai)'], ['dxf', 'Denah 2D semua lantai (.dxf, satuan m)']]], ['3D', [['ifc', 'Model IFC4 (.ifc)'], ['obj', 'Model 3D mesh (.obj)']]],
+  const items = [['2D', [['svg1', `Denah ${lv.name} (.svg)`], ['svgall', 'Semua denah (.svg per lantai)'], ['dxf', 'Denah 2D semua lantai (.dxf, satuan m)']]], ['3D', [['ifc', 'Model IFC4 (.ifc)'], ['fbx', 'D5 Render / 3ds Max / Lumion / Twinmotion (.fbx)'], ['obj', 'Model 3D mesh (.obj)']]],
     ['PIM / AIM', [['asset', 'Register aset PIM/AIM (.csv)']]], ['RAB', [['xlsx', 'RAB Excel (.xlsx)'], ['rabcsv', 'RAB (.csv)'], ['boqcsv', 'BOQ / QTO (.csv)']]], ['Proyek', [['json', 'Project file (.arp.json)']]]];
   const m = App.modal('Export File', `${items.map(([g, xs]) => `<div class="secH">${g}${g === 'RAB' || g === 'PIM / AIM' ? ' · melalui validation gate' : ''}</div><div class="miniActions" style="margin:6px 0 10px">${xs.map(([k, t]) => `<button class="btn" data-ex="${k}">${t}</button>`).join('')}</div>`).join('')}`, null, null, true);
   $$('[data-ex]', m).forEach(b => b.onclick = () => { const k = b.dataset.ex; m.classList.remove('on');
@@ -11465,6 +11499,7 @@ function exportMenu() {
     if (k === 'dxf') return App.download(`Denah_${base}.dxf`, exportDxf2D(S));
     if (k === 'ifc') return exportIfc();
     if (k === 'obj') return App.download(`Model_${base}.obj`, exportObj(S));
+    if (k === 'fbx') return exportFbx(S);
     if (k === 'asset') return gate('PIM/AIM', d => exportAssets(d));
     if (k === 'json') return App.download(`AutoRAB_${base}.arp.json`, projJson());
     gate('RAB', d => exportRab(k, d)); });
@@ -11497,6 +11532,11 @@ function exportDxf2D(S) {
     dx += Math.max(...xs) - Math.min(...xs) + 4; });
   L.push('0', 'ENDSEC', '0', 'EOF'); return L.join('\r\n') + '\r\n';
 }
+/* v1.21.18: FBX biner 7.4 — format impor langsung D5 Render (juga 3ds Max, Lumion, Twinmotion, Blender, Unreal). Satu objek per material ARDex agar material mudah diganti di D5. */
+function exportFbx(S) { try {
+    const m = View3D.build(S, { roof: true, site: true, truss: false, hide: ['mep'] }), G = Fbx.groupsOf(m, View3D.COL), r = Fbx.write(G, { yup: true, title: S.name || 'ARDex' });
+    App.download(`Model_${safeName(S.name)}.fbx`, new Blob([r.bytes], { type: 'application/octet-stream' })); App.toast(`FBX diekspor: ${r.objects} objek/material (satuan cm, Y-atas) — buka di D5 Render: Import → pilih file .fbx`);
+  } catch (e) { console.error(e); App.toast('Gagal ekspor FBX: ' + e.message); } }
 function exportObj(S) {
   const m = View3D.build(S, { roof: true, site: false, truss: false }), out = ['# AutoRAB model 3D (Y-up, meter)', 'o AutoRAB'];
   [m, m.glass].forEach((mm, gi) => { out.push('g ' + (gi ? 'kaca' : 'solid')); const base = out.filter(l => l[0] === 'v').length; for (let i = 0; i < mm.p.length; i += 3) out.push(`v ${mm.p[i].toFixed(4)} ${mm.p[i + 1].toFixed(4)} ${mm.p[i + 2].toFixed(4)}`); const n = mm.p.length / 3; for (let i = 0; i < n; i += 3) out.push(`f ${base + i + 1} ${base + i + 2} ${base + i + 3}`); });
@@ -12168,13 +12208,288 @@ const RTXUI = (() => {
     App.toast('Memuat mesin render…'); try { const R = await load(); return R.open(ctx()); } catch (e) { console.error(e); App.toast('Gagal memuat render: ' + e.message); } }
   return { open, load };
 })();
+/* ==== skp.js ==== */
+/* ARDex 1.21.18 — Pembaca file SketchUp (.skp 2021+) & Revit (.rvt/.rfa) langsung di browser.
+   SKP 2021+ = kontainer ZIP: meta/model_thumbnail.png, materials/<nama>/material.xml, model.dat (biner bertag).
+   model.dat dibaca dengan pemindai tag (hasil rekayasa balik): vertex 0x05DE id + 0x09C5 (3×double, inci), edge 0x0BB8 (0x0BB9 v1, 0x0BBA v2),
+   face 0x0DAC (0x0DAD bidang 4×double, 0x0DAE daftar loop 0x1195 → edge-use 0x0FA0). Komponen/instans tidak ditransformasi (geometri definisi apa adanya).
+   RVT/RFA = OLE Compound File: BasicFileInfo (versi Revit, jalur asal), RevitPreview4.0 (PNG pratinjau), PartAtom (XML judul/kategori — keluarga).
+   Geometri RVT tersimpan dalam stream terkompresi milik Autodesk (tanpa spesifikasi publik) → tidak dapat dibangun ulang; diarahkan ke ekspor IFC dari Revit. */
+const Skp = (() => {
+  'use strict';
+  const td16 = new TextDecoder('utf-16le'), td8 = new TextDecoder('utf-8');
+  /* ---------- ZIP ---------- */
+  async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); const s = new Blob([u8]).stream().pipeThrough(ds); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  function zipDir(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let e = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) return null; const n = dv.getUint16(e + 10, true), cdSz = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true), pre = e - cdSz - cdOff; let p = cdOff + pre; const out = [];   /* pre: header SKP (UTF-16) di depan ZIP menggeser semua offset */
+    for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), usz = dv.getUint32(p + 24, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      out.push({ name: td8.decode(u8.subarray(p + 46, p + 46 + nl)), meth, csz, usz, off: off + pre }); p += 46 + nl + xl + cl; }
+    return out;
+  }
+  async function zipGet(u8, ent) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), o = ent.off, nl = dv.getUint16(o + 26, true), xl = dv.getUint16(o + 28, true), raw = u8.subarray(o + 30 + nl + xl, o + 30 + nl + xl + ent.csz);
+    return ent.meth === 0 ? raw : inflate(raw);
+  }
+  /* ---------- model.dat ---------- */
+  function parseModel(d) {
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength), N = d.length;
+    const u16 = o => o + 2 <= N ? dv.getUint16(o, true) : -1, u32 = o => o + 4 <= N ? dv.getUint32(o, true) : 0;
+    const uint = (o, n) => { let v = 0; for (let i = n - 1; i >= 0; i--) v = v * 256 + d[o + i]; return v; };
+    const find = (a, b, s, e) => { for (let i = s; i < Math.min(e, N - 1); i++) if (d[i] === a && d[i + 1] === b) return i; return -1; };
+    const idat = o => { if (u16(o) !== 0x5de) return null; const n = u32(o + 2); if (n > 4 || n < 1) return null; return [uint(o + 6, n), o + 6 + n]; };
+    const V = new Map(), E = new Map(), F = [];
+    for (let o = 0; o < N - 8; o++) {
+      const a = d[o], b = d[o + 1];
+      if (a === 0xde && b === 0x05) { const r = idat(o); if (r && u16(r[1]) === 0x9c5 && u32(r[1] + 2) === 24) V.set(r[0], [dv.getFloat64(r[1] + 6, true) * 0.0254, dv.getFloat64(r[1] + 14, true) * 0.0254, dv.getFloat64(r[1] + 22, true) * 0.0254]); }
+      else if (a === 0xb8 && b === 0x0b) { const j = find(0xde, 0x05, o, o + 400), k = find(0xb9, 0x0b, o, o + 400); if (j < 0 || k < 0) continue; const r = idat(j); if (!r) continue;
+        const na = u32(k + 2); if (na > 4) continue; const v1 = uint(k + 6, na), p = k + 6 + na; if (u16(p) !== 0xbba) continue; const nb = u32(p + 2); if (nb > 4) continue; E.set(r[0], [v1, uint(p + 6, nb)]); }
+      else if (a === 0xac && b === 0x0d) { const n = u32(o + 2); if (n > 100000) continue; const end = o + 6 + n + 400, k = find(0xae, 0x0d, o, end); if (k < 0) continue;
+        const nl = u32(k + 2), b0 = k + 6, b1 = Math.min(N, b0 + nl), loops = [];
+        for (let q0 = b0; q0 < b1 - 1; q0++) { if (d[q0] !== 0x95 || d[q0 + 1] !== 0x11) continue; const ln = u32(q0 + 2), l0 = q0 + 6, l1 = Math.min(b1, l0 + ln), L = [];
+          for (let q = l0; q + 6 <= l1;) { if (u16(q) === 0xfa0) { const n3 = u32(q + 2), s = q + 6, na = u32(s + 2); if (na <= 4) L.push(uint(s + 6, na)); q += 6 + n3; } else q++; }
+          if (L.length) loops.push(L); q0 = l1 - 1; }
+        const kp = find(0xad, 0x0d, o, k); const pl = kp >= 0 ? [dv.getFloat64(kp + 6, true), dv.getFloat64(kp + 14, true), dv.getFloat64(kp + 22, true)] : null;
+        if (loops.length) F.push({ L: loops, n: pl }); }
+    }
+    return { V, E, F };
+  }
+  function chain(E, L) { const es = L.map(e => E.get(e)); if (es.some(x => !x)) return null; const seq = [es[0][0], es[0][1]], rest = es.slice(1);
+    while (rest.length) { let hit = false; for (let i = 0; i < rest.length; i++) { const [a, c] = rest[i]; if (a === seq[seq.length - 1]) { seq.push(c); rest.splice(i, 1); hit = true; break; } if (c === seq[seq.length - 1]) { seq.push(a); rest.splice(i, 1); hit = true; break; } } if (!hit) return null; }
+    return seq[0] === seq[seq.length - 1] ? seq.slice(0, -1) : seq; }
+  const newell = P => { let x = 0, y = 0, z = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; x += (a[1] - b[1]) * (a[2] + b[2]); y += (a[2] - b[2]) * (a[0] + b[0]); z += (a[0] - b[0]) * (a[1] + b[1]); } return [x, y, z]; };
+  /* faces → grup (komponen terhubung) dengan format Interop.parseObj: {name, mtl:Set, pts, area, up, faces:[[ring...]]} */
+  function groups(M) {
+    const faces = []; let bad = 0;
+    M.F.forEach(f => { const R = f.L.map(L => chain(M.E, L)); if (R.some(r => !r || r.length < 3 || r.some(i => !M.V.has(i)))) { bad++; return; } faces.push({ R, n: f.n }); });
+    const par = new Map(), fd = x => { while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
+    faces.forEach(f => f.R[0].forEach(i => { if (!par.has(i)) par.set(i, i); })); faces.forEach(f => { const r = f.R[0]; for (let i = 1; i < r.length; i++) { const a = fd(r[0]), b = fd(r[i]); if (a !== b) par.set(a, b); } });
+    const G = new Map();
+    faces.forEach(f => { const k = fd(f.R[0][0]); if (!G.has(k)) G.set(k, { name: 'SKP#' + (G.size + 1), mtl: new Set(), pts: [], area: 0, up: 0, faces: [] }); const g = G.get(k), rings = f.R.map(r => r.map(i => M.V.get(i)));
+      const nO = newell(rings[0]); let ar = Math.hypot(...nO) / 2; rings.slice(1).forEach(h => { ar -= Math.hypot(...newell(h)) / 2; }); ar = Math.max(0, ar);
+      const nz = f.n ? f.n[2] / (Math.hypot(...f.n) || 1) : nO[2] / (Math.hypot(...nO) || 1);
+      rings[0].forEach(p => g.pts.push(p)); g.area += ar; if (nz > 0.3) g.up += ar; g.faces.push({ rings, n: f.n || nO }); });
+    const out = [...G.values()].sort((a, b) => b.area - a.area); out.forEach((g, i) => g.name = 'SKP#' + (i + 1)); out.bad = bad; out.nf = faces.length; return out;
+  }
+  async function readSkp(buf) {
+    const u8 = new Uint8Array(buf), head = td16.decode(u8.subarray(0, 80)).replace(/[^\x20-\x7e{}.]/g, ''), ver = (head.match(/\{([\d.]+)\}/) || [])[1] || '?';
+    const dir = zipDir(u8); if (!dir) return { ver, legacy: true, err: 'SKP versi lama (sebelum SketchUp 2021) — bukan kontainer ZIP. Simpan ulang dari SketchUp 2021+ atau ekspor IFC/OBJ.' };
+    const ent = n => dir.find(e => e.name === n), thumbE = ent('meta/model_thumbnail.png') || ent('meta/preview_thumbnail.png');
+    const thumb = thumbE ? URL.createObjectURL(new Blob([await zipGet(u8, thumbE)], { type: 'image/png' })) : '';
+    const mats = [...new Set(dir.filter(e => /^materials\/[^/]+\/material\.xml$/.test(e.name)).map(e => e.name.split('/')[1]))].filter(n => !/^Layer_/.test(n));
+    const layers = [...new Set(dir.filter(e => /^materials\/Layer_[^/]+\//.test(e.name)).map(e => e.name.split('/')[1].slice(6)))];
+    const md = ent('model.dat'); if (!md) return { ver, thumb, mats, layers, err: 'model.dat tidak ditemukan di file' };
+    const M = parseModel(await zipGet(u8, md)), G = groups(M);
+    return { ver, thumb, mats, layers, nv: M.V.size, ne: M.E.size, nf: G.nf, bad: G.bad, groups: G };
+  }
+  /* ---------- OLE Compound File (RVT / RFA) ---------- */
+  function cfb(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); if (dv.getUint32(0, true) !== 0xe011cfd0) return null;
+    const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true), nFat = dv.getUint32(44, true), dir0 = dv.getUint32(48, true), cut = dv.getUint32(56, true), mf0 = dv.getUint32(60, true), dif0 = dv.getUint32(68, true), nDif = dv.getUint32(72, true);
+    const sec = s => 512 + s * ss, difat = []; for (let i = 0; i < 109; i++) difat.push(dv.getUint32(76 + i * 4, true));
+    let ds = dif0; for (let k = 0; k < nDif && ds < 0xfffffffa; k++) { for (let i = 0; i < ss / 4 - 1; i++) difat.push(dv.getUint32(sec(ds) + i * 4, true)); ds = dv.getUint32(sec(ds) + ss - 4, true); }
+    const fat = []; difat.slice(0, nFat).forEach(s => { for (let i = 0; i < ss / 4; i++) fat.push(dv.getUint32(sec(s) + i * 4, true)); });
+    const chainS = (s, tbl) => { const o = []; let g = 0; while (s < 0xfffffffa && g++ < 1e6) { o.push(s); s = tbl[s]; } return o; };
+    const readBig = (s, len) => { const o = new Uint8Array(len); let p = 0; for (const c of chainS(s, fat)) { const n = Math.min(ss, len - p); if (n <= 0) break; o.set(u8.subarray(sec(c), sec(c) + n), p); p += n; } return o; };
+    const dirB = readBig(dir0, chainS(dir0, fat).length * ss), dd = new DataView(dirB.buffer), ents = [];
+    for (let o = 0; o + 128 <= dirB.length; o += 128) { const nl = dd.getUint16(o + 64, true); if (!nl) continue; ents.push({ name: td16.decode(dirB.subarray(o, o + nl - 2)), type: dirB[o + 66], start: dd.getUint32(o + 116, true), size: dd.getUint32(o + 120, true) }); }
+    const root = ents.find(e => e.type === 5), mini = root ? readBig(root.start, root.size) : new Uint8Array(0);
+    const mfat = []; chainS(mf0, fat).forEach(s => { for (let i = 0; i < ss / 4; i++) mfat.push(dv.getUint32(sec(s) + i * 4, true)); });
+    const read = e => { if (e.size >= cut) return readBig(e.start, e.size); const o = new Uint8Array(e.size); let p = 0; for (const c of chainS(e.start, mfat)) { const n = Math.min(mss, e.size - p); if (n <= 0) break; o.set(mini.subarray(c * mss, c * mss + n), p); p += n; } return o; };
+    return { ents: ents.filter(e => e.type === 2), read };
+  }
+  function readRvt(buf) {
+    const u8 = new Uint8Array(buf), C = cfb(u8); if (!C) return { err: 'Bukan file Revit (struktur OLE tidak dikenali)' };
+    const get = n => { const e = C.ents.find(x => x.name === n); return e ? C.read(e) : null; }, out = { streams: C.ents.map(e => e.name) };
+    const bfi = get('BasicFileInfo'); if (bfi) { const t = td16.decode(bfi).replace(/[^\x20-\x7e\n\u00a0-\uffff]/g, ' '); out.info = t; out.ver = (t.match(/Autodesk Revit\s+(\d{4}(?:\.\d+)?)/) || t.match(/Format:\s*(\d{4})/) || [])[1] || ''; out.build = (t.match(/Build:\s*([\w.()\s]+?)(?:\s{2}|$)/) || [])[1] || ''; out.path = (t.match(/[A-Za-z]:\\[^\0\n]{3,200}?\.(rvt|rfa|rte)/i) || [])[0] || ''; out.ws = (/Worksharing:\s*([^\r\n\0]+?)\s*(?:\r|\n|$)/.exec(t) || [])[1] || ''; }
+    const pv = get('RevitPreview4.0'); if (pv) { for (let i = 0; i < pv.length - 8; i++) if (pv[i] === 0x89 && pv[i + 1] === 0x50 && pv[i + 2] === 0x4e && pv[i + 3] === 0x47) { out.thumb = URL.createObjectURL(new Blob([pv.subarray(i)], { type: 'image/png' })); break; } }
+    const pa = get('PartAtom'); if (pa) { const x = td8.decode(pa); out.title = (x.match(/<title>([^<]*)<\/title>/) || [])[1] || ''; out.cats = [...x.matchAll(/<category>\s*<term>([^<]*)<\/term>/g)].map(m => m[1]).filter(s => !/^adsk:/.test(s)).slice(0, 8); out.family = (x.match(/<A:family[^>]*type="([^"]*)"/) || [])[1] || ''; }
+    return out;
+  }
+  async function read(file) { const buf = await file.arrayBuffer(), ext = (file.name.split('.').pop() || '').toLowerCase(); return ext === 'skp' ? readSkp(buf) : readRvt(buf); }
+  return { read, readSkp, readRvt, parseModel, groups, zipDir, cfb };
+})();
+
+/* ==== fbx.js ==== */
+/* ARDex 1.21.18 — Ekspor FBX biner 7.4 (dibaca langsung oleh D5 Render, 3ds Max, Blender, Twinmotion, Lumion, Unreal).
+   D5 Render impor langsung: .skp / .fbx / .3dm / .abc / .d5a → ARDex menulis .fbx.
+   Satuan: sentimeter (UnitScaleFactor 1 = standar FBX), sumbu Y-atas (model ARDex Z-atas dikonversi: X→X, Z→Y, Y→−Z).
+   Satu objek (Model + Mesh) per material agar material bisa diganti langsung di D5 (nama material = kategori ARDex: wall, beton, glass, roof, floor, …). */
+const Fbx = (() => {
+  'use strict';
+  const te = new TextEncoder();
+  const FILE_ID = [0x28, 0xb3, 0x2a, 0xeb, 0xb6, 0x24, 0xcc, 0xc2, 0xbf, 0xc8, 0xb0, 0x2a, 0xa9, 0x2b, 0xfc, 0xf1], TIME = '1970-01-01 10:00:00:000';
+  const FOOT_ID = [0xfa, 0xbc, 0xab, 0x09, 0xd0, 0xc8, 0xd4, 0x66, 0xb1, 0x76, 0xfb, 0x83, 0x1c, 0xf7, 0x26, 0x7e], FOOT_MAGIC = [0xf8, 0x5a, 0x8c, 0x6a, 0xde, 0xf5, 0xd9, 0x7e, 0xec, 0xe9, 0x0c, 0xe3, 0x75, 0x8f, 0x29, 0x0b];
+  /* --- penulis byte --- */
+  function W() { let buf = new Uint8Array(1 << 20), dv = new DataView(buf.buffer), n = 0;
+    const need = k => { if (n + k <= buf.length) return; let L = buf.length; while (L < n + k) L *= 2; const b = new Uint8Array(L); b.set(buf); buf = b; dv = new DataView(buf.buffer); };
+    return { get n() { return n; }, u8(v) { need(1); buf[n++] = v; }, u32(v) { need(4); dv.setUint32(n, v, true); n += 4; }, i32(v) { need(4); dv.setInt32(n, v, true); n += 4; }, i16(v) { need(2); dv.setInt16(n, v, true); n += 2; },
+      i64(v) { need(8); dv.setBigInt64(n, BigInt(v), true); n += 8; }, f64(v) { need(8); dv.setFloat64(n, v, true); n += 8; }, bytes(a) { need(a.length); buf.set(a, n); n += a.length; },
+      patch32(at, v) { dv.setUint32(at, v, true); }, out() { return buf.slice(0, n); } }; }
+  /* node = [name, props, children]; prop = [type, value] */
+  const P = { I: v => ['I', v], L: v => ['L', v], D: v => ['D', v], S: v => ['S', v], C: v => ['C', v], Y: v => ['Y', v], R: v => ['R', v], di: a => ['d', a], ii: a => ['i', a] };
+  function wProp(w, [t, v]) { w.u8(t.charCodeAt(0));
+    if (t === 'I') w.i32(v); else if (t === 'L') w.i64(v); else if (t === 'D') w.f64(v); else if (t === 'Y') w.i16(v); else if (t === 'C') w.u8(v ? 1 : 0);
+    else if (t === 'S' || t === 'R') { const b = t === 'S' ? te.encode(v) : Uint8Array.from(v); w.u32(b.length); w.bytes(b); }
+    else if (t === 'd') { w.u32(v.length); w.u32(0); w.u32(v.length * 8); for (const x of v) w.f64(x); }
+    else if (t === 'i') { w.u32(v.length); w.u32(0); w.u32(v.length * 4); for (const x of v) w.i32(x); } }
+  function wNode(w, [name, props = [], kids = []]) {
+    const at = w.n; w.u32(0); w.u32(props.length); w.u32(0); const nb = te.encode(name); w.u8(nb.length); w.bytes(nb);
+    const p0 = w.n; props.forEach(p => wProp(w, p)); w.patch32(at + 8, w.n - p0);
+    if (kids.length || !props.length) { kids.forEach(k => wNode(w, k)); for (let i = 0; i < 13; i++) w.u8(0); }
+    w.patch32(at, w.n);
+  }
+  const P70 = list => ['Properties70', [], list.map(([n, t, l, f, ...v]) => ['P', [P.S(n), P.S(t), P.S(l), P.S(f), ...v]])];
+  /* --- model ARDex → grup per material --- */
+  function nearest(COL, c) { let best = null, bd = 1e9; for (const [k, v] of Object.entries(COL)) { if (!Array.isArray(v)) continue; const d = (v[0] - c[0]) ** 2 + (v[1] - c[1]) ** 2 + (v[2] - c[2]) ** 2; if (d < bd) { bd = d; best = k; } } return bd < 0.004 ? best : null; }
+  function groupsOf(m, COL) {
+    const G = new Map(), add = (key, rgb, a, b, c, glass) => { if (!G.has(key)) G.set(key, { name: key, rgb, glass, P: [] }); const g = G.get(key).P; g.push(...a, ...b, ...c); };
+    [[m, false], [m.glass, true]].forEach(([mm, glass]) => { if (!mm || !mm.p) return; const p = mm.p, c = mm.c, n = p.length / 9;
+      for (let t = 0; t < n; t++) { const i = t * 9, rgb = c ? [c[i], c[i + 1], c[i + 2]] : [0.8, 0.8, 0.8], nm = glass ? 'glass' : (nearest(COL, rgb) || 'mat_' + rgb.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''));
+        add(nm, glass ? (COL.glass || rgb) : (COL[nm] || rgb), [p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], [p[i + 6], p[i + 7], p[i + 8]], glass); } });
+    return [...G.values()];
+  }
+  /* --- tulis FBX --- */
+  function write(groups, opt = {}) {
+    let uid = 1000000; const id = () => ++uid, objs = [], conns = [], toCm = 100;
+    groups.forEach((g, gi) => {
+      const V = [], I = [], N = [], src = g.P;   // titik ARDex (m, Z-atas; View3D sudah Y-atas → dibiarkan bila opt.yup)
+      for (let k = 0; k < src.length; k += 9) { const tri = [0, 3, 6].map(o => opt.yup ? [src[k + o], src[k + o + 1], src[k + o + 2]] : [src[k + o], src[k + o + 2], -src[k + o + 1]]);
+        const u = tri[1].map((v, j) => v - tri[0][j]), w = tri[2].map((v, j) => v - tri[0][j]), cr = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], L = Math.hypot(...cr); if (L < 1e-12) continue;
+        const b = V.length / 3; tri.forEach(q => V.push(q[0] * toCm, q[1] * toCm, q[2] * toCm)); I.push(b, b + 1, ~(b + 2)); for (let r = 0; r < 3; r++) N.push(cr[0] / L, cr[1] / L, cr[2] / L); }
+      if (!I.length) return;
+      const gId = id(), mId = id(), matId = id(), nm = String(g.name).replace(/[^\w\-]/g, '_');
+      objs.push(['Geometry', [P.L(gId), P.S(nm + '\x00\x01Geometry'), P.S('Mesh')], [['Properties70'], ['GeometryVersion', [P.I(124)]], ['Vertices', [P.di(V)]], ['PolygonVertexIndex', [P.ii(I)]],
+        ['LayerElementNormal', [P.I(0)], [['Version', [P.I(101)]], ['Name', [P.S('')]], ['MappingInformationType', [P.S('ByPolygonVertex')]], ['ReferenceInformationType', [P.S('Direct')]], ['Normals', [P.di(N)]]]],
+        ['LayerElementMaterial', [P.I(0)], [['Version', [P.I(101)]], ['Name', [P.S('')]], ['MappingInformationType', [P.S('AllSame')]], ['ReferenceInformationType', [P.S('IndexToDirect')]], ['Materials', [P.ii([0])]]]],
+        ['Layer', [P.I(0)], [['Version', [P.I(100)]], ['LayerElement', [], [['Type', [P.S('LayerElementNormal')]], ['TypedIndex', [P.I(0)]]]], ['LayerElement', [], [['Type', [P.S('LayerElementMaterial')]], ['TypedIndex', [P.I(0)]]]]]]]]);
+      objs.push(['Model', [P.L(mId), P.S('ARDex_' + nm + '\x00\x01Model'), P.S('Mesh')], [['Version', [P.I(232)]], P70([['DefaultAttributeIndex', 'int', 'Integer', '', P.I(0)]]), ['Shading', [P.C(true)]], ['Culling', [P.S('CullingOff')]]]]);
+      const c = g.rgb || [0.8, 0.8, 0.8], op = g.glass ? 0.35 : 1;
+      objs.push(['Material', [P.L(matId), P.S(nm + '\x00\x01Material'), P.S('')], [['Version', [P.I(102)]], ['ShadingModel', [P.S('phong')]], ['MultiLayer', [P.I(0)]],
+        P70([['DiffuseColor', 'Color', '', 'A', P.D(c[0]), P.D(c[1]), P.D(c[2])], ['DiffuseFactor', 'Number', '', 'A', P.D(1)], ['AmbientColor', 'Color', '', 'A', P.D(0), P.D(0), P.D(0)], ['SpecularColor', 'Color', '', 'A', P.D(0.2), P.D(0.2), P.D(0.2)], ['Shininess', 'Number', '', 'A', P.D(g.glass ? 80 : 10)],
+          ['TransparencyFactor', 'Number', '', 'A', P.D(1 - op)], ['TransparentColor', 'Color', '', 'A', P.D(1 - op), P.D(1 - op), P.D(1 - op)], ['Opacity', 'Number', '', 'A', P.D(op)]])]]);
+      conns.push(['C', [P.S('OO'), P.L(mId), P.L(0)]], ['C', [P.S('OO'), P.L(gId), P.L(mId)]], ['C', [P.S('OO'), P.L(matId), P.L(mId)]]);
+    });
+    const nM = objs.length / 3, d = new Date(), title = opt.title || 'ARDex';
+    const root = [
+      ['FBXHeaderExtension', [], [['FBXHeaderVersion', [P.I(1003)]], ['FBXVersion', [P.I(7400)]], ['EncryptionType', [P.I(0)]],
+        ['CreationTimeStamp', [], [['Version', [P.I(1000)]], ['Year', [P.I(d.getFullYear())]], ['Month', [P.I(d.getMonth() + 1)]], ['Day', [P.I(d.getDate())]], ['Hour', [P.I(d.getHours())]], ['Minute', [P.I(d.getMinutes())]], ['Second', [P.I(d.getSeconds())]], ['Millisecond', [P.I(0)]]]],
+        ['Creator', [P.S('ARDex FBX exporter')]], ['SceneInfo', [P.S('GlobalInfo\x00\x01SceneInfo'), P.S('UserData')], [['Type', [P.S('UserData')]], ['Version', [P.I(100)]], ['MetaData', [], [['Version', [P.I(100)]], ['Title', [P.S(title)]], ['Subject', [P.S('')]], ['Author', [P.S('ARDex')]], ['Keywords', [P.S('BIM')]], ['Revision', [P.S('')]], ['Comment', [P.S('')]]]]]]]],
+      ['FileId', [P.R(FILE_ID)]], ['CreationTime', [P.S(TIME)]], ['Creator', [P.S('ARDex FBX exporter')]],
+      ['GlobalSettings', [], [['Version', [P.I(1000)]], P70([['UpAxis', 'int', 'Integer', '', P.I(1)], ['UpAxisSign', 'int', 'Integer', '', P.I(1)], ['FrontAxis', 'int', 'Integer', '', P.I(2)], ['FrontAxisSign', 'int', 'Integer', '', P.I(1)],
+        ['CoordAxis', 'int', 'Integer', '', P.I(0)], ['CoordAxisSign', 'int', 'Integer', '', P.I(1)], ['OriginalUpAxis', 'int', 'Integer', '', P.I(2)], ['OriginalUpAxisSign', 'int', 'Integer', '', P.I(1)],
+        ['UnitScaleFactor', 'double', 'Number', '', P.D(1)], ['OriginalUnitScaleFactor', 'double', 'Number', '', P.D(1)], ['AmbientColor', 'ColorRGB', 'Color', '', P.D(0), P.D(0), P.D(0)], ['DefaultCamera', 'KString', '', '', P.S('Producer Perspective')],
+        ['TimeMode', 'enum', '', '', P.I(11)], ['TimeSpanStart', 'KTime', 'Time', '', P.L(0)], ['TimeSpanStop', 'KTime', 'Time', '', P.L(46186158000)], ['CustomFrameRate', 'double', 'Number', '', P.D(-1)]])]],
+      ['Documents', [], [['Count', [P.I(1)]], ['Document', [P.L(999999), P.S(''), P.S('Scene')], [P70([['SourceObject', 'object', '', ''], ['ActiveAnimStackName', 'KString', '', '', P.S('')]]), ['RootNode', [P.L(0)]]]]]],
+      ['References', [], []],
+      ['Definitions', [], [['Version', [P.I(100)]], ['Count', [P.I(1 + nM * 3)]], ['ObjectType', [P.S('GlobalSettings')], [['Count', [P.I(1)]]]], ['ObjectType', [P.S('Model')], [['Count', [P.I(nM)]]]], ['ObjectType', [P.S('Geometry')], [['Count', [P.I(nM)]]]], ['ObjectType', [P.S('Material')], [['Count', [P.I(nM)]]]]]],
+      ['Objects', [], objs], ['Connections', [], conns]];
+    const w = W(); w.bytes(te.encode('Kaydara FBX Binary  ')); w.u8(0); w.u8(0x1a); w.u8(0); w.u32(7400);
+    root.forEach(n => wNode(w, n)); for (let i = 0; i < 13; i++) w.u8(0);
+    w.bytes(FOOT_ID); w.u32(0); let pad = ((w.n + 15) & ~15) - w.n; if (!pad) pad = 16; for (let i = 0; i < pad; i++) w.u8(0); w.u32(7400); for (let i = 0; i < 120; i++) w.u8(0); w.bytes(FOOT_MAGIC);
+    return { bytes: w.out(), objects: nM };
+  }
+  return { write, groupsOf };
+})();
+
+/* ==== home.js ==== */
+/* ARDex 1.21.18 — Halaman awal (gaya Revit Home): Model Buka / Baru, Impor (IFC, DXF, OBJ, SketchUp .skp, Revit .rvt/.rfa), daftar Terbaru (kartu/daftar, urut, cari, sematkan).
+   Proyek terakhir tetap dimuat di belakang (autosave) tetapi tidak langsung ditampilkan; pilih kartu "Lanjutkan" untuk kembali. */
+const Home = (() => {
+  'use strict';
+  const LS = { show: 'ardex.home.show', pins: 'ardex.home.pins', view: 'ardex.home.view', sort: 'ardex.home.sort' };
+  const ls = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const pins = () => { try { return new Set(JSON.parse(ls(LS.pins, '[]'))); } catch (e) { return new Set(); } };
+  let el = null, Q = '', cache = new Map();
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dt = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  /* pratinjau denah: dinding (tebal) + ruang dari lantai dengan dinding terbanyak */
+  function thumb(S) { try {
+      const lv = (S.levels || []).slice().sort((a, b) => ((b.plan || {}).walls || []).length - ((a.plan || {}).walls || []).length)[0]; if (!lv) return '';
+      const W = ((lv.plan || {}).walls || []).filter(w => w && !w.ignored && w.axis && w.axis.length > 1), R = ((lv.plan || {}).rooms || []).filter(r => r && r.polygon && r.polygon.length > 2);
+      const pts = W.flatMap(w => w.axis).concat(R.flatMap(r => r.polygon)); if (pts.length < 2) return '';
+      const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1])), s = Math.max(x1 - x0, y1 - y0, 1), pad = s * .08;
+      const vb = `${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`;
+      return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${R.map(r => `<polygon points="${r.polygon.map(p => p.join(',')).join(' ')}" fill="#dbe7f6" stroke="none"/>`).join('')}${W.map(w => `<polyline points="${w.axis.map(p => p.join(',')).join(' ')}" fill="none" stroke="#1f2937" stroke-width="${Math.max(+w.thickness || .15, s / 120)}" stroke-linecap="square"/>`).join('')}</svg>`;
+    } catch (e) { return ''; } }
+  async function thumbOf(r) { if (r.thumb) return r.thumb; if (cache.has(r.id + r.updated)) return cache.get(r.id + r.updated);
+    try { const full = await Files.load(r.id); const t = thumb(JSON.parse(full.data)); cache.set(r.id + r.updated, t); if (t) Files.update(r.id, { thumb: t }).catch(() => { }); return t; } catch (e) { return ''; } }
+  const ico = k => typeof ic === 'function' ? ic(k, 18) : '';
+  function shell() {
+    el = document.createElement('div'); el.className = 'homeScr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Halaman awal ARDex');
+    const ver = (document.querySelector('.titlebar .ver') || {}).textContent || 'ARDex';
+    el.innerHTML = `<aside class="hmL"><h1>ARDex <small>${E(ver.replace(/^ARDex\s*/, ''))}</small></h1>
+        <div class="hmG"><h4>Model</h4><button class="hmB" data-h="open">${ico('open')} Buka…</button><button class="hmB" data-h="new">${ico('new')} Baru…</button></div>
+        <div class="hmG"><h4>Buka / pelajari file lain</h4><button class="hmB" data-h="rvt">Revit (.rvt / .rfa)</button><button class="hmB" data-h="skp">SketchUp (.skp)</button><button class="hmB" data-h="imp">IFC · DXF · OBJ · PDF…</button></div>
+        <nav class="hmN"><button class="on" data-h="recent">Terbaru</button><button data-h="lib">Pustaka proyek</button><button data-h="sample">Contoh proyek</button></nav>
+        <div class="grow"></div>
+        <label class="hmChk"><input type="checkbox" id="hmShow" ${ls(LS.show, '1') !== '0' ? 'checked' : ''}> Tampilkan saat ARDex dibuka</label>
+        <div class="hmLinks"><a href="#" data-h="upd">Yang baru & pembaruan</a><a href="#" data-h="help">Bantuan perintah</a><a href="#" data-h="opt">Options</a></div></aside>
+      <main class="hmM"><div class="hmTop"><h2>Terbaru</h2><button class="hmX" data-h="close" title="Tutup halaman awal (Esc)" aria-label="Tutup">×</button></div>
+        <div class="hmBar"><button class="hmV" data-v="list" title="Daftar">☰</button><button class="hmV" data-v="grid" title="Kartu">▦</button><label>Urutkan <select id="hmSort"><option value="date">Tanggal diubah</option><option value="name">Nama</option></select></label><span class="grow"></span><input id="hmQ" type="search" placeholder="Cari file terbaru" aria-label="Cari file terbaru"></div>
+        <div class="hmList" id="hmList"><p class="hint">memuat…</p></div></main>`;
+    document.body.appendChild(el);
+    el.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.preventDefault(); act(b.dataset.h); });
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { lsSet(LS.view, b.dataset.v); list(); });
+    el.querySelector('#hmSort').value = ls(LS.sort, 'date'); el.querySelector('#hmSort').onchange = e => { lsSet(LS.sort, e.target.value); list(); };
+    el.querySelector('#hmQ').oninput = e => { Q = e.target.value.toLowerCase(); list(); };
+    el.querySelector('#hmShow').onchange = e => lsSet(LS.show, e.target.checked ? '1' : '0');
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+  function act(k) {
+    if (k === 'close') return close();
+    if (k === 'new') { close(); return Docs.newDoc(); }
+    if (k === 'open') return openAny();
+    if (k === 'rvt' || k === 'skp') return openAny(k === 'rvt' ? '.rvt,.rfa,.rte' : '.skp');
+    if (k === 'imp') { close(); return Stage.importFile(); }
+    if (k === 'lib') { close(); return fileManager(); }
+    if (k === 'sample') { close(); return loadSample(); }
+    if (k === 'upd') return typeof Upd !== 'undefined' && Upd.modal();
+    if (k === 'help') return typeof Cmd !== 'undefined' && Cmd.helpModal && Cmd.helpModal();
+    if (k === 'opt') return optionsModal();
+  }
+  /* Buka…: proyek ARDex (.json) + semua format impor, termasuk .skp & .rvt */
+  function openAny(accept) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept || '.json,.ifc,.dxf,.obj,.skp,.rvt,.rfa,.pdf,.jpg,.jpeg,.png,.dwg';
+    inp.onchange = () => { const f = inp.files[0]; if (!f) return; close(); Stage.importFile(f); }; inp.click();
+  }
+  async function list() {
+    const host = el && el.querySelector('#hmList'); if (!host) return; const view = ls(LS.view, 'grid'), sort = ls(LS.sort, 'date'), P = pins();
+    el.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+    let L = []; try { await Files.init(); L = await Files.list(); } catch (e) { }
+    const S = App.state, cur = S && S.levels && S.levels.some(l => ((l.plan || {}).walls || []).length) ? { id: '__cur', name: S.name || S.fileName || 'Proyek terakhir', sub: 'Lanjutkan — proyek terakhir (tersimpan otomatis)', updated: Date.now(), cur: true } : null;
+    const others = (typeof Docs !== 'undefined' ? Docs.list : []).filter(d => d !== Docs.cur && (d.state || d.meta)).map(d => ({ id: '__doc:' + d.id, name: (d.state || d.meta).name || 'Dokumen', sub: 'Tab terbuka', updated: 0, doc: d }));
+    let R = L.filter(r => !(cur && S.fileId === r.id)).map(r => ({ ...r, sub: (r.folder && r.folder !== '/' ? r.folder + '/' : '') + (r.name || '') }));
+    R = R.filter(r => !Q || (String(r.title || r.name) + ' ' + r.sub).toLowerCase().includes(Q));
+    R.sort((a, b) => (P.has(b.id) - P.has(a.id)) || (sort === 'name' ? String(a.title || a.name).localeCompare(String(b.title || b.name)) : b.updated - a.updated));
+    const all = [...(cur && (!Q || cur.name.toLowerCase().includes(Q)) ? [cur] : []), ...others.filter(o => !Q || o.name.toLowerCase().includes(Q)), ...R];
+    if (!all.length) { host.innerHTML = `<div class="hmEmpty"><p>Belum ada file terbaru.</p><p class="hint">Mulai dengan <b>Baru…</b>, buka file proyek ARDex (.json) / IFC / SketchUp / Revit dengan <b>Buka…</b>, atau muat <b>Contoh proyek</b>.</p></div>`; return; }
+    host.className = 'hmList ' + view;
+    host.innerHTML = all.map((r, i) => `<div class="hmC${r.cur ? ' cur' : ''}" data-i="${i}" tabindex="0" title="${E(r.sub)}"><div class="hmT" data-t="${i}">${r.cur ? thumb(S) || '<span class="hmPh">ARDex</span>' : '<span class="hmPh">…</span>'}</div>
+      <div class="hmMeta"><b>${E(r.title || r.name)}</b><small>${E(r.cur ? r.sub : r.doc ? r.sub : dt(r.updated))}</small>${r.levels ? `<small>${r.levels} lantai${r.region && DATA.regions[r.region] ? ' · ' + E(DATA.regions[r.region].name) : ''}</small>` : ''}</div>
+      ${r.cur || r.doc ? '' : `<button class="hmPin${P.has(r.id) ? ' on' : ''}" data-pin="${E(r.id)}" title="${P.has(r.id) ? 'Lepas sematan' : 'Sematkan di atas'}" aria-label="Sematkan">📌</button>`}</div>`).join('');
+    host.querySelectorAll('.hmC').forEach(c => { const r = all[+c.dataset.i], go = () => { close(); if (r.cur) return; if (r.doc) return Docs.activate(r.doc); openLib(r.id); };
+      c.onclick = e => { if (!e.target.closest('[data-pin]')) go(); }; c.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+    host.querySelectorAll('[data-pin]').forEach(b => b.onclick = e => { e.stopPropagation(); const s = pins(), id = b.dataset.pin; s.has(id) ? s.delete(id) : s.add(id); lsSet(LS.pins, JSON.stringify([...s])); list(); });
+    all.forEach((r, i) => { if (r.cur || r.doc) return; thumbOf(r).then(t => { const x = host.querySelector(`[data-t="${i}"]`); if (x) x.innerHTML = t || '<span class="hmPh">ARDex</span>'; }); });
+  }
+  function open() { if (!el) shell(); el.classList.add('on'); document.body.classList.add('homeOn'); list(); setTimeout(() => { const q = el.querySelector('#hmQ'); if (q) q.focus({ preventScroll: true }); }, 50); }
+  function close() { if (!el) return; el.classList.remove('on'); document.body.classList.remove('homeOn'); try { App.render(); } catch (e) { } }
+  const isOpen = () => !!(el && el.classList.contains('on'));
+  function boot() { if (ls(LS.show, '1') !== '0' && !/[?&]nohome\b/.test(location.search)) open(); }
+  return { open, close, isOpen, boot, thumb, list };
+})();
+
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
 setTimeout(() => App.render(), 0);
 (function init() {
   const s = App.load(); App.state = s || newProject(); const S = App.state; S.version = '0.9'; S.grids = S.grids || []; S.spec.str_types = S.spec.str_types || {}; S.levels.forEach(l => l.plan = normalizePlan(l.plan));
   App.active = S.levels[0].id; CAD.init(App); uiLoad();
   if (!s) { UI.tabs = ['page:dashboard', 'plan:' + S.levels[0].id]; UI.cur = 'page:dashboard'; }
-  App.recompute(); bootRender(); initSideResize(); Files.init(); if ((S.links || []).length) Link.restore().then(() => App.render());
+  App.recompute(); bootRender(); initSideResize(); Files.init(); setTimeout(() => { try { Home.boot(); } catch (e) { console.warn(e); } }, 0);   // v1.21.18: halaman awal gaya Revit
+  if ((S.links || []).length) Link.restore().then(() => App.render());
   $('#mProps').onclick = () => { UI.prOpen = true; $('.layout').classList.toggle('showProps'); $('.layout').classList.remove('showBrowser'); renderBrowser(); renderPalette(); };
   $('#mBrowser').onclick = () => { UI.brOpen = true; $('.layout').classList.toggle('showBrowser'); $('.layout').classList.remove('showProps'); renderBrowser(); };
   $('#mFile').onclick = fileMenu;
@@ -12651,7 +12966,7 @@ const Docs = (() => {
   function close(d, silent) {
     d = d || cur; if (!silent && d.dirty && !confirm(`"${title(d)}" punya perubahan yang belum disimpan ke file.\nTutup tanpa menyimpan?`)) return;
     const i = L.indexOf(d); if (i < 0) return; L.splice(i, 1);
-    if (d === cur) { cur = null; if (L.length) load(L[Math.min(i, L.length - 1)]); else { cur = { id: nid(), state: null, ui: null, dirty: false }; L.push(cur); setProject0(newProject(), 'Proyek ditutup'); afterOpen(); UI.tabs = ['page:dashboard']; UI.cur = 'page:dashboard'; App.render(); } }
+    if (d === cur) { cur = null; if (L.length) load(L[Math.min(i, L.length - 1)]); else { cur = { id: nid(), state: null, ui: null, dirty: false }; L.push(cur); setProject0(newProject(), 'Proyek ditutup'); afterOpen(); UI.tabs = ['page:dashboard']; UI.cur = 'page:dashboard'; App.render(); if (typeof Home !== 'undefined') Home.open(); } }
     else { render(); persist(); }
   }
   function newDoc() { beforeOpen(true); setProject0(newProject(), 'Proyek baru dibuat'); afterOpen(); }
@@ -12680,7 +12995,7 @@ const Docs = (() => {
 const setProject0 = setProject;
 setProject = function (j, msg) { const nt = Docs.beforeOpen(); setProject0(j, msg); Docs.afterOpen(); if (nt) App.toast('Dibuka di tab baru: ' + (j.name || j.fileName || 'proyek')); };
 (function () {
-  const c0 = App.commit.bind(App); App.commit = function (action) { const r = c0.apply(this, arguments); if (action !== 'project') Docs.markDirty(); return r; };
+  const c0 = App.commit.bind(App); App.commit = function (action) { const r = c0.apply(this, arguments); if (action !== 'project') Docs.markDirty(); else if (typeof Home !== 'undefined' && Home.isOpen()) Home.close(); return r; };
   const s0 = saveLib; saveLib = async function () { const r = await s0.apply(this, arguments); const S = App.state; if (S.fileId || S.diskName) Docs.markClean(); return r; };
   const r0 = renderTitle; renderTitle = function () { const x = r0.apply(this, arguments); try { Docs.render(); } catch (e) { } return x; };
   // judul proyek di tab ikut berubah saat proyek diganti nama
