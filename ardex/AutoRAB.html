@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.43</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.44</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -596,7 +596,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.43</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.44</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -920,7 +920,11 @@ const Engine = (() => {
   function planFrom(level, spec) {
     const c = level.plan || {};
     // kontrak kanonik: abaikan elemen diabaikan / referensi / tanpa geometri valid (lihat canon.js)
-    const active = e => !!e && !e.ignored && e.includeInQTO !== false && e.status !== 'reference';
+    /* ARDex 1.21.44: elemen LINGKUNGAN SEKITAR (di luar proyek) tidak masuk QTO/BOQ/RAB — tanda e.ctx, atau otomatis di luar batas tapak bila spec.ctx_outside */
+    const SPg = spec.ctx_outside ? ((c.site && c.site.polygon) || spec.site_polygon) : null, inPg = (q, P) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (((a[1] > q[1]) !== (b[1] > q[1])) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1] || 1e-9) + a[0]) k = !k; } return k; };
+    const cOf = e => { const P = e.polygon || e.path || e.axis || e.points; if (Array.isArray(P) && P.length && Array.isArray(P[0])) return [P.reduce((a, q) => a + +q[0], 0) / P.length, P.reduce((a, q) => a + +q[1], 0) / P.length]; return e.pos || e.center || null; };
+    const outside = e => { if (!SPg || SPg.length < 3) return false; const q = cOf(e); return !!q && !inPg(q, SPg); };
+    const active = e => !!e && !e.ignored && e.includeInQTO !== false && e.status !== 'reference' && !e.ctx && !outside(e);
     const okPts = (a, n) => Array.isArray(a) && a.length >= n && a.every(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]));
     const P_ = x => okPts(x.path, 2) ? x.path : okPts(x.points, 2) ? x.points : null;
     const walls = (c.walls || []).filter(active).filter(w => okPts(w.axis, 2)).map(w => {
@@ -4539,7 +4543,8 @@ const App = {
   },
   toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('on'), 2400); },
   audit(action, msg, lv) { this.state.audit.push({ t: new Date().toISOString(), level: (lv || this.level()).code, action, msg }); if (this.state.audit.length > 800) this.state.audit.shift(); },
-  commit(action, msg, lv) { if (msg) { this.audit(action, msg, lv); this.toast(msg); } this.recompute(); this.save(); this.render(); },
+  commit(action, msg, lv) { try { const T_ = typeof CAD !== 'undefined' && CAD.T; if (action === 'add' && T_ && T_.opt.ctxMode && CTXT.has(T_.tool)) { const p = this.level().plan; Object.values(p).forEach(a => Array.isArray(a) && a.forEach(e => { if (e && T_.sel.has(e.id)) e.ctx = true; })); if (msg) msg += ' · lingkungan sekitar (tanpa BOQ)'; } } catch (e) { }   /* ARDex 1.21.44 */
+    if (msg) { this.audit(action, msg, lv); this.toast(msg); } this.recompute(); this.save(); this.render(); },
   recompute() {
     const S = this.state;
     if (S.site && S.site.w > 0 && S.site.l > 0) { const f = S.site; S.spec.site_polygon = [[f.x0 || -1, f.y0 || -1], [(f.x0 || -1) + f.w, f.y0 || -1], [(f.x0 || -1) + f.w, (f.y0 || -1) + f.l], [f.x0 || -1, (f.y0 || -1) + f.l]]; S.spec.site_front_edge = f.front || 0; }
@@ -10741,6 +10746,7 @@ const UI = { tabs: ['page:dashboard'], cur: 'page:dashboard', rib: 'ars', split:
 const UIKEY = 'autorab.ui.v08';
 
 /* ---------------------------------------------------------------- kompatibilitas modul v0.7 */
+const CTXT = new Set(['area', 'line', 'mass', 'fixture', 'wall', 'roof', 'slab', 'col', 'beam', 'steel']);   /* alat yang punya opsi 'Lingkungan sekitar' */
 const KIND = { finareas: 'finarea', walls: 'wall', openings: 'opening', columns: 'column', rooms: 'room', stairs: 'stair', beams: 'beam', slabs: 'slab', railings: 'railing', counters: 'counter', fixtures: 'fixture', pipes: 'pipe', areas: 'area', lines: 'line', steel: 'steel', '#grids': 'grid', masses: 'mass', roofs: 'roof', dims: 'dim', texts: 'text' };
 const Editor = {
   init() { }, T: T8, el: id => CAD.el(id), kindOf: id => KIND[CAD.arrName(id)] || '?', arrOf: id => CAD.arrName(id), deleteSel: () => CAD.deleteSel(), snapshot: () => CAD.snapshot(), undo: () => CAD.undo(),
@@ -10941,6 +10947,7 @@ function optbarBase() {
   else if (t === 'select') { const n = T8.sel.size; h = n ? `<b class="obT">${n} dipilih</b><span class="obH">${esc(selKindLabel())}</span>` + `<button class="btn sm" data-c="move">Pindah</button><button class="btn sm" data-c="copy">Salin</button><button class="btn sm" data-c="rotate">Putar</button><button class="btn sm" data-c="mirror">Cermin</button><button class="btn sm danger" id="obDel">Hapus</button>` + (roofSelDir() ? `<span class="sepv"></span><span class="obH">Air turun: <b>${esc(roofSelDir())}</b></span><button class="btn sm" id="obRfFlip" title="Balik arah kemiringan (sisi tinggi ↔ rendah)">⇅ Balik arah</button><button class="btn sm" id="obRfRot" title="Putar arah kemiringan 90°">↻ Putar 90°</button>` : '') : `<b class="obT">Pilih</b><span class="obH">Seret kotak: kiri→kanan = window (harus di dalam), kanan→kiri = crossing (tersentuh)</span>`; }
   else h = `<b class="obT">${esc(t)}</b>`;
   if (t !== 'select' && !T8.cmd) h += `<button class="btn sm" id="obEsc">Selesai / Pilih (Esc)</button>`;
+  if (h && CTXT.has(t) && !T8.cmd && !/ctxMode/.test(h)) h += chk_('ctxMode', !!o.ctxMode, 'Lingkungan sekitar (tanpa BOQ/RAB)');
   $('#optbar').innerHTML = h;
   $$('#optbar [data-o]').forEach(i => i.onchange = () => { const k = i.dataset.o; let v = i.type === 'checkbox' ? i.checked : i.type === 'number' ? +i.value : i.value; if (['wallT'].includes(k)) v = +v; T8.opt[k] = v; if (k === 'wallType' && Engine.CAT.wall[v]) T8.opt.wallT = Engine.CAT.wall[v].t; uiSave(); renderOptbar(); });
   const b = id => document.getElementById(id);
@@ -11425,6 +11432,9 @@ function ribbonExt() {
     ['Electrical', [pipe('tray', 'Cable Tray'), pipe('wire', 'Wire'), ITM('jbox', 'Junction box', 'panel'), ...D.mep[2][1]]], ...D.mep.slice(3),
     ['Fitting & Accessory', [M(act('mAcc', 'Duct / Pipe Accessory', 'drain', () => tool('fixture', { fixture: 'damper' })), [['Volume damper (duct)', () => tool('fixture', { fixture: 'damper' })], ['Fire damper (duct)', () => tool('fixture', { fixture: 'fire_damper' })], ['Gate valve (pipe)', () => tool('fixture', { fixture: 'valve' })], ['Check valve (pipe)', () => tool('fixture', { fixture: 'check_valve' })], ['Y-strainer (pipe)', () => tool('fixture', { fixture: 'strainer' })]]), ITM('thermostat', 'Mechanical Control Device', 'switch'), act('mFlex', 'Convert to Flex', 'pipe', mepConvertFlex), M(act('mPh', 'Placeholder', 'pipe', () => tool('pipe', { pipeSys: 'duct', pipePh: true })), [['Duct Placeholder', () => tool('pipe', { pipeSys: 'duct', pipePh: true })], ['Pipe Placeholder', () => tool('pipe', { pipeSys: 'bersih', pipePh: true, pipeDia: 20 })], ['Convert placeholder → duct/pipe (+ fitting)', mepConvertPh]])]],
     ['Routing', [act('mPar', 'Parallel Pipes / Conduits', 'pipe', mepParallel), act('mRoute', 'Routing otomatis', 'colauto', mepRoute)]]];
+  D.lsk.push(['Lingkungan sekitar', [{ k: 'ctxOut', l: 'Di luar tapak = lingkungan', i: 'site', tip: 'ON: semua elemen yang titik tengahnya di luar Batas tapak tidak dihitung di BOQ/RAB (tetap tampil di gambar & 3D).', on: () => !!App.state.spec.ctx_outside, a: () => { const s_ = App.state.spec; s_.ctx_outside = !s_.ctx_outside; App.commit('spec', 'Elemen di luar batas tapak ' + (s_.ctx_outside ? 'TIDAK dihitung BOQ/RAB' : 'dihitung kembali')); } },
+    act('ctxSel', 'Tandai terpilih: lingkungan', 'eye', () => { const p = App.level().plan; let n = 0; CAD.snapshot(); Object.values(p).forEach(a => Array.isArray(a) && a.forEach(e => { if (e && T8.sel.has(e.id)) { e.ctx = !e.ctx; n++; } })); App.commit('edit', n ? `${n} elemen: status lingkungan sekitar diubah (BOQ/RAB diperbarui)` : 'Pilih elemen dulu'); }),
+    { k: 'ctxDraw', l: 'Gambar sebagai lingkungan', i: 'mass', tip: 'ON: elemen baru (area, garis, massa, pohon, dinding, atap…) otomatis ditandai lingkungan sekitar — tanpa BOQ/RAB.', on: () => !!T8.opt.ctxMode, a: () => { T8.opt.ctxMode = !T8.opt.ctxMode; App.render(); } }]]);
   D.sis[0][1].push(act('imass', 'Massa / custom', 'mass', () => tool('mass')));
   D.ana.find(g => g[0] === 'Periksa')[1].unshift(act('aclash', 'Clash detection', 'check', () => Disc.openClash()), act('amodels', 'Model disiplin', 'types', () => Disc.modelsModal()));
   D.ana.find(g => g[0] === 'Periksa')[1].push(act('aasset', 'Register aset (PIM/AIM)', 'asset', () => gate('PIM/AIM', d => exportAssets(d))));
@@ -11579,6 +11589,7 @@ function optbarTools() {
   else if (t === 'fillet') h = `<b class="obT">Fillet</b>` + num_('filletR', o.filletR, 'Radius r (m)', .05) + num_('filletSeg', o.filletSeg, 'Segmen busur tiap (°)', 1) + `<span class="obH">${T8._pick ? 'klik elemen kedua (bagian yang dipertahankan)' : 'klik elemen pertama'} · r = 0 → sudut tajam · ketik angka = radius</span>`;
   else if (t === 'bukaan') h = `<b class="obT">Opening (lubang dinding)</b>` + num_('bkW', o.bkW, 'Lebar (m)', .05) + num_('bkH', o.bkH, 'Tinggi (m)', .05) + num_('bkS', o.bkS, 'Ambang (m)', .05) + `<span class="obH">klik di dinding · tanpa kusen, daun & kaca (luas tetap dikurangi dari dinding)</span>`;
   else if (t === 'trim' || t === 'extend') h = `<b class="obT">${t === 'trim' ? 'Trim / Extend ke sudut' : 'Extend ke batas'}</b><span class="obH">${T8._pick ? 'klik elemen kedua' : 'klik elemen pertama'}</span>`;
+  if (h && CTXT.has(t) && !T8.cmd) h += chk_('ctxMode', !!o.ctxMode, 'Lingkungan sekitar (tanpa BOQ/RAB)');
   if (h) { if (t !== 'select' && !T8.cmd) h += `<button class="btn sm" id="obEsc">Selesai / Pilih (Esc)</button>`; $('#optbar').innerHTML = h; bindOpt(); return; }
   optbarBase();
 }
@@ -11654,6 +11665,7 @@ const Fd = (g, l, k, t = 'num', o = {}) => ({ g, l, k, t, ...o });
 const optsOf = o => Object.fromEntries(Object.entries(o).map(([a, t]) => [a, typeof t === 'string' ? t : t.label]));
 function fieldsFor(k, e, lv) {
   const S = App.state, sp = S.spec, C = Engine.CAT, f = [], add = (...a) => f.push(Fd(...a)), os = e.code ? (sp.opening_spec[e.code] = sp.opening_spec[e.code] || {}) : {}, L = pts => pts.reduce((s, q, i) => i ? s + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0, 0);
+  if (['wall', 'area', 'line', 'mass', 'fixture', 'roof', 'slab', 'column', 'beam', 'steel', 'pipe', 'railing', 'counter'].includes(k)) add('Lingkup', 'Lingkungan sekitar (di luar proyek — tanpa BOQ/RAB)', 'ctx', 'chk');   /* ARDex 1.21.44 */
   if (k === 'wall') {
     const [zb, zt] = Engine.wallZ(e, +lv.wall_height, +lv.floor_to_floor), Ln = CAD.wallLen(e), ops = (lv.plan.openings || []).filter(o => o.wall_id === e.id && !o.ignored), cw = e.type === 'curtain' || (C.wall[e.type] || {}).glass;
     add('Tipe', 'Tipe / material', 'type', 'sel', { o: optsOf(C.wall), main: 1, set: (e, v) => { e.type = v; if (C.wall[v]) e.thickness = C.wall[v].t; } });
