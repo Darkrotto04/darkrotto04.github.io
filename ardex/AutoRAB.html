@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.19</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.20</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -534,10 +534,23 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 .vc-front{transform:translateZ(calc(var(--vs,86px)*.32))}.vc-back{transform:rotateY(180deg) translateZ(calc(var(--vs,86px)*.32))}.vc-right{transform:rotateY(90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-left{transform:rotateY(-90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-top{transform:rotateX(90deg) translateZ(calc(var(--vs,86px)*.32))}.vc-bottom{transform:rotateX(-90deg) translateZ(calc(var(--vs,86px)*.32))}
 .vcRing{position:absolute;left:4%;top:28%;width:92%;height:calc(var(--vs,86px)*.92);border:2px solid #94a3b8;border-radius:50%;pointer-events:none}.vcN{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font:700 11px system-ui;color:#dc2626;background:#fff;border-radius:3px;padding:0 2px}
 .vcHome{position:absolute;left:0;top:0;width:20px;height:20px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#334155;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.rvMenu button{display:grid;grid-template-columns:16px 1fr auto 12px;gap:6px;align-items:center}.rvMenu .mk{font-style:normal;color:var(--blue)}.rvMenu .sa{font-weight:400;color:var(--muted)}.rvMenu button.hasSub small{display:none}
+.brTabs{display:flex;gap:2px;padding:4px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px;background:var(--panel2);position:sticky;top:0;z-index:2}.brTabs button{flex:1;min-width:24px;height:26px;border:1px solid transparent;border-radius:3px;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.brTabs button:hover{background:var(--line2)}.brTabs button.on{background:var(--blue2,#dbeafe);border-color:var(--blue);color:var(--blue)}
+#tree .node .plc{font-style:normal;color:var(--blue);margin-left:4px;font-size:10px}#tree .node.flash{outline:2px solid var(--blue);background:var(--blue2,#dbeafe)}
+.tsEd{display:flex;gap:4px;justify-content:flex-end;margin:4px 6px 0}.tsPick{position:fixed;z-index:9999;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:60vh;display:flex;flex-direction:column}.tsPick input{margin:6px;padding:5px 8px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink)}
+.tpkL{overflow:auto}.tpkG{padding:6px 10px;background:var(--panel2);font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer;border-top:1px solid var(--line2)}.tpkT{padding:5px 10px 5px 34px;cursor:pointer}.tpkT:hover,.tpkG:hover{background:var(--blue2,#dbeafe)}.tpkT.on{font-weight:600;color:var(--blue)}
+.tpModal{width:min(720px,100%)!important}.tpTop{display:grid;grid-template-columns:70px 1fr 120px;gap:6px 8px;align-items:center;margin-bottom:10px}.tpTop select{padding:4px 6px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink)}.tpH{margin:4px 0}.tpWrap{max-height:50vh;overflow:auto;border:1px solid var(--line)}
+.tpT{width:100%;border-collapse:collapse;font-size:13px}.tpT th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.tpT td{padding:2px 8px;border-bottom:1px solid var(--line2)}.tpT td:first-child{width:48%}.tpT input{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);padding:3px 4px}.tpT input:focus{border-color:var(--blue);background:var(--panel)}.tpT tr.tpG td{background:#9fb4cf;color:#0f172a;font-weight:700}
+.tpSort{display:flex;align-items:center;gap:6px;margin-top:8px}.tpSort .grow{flex:1}.tpSort .on{border-color:var(--blue);color:var(--blue)}
+.rpModal{width:min(940px,100%)!important}.rpG{display:grid;grid-template-columns:1fr 260px;gap:10px}.rpG>.rpF:nth-child(1),.rpG>.rpF:nth-child(2),.rpG>.rpCols{grid-column:1}.rpPrev{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;gap:6px}.rpPaper{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);overflow:hidden}
+.rpF{border:1px solid var(--line);border-radius:4px;padding:6px 10px 8px;margin:0 0 8px}.rpF legend{padding:0 4px;font-weight:600;font-size:13px}.rpR{display:flex;gap:8px;align-items:center;margin:4px 0}.rpR>label{min-width:90px}.rpR input:not([type=checkbox]):not([type=radio]),.rpR select{flex:1;padding:4px 6px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink)}
+.rpCols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rpSL{max-height:50vh;overflow:auto;border:1px solid var(--line);padding:4px 8px}.rpSg{font-weight:700;margin:8px 0 2px;color:var(--muted)}
+.psModal{width:min(900px,100%)!important}.psG{display:grid;grid-template-columns:1fr 130px;gap:10px}.psSide{display:flex;flex-direction:column;gap:6px}.psOpt{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+@media (max-width:760px){.rpG,.psG,.rpCols,.psOpt{grid-template-columns:1fr}.rpPrev{grid-column:1;grid-row:auto}}
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.19</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.20</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -5358,7 +5371,7 @@ const CAD = (() => {
   function nextCode(pre) { let n = 0; A.state.levels.forEach(l => (l.plan.openings || []).forEach(o => { const m = String(o.code || '').match(new RegExp('^' + pre + '(\\d+)$')); if (m) n = Math.max(n, +m[1]); })); return pre + (n + 1); }
   function projOn(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); const q = [a[0] + t * dx, a[1] + t * dy]; return { q, t, d: dist(p, q), L: Math.sqrt(L2) }; }
   const wallLen = w => dist(w.axis[0], w.axis[1]);
-  const live = arr => (arr || []).filter(e => !e.ignored || A.showIgnored);
+  const live = arr => { const H_ = !T._prn && typeof VHide !== 'undefined' ? VHide.hidden() : null; return (arr || []).filter(e => (!e.ignored || A.showIgnored) && !(H_ && H_.has(e.id))); };   // v1.21.20: Hide in View
   function ptsOf(e) {   // referensi titik yang ditransformasikan
     if (e.axis) return e.axis; if (e.polygon) return e.polygon; if (e.path) return e.path; if (e.center) return e.pos && e.pos !== e.center ? [e.center, e.pos] : [e.center]; if (e.pos) return [e.pos];   /* v1.21.14: titik (fixture) punya center & pos terpisah → keduanya ikut ditransformasi */ if (e.a && e.b) return [e.a, e.b]; return [];
   }
@@ -10289,6 +10302,7 @@ const Print = (() => {
   return { modal, build, doc, printNow, layout, scaleOf, PAPER, SCALES };
 })();
 if (typeof module !== 'undefined') module.exports = Print;
+Print.modalPlot = Print.modal; Print.modal = () => RvPrint.open();   // v1.21.20: dialog Print gaya Revit (plot CAD lama tetap: Plot lanjutan)
 
 /* ==== ui.js ==== */
 /* AutoRAB v0.8 — antarmuka bergaya Revit: QAT, ribbon per disiplin + tab kontekstual Ubah, Options Bar, palet Properti, Project Browser,
@@ -10446,7 +10460,7 @@ function switchLevel(id) {
   if (T8.vb && T8.vbLevel) UI.vbs[T8.vbLevel] = T8.vb; App.active = id; T8.sel.clear(); T8.pts = []; T8.cmd = null; T8.cmdPts = [];
   const v = UI.vbs[id]; T8.vb = v || null; T8.vbLevel = v ? id : null;
 }
-function tabLabel(k) { if (k === '3d') return [ic('cube', 14), V3 ? V3.name('3d') : '{3D}']; if (k.startsWith('3d:')) return [ic(V3 && V3.isCam(k.slice(3)) ? 'eye' : 'cube', 14), V3 ? V3.name(k.slice(3)) : k]; if (k.startsWith('elev:')) return [ic('item', 14), (typeof Sheets !== 'undefined' && Sheets.ELN[k.slice(5)]) || 'Tampak']; if (k.startsWith('sect:')) return [ic('item', 14), `Potongan ${k.slice(5)}-${k.slice(5)}`]; if (k.startsWith('pview:')) { const [, kd, id] = k.split(':'), l = App.state.levels.find(q => q.id === id); return [ic(kd === 'ceil' ? 'ceiling' : 'floor', 14), `${kd === 'ceil' ? 'Plafon' : 'Finishing'}: ${l ? l.name : '?'}`]; } if (k.startsWith('call:')) { const c = (App.state.callouts || []).find(q => q.id === k.slice(5)); return [ic('vbox', 14), c ? c.name : 'Detail']; } if (k.startsWith('shop:')) return [ic('item', 14), typeof Shop !== 'undefined' ? Shop.label(k) : 'Shop drawing']; if (k === 'str') return [ic('spec', 14), 'Analisis struktur (SNI)']; if (k === 'clash') return [ic('check', 14), 'Clash detection']; if (k.startsWith('sheet:')) { if (typeof Sheets === 'undefined') return [ic('sheets', 14), 'Lembar']; const d = Sheets.st(), x = d.list.find(y => y.id === k.slice(6)), C = Sheets.codes(d); return [ic('sheets', 14), x ? `${C[x.id] || ''} ${x.title}` : 'Lembar']; } if (k.startsWith('plan:')) { const l = App.state.levels.find(x => x.id === k.slice(5)); return [ic('plan', 14), 'Denah: ' + (l ? l.name : '?')]; } const p = PAGES.find(([id]) => id === k.slice(5)); return [ic('item', 14), p ? p[1] : k]; }
+function tabLabel(k) { if (k === '3d') return [ic('cube', 14), V3 ? V3.name('3d') : '{3D}']; if (k.startsWith('3d:')) return [ic(V3 && V3.isCam(k.slice(3)) ? 'eye' : 'cube', 14), V3 ? V3.name(k.slice(3)) : k]; if (k.startsWith('elev:')) return [ic('item', 14), (typeof Sheets !== 'undefined' && Sheets.ELN[k.slice(5)]) || 'Tampak']; if (k.startsWith('sect:')) return [ic('item', 14), `Potongan ${k.slice(5)}-${k.slice(5)}`]; if (k.startsWith('pview:')) { const [, kd, id] = k.split(':'), l = App.state.levels.find(q => q.id === id); return [ic(kd === 'ceil' ? 'ceiling' : 'floor', 14), `${kd === 'ceil' ? 'Plafon' : 'Finishing'}: ${l ? l.name : '?'}`]; } if (k.startsWith('call:')) { const c = (App.state.callouts || []).find(q => q.id === k.slice(5)); return [ic('vbox', 14), c ? c.name : 'Detail']; } if (k.startsWith('shop:')) return [ic('item', 14), typeof Shop !== 'undefined' ? Shop.label(k) : 'Shop drawing']; if (k === 'str') return [ic('spec', 14), 'Analisis struktur (SNI)']; if (k === 'clash') return [ic('check', 14), 'Clash detection']; if (k.startsWith('sheet:')) { if (typeof Sheets === 'undefined') return [ic('sheets', 14), 'Lembar']; const d = Sheets.st(), x = d.list.find(y => y.id === k.slice(6)), C = Sheets.codes(d); return [ic('sheets', 14), x ? `${C[x.id] || ''} ${x.title}` : 'Lembar']; } if (k.startsWith('plan:')) { const l = App.state.levels.find(x => x.id === k.slice(5)); if (UI.vtpl && UI.vtpl.lv === k.slice(5)) { const cv = UI.vtpl.cv ? (App.state.cviews || []).find(v => v.id === UI.vtpl.cv) : null; return [ic(cv ? 'plan' : TPLV[UI.vtpl.m].icn, 14), cv ? cv.name : TPLV[UI.vtpl.m].s + ': ' + (l ? l.name : '?')]; } return [ic('plan', 14), 'Denah: ' + (l ? l.name : '?')]; } const p = PAGES.find(([id]) => id === k.slice(5)); return [ic('item', 14), p ? p[1] : k]; }
 
 /* ---------------------------------------------------------------- render */
 App.render = function () {
@@ -10506,13 +10520,13 @@ function optbarBase() {
 }
 function finView(id, m, quiet) {   // v1.20.66: Denah finishing lantai / plafon — denah model yang bisa diedit + pola ubin/papan per ruang
   if (!id) { if (UI.vfin) { if (UI._visBackF) T8.vis = UI._visBackF; UI._visBackF = null; UI.vfin = null; uiSave(); if (!quiet) App.render(); } return; }
-  if (UI.vpre != null) kusenView(null, true); if (!UI.vfin) UI._visBackF = { ...T8.vis }; UI.vfin = { lv: id, m: m === 'ceil' ? 'ceil' : 'finish' };
+  if (UI.vpre != null) kusenView(null, true); if (UI.vtpl) tplView(null, null, true); if (!UI.vfin) UI._visBackF = { ...T8.vis }; UI.vfin = { lv: id, m: m === 'ceil' ? 'ceil' : 'finish' };
   T8.vis = { ...T8.vis, wall: true, open: true, col: true, room: true, roomTag: false, opTag: false, opDim: false, anno: true, secLine: false, grid: true, stair: true, rail: true, beam: false, slab: false, steel: false, mep: false, lsk: false, fnd: false };
   UI.openPlan(id); }
 function finOptAll() { const lv = App.level(), m = UI.vfin ? UI.vfin.m : 'finish'; CAD.snapshot(); let n = 0; (lv.plan.rooms || []).filter(r => !r.ignored).forEach(r => { if (FinPat.optimize(lv, r, m)) n++; }); App.commit('spec', `Pola ${m === 'ceil' ? 'plafon' : 'lantai'} dioptimalkan (${n} ruang)`); }
 function kusenView(id, quiet) {   // v1.20.57: tampilan "Denah peletakan kusen" — denah + dimensi kusen + notasi P/J/BV; label ruang, MEP, struktur disembunyikan; keluar = kembali ke VG sebelumnya
   if (!id) { if (UI.vpre != null) { if (UI._visBack) T8.vis = UI._visBack; UI._visBack = null; UI.vpre = null; uiSave(); if (!quiet) App.render(); } return; }
-  if (UI.vfin) finView(null, null, true); if (UI.vpre == null) UI._visBack = { ...T8.vis }; UI.vpre = id;
+  if (UI.vfin) finView(null, null, true); if (UI.vtpl) tplView(null, null, true); if (UI.vpre == null) UI._visBack = { ...T8.vis }; UI.vpre = id;
   T8.vis = { ...T8.vis, wall: true, open: true, col: true, room: true, roomTag: false, opTag: true, opDim: true, anno: true, grid: true, stair: true, rail: true, beam: false, slab: false, steel: false, mep: false, lsk: false, fnd: false };
   UI.openPlan(id); }
 function newCallout() {   // v1.20.63: detail baru dari area denah yang sedang terlihat (atau tengah bangunan)
@@ -10520,12 +10534,16 @@ function newCallout() {   // v1.20.63: detail baru dari area denah yang sedang t
   let box = vb ? { x0: vb.x, x1: vb.x + vb.w, y0: -(vb.y + vb.h), y1: -vb.y } : null; if (!box) { const W = (lv.plan.walls || []).flatMap(w => w.axis || []); const cx = W.length ? (Math.min(...W.map(q => q[0])) + Math.max(...W.map(q => q[0]))) / 2 : 0, cy = W.length ? (Math.min(...W.map(q => q[1])) + Math.max(...W.map(q => q[1]))) / 2 : 0; box = { x0: cx - 1.5, x1: cx + 1.5, y0: cy - 1.5, y1: cy + 1.5 }; }
   Sheets.calloutModal(null, { lv: lv.id, kind: 'plan', box }); }
 function renderProjectTree() {   // v1.20.62: struktur seperti Revit — Views (per tipe / disiplin) · Legends · Schedules · Sheets · Families · Groups · Links
-  const S = App.state, cur = UI.cur, n = (k, label, icn, extra = '') => `<button class="node ${cur === k && !((UI.vpre != null || UI.vfin) && k.startsWith('plan:')) ? 'active' : ''}" data-tk="${k}">${ic(icn, 14)} <span class="lbl">${label}</span>${extra}</button>`;
+  const S = App.state, cur = UI.cur, n = (k, label, icn, extra = '') => `<button class="node ${cur === k && !((UI.vpre != null || UI.vfin || UI.vtpl) && k.startsWith('plan:')) ? 'active' : ''}" data-tk="${k}">${ic(icn, 14)} <span class="lbl">${label}</span>${extra}</button>`;
   UI.brNode = UI.brNode || { views: 1, 'v:plan': 1, 'v:3d': 1, sched: 1 }; const org = UI.brOrg || 'tipe';
   const G = (key, title, body, o = {}) => `<details class="rv${o.root ? ' root' : ''}" data-bk="${key}" ${UI.brNode[key] ? 'open' : ''}><summary>${o.icon ? ic(o.icon, 14) : ''}<span>${title}</span>${o.count != null ? `<span class="count">${o.count}</span>` : ''}</summary><div class="kids">${body || '<div class="brEmpty">(kosong)</div>'}</div></details>`;
   const kz = l => `<button class="node ${cur === 'plan:' + l.id && UI.vpre === l.id ? 'active' : ''}" data-kz="${l.id}" title="Denah + dimensi kusen + notasi P/J/BV (label ruang, MEP & struktur disembunyikan)">${ic('door', 14)} <span class="lbl">${esc(l.name)}</span> <span class="count">${(l.plan.openings || []).filter(o => !o.ignored).length}</span></button>`;
   const lvN = S.levels.map(l => n('plan:' + l.id, esc(l.name), 'plan', ` <span class="count">${counts(l)}${reviewCount(l) ? ' · <span class="warnTxt">' + reviewCount(l) + '</span>' : ''}</span>`)).join('') + `<button class="node add" id="brAddLv">＋ Tambah lantai</button><button class="node add" data-lm="lv">⚙ Atur / urut / hapus lantai…</button>`;
   const kzL = S.levels.filter(l => (l.plan.openings || []).some(o => !o.ignored));
+  /* v1.21.20: denah per item (satu model, tampilan berbeda) + view hasil Duplicate View */
+  const tv = (l, m) => `<button class="node ${UI.vtpl && !UI.vtpl.cv && UI.vtpl.lv === l.id && UI.vtpl.m === m && cur === 'plan:' + l.id ? 'active' : ''}" data-tv="${l.id}" data-tm="${m}">${ic(TPLV[m].icn, 14)} <span class="lbl">${esc(l.name)}</span></button>`;
+  const TPLG = ['site', 'wall', 'str', 'mep'].map(m => { const L_ = m === 'site' ? S.levels.slice(0, 1) : S.levels; return G('v:t' + m, `Denah Lantai (${TPLV[m].s})`, L_.map(l => tv(l, m)).join(''), { count: L_.length }); }).join('')
+    + ((S.cviews || []).length ? G('v:cv', 'Denah Lantai (Duplikat / dependent)', S.cviews.map(v => { const l = S.levels.find(x => x.id === v.lv); return `<button class="node ${UI.vtpl && UI.vtpl.cv === v.id ? 'active' : ''}" data-tv="${v.lv}" data-tm="cv" data-cv="${v.id}">${ic('plan', 14)} <span class="lbl">${esc(v.name)}</span><span class="count">${esc(l ? l.name : '?')}</span></button>`; }).join(''), { count: S.cviews.length }) : '');
   const v3 = V3 ? V3.tree(n) : n('3d', '{3D}', 'cube');
   const elN = typeof Sheets !== 'undefined' ? ELV_ALL.filter(k => !elevHidden().has(k)).map(k => n('elev:' + k, Sheets.ELN[k], 'item')).join('') + `<button class="node add" data-lm="el">⚙ Atur / hapus tampak…</button>` : '';
   const scN = typeof Sheets !== 'undefined' ? Sheets.sections().map(sc => n('sect:' + sc.id, `Potongan ${sc.id}-${sc.id} <span class="count">${sc.ax === 'A' ? 'melintang' : 'memanjang'}</span>`, 'item')).join('') + `<button class="node add" id="brAddSect">＋ Tambah potongan</button><button class="node add" data-lm="sc">⚙ Atur / hapus potongan…</button>` : '';
@@ -10535,8 +10553,8 @@ function renderProjectTree() {   // v1.20.62: struktur seperti Revit — Views (
   const CO = (S.callouts || []), detStd = (() => { try { const d = Sheets.st(), C = Sheets.codes(d); return d.list.filter(x => x.on && /toilet|stair|kusenDet|railDet|roofSect|fndDet|colDet|beamDet|shop|detA|stairS/.test(x.kind)).map(x => n('sheet:' + x.id, `<b class="mono">${esc(C[x.id])}</b> ${esc(x.title)}`, 'item')).join(''); } catch (e) { return ''; } })();
   const detN = CO.map(c => n('call:' + c.id, `${esc(c.name)} <span class="count">1:${c.n || 20}</span>`, 'vbox')).join('') + `<button class="node add" id="brAddCo">＋ Tambah detail (callout)…</button>` + G('v:detstd', 'Detail standar (dari set gambar)', detStd);
   let views;
-  if (org === 'disiplin') views = G('vd:ars', 'Arsitektur', G('v:plan', 'Denah Lantai (Floor Plans)', lvN, { count: S.levels.length }) + G('v:kusen', 'Denah Pintu & Jendela (Door/Window Plans)', kzL.map(kz).join(''), { count: kzL.length }) + G('v:fin', 'Denah Finishing Lantai & Dinding', finN, { count: S.levels.length }) + G('v:ceil', 'Denah Plafon (Ceiling Plans)', ceilN, { count: S.levels.length }) + G('v:elev', 'Tampak (Building Elevation)', elN) + G('v:sect', 'Potongan (Building Section)', scN) + G('v:det', 'Detail (Detail Views)', detN, { count: CO.length })) + G('vd:coord', 'Koordinasi', G('v:3d', 'Tampilan 3D (3D Views)', v3));
-  else views = G('v:plan', 'Denah Lantai (Floor Plans)', lvN, { count: S.levels.length }) + G('v:kusen', 'Denah Pintu & Jendela (Door/Window Plans)', kzL.map(kz).join(''), { count: kzL.length }) + G('v:fin', 'Denah Finishing Lantai & Dinding', finN, { count: S.levels.length }) + G('v:ceil', 'Denah Plafon (Ceiling Plans)', ceilN, { count: S.levels.length }) + G('v:3d', 'Tampilan 3D (3D Views)', v3) + G('v:elev', 'Tampak (Building Elevation)', elN) + G('v:sect', 'Potongan (Building Section)', scN) + G('v:det', 'Detail (Detail Views)', detN, { count: CO.length });
+  if (org === 'disiplin') views = G('vd:ars', 'Arsitektur', G('v:plan', 'Denah Lantai (Floor Plans)', lvN, { count: S.levels.length }) + TPLG + G('v:kusen', 'Denah Lantai (Kusen Pintu & Jendela)', kzL.map(kz).join(''), { count: kzL.length }) + G('v:fin', 'Denah Lantai (Finishing Lantai & Dinding)', finN, { count: S.levels.length }) + G('v:ceil', 'Denah Plafon (Ceiling Plans)', ceilN, { count: S.levels.length }) + G('v:elev', 'Tampak (Building Elevation)', elN) + G('v:sect', 'Potongan (Building Section)', scN) + G('v:det', 'Detail (Detail Views)', detN, { count: CO.length })) + G('vd:coord', 'Koordinasi', G('v:3d', 'Tampilan 3D (3D Views)', v3));
+  else views = G('v:plan', 'Denah Lantai (Floor Plans)', lvN, { count: S.levels.length }) + TPLG + G('v:kusen', 'Denah Lantai (Kusen Pintu & Jendela)', kzL.map(kz).join(''), { count: kzL.length }) + G('v:fin', 'Denah Lantai (Finishing Lantai & Dinding)', finN, { count: S.levels.length }) + G('v:ceil', 'Denah Plafon (Ceiling Plans)', ceilN, { count: S.levels.length }) + G('v:3d', 'Tampilan 3D (3D Views)', v3) + G('v:elev', 'Tampak (Building Elevation)', elN) + G('v:sect', 'Potongan (Building Section)', scN) + G('v:det', 'Detail (Detail Views)', detN, { count: CO.length });
   const legends = (() => { try { const d = Sheets.st(), C = Sheets.codes(d), L = d.list.filter(x => x.on && /legend|notes|cover/i.test(x.kind)); return L.map(x => n('sheet:' + x.id, `<b class="mono">${esc(C[x.id])}</b> ${esc(x.title)}`, 'item')).join(''); } catch (e) { return ''; } })();
   const sched = n('page:detection', 'Jadwal elemen & review', 'csv') + n('page:spec', 'Spesifikasi & tipe', 'spec') + n('page:boq', 'BOQ (kuantitas)', 'boq') + n('page:rab', 'RAB & harga', 'rab', App.rab && App.rab.missing.length ? ` <span class="count warnTxt">${App.rab.missing.length}</span>` : '');
   const sheets = (() => { try { const d = Sheets.st(), C = Sheets.codes(d), on = d.list.filter(x => x.on), grp = {}; on.forEach(x => (grp[x.disc] = grp[x.disc] || []).push(x));
@@ -10572,9 +10590,11 @@ function renderProjectTree() {   // v1.20.62: struktur seperti Revit — Views (
   { const q = $('#brQ'); q.oninput = () => { UI.brQ = q.value; filt(); }; if (UI.brQ) filt(); $('#brOrg').onchange = e => { UI.brOrg = e.target.value; uiSave && uiSave(); renderProjectTree(); }; }
   { const st_ = $('#brSet'); if (st_) st_.onclick = () => Sheets.modal(); }
   if (V3) V3.bindTree($('#tree'));
-  $$('#tree [data-tk]').forEach(b => b.onclick = () => { const k = b.dataset.tk; if (k.startsWith('plan:')) { kusenView(null, true); finView(null, null, true); UI.openPlan(k.slice(5)); } else UI.open(k); closeDrawers(); });
+  $$('#tree [data-tk]').forEach(b => b.onclick = () => { const k = b.dataset.tk; if (k.startsWith('plan:')) { kusenView(null, true); finView(null, null, true); tplView(null, null, true); UI.openPlan(k.slice(5)); } else UI.open(k); closeDrawers(); });
   $$('#tree [data-fz]').forEach(b => b.onclick = () => { finView(b.dataset.fz, b.dataset.fm); closeDrawers(); });
   $$('#tree [data-kz]').forEach(b => b.onclick = () => { kusenView(b.dataset.kz); closeDrawers(); });
+  $$('#tree [data-tv]').forEach(b => b.onclick = () => { tplView(b.dataset.cv || b.dataset.tv, b.dataset.cv ? 'cv' : b.dataset.tm); closeDrawers(); });
+  try { BrowserX.decorate(); } catch (e) { console.warn(e); }
   $$('#tree [data-grid]').forEach(b => b.onclick = () => { UI.openPlan(App.level().id, true); T8.sel = new Set([b.dataset.grid]); T8.tool = 'select'; App.render(); });
   { const a = $('#brAddLv'); if (a) a.onclick = addLevelModal; } { const c = $('#brAddCo'); if (c) c.onclick = newCallout; } $$('#tree [data-lm]').forEach(b => b.onclick = () => levelsModal(b.dataset.lm));
   { const ab = $('#brAddSect'); if (ab) ab.onclick = () => { const m = App.modal('Tambah potongan', `<div class="form2"><div class="field"><label for="nsAx">Arah garis potong</label><select id="nsAx"><option value="A">Melintang — sejajar sumbu X (dilihat dari depan)</option><option value="B">Memanjang — sejajar sumbu Y (dilihat dari samping)</option></select></div>
@@ -10939,6 +10959,7 @@ function fitRibbon() { const r = document.getElementById('ribbon'); if (!r) retu
 if (!window.__fitRib) { window.__fitRib = 1; let t_; window.addEventListener('resize', () => { clearTimeout(t_); t_ = setTimeout(fitRibbon, 120); }); }
 function renderRibbon() {
   const D = ribbonDef(), placing = WALLT.has(T8.tool);
+  if (D.ubah && !D.ubah.some(p => p[0] === 'Tampilan & tipe')) { const e0 = T8.sel.size === 1 ? CAD.el([...T8.sel][0]) : null, a0 = e0 ? CAD.arrName(e0.id) : ''; D.ubah.push(['Tampilan & tipe', [act('ubx', 'Selection Box', 'vbox', () => SelBox.go(), !T8.sel.size), act('utype', 'Type Properties', 'spec', () => TypeProps.open(e0, KIND[a0] ? famKindOf(KIND[a0], e0) : null, KIND[a0]), !e0), act('uhide', 'Sembunyikan di view', 'eye', () => VHide.hideEl([...T8.sel]), !T8.sel.size)]]); }   // v1.21.20
   if (placing && UI._placeTool !== T8.tool) { if (UI.rib !== 'place') UI._ribBack = UI.rib; UI.rib = 'place'; UI._placeTool = T8.tool; }
   if (!placing) { UI._placeTool = null; if (UI.rib === 'place') UI.rib = UI._ribBack || 'ars'; }
   if (placing) D.place = placeTab(D);
@@ -11266,6 +11287,13 @@ function fieldsFor(k, e, lv) {
     add('Harga', 'Masuk BOQ', 'count_boq', 'sel', { o: { '': 'Ya', 'false': 'Tidak (massa studi saja)' }, get: e => e.count_boq === false ? 'false' : '', set: (e, v) => { if (v === 'false') e.count_boq = false; else delete e.count_boq; } });
     add('Tampilan', 'Warna', 'color', 'color'); add('Tampilan', 'Solid (tidak transparan)', 'solid', 'chk'); }
   // PIM & AIM untuk semua elemen
+  if (!['grid', 'dim', 'text'].includes(k)) {   // v1.21.20: parameter instance gaya Revit
+    if (k === 'fixture' || k === 'pipe') { const g = ((C.fixture[e.kind] || {}).g || ''); add('Mekanikal', 'Klasifikasi sistem', '_sc', 'ro', { v: k === 'pipe' ? (C.pipe[e.system] || e.system || '-') : g === 'san' ? 'Plambing — saniter' : g === 'el' ? 'Listrik' : g === 'mek' ? 'Mekanikal' : g === 'lsk' ? 'Lansekap' : 'Plambing' });
+      add('Mekanikal', 'Tipe sistem', 'mep_sys', 'sel', { o: { '': '—', bersih: 'Air bersih (domestic cold water)', panas: 'Air panas', kotor: 'Air kotor (sanitary)', bekas: 'Air bekas (grey water)', hujan: 'Air hujan', vent: 'Vent' }, blank: null }); add('Mekanikal', 'Nama sistem', 'mep_name', 'txt'); }
+    add('Data identitas', 'Komentar', 'comments', 'txt'); add('Data identitas', 'Tanda (Mark)', 'mark', 'txt');
+    add('Fase', 'Fase dibuat', 'phase', 'sel', { o: { '': 'Konstruksi baru', exist: 'Eksisting', temp: 'Sementara' }, blank: null }); add('Fase', 'Fase dibongkar', 'phase_demo', 'sel', { o: { '': 'Tidak ada', demo: 'Pembongkaran' }, blank: null });
+    add('Parameter IFC', 'Export to IFC', 'ifc_export', 'sel', { o: { '': 'Menurut tipe', yes: 'Ya', no: 'Tidak' }, blank: null }); add('Parameter IFC', 'Export to IFC As', 'ifc_as', 'txt'); add('Parameter IFC', 'IFC Predefined Type', 'ifc_ptype', 'txt');
+    add('Parameter IFC', 'IfcGUID', '_guid', 'ro', { v: (() => { let x = 2166136261; const s_ = (lv ? lv.id : '') + ':' + e.id; for (let i = 0; i < s_.length; i++) { x ^= s_.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } const A_ = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'; let o = ''; for (let i = 0; i < 22; i++) { o += A_[(x >>> (i % 26)) & 63]; x = Math.imul(x ^ (x >>> 13), 1103515245) >>> 0; } return o; })() }); }
   if (!['grid', 'dim', 'text', 'counter'].includes(k)) { PIM_F.forEach(([a, l]) => { if (!f.some(x => x.k === 'pim.' + a)) add('PIM', l, 'pim.' + a, a === 'harga_ref' ? 'num' : 'txt'); }); AIM_F.forEach(([a, l, t, o]) => add('AIM', l, 'aim.' + a, t || 'txt', o ? { o, blank: null } : {})); }
   return f;
 }
@@ -11339,13 +11367,14 @@ function famParams(e) { const o = {}; Object.entries(e).forEach(([k, v]) => { if
 function applyFamily(e, fam) { Object.assign(e, JSON.parse(JSON.stringify(fam.params))); e.family = fam.name; }
 function eachInstance(fk, fn) { App.state.levels.forEach(l => Canon.ARRS.forEach(k => (l.plan[k] || []).forEach(e => { if (e && e.family && famKindOf(KIND[k], e) === fk) fn(e, l); }))); }
 const SECT = [['fam', 'Parameter family / tipe'], ['str', 'Struktur & tulangan'], ['geo', 'Geometri & penempatan'], ['inst', 'Properti instance']];
-const secOfGroup = g => /^(Tipe|Identitas|Konstruksi|Finishing|Curtain wall|Jendela kustom|PIM|Harga|Tipe & arah pintu)/.test(g) ? 'fam' : g === 'Tulangan' ? 'str' : g === 'AIM' ? 'inst' : 'geo';
+const secOfGroup = g => /^(Tipe|Identitas|Konstruksi|Finishing|Curtain wall|Jendela kustom|PIM|Harga|Tipe & arah pintu)/.test(g) ? 'fam' : g === 'Tulangan' ? 'str' : g === 'AIM' || /^(Data identitas|Fase|Parameter IFC|Mekanikal)$/.test(g) ? 'inst' : 'geo';
 function renderFieldPanel(P) {
   const box = $('#props'), S = App.state, e = P.target, fields = P.fields, valOf = f => f.get ? f.get(e) : f.v != null && f.t !== 'ro' ? f.v : getPf(e, f.k);
   const main = fields.find(f => f.main), groups = []; fields.forEach((f, i) => { if (f === main) return; let g = groups.find(x => x.g === f.g); if (!g) groups.push(g = { g: f.g, rows: [] }); g.rows.push(i); });
-  const fam = P.fam || (P.kind ? CAD.kindLabel(P.id) : ''), mi = fields.indexOf(main), fk = P.famKind || (P.kind && !['grid', 'dim', 'text', 'counter'].includes(P.kind) ? famKindOf(P.kind, e) : null), fams = fk ? familiesOf(fk) : null;
+  const fam = P.fam || (P.kind ? CAD.kindLabel(P.id) : ''), mi = fields.indexOf(main), fk = P.famKind || (P.kind && !['grid', 'dim', 'text', 'counter'].includes(P.kind) ? famKindOf(P.kind, e) : null), fams = fk ? (typeof TypeProps !== 'undefined' ? TypeProps.fams(fk) : familiesOf(fk)) : null;
   typeSelBox(fam + (e.family ? ' · ' + e.family : ''), main ? '' : P.title, P.icon || ({ wall: 'wall', opening: e.kind === 'door' ? 'door' : 'window', column: 'col', room: 'room', stair: 'stair', beam: 'beam', slab: 'slab', railing: 'rail', fixture: 'lamp', pipe: 'pipe', area: 'garden', line: 'fence', steel: 'steel', grid: 'grid', mass: 'mass', roof: 'roof', dim: 'dimal', text: 'text' }[P.kind] || 'item'),
     main ? fieldInput(main, mi, valOf(main)) + (['stype'].includes(main.k) ? `<button class="btn sm" id="pfTypes">Edit tipe…</button>` : '') : '');
+  if (fk && !P.multi && !P.draft && P.kind) $('#typeSel').insertAdjacentHTML('beforeend', `<div class="tsEd"><button class="btn sm" id="tsPickB" title="Pilih tipe (cari)">Tipe ▾</button><button class="btn sm" id="tsEdit" title="Type Properties (parameter tipe, Duplicate / Rename)">${ic('spec', 13)} Edit Type</button></div>`);   // v1.21.20
   const refs = P.lv ? (App.res.items || []).filter(i => i.floor === P.lv.code && (i.refs || []).includes(P.id)) : [], others = P.lv ? S.levels.filter(l => l.id !== P.lv.id) : [];
   const nm = g => g === 'PIM' ? 'Data produk (PIM)' : g === 'AIM' ? 'Data aset / O&M (AIM)' : g;
   const twin = (o, f) => o.fields.find(x => x.k === f.k && x.l === f.l), diff = f => P.multi && f.t !== 'ro' && f.t !== 'btn' && P.multi.some(o => { const g = twin(o, f); if (!g) return true; const v = g.get ? g.get(o.e) : g.v != null ? g.v : getPf(o.e, g.k); return String(v ?? '') !== String(valOf(f) ?? ''); });   // v1.20.88
@@ -11380,6 +11409,7 @@ function renderFieldPanel(P) {
     const up = $('#famUpd'); if (up) up.onclick = () => { const f = fams.find(x => x.name === e.family); if (!f) return; f.params = famParams(e); let n = 0; if (P.kind) CAD.snapshot(); eachInstance(fk, x => { if (x.family === f.name && x !== e) { applyFamily(x, f); n++; } }); done(`Family ${f.name} diperbarui: ${n + (P.draft ? 0 : 1)} instance`); };
     const dl = $('#famDel'); if (dl) dl.onclick = () => modalConfirm('Hapus family', `Hapus family "${esc(e.family)}"? Elemen yang memakainya menjadi custom (nilai tidak berubah).`, 'Hapus', () => { const nmf = e.family; S.families[fk] = fams.filter(f => f.name !== nmf); eachInstance(fk, x => { if (x.family === nmf) delete x.family; }); delete e.family; done(`Family ${nmf} dihapus`); });
   }
+  { const te = $('#tsEdit'); if (te) te.onclick = () => TypeProps.open(e, fk, P.kind); const tp = $('#tsPickB'); if (tp) tp.onclick = () => TypeProps.picker(tp, e, fk); }
   $$('#props details.pg[data-pg]').forEach(d => d.ontoggle = () => { d.open ? UI.pgClosed.delete(d.dataset.pg) : UI.pgClosed.add(d.dataset.pg); uiSave(); });
   const q = s => $(s, box) || $(s);
   if (q('#pfTypes')) q('#pfTypes').onclick = strTypesModal;
@@ -12690,6 +12720,378 @@ const ViewCube = (() => {
   return { sync, go };
 })();
 
+/* ==== rv2.js ==== */
+/* ARDex 1.21.20 — Project Browser & properti gaya Revit:
+   PopMenu (menu klik kanan + submenu), template tampilan denah (Tapak/Dinding/Struktur/MEP — satu model), view tersimpan (Duplicate View),
+   Hide / Override in View, Type Properties (parameter tipe per kategori, Duplicate/Rename/Load), Selection Box 3D, Print & Print Setup gaya Revit. */
+/* ---------------------------------------------------------------- menu klik kanan */
+const PopMenu = (() => {
+  'use strict';
+  let root = null;
+  function close() { document.querySelectorAll('.rvMenu').forEach(m => m.remove()); root = null; document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esc_, true); }
+  const off = ev => { if (!ev.target.closest('.rvMenu')) close(); }, esc_ = ev => { if (ev.key === 'Escape') close(); };
+  function build(items, x, y, lvl) {
+    const m = document.createElement('div'); m.className = 'pop ctxm rvMenu'; m.setAttribute('role', 'menu'); m.dataset.lvl = lvl;
+    const L = items.filter((x, i, a) => x || (i && a[i - 1] && i < a.length - 1));
+    m.innerHTML = L.map((it, i) => it ? `<button role="menuitem" data-mi="${i}" ${it.dis ? 'disabled' : ''} class="${it.sub ? 'hasSub' : ''}"><i class="mk">${it.chk ? '✓' : ''}</i><span>${esc(it.l)}</span><small class="mono">${esc(it.k || '')}</small>${it.sub ? '<b class="sa">›</b>' : ''}</button>` : '<hr>').join('');
+    document.body.appendChild(m); const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(4, Math.min(innerWidth - w - 6, x)) + 'px'; m.style.top = Math.max(4, Math.min(innerHeight - h - 6, y)) + 'px';
+    m.querySelectorAll('[data-mi]').forEach(b => { const it = L[+b.dataset.mi];
+      b.onmouseenter = () => { document.querySelectorAll('.rvMenu').forEach(o => { if (+o.dataset.lvl > lvl) o.remove(); }); if (it.sub && !it.dis) { const r = b.getBoundingClientRect(); build(it.sub, r.right - 2, r.top - 4, lvl + 1); } };
+      b.onclick = e => { e.stopPropagation(); if (it.dis) return; if (it.sub) return b.onmouseenter(); close(); try { it.f && it.f(); } catch (er) { console.error(er); App.toast('Gagal: ' + er.message); } }; });
+    return m;
+  }
+  function show(x, y, items) { close(); document.getElementById('ctxm') && document.getElementById('ctxm').remove(); root = build(items, x, y, 0); setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', esc_, true); }, 0); }
+  return { show, close };
+})();
+
+/* ---------------------------------------------------------------- template tampilan denah (satu model, filter tampilan) */
+const TPLV = {
+  site: { n: 'Denah Tapak (Site Plan)', s: 'Tapak', icn: 'garden', vis: { wall: true, open: false, col: false, room: false, roomTag: false, opTag: false, opDim: false, anno: true, grid: false, stair: false, rail: false, beam: false, slab: false, steel: false, mep: false, lsk: true, fnd: false } },
+  wall: { n: 'Denah Dinding', s: 'Dinding', icn: 'wall', vis: { wall: true, open: true, col: true, room: false, roomTag: false, opTag: false, opDim: false, anno: true, grid: true, stair: true, rail: false, beam: false, slab: false, steel: false, mep: false, lsk: false, fnd: false } },
+  str: { n: 'Denah Struktur', s: 'Struktur', icn: 'col', vis: { wall: false, open: false, col: true, room: false, roomTag: false, opTag: false, opDim: false, anno: true, grid: true, stair: true, rail: false, beam: true, slab: true, steel: true, mep: false, lsk: false, fnd: true } },
+  mep: { n: 'Denah MEP', s: 'MEP', icn: 'pipe', vis: { wall: true, open: true, col: false, room: true, roomTag: true, opTag: false, opDim: false, anno: true, grid: false, stair: false, rail: false, beam: false, slab: false, steel: false, mep: true, lsk: false, fnd: false } },
+};
+function tplView(id, m, quiet) {
+  if (!id) { if (UI.vtpl) { if (UI._visBackT) T8.vis = UI._visBackT; UI._visBackT = null; UI.vtpl = null; uiSave(); if (!quiet) App.render(); } return; }
+  if (UI.vpre != null) kusenView(null, true); if (UI.vfin) finView(null, null, true);
+  const cv = m === 'cv' ? (App.state.cviews || []).find(v => v.id === id) : null, lv = cv ? cv.lv : id, T = cv ? { vis: cv.vis } : TPLV[m] || TPLV.wall;
+  if (!UI.vtpl) UI._visBackT = { ...T8.vis }; UI.vtpl = { lv, m, cv: cv ? cv.id : null };
+  T8.vis = { ...T8.vis, ...T.vis }; UI.openPlan(lv); if (cv && cv.vb) { T8.vb = { ...cv.vb }; T8.vbLevel = lv; App.render(); } }
+
+/* ---------------------------------------------------------------- Hide / Override in View */
+const VHide = (() => {
+  'use strict';
+  const CATV = { walls: 'wall', openings: 'open', columns: 'col', beams: 'beam', slabs: 'slab', rooms: 'room', stairs: 'stair', railings: 'rail', steel: 'steel', fixtures: 'mep', pipes: 'mep', areas: 'lsk', lines: 'lsk', counters: 'wall' };
+  const key = () => { const t = UI.vtpl ? (UI.vtpl.cv ? 'cv:' + UI.vtpl.cv : 't:' + UI.vtpl.m) : UI.vpre != null ? 'kz' : UI.vfin ? 'f:' + UI.vfin.m : 'std'; return 'plan:' + App.level().id + '|' + t; };
+  const st = () => { const S = App.state; S.vhide = S.vhide || {}; const k = key(); S.vhide[k] = S.vhide[k] || { el: [], ov: {} }; return S.vhide[k]; };
+  let memo = { k: '', n: -1, s: null };
+  function hidden() { try { if (!App.state || !App.state.vhide) return null; const k = key(), v = App.state.vhide[k]; if (!v || !v.el.length) return null; if (memo.k !== k || memo.n !== v.el.length || memo.v !== v) memo = { k, n: v.el.length, v, s: new Set(v.el) }; return memo.s; } catch (e) { return null; } }
+  function hideEl(ids) { const v = st(); v.el = [...new Set([...v.el, ...ids])]; T8.sel.clear(); App.save(); App.render(); App.status(`${ids.length} elemen disembunyikan di view ini — Tampilan → "Tampilkan yang disembunyikan" untuk mengembalikan`); }
+  function hideCat(ids) { const cats = [...new Set(ids.map(i => CATV[CAD.arrName(i)]).filter(Boolean))]; cats.forEach(c => T8.vis[c] = false); T8.sel.clear(); uiSave(); App.render(); App.status('Kategori disembunyikan di view: ' + cats.join(', ')); }
+  function unhideAll() { const v = st(); const n = v.el.length; v.el = []; App.save(); App.render(); App.status(n + ' elemen ditampilkan lagi'); }
+  function css() { let s = ''; try { const v = (App.state.vhide || {})[key()]; if (v && v.ov) Object.entries(v.ov).forEach(([id, o]) => { const sel = `#plan [data-id="${id}"]`, r = [];
+        if (o.col) r.push(`stroke:${o.col}!important`); if (o.fill) r.push(`fill:${o.fill}!important`); if (o.half) r.push('opacity:.45'); if (o.tr) r.push(`fill-opacity:${1 - o.tr / 100}`); if (o.lw) r.push(`stroke-width:${o.lw}px!important;vector-effect:non-scaling-stroke`);
+        if (r.length) s += `${sel},${sel} *{${r.join(';')}}`; }); } catch (e) { } let el = document.getElementById('vovCss'); if (!el) { el = document.createElement('style'); el.id = 'vovCss'; document.head.appendChild(el); } if (el.textContent !== s) el.textContent = s; }
+  function overrideModal(ids, cat) {
+    const v = st(), o0 = v.ov[ids[0]] || {};
+    const m = App.modal('Override grafis di view' + (cat ? ' — kategori' : ' — elemen'), `<p class="hint">${cat ? 'Berlaku untuk semua elemen sekategori dengan yang dipilih' : ids.length + ' elemen terpilih'} · hanya di view ini (${esc(tabLabel(UI.cur)[1])}). Lembar DED tidak terpengaruh.</p>
+      <div class="form2"><label class="chk"><input type="checkbox" id="ovC" ${o0.col ? 'checked' : ''}> Warna garis <input type="color" id="ovCv" value="${o0.col || '#ff0000'}"></label><label class="chk"><input type="checkbox" id="ovF" ${o0.fill ? 'checked' : ''}> Warna isian / pola <input type="color" id="ovFv" value="${o0.fill || '#ffe08a'}"></label>
+      <div class="field"><label for="ovW">Tebal garis (px, kosong = bawaan)</label><input id="ovW" type="number" min="0.5" max="6" step="0.5" value="${o0.lw || ''}"></div><div class="field"><label for="ovT">Transparansi isian (%)</label><input id="ovT" type="number" min="0" max="100" step="10" value="${o0.tr || 0}"></div>
+      <label class="chk"><input type="checkbox" id="ovH" ${o0.half ? 'checked' : ''}> Halftone</label></div>`, 'OK', () => {
+      const q = s => m.querySelector(s), o = { col: q('#ovC').checked ? q('#ovCv').value : null, fill: q('#ovF').checked ? q('#ovFv').value : null, lw: +q('#ovW').value || null, tr: +q('#ovT').value || 0, half: q('#ovH').checked };
+      let tg = ids; if (cat) { const ks = new Set(ids.map(i => CAD.arrName(i))), P = App.level().plan; tg = [...ks].flatMap(k => (P[k] || []).map(e => e.id)); }
+      const empty = !o.col && !o.fill && !o.lw && !o.tr && !o.half; tg.forEach(id => { if (empty) delete v.ov[id]; else v.ov[id] = o; }); App.save(); App.render(); }, false);
+    const rs = document.createElement('button'); rs.className = 'btn'; rs.textContent = 'Hapus override'; rs.onclick = () => { ids.forEach(id => delete v.ov[id]); m.classList.remove('on'); App.save(); App.render(); }; const ft = m.querySelector('.modalFoot, .mfoot') || m.querySelector('#mOk').parentElement; ft.insertBefore(rs, ft.firstChild);
+  }
+  return { hidden, hideEl, hideCat, unhideAll, overrideModal, css, key, count: () => { try { const v = (App.state.vhide || {})[key()]; return v ? v.el.length : 0; } catch (e) { return 0; } } };
+})();
+
+/* ---------------------------------------------------------------- Type Properties */
+const TypeProps = (() => {
+  'use strict';
+  const ID = ['Data identitas', [['tmark', 'Tanda tipe (Type Mark)'], ['assembly', 'Assembly code (Uniformat)'], ['keynote', 'Keynote'], ['model', 'Model'], ['manufacturer', 'Pabrikan / merek'], ['tcomm', 'Komentar tipe'], ['url', 'URL produk'], ['desc', 'Deskripsi'], ['cost', 'Harga satuan (Rp)', 'num'], ['ifc_type', 'IFC: Export type to IFC As']]];
+  const SCH = {
+    fixture: [['Batasan', [['def_elev', 'Elevasi bawaan (m)', 'num']]], ['Material & finishing', [['mat_body', 'Material badan'], ['mat_seat', 'Material dudukan / tutup'], ['mat_pipe', 'Material pipa & fitting']]],
+      ['Dimensi', [['mount_h', 'Tinggi pasang (m)', 'num'], ['w', 'Lebar (m)', 'num'], ['d', 'Kedalaman (m)', 'num'], ['hgt', 'Tinggi unit (m)', 'num']]],
+      ['Mekanikal', [['wfu', 'WFU — unit beban alat plambing', 'num'], ['hwfu', 'HWFU — air panas', 'num'], ['cwfu', 'CWFU — air dingin', 'num'], ['dfu', 'DFU — unit beban buangan', 'num'], ['cw_d', 'Ø sambungan air bersih'], ['hw_d', 'Ø sambungan air panas'], ['dr_d', 'Ø sambungan buangan'], ['vent_d', 'Ø vent']]]],
+    wall: [['Konstruksi', [['func', 'Fungsi (eksterior / interior / pondasi / penahan)'], ['struct', 'Struktural (ya/tidak)']]], ['Material & finishing', [['mat_core', 'Material inti'], ['fin_ext', 'Finishing luar'], ['fin_int', 'Finishing dalam']]], ['Analitis', [['u', 'Koefisien U (W/m²K)', 'num'], ['rw', 'Insulasi suara Rw (dB)', 'num'], ['fire', 'Ketahanan api (jam)', 'num']]]],
+    door: [['Konstruksi', [['frame_mat', 'Material kusen'], ['leaf_mat', 'Material daun'], ['op', 'Operasi (swing / sliding / lipat)'], ['hw', 'Hardware (engsel, kunci, handle)']]], ['Dimensi', [['h', 'Tinggi (m)', 'num'], ['frame_w', 'Lebar profil kusen (mm)', 'num'], ['frame_d', 'Tebal kusen (mm)', 'num'], ['leaf_t', 'Tebal daun (mm)', 'num']]], ['Material & finishing', [['finish', 'Finishing'], ['glass', 'Kaca']]], ['Analitis', [['fire', 'Ketahanan api (menit)', 'num']]]],
+    window: [['Konstruksi', [['frame_mat', 'Material kusen'], ['op', 'Operasi (casement / jungkit / mati / sliding)']]], ['Dimensi', [['h', 'Tinggi (m)', 'num'], ['sill', 'Tinggi ambang (m)', 'num'], ['frame_w', 'Lebar profil (mm)', 'num']]], ['Material & finishing', [['glass', 'Kaca (jenis & tebal)'], ['finish', 'Finishing kusen']]], ['Analitis', [['u', 'Koefisien U (W/m²K)', 'num'], ['shgc', 'SHGC', 'num'], ['vt', 'Transmisi cahaya VT', 'num']]]],
+    column: [['Struktur', [['mat', 'Material struktur'], ['fc', "Mutu beton fc' (MPa)", 'num'], ['fy', 'Mutu baja tulangan fy (MPa)', 'num'], ['cover', 'Selimut beton (mm)', 'num']]]],
+    beam: [['Struktur', [['mat', 'Material struktur'], ['fc', "Mutu beton fc' (MPa)", 'num'], ['fy', 'Mutu baja tulangan fy (MPa)', 'num'], ['cover', 'Selimut beton (mm)', 'num']]]],
+    slab: [['Struktur', [['mat', 'Material struktur'], ['fc', "Mutu beton fc' (MPa)", 'num'], ['fy', 'fy (MPa)', 'num']]], ['Analitis', [['u', 'Koefisien U (W/m²K)', 'num']]]],
+    stair: [['Konstruksi', [['mat', 'Material'], ['finish', 'Finishing anak tangga'], ['nosing', 'Nosing']]], ['Dimensi', [['riser_max', 'Tinggi optrede maks (mm)', 'num'], ['tread_min', 'Lebar antrede min (mm)', 'num']]]],
+  };
+  /* nilai bawaan tipe sanitair (unit beban SNI 8153:2015 tabel alat plambing, ukuran sambungan umum) */
+  const FXD = {
+    kloset: { mount_h: .4, w: .38, d: .7, hgt: .78, mat_body: 'Porselen putih', mat_seat: 'Duroplast / soft close', mat_pipe: 'PVC AW / PPR', wfu: 3, hwfu: 0, cwfu: 3, dfu: 4, cw_d: '1/2"', dr_d: '4" (110 mm)', vent_d: '2"', assembly: 'D2010100', ifc_type: 'IfcSanitaryTerminal.TOILETPAN' },
+    kloset_jongkok: { mount_h: 0, w: .45, d: .6, mat_body: 'Porselen putih', mat_pipe: 'PVC AW', wfu: 3, hwfu: 0, cwfu: 3, dfu: 4, cw_d: '1/2"', dr_d: '4" (110 mm)', vent_d: '2"', assembly: 'D2010100', ifc_type: 'IfcSanitaryTerminal.TOILETPAN' },
+    urinal: { mount_h: .6, w: .36, d: .34, mat_body: 'Porselen putih', wfu: 3, hwfu: 0, cwfu: 3, dfu: 2, cw_d: '1/2"', dr_d: '2"', assembly: 'D2010200', ifc_type: 'IfcSanitaryTerminal.URINAL' },
+    wastafel: { mount_h: .8, w: .5, d: .4, mat_body: 'Porselen putih', mat_pipe: 'PVC AW / PPR', wfu: 1, hwfu: .75, cwfu: .75, dfu: 1, cw_d: '1/2"', hw_d: '1/2"', dr_d: '1 1/4"', vent_d: '1 1/4"', assembly: 'D2010400', ifc_type: 'IfcSanitaryTerminal.WASHHANDBASIN' },
+    wastafel_meja: { mount_h: .85, w: .5, d: .4, mat_body: 'Keramik vessel', mat_pipe: 'PPR', wfu: 1, hwfu: .75, cwfu: .75, dfu: 1, cw_d: '1/2"', hw_d: '1/2"', dr_d: '1 1/4"', vent_d: '1 1/4"', assembly: 'D2010400', ifc_type: 'IfcSanitaryTerminal.WASHHANDBASIN' },
+    shower: { mount_h: 2.1, w: .9, d: .9, mat_body: 'Stainless / krom', mat_pipe: 'PPR', wfu: 2, hwfu: 1.5, cwfu: 1.5, dfu: 2, cw_d: '1/2"', hw_d: '1/2"', dr_d: '2"', assembly: 'D2010500', ifc_type: 'IfcSanitaryTerminal.SHOWER' },
+    sink: { mount_h: .85, w: .8, d: .5, mat_body: 'Stainless steel', mat_pipe: 'PPR', wfu: 2, hwfu: 1.5, cwfu: 1.5, dfu: 2, cw_d: '1/2"', hw_d: '1/2"', dr_d: '1 1/2"', vent_d: '1 1/2"', assembly: 'D2010600', ifc_type: 'IfcSanitaryTerminal.SINK' },
+    kran: { mount_h: .6, mat_body: 'Kuningan krom', wfu: 1, hwfu: 0, cwfu: 1, dfu: 0, cw_d: '1/2"', assembly: 'D2010900', ifc_type: 'IfcValve.FAUCET' },
+    kran_taman: { mount_h: .6, mat_body: 'Kuningan', wfu: 2.5, hwfu: 0, cwfu: 2.5, dfu: 0, cw_d: '1/2"', assembly: 'D2010900', ifc_type: 'IfcValve.FAUCET' },
+    jetwasher: { mount_h: .5, mat_body: 'ABS krom + selang stainless', wfu: 1, hwfu: 0, cwfu: 1, dfu: 0, cw_d: '1/2"', assembly: 'D2010900', ifc_type: 'IfcSanitaryTerminal.BIDET' },
+    fd: { mount_h: 0, w: .1, d: .1, mat_body: 'Stainless', dfu: 2, dr_d: '2" / 3"', assembly: 'D2010900', ifc_type: 'IfcWasteTerminal.FLOORTRAP' },
+    roofdrain: { mount_h: 0, w: .2, d: .2, mat_body: 'Cor / PVC', dfu: 0, dr_d: '3" (80 mm)', assembly: 'D2040100', ifc_type: 'IfcWasteTerminal.ROOFDRAIN' },
+    cleanout: { mount_h: 0, mat_body: 'PVC + dop kuningan', dr_d: '4"', assembly: 'D2020900', ifc_type: 'IfcWasteTerminal' },
+  };
+  const DEF_FK = { wall: { func: 'Eksterior', struct: 'tidak', mat_core: 'Bata merah', fin_ext: 'Plester aci + cat', fin_int: 'Plester aci + cat', fire: 2, assembly: 'B2010' },
+    door: { frame_mat: 'Kayu / aluminium', op: 'swing', h: 2.1, frame_w: 60, frame_d: 120, leaf_t: 35, assembly: 'C1020' }, window: { frame_mat: 'Aluminium', op: 'casement', h: 1.2, sill: .9, frame_w: 40, glass: 'Kaca bening 5 mm', assembly: 'B2020' },
+    column: { mat: 'Beton bertulang', fc: 25, fy: 420, cover: 40, assembly: 'B1010' }, beam: { mat: 'Beton bertulang', fc: 25, fy: 420, cover: 30, assembly: 'B1010' }, slab: { mat: 'Beton bertulang', fc: 25, fy: 420, assembly: 'B1010' }, stair: { mat: 'Beton bertulang', riser_max: 180, tread_min: 280, assembly: 'C2010' } };
+  const fxFams = () => { const C = Engine.CAT.fixture; return Object.entries(C).map(([k, x]) => ({ name: x.label + ' — standar', params: { kind: k }, tp: { ...(FXD[k] || {}) } })); };
+  function fams(fk) { const L = familiesOf(fk); if (fk === 'fixture' && !L.length) fxFams().forEach(f => L.push(f)); L.forEach(f => { if (!f.tp) f.tp = { ...(fk === 'fixture' ? FXD[(f.params || {}).kind] || {} : DEF_FK[fk] || {}) }; }); return L; }
+  const schema = fk => [...(SCH[fk] || []), ID];
+  let st = null;
+  function open(e, fk, kind) {
+    if (!e || !fk) return App.toast('Pilih satu elemen dulu');
+    const L = fams(fk), cur = L.find(f => f.name === e.family); st = { e, fk, kind, sel: cur ? L.indexOf(cur) : -1, tp: JSON.parse(JSON.stringify(cur ? cur.tp || {} : e.tp || (fk === 'fixture' ? FXD[e.kind] || {} : DEF_FK[fk] || {}))), sort: 'grp', dirty: false };
+    draw();
+  }
+  function draw() {
+    const { e, fk, sel } = st, L = fams(fk), C = Engine.CAT, famLab = fk === 'fixture' ? (C.fixture[e.kind] || {}).label || e.kind : CAD.kindLabel(e.id);
+    const typesFor = fk === 'fixture' ? L.map((f, i) => [f, i]).filter(([f]) => (f.params || {}).kind === e.kind) : L.map((f, i) => [f, i]);
+    let rows = schema(fk).flatMap(([g, fs]) => fs.map(([k, l, t]) => ({ g, k, l, t })));
+    if (st.sort !== 'grp') rows.sort((a, b) => a.l.localeCompare(b.l, 'id') * (st.sort === 'az' ? 1 : -1));
+    let lastG = ''; const body = rows.map(r => { const gh = st.sort === 'grp' && r.g !== lastG ? `<tr class="tpG"><td colspan="2">${esc(lastG = r.g)}</td></tr>` : ''; const v = st.tp[r.k] ?? ''; return gh + `<tr><td>${esc(r.l)}</td><td><input data-tp="${r.k}" ${r.t === 'num' ? 'type="number" step="any"' : ''} value="${esc(v)}"></td></tr>`; }).join('');
+    const famOpts = fk === 'fixture' ? Object.entries(C.fixture).filter(([, x]) => x.g === (C.fixture[e.kind] || {}).g).map(([k, x]) => `<option value="${k}" ${k === e.kind ? 'selected' : ''}>${esc(x.label)}</option>`).join('') : `<option>${esc(famLab)}</option>`;
+    const m = App.modal('Type Properties', `<div class="tpTop"><label>Family</label><select id="tpFam" ${fk === 'fixture' ? '' : 'disabled'}>${famOpts}</select><button class="btn sm" id="tpLoad">Load…</button>
+        <label>Type</label><select id="tpType"><option value="-1" ${sel < 0 ? 'selected' : ''}>(Custom — tanpa tipe)</option>${typesFor.map(([f, i]) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select><button class="btn sm" id="tpDup">Duplicate…</button>
+        <span></span><span></span><button class="btn sm" id="tpRen" ${sel < 0 ? 'disabled' : ''}>Rename…</button></div>
+      <div class="tpH"><b>Type Parameters</b>${sel < 0 ? '<span class="hint"> — elemen belum memakai tipe: Duplicate untuk membuat tipe baru dari elemen ini</span>' : `<span class="hint"> — mengubah nilai berlaku untuk semua instance tipe “${esc(L[sel].name)}”</span>`}</div>
+      <div class="tpWrap"><table class="tpT"><thead><tr><th>Parameter</th><th>Nilai</th></tr></thead><tbody>${body}</tbody></table></div>
+      <div class="tpSort">Urutkan: <button class="btn xs ${st.sort === 'grp' ? 'on' : ''}" data-ts="grp">⇅ Grup</button><button class="btn xs ${st.sort === 'az' ? 'on' : ''}" data-ts="az">A→Z</button><button class="btn xs ${st.sort === 'za' ? 'on' : ''}" data-ts="za">Z→A</button><span class="grow"></span><button class="btn xs" id="tpExp">Export tipe…</button></div>`, 'OK', () => { commit(); }, true);
+    m.querySelector('.modal').classList.add('tpModal');
+    m.querySelectorAll('[data-tp]').forEach(i => i.onchange = () => { st.tp[i.dataset.tp] = i.type === 'number' ? (i.value === '' ? undefined : +i.value) : i.value; st.dirty = true; });
+    m.querySelectorAll('[data-ts]').forEach(b => b.onclick = () => { st.sort = b.dataset.ts; draw(); });
+    m.querySelector('#tpType').onchange = ev => { const i = +ev.target.value; st.sel = i; st.tp = JSON.parse(JSON.stringify(i >= 0 ? L[i].tp || {} : st.e.tp || {})); draw(); };
+    m.querySelector('#tpFam').onchange = ev => { if (fk !== 'fixture') return; CAD.snapshot(); st.e.kind = ev.target.value; delete st.e.family; st.sel = -1; st.tp = { ...(FXD[st.e.kind] || {}) }; App.commit('edit', 'Family diganti: ' + (C.fixture[st.e.kind] || {}).label); draw(); };
+    m.querySelector('#tpDup').onclick = () => { const base = sel >= 0 ? L[sel].name : famLab; modalInput('Duplicate type', 'Nama tipe baru', base + ' (2)', n => { if (!n) return; if (L.some(f => f.name === n)) return App.toast('Nama tipe sudah ada');
+      CAD.snapshot(); L.push({ name: n, params: famParams(st.e), tp: JSON.parse(JSON.stringify(st.tp)) }); st.e.family = n; st.sel = L.length - 1; App.commit('edit', `Tipe baru "${n}" dibuat dari ${st.e.id.toUpperCase()}`); setTimeout(draw, 0); }); };
+    m.querySelector('#tpRen').onclick = () => { if (st.sel < 0) return; const f = L[st.sel], old = f.name; modalInput('Rename type', 'Nama tipe', old, n => { if (!n || n === old) return; if (L.some(x => x.name === n)) return App.toast('Nama tipe sudah ada'); CAD.snapshot(); f.name = n; eachInstance(fk, x => { if (x.family === old) x.family = n; }); App.commit('edit', `Tipe "${old}" → "${n}"`); setTimeout(draw, 0); }); };
+    m.querySelector('#tpLoad').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => i.files[0].text().then(t => { try { const j = JSON.parse(t), A = (Array.isArray(j) ? j : j.types || []).filter(x => x && x.name); let n = 0; A.forEach(x => { if (!L.some(f => f.name === x.name)) { L.push({ name: x.name, params: x.params || {}, tp: x.tp || {} }); n++; } }); App.save(); App.toast(n + ' tipe dimuat'); draw(); } catch (er) { App.toast('File tipe tidak valid'); } }); i.click(); };
+    m.querySelector('#tpExp').onclick = () => App.download(`ARDex_tipe_${fk}.json`, JSON.stringify({ fk, types: L }, null, 1));
+  }
+  function commit() {
+    const { e, fk } = st, L = fams(fk); CAD.snapshot();
+    if (st.sel >= 0) { const f = L[st.sel]; f.tp = st.tp; if (e.family !== f.name) applyFamily(e, f); } else e.tp = st.tp;
+    /* data tipe → PIM (bila kosong) agar ikut register aset & spesifikasi */
+    const tgt = st.sel >= 0 ? [] : [e]; if (st.sel >= 0) eachInstance(fk, x => { if (x.family === L[st.sel].name) tgt.push(x); });
+    tgt.forEach(x => { x.pim = x.pim || {}; if (st.tp.manufacturer && !x.pim.merk) x.pim.merk = st.tp.manufacturer; if (st.tp.model && !x.pim.model) x.pim.model = st.tp.model; if (st.tp.mat_body && !x.pim.material) x.pim.material = st.tp.mat_body; if (st.tp.cost && !x.pim.harga_ref) x.pim.harga_ref = st.tp.cost; });
+    App.commit('edit', `Type properties disimpan${st.sel >= 0 ? ' — ' + L[st.sel].name + ' (' + tgt.length + ' instance)' : ''}`);
+  }
+  /* pemilih tipe dengan pencarian (dropdown type selector Revit) */
+  function picker(anchor, e, fk) {
+    const C = Engine.CAT, L = fams(fk), g = fk === 'fixture' ? (C.fixture[e.kind] || {}).g : null;
+    const groups = fk === 'fixture' ? Object.entries(C.fixture).filter(([, x]) => x.g === g).map(([k, x]) => ({ k, lab: x.label, types: L.map((f, i) => [f, i]).filter(([f]) => (f.params || {}).kind === k) })) : [{ k: null, lab: CAD.kindLabel(e.id), types: L.map((f, i) => [f, i]) }];
+    const r = anchor.getBoundingClientRect(); let p = document.getElementById('tsPick'); if (p) p.remove(); p = document.createElement('div'); p.id = 'tsPick'; p.className = 'tsPick';
+    p.style.left = r.left + 'px'; p.style.top = (r.bottom + 2) + 'px'; p.style.width = Math.max(300, r.width) + 'px';
+    const html = q => groups.map(G => { const ts = G.types.filter(([f]) => !q || (G.lab + ' ' + f.name).toLowerCase().includes(q)); if (q && !ts.length && !G.lab.toLowerCase().includes(q)) return ''; return `<div class="tpkG" data-gk="${G.k || ''}">${ic('item', 16)} ${esc(G.lab)}</div>${ts.map(([f, i]) => `<div class="tpkT ${e.family === f.name ? 'on' : ''}" data-ti="${i}">${esc(f.name)}</div>`).join('')}`; }).join('');
+    p.innerHTML = `<input placeholder="Cari tipe" id="tpkQ"><div class="tpkL">${html('')}</div>`; document.body.appendChild(p);
+    const bind = () => { p.querySelectorAll('[data-ti]').forEach(d => d.onclick = () => { const f = L[+d.dataset.ti]; CAD.snapshot(); applyFamily(e, f); App.commit('edit', `${e.id.toUpperCase()}: tipe ${f.name}`); p.remove(); });
+      p.querySelectorAll('[data-gk]').forEach(d => d.onclick = () => { if (!d.dataset.gk) return; CAD.snapshot(); e.kind = d.dataset.gk; delete e.family; App.commit('edit', `${e.id.toUpperCase()}: family ${(C.fixture[e.kind] || {}).label}`); p.remove(); }); };
+    bind(); const qi = p.querySelector('#tpkQ'); qi.focus(); qi.oninput = () => { p.querySelector('.tpkL').innerHTML = html(qi.value.toLowerCase()); bind(); };
+    setTimeout(() => { const off = ev => { if (!p.contains(ev.target) && ev.target !== anchor) { p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
+  }
+  return { open, picker, fams, FXD };
+})();
+
+/* ---------------------------------------------------------------- Selection Box (BX) */
+const SelBox = (() => {
+  'use strict';
+  function go() {
+    const lv = App.level(), ids = new Set(T8.sel); if (!ids.size) return App.toast('Pilih elemen dulu, lalu Selection Box (BX)');
+    let m; try { m = View3D.build(App.state, { roof: true, site: true, truss: true }); } catch (e) { return App.toast('Model 3D gagal dibangun'); }
+    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    [m, m.glass].forEach(M => { if (!M || !M.p) return; for (let i = 0; i < M.p.length; i += 3) { const k = Math.round(M.id[i] * 255) + (Math.round(M.id[i + 1] * 255) << 8) + (Math.round(M.id[i + 2] * 255) << 16), q = View3D.pickInfo(k);
+      if (!q || q.level !== lv.id || !ids.has(q.id)) continue; for (let j = 0; j < 3; j++) { const v = M.p[i + j]; if (v < mn[j]) mn[j] = v; if (v > mx[j]) mx[j] = v; } } });
+    if (!isFinite(mn[0])) return App.toast('Elemen terpilih tidak punya geometri 3D');
+    const pad = .35; for (let j = 0; j < 3; j++) { mn[j] = Math.floor((mn[j] - pad) * 100) / 100; mx[j] = Math.ceil((mx[j] + pad) * 100) / 100; }
+    UI.open('3d'); setTimeout(() => { const V = V3 && V3.cur(); if (V) { V.box = { on: true, mn, mx }; App.save(); }
+      if (typeof refresh3d === 'function') refresh3d(); const v = UI.gl && UI.gl.v; if (v) { if (V3 && V3.apply) try { V3.apply(); } catch (e) { } const c = [0, 1, 2].map(j => (mn[j] + mx[j]) / 2), d = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+        v.setOpts && v.setOpts({ box: { on: true, mn, mx } }); v.setCam({ th: -0.75, ph: 0.5, r: Math.max(2.5, d * 1.6), t: c }); }
+      App.status(`Selection box: ${ids.size} elemen · seret grip biru untuk mengatur potongan · matikan lewat Section box di bar tampilan 3D`); }, 260);
+  }
+  return { go };
+})();
+
+/* ---------------------------------------------------------------- Project Browser: toolbar filter + menu klik kanan */
+const BrowserX = (() => {
+  'use strict';
+  const TABS = [['all', 'home', 'Semua (Home)'], ['views', 'eye', 'Views'], ['leg', 'item', 'Legenda'], ['sched', 'csv', 'Jadwal / kuantitas'], ['sheets', 'sheets', 'Lembar'], ['fam', 'spec', 'Family'], ['grp', 'grid', 'Grup & datum'], ['lnk', 'img', 'Link']];
+  function decorate() {
+    const T = document.getElementById('tree'); if (!T) return; const cur = UI.brTab || 'all';
+    if (!T.querySelector('.brTabs')) T.insertAdjacentHTML('afterbegin', `<div class="brTabs" role="toolbar" aria-label="Filter Project Browser">${TABS.map(([k, i, t]) => `<button data-brt="${k}" class="${k === cur ? 'on' : ''}" title="${t}" aria-label="${t}">${ic(i, 15)}</button>`).join('')}</div>`);
+    T.querySelectorAll('[data-brt]').forEach(b => b.onclick = () => { UI.brTab = b.dataset.brt; uiSave(); renderProjectTree(); });
+    T.querySelectorAll(':scope > details.root[data-bk]').forEach(d => { const show = cur === 'all' || d.dataset.bk === cur; d.style.display = show ? '' : 'none'; if (cur !== 'all' && show) d.open = true; });
+    if ((window.OPT || {}).brPlaced !== false) placedIcons(T);
+    if (!T._ctx) { T._ctx = 1; T.addEventListener('contextmenu', onCtx); }
+  }
+  function placedIcons(T) { try { const d = Sheets.st(), on = new Set(d.list.filter(x => x.on && x.lv).map(x => x.lv)); T.querySelectorAll('[data-tk^="plan:"]').forEach(b => { const id = b.dataset.tk.slice(5); if (on.has(id) && !b.querySelector('.plc')) b.insertAdjacentHTML('beforeend', '<i class="plc" title="Sudah ditempatkan di lembar">▣</i>'); }); } catch (e) { } }
+  const expandAll = (sel, open) => { document.querySelectorAll('#tree ' + sel).forEach(d => { d.open = open; if (open) UI.brNode[d.dataset.bk] = 1; else delete UI.brNode[d.dataset.bk]; }); uiSave(); };
+  const common = d => [null, { l: 'Expand Selected', f: () => { if (d) { d.open = true; d.querySelectorAll('details[data-bk]').forEach(x => { x.open = true; UI.brNode[x.dataset.bk] = 1; }); UI.brNode[d.dataset.bk] = 1; uiSave(); } } }, { l: 'Expand All', f: () => expandAll('details[data-bk]', true) }, { l: 'Collapse All', f: () => expandAll('details[data-bk]', false) },
+    null, { l: 'Show View Placement on Sheet Status Icons', chk: (window.OPT || {}).brPlaced !== false, f: () => { const O = Opt.get(); O.brPlaced = O.brPlaced === false; Opt.save(); renderProjectTree(); } }];
+  function orgModal() { const org = UI.brOrg || 'tipe'; const m = App.modal('Browser Organization', `<p>Pilih skema organisasi Project Browser:</p>${[['tipe', 'Per tipe view (Floor Plans, Ceiling Plans, 3D, Tampak, Potongan…)'], ['disiplin', 'Per disiplin (Arsitektur, Struktur, MEP, Lansekap)']].map(([k, t]) => `<label class="chk"><input type="radio" name="bo" value="${k}" ${org === k ? 'checked' : ''}> ${t}</label>`).join('')}`, 'OK', () => { UI.brOrg = (m.querySelector('[name=bo]:checked') || {}).value || 'tipe'; uiSave(); renderProjectTree(); }); }
+  function sheetsFor(lvId) { try { const d = Sheets.st(), C = Sheets.codes(d); return d.list.filter(x => x.on && x.lv === lvId).map(x => ({ id: x.id, t: (C[x.id] || '') + ' ' + x.title })); } catch (e) { return []; } }
+  function planItems(lvId, tpl) {
+    const S = App.state, l = S.levels.find(x => x.id === lvId), sh = sheetsFor(lvId), openK = 'plan:' + lvId, cv = tpl && tpl.cv ? (S.cviews || []).find(v => v.id === tpl.cv) : null;
+    const opener = () => tpl ? (tpl.m === 'kz' ? kusenView(lvId) : tpl.m === 'finish' || tpl.m === 'ceil' ? finView(lvId, tpl.m) : tplView(tpl.cv || lvId, tpl.cv ? 'cv' : tpl.m)) : (kusenView(null, true), finView(null, null, true), tplView(null, null, true), UI.openPlan(lvId));
+    return [{ l: 'Open', f: opener }, { l: 'Open Sheet', dis: !sh.length, sub: sh.length > 1 ? sh.map(s => ({ l: s.t, f: () => UI.open('sheet:' + s.id) })) : null, f: () => sh[0] && UI.open('sheet:' + sh[0].id) }, { l: 'Close', dis: !UI.tabs.includes(openK), f: () => UI.close(openK) },
+      { l: 'Find Referring Views…', f: () => App.modal('Find Referring Views', sh.length ? `<p>View denah <b>${esc(l.name)}</b> dipakai di lembar:</p><ul>${sh.map(s => `<li><a href="#" data-os="${s.id}">${esc(s.t)}</a></li>`).join('')}</ul>` : '<p>Belum dipakai di lembar mana pun.</p>', null) },
+      null, { l: 'Apply Template Properties…', sub: [['', 'Denah standar (semua kategori)'], ...Object.entries(TPLV).map(([k, t]) => [k, t.n]), ['kz', 'Denah kusen pintu & jendela'], ['finish', 'Denah finishing lantai'], ['ceil', 'Denah plafon']].map(([k, t]) => ({ l: t, f: () => !k ? (kusenView(null, true), finView(null, null, true), tplView(null, null, true), UI.openPlan(lvId)) : k === 'kz' ? kusenView(lvId) : k === 'finish' || k === 'ceil' ? finView(lvId, k) : tplView(lvId, k) })) },
+      { l: 'Create View Template From View…', f: () => modalInput('Template view baru', 'Nama template', 'Template ' + ((S.vtpls || []).length + 1), n => { if (!n) return; S.vtpls = S.vtpls || []; S.vtpls.push({ name: n, vis: { ...T8.vis } }); App.save(); App.toast('Template view "' + n + '" disimpan'); }) },
+      null, { l: 'Duplicate View', sub: [{ l: 'Duplicate', f: () => dupView(lvId, false) }, { l: 'Duplicate with Detailing', f: () => dupView(lvId, true) }, { l: 'Duplicate as a Dependent', f: () => dupView(lvId, true, true) }] },
+      { l: cv ? 'Delete' : 'Delete (atur lantai…)', f: () => cv ? (S.cviews = S.cviews.filter(v => v !== cv), tplView(null, null, true), App.save(), renderProjectTree()) : levelsModal('lv') },
+      { l: 'Rename…', f: () => modalInput('Rename view', 'Nama', cv ? cv.name : l.name, n => { if (!n) return; if (cv) cv.name = n; else l.name = n; App.commit('spec', 'View diganti nama: ' + n); }) },
+      { l: 'Select All Instances', sub: [{ l: 'Semua elemen di view ini', f: () => { UI.openPlan(lvId); const P = l.plan; CAD.KINDS.forEach(([, k]) => { if (k !== '#grids') (P[k] || []).filter(e => !e.ignored).forEach(e => T8.sel.add(e.id)); }); App.render(); } }] },
+      null, { l: 'Properties', chk: !!UI.prOpen, f: () => { UI.prOpen = !UI.prOpen; uiSave(); App.render(); } }, { l: 'Save to New File… (SVG)', f: () => App.download(`Denah_${safeName(l.name)}.svg`, Exporter.planSvg(l)) }];
+  }
+  function dupView(lvId, detail, dep) { const S = App.state, l = S.levels.find(x => x.id === lvId); S.cviews = S.cviews || []; const n = S.cviews.filter(v => v.lv === lvId).length + 1;
+    const v = { id: 'cv' + Date.now().toString(36), lv: lvId, name: `${l.name} ${dep ? '— Dependent' : 'Copy'} ${n}`, vis: { ...T8.vis }, vb: detail && T8.vb && T8.vbLevel === lvId ? { ...T8.vb } : null, dep: !!dep };
+    S.cviews.push(v); UI.brNode['v:cv'] = 1; App.save(); renderProjectTree(); tplView(v.id, 'cv'); App.toast(`View "${v.name}" dibuat (model sama, pengaturan tampilan sendiri)`); }
+  function onCtx(ev) {
+    const t = ev.target, node = t.closest('.node'), sum = t.closest('summary'), det = sum ? sum.parentElement : node ? node.closest('details[data-bk]') : null; if (!node && !sum) return;
+    ev.preventDefault(); let items = []; const bk = det ? det.dataset.bk : '';
+    if (node && node.dataset.tk && node.dataset.tk.startsWith('plan:')) items = planItems(node.dataset.tk.slice(5));
+    else if (node && node.dataset.kz) items = planItems(node.dataset.kz, { m: 'kz' });
+    else if (node && node.dataset.fz) items = planItems(node.dataset.fz, { m: node.dataset.fm });
+    else if (node && node.dataset.tv) items = planItems(node.dataset.tv, { m: node.dataset.tm, cv: node.dataset.cv || null });
+    else if (node && node.dataset.tk && node.dataset.tk.startsWith('sheet:')) { const id = node.dataset.tk.slice(6), d = Sheets.st(), x = d.list.find(y => y.id === id);
+      items = [{ l: 'Open', f: () => UI.open('sheet:' + id) }, { l: 'Close', dis: !UI.tabs.includes('sheet:' + id), f: () => UI.close('sheet:' + id) }, null, { l: 'Rename…', f: () => modalInput('Rename sheet', 'Judul lembar', x.title, n => { if (n) { x.title = n; x.custom = true; App.save(); renderProjectTree(); } }) },
+        { l: 'Remove From Set (sembunyikan)', f: () => { x.on = false; App.save(); renderProjectTree(); } }, { l: 'Print…', f: () => RvPrint.open({ range: 'sel', sel: ['sheet:' + id] }) }, null, { l: 'Set gambar (Sheet Manager)…', f: () => Sheets.modal() }]; }
+    else if (node && node.dataset.tk && (node.dataset.tk === '3d' || node.dataset.tk.startsWith('3d:') || node.dataset.tk.startsWith('elev:') || node.dataset.tk.startsWith('sect:') || node.dataset.tk.startsWith('call:'))) { const k = node.dataset.tk;
+      items = [{ l: 'Open', f: () => UI.open(k) }, { l: 'Close', dis: !UI.tabs.includes(k), f: () => UI.close(k) }, null, { l: 'Print…', f: () => RvPrint.open({ range: 'sel', sel: [k] }) }]; }
+    else if (node && node.dataset.tk && node.dataset.tk.startsWith('page:')) { const k = node.dataset.tk; items = [{ l: 'Open', f: () => UI.open(k) }, { l: 'Close', dis: !UI.tabs.includes(k), f: () => UI.close(k) }]; }
+    else if (node && node.closest('details[data-bk^="fm:"]')) { const cat = node.closest('details[data-bk]').dataset.bk.slice(3); items = [{ l: 'Type Properties… (pilih instance dulu)', f: () => { UI.open('page:spec'); } }, { l: 'Select All Instances — di lantai aktif', f: () => selByLabel(node.querySelector('.lbl').textContent) }, null, { l: 'Load Family… (JSON tipe)', f: () => App.toast('Gunakan Type Properties → Load… pada elemen kategori ini') }]; void cat; }
+    if (sum) { const D = det;
+      if (bk === 'views' || bk.startsWith('v:') || bk.startsWith('vd:')) items = [...(bk === 'v:plan' ? [{ l: 'New Floor Plan… (tambah lantai)', f: addLevelModal }] : bk === 'v:sect' ? [] : []), { l: 'Browser Organization…', f: orgModal }, ...common(D)];
+      else if (bk === 'leg') items = [{ l: 'New Legend…', f: () => Sheets.modal() }, { l: 'New Keynote Legend…', f: () => Sheets.modal() }, ...common(D)];
+      else if (bk === 'sched') items = [{ l: 'New Schedule/Quantities…', f: () => UI.open('page:boq') }, { l: 'New Material Takeoff…', f: () => UI.open('page:rab') }, { l: 'New Sheet List…', f: () => Sheets.modal() }, { l: 'New View List…', f: () => UI.open('page:detection') }, null, { l: 'Browser Organization…', f: orgModal }, ...common(D)];
+      else if (bk === 'sheets' || bk.startsWith('sh:')) items = [{ l: 'New Sheet…', f: () => Sheets.modal() }, { l: 'Print sheet set…', f: () => RvPrint.open({ range: 'sel' }) }, null, { l: 'Browser Organization…', f: orgModal }, ...common(D)];
+      else if (bk === 'fam' || bk.startsWith('fm:')) items = [{ l: 'Spesifikasi & tipe…', f: () => UI.open('page:spec') }, ...common(D)];
+      else if (bk === 'lnk') items = [{ l: 'Manage Links… (input gambar)', f: () => UI.open('page:input') }, ...common(D)];
+      else items = common(D).slice(1);
+    }
+    if (items.length) PopMenu.show(ev.clientX, ev.clientY, items);
+  }
+  function selByLabel(lab) { App.toast('Memilih instance: ' + lab); }
+  return { decorate };
+})();
+
+/* ---------------------------------------------------------------- Print gaya Revit */
+const RvPrint = (() => {
+  'use strict';
+  const PAPERS = { Letter: [279.4, 215.9], Tabloid: [431.8, 279.4], Ledger: [431.8, 279.4], Legal: [355.6, 215.9], A5: [210, 148], A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841], 'ANSI C': [558.8, 431.8], 'ANSI D': [863.6, 558.8], 'F4 (Folio)': [330, 215] };
+  const DEF = { name: 'Default', paper: 'A3', orient: 'landscape', place: 'center', ox: 0, oy: 0, zoom: 'fit', zpct: 100, margin: 5, color: 'color', hideRef: true, hideScope: true, hideCrop: true, hideTags: false, thin: false, mask: false, raster: 'high', proc: 'vector' };
+  const PS = () => { const S = App.state; S.printSetups = S.printSetups || { cur: 'Default', list: { Default: { ...DEF } } }; return S.printSetups; };
+  const curSet = () => { const P = PS(); return { ...DEF, ...(P.list[P.cur] || P.list.Default) }; };
+  let O = { range: 'cur', sel: [], copies: 1, reverse: false, combine: true, dev: 'sys', fname: '' };
+  function items() {
+    const S = App.state, out = []; try { const d = Sheets.st(), C = Sheets.codes(d); d.list.filter(x => x.on).forEach(x => out.push({ k: 'sheet:' + x.id, t: `Lembar: ${C[x.id] || ''} — ${x.title}`, g: 'Lembar (Sheets)' })); } catch (e) { }
+    S.levels.forEach(l => out.push({ k: 'plan:' + l.id, t: 'Denah: ' + l.name, g: 'View' })); out.push({ k: '3d', t: '3D View: {3D}', g: 'View' }, { k: 'rekap', t: 'Jadwal: Rekapitulasi RAB', g: 'Jadwal' }, { k: 'rab', t: 'Jadwal: RAB detail', g: 'Jadwal' }, { k: 'boq', t: 'Jadwal: BOQ', g: 'Jadwal' });
+    return out;
+  }
+  /* sumber halaman → daftar {css, html, W, H} (mm) */
+  function pagesOf(keys, setup) {
+    const res = []; let sheetCss = null;
+    const sh = keys.filter(k => k.startsWith('sheet:')), pv = keys.filter(k => !k.startsWith('sheet:'));
+    sh.forEach(k => { const r = Sheets.sheetDoc(k.slice(6)); if (!r) return; const dd = new DOMParser().parseFromString(r.html, 'text/html'); if (!sheetCss) sheetCss = [...dd.querySelectorAll('style')].map(s => s.textContent).join('\n');
+      dd.querySelectorAll('.sheet').forEach(s => res.push({ src: 'sheet', html: s.outerHTML, W: parseFloat(s.style.width) || 420, H: parseFloat(s.style.height) || 297 })); });
+    let pCss = null;
+    if (pv.length) { const po = { ...Print.st ? {} : {}, ...(App.state.print || {}), paper: setup.paper in Print.PAPER ? setup.paper : 'A3', orient: setup.orient, scale: 'fit', center: true, sel: pv.map(k => k.startsWith('plan:') || k === '3d' ? k : k), style: setup.color === 'color' ? 'color' : setup.color === 'gray' ? 'gray' : 'mono', area: O.range === 'vis' ? 'display' : 'extents' };
+      const d = Print.doc(po), dd = new DOMParser().parseFromString(d.html, 'text/html'); pCss = [...dd.querySelectorAll('style')].map(s => s.textContent).join('\n');
+      dd.querySelectorAll('.sheet').forEach(s => res.push({ src: 'plot', html: s.outerHTML, W: parseFloat(s.style.width) || 420, H: parseFloat(s.style.height) || 297 })); }
+    return { pages: res, css: [sheetCss, pCss].filter(Boolean).map(c => c.replace(/@page\s*\{[^}]*\}/g, '').replace(/@media screen\{[^}]*\{[^}]*\}[^}]*\}/g, '')).join('\n') };
+  }
+  function paperMM(s) { const [a, b] = PAPERS[s.paper] || PAPERS.A3; return s.orient === 'portrait' ? [Math.min(a, b), Math.max(a, b)] : [Math.max(a, b), Math.min(a, b)]; }
+  /* susun dokumen cetak: tiap lembar diskalakan ke kertas (fit / zoom) dan diletakkan di tengah atau offset dari sudut */
+  function compose(keys, s) {
+    const { pages, css } = pagesOf(keys, s), [PW, PH] = paperMM(s), m = +s.margin || 0; let P = pages.slice(); if (O.reverse) P.reverse();
+    const copies = Math.max(1, Math.min(50, +O.copies || 1)), seq = []; for (let c = 0; c < copies; c++) seq.push(...P);
+    const body = seq.map(p => { const k = s.zoom === 'fit' ? Math.min((PW - 2 * m) / p.W, (PH - 2 * m) / p.H) : (+s.zpct || 100) / 100, w = p.W * k, h = p.H * k;
+      const x = s.place === 'center' ? (PW - w) / 2 : m + (+s.ox || 0), y = s.place === 'center' ? (PH - h) / 2 : m + (+s.oy || 0);
+      return `<div class="pp"><div class="ps" style="left:${x.toFixed(2)}mm;top:${y.toFixed(2)}mm;width:${p.W}mm;height:${p.H}mm;transform:scale(${k.toFixed(5)})">${p.html}</div></div>`; }).join('');
+    const filt = s.color === 'gray' ? 'filter:grayscale(1)' : s.color === 'black' ? 'filter:grayscale(1) contrast(4) brightness(1.05)' : '';
+    const hide = [s.hideRef ? '.refpl,.workplane' : '', s.hideScope ? '.scopebox' : '', s.hideCrop ? '.cropB,.vpCrop' : '', s.hideTags ? '.vtag.unref' : ''].filter(Boolean).join(',');
+    const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(App.state.name || 'ARDex')} — cetak</title><style>${css}
+@page{size:${PW}mm ${PH}mm;margin:0}html,body{margin:0;padding:0;background:#fff}.pp{position:relative;width:${PW}mm;height:${PH}mm;overflow:hidden;page-break-after:always;break-after:page}.pp:last-child{page-break-after:auto;break-after:auto}
+.ps{position:absolute;transform-origin:0 0;${filt}}.ps>.sheet{position:relative!important;margin:0!important;box-shadow:none!important;page-break-after:auto!important;break-after:auto!important}${hide ? hide + '{display:none!important}' : ''}${s.thin ? '.ps svg *{stroke-width:.4px!important;vector-effect:non-scaling-stroke}' : ''}
+@media screen{body{background:#7a7a7a;padding:8mm}.pp{margin:0 auto 8mm;background:#fff;box-shadow:0 2mm 6mm rgba(0,0,0,.4)}}</style></head><body>${body}</body></html>`;
+    return { html, n: seq.length, PW, PH };
+  }
+  function keysNow() {
+    if (O.range === 'sel') return O.sel.slice();
+    const k = UI.cur || ''; if (k.startsWith('sheet:') || k.startsWith('plan:') || k === '3d') return [k]; if (k === 'page:rab') return ['rab']; if (k === 'page:boq') return ['boq']; return ['plan:' + App.level().id];
+  }
+  function open(pre) {
+    if (pre) Object.assign(O, pre); const s = curSet(), P = PS();
+    const m = App.modal('Print', `<div class="rpG">
+      <fieldset class="rpF"><legend>Printer</legend><div class="rpR"><label>Nama:</label><select id="rpDev"><option value="sys" ${O.dev === 'sys' ? 'selected' : ''}>Printer sistem / Microsoft Print to PDF (dialog cetak)</option><option value="html" ${O.dev === 'html' ? 'selected' : ''}>Print to file (HTML siap cetak)</option></select></div>
+        <div class="rpR"><label>Status:</label><span>Siap</span></div><div class="rpR"><label>Tipe:</label><span>Pemilihan printer & PDF dilakukan di dialog cetak sistem setelah OK</span></div></fieldset>
+      <fieldset class="rpF"><legend>File</legend><label class="chk"><input type="radio" name="rpC" value="1" ${O.combine ? 'checked' : ''}> Gabungkan view / lembar terpilih ke satu file</label><label class="chk"><input type="radio" name="rpC" value="0" ${O.combine ? '' : 'checked'}> Buat file terpisah (nama view / lembar ditambahkan)</label>
+        <div class="rpR"><label>Nama:</label><input id="rpFn" value="${esc(O.fname || safeName(App.state.name))}"></div></fieldset>
+      <div class="rpCols"><fieldset class="rpF"><legend>Print range</legend><label class="chk"><input type="radio" name="rpRg" value="cur" ${O.range === 'cur' ? 'checked' : ''}> Current window</label><label class="chk"><input type="radio" name="rpRg" value="vis" ${O.range === 'vis' ? 'checked' : ''}> Visible portion of current window</label>
+          <label class="chk"><input type="radio" name="rpRg" value="sel" ${O.range === 'sel' ? 'checked' : ''}> Selected views/sheets</label><div class="rpR"><span id="rpSelN" class="hint">${O.sel.length} dipilih</span><button class="btn sm" id="rpSel">Select…</button></div></fieldset>
+        <div><fieldset class="rpF"><legend>Options</legend><div class="rpR"><label>Jumlah salinan:</label><input id="rpCp" type="number" min="1" max="50" value="${O.copies}" style="width:70px"></div><label class="chk"><input type="checkbox" id="rpRev" ${O.reverse ? 'checked' : ''}> Reverse print order</label></fieldset>
+        <fieldset class="rpF"><legend>Settings</legend><div class="rpR"><b id="rpSet">${esc(P.cur)}</b> · <span class="hint">${esc(s.paper)} ${s.orient === 'portrait' ? 'potret' : 'lanskap'} · ${s.zoom === 'fit' ? 'Fit to page' : s.zpct + '%'} · ${s.place === 'center' ? 'center' : 'offset'}</span></div><button class="btn sm" id="rpSetup">Setup…</button></fieldset></div></div>
+      <div class="rpPrev" id="rpPrev"></div></div>`, 'OK', () => { read(); run(); }, true);
+    m.querySelector('.modal').classList.add('rpModal');
+    const read = () => { const q = s_ => m.querySelector(s_); O.dev = q('#rpDev').value; O.combine = (q('[name=rpC]:checked') || {}).value !== '0'; O.fname = q('#rpFn').value; O.range = (q('[name=rpRg]:checked') || {}).value || 'cur'; O.copies = +q('#rpCp').value || 1; O.reverse = q('#rpRev').checked; };
+    const ft = m.querySelector('#mOk').parentElement, mk = (t, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = fn; ft.insertBefore(b, ft.firstChild); };
+    mk('Preview', () => { read(); preview(); }); mk('Plot lanjutan (CAD)…', () => { m.classList.remove('on'); Print.modalPlot ? Print.modalPlot() : null; });
+    m.querySelector('#rpSel').onclick = () => { read(); selModal(() => open()); };
+    m.querySelector('#rpSetup').onclick = () => { read(); setupModal(() => open()); };
+    m.querySelectorAll('input,select').forEach(i => i.addEventListener('change', () => { read(); mini(); }));
+    const mini = () => { const host = m.querySelector('#rpPrev'); const keys = keysNow(); if (!keys.length) { host.innerHTML = '<p class="hint">Pilih view / lembar (Select…)</p>'; return; } try { const c = compose(keys.slice(0, 1), curSet()), k = Math.min(240 / (c.PW * 3.78), 170 / (c.PH * 3.78));
+        host.innerHTML = `<div class="rpPaper" style="width:${c.PW * 3.78 * k}px;height:${c.PH * 3.78 * k}px"><iframe title="Pratinjau" style="width:${c.PW}mm;height:${c.PH}mm;transform:scale(${k});transform-origin:0 0;border:0"></iframe></div><small class="hint">${keys.length} item · kertas ${c.PW}×${c.PH} mm</small>`;
+        const f = host.querySelector('iframe'); f.srcdoc = c.html.replace('@media screen{', '@media print{'); } catch (e) { host.innerHTML = '<p class="hint">Pratinjau tidak tersedia: ' + esc(e.message) + '</p>'; } };
+    setTimeout(mini, 30);
+  }
+  function selModal(back) {
+    const L = items(), set = new Set(O.sel); let q = '';
+    const rows = () => { let g = ''; return L.filter(x => !q || x.t.toLowerCase().includes(q)).map(x => (x.g !== g ? `<div class="rpSg">${esc(g = x.g)}</div>` : '') + `<label class="chk"><input type="checkbox" data-k="${esc(x.k)}" ${set.has(x.k) ? 'checked' : ''}> ${esc(x.t)}</label>`).join(''); };
+    const m = App.modal('View/Sheet Set', `<div class="rpR"><input id="rsQ" placeholder="Cari view / lembar"></div><div class="miniActions"><button class="btn xs" data-a="sheets">Semua lembar</button><button class="btn xs" data-a="views">Semua view</button><button class="btn xs" data-a="none">Kosongkan</button></div><div class="rpSL" id="rsL">${rows()}</div>`, 'OK', () => { O.sel = L.map(x => x.k).filter(k => set.has(k)); O.range = 'sel'; setTimeout(back, 0); }, true);
+    const bind = () => m.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { i.checked ? set.add(i.dataset.k) : set.delete(i.dataset.k); });
+    bind(); m.querySelector('#rsQ').oninput = e => { q = e.target.value.toLowerCase(); m.querySelector('#rsL').innerHTML = rows(); bind(); };
+    m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'none') set.clear(); else L.filter(x => a === 'sheets' ? x.k.startsWith('sheet:') : !x.k.startsWith('sheet:')).forEach(x => set.add(x.k)); m.querySelector('#rsL').innerHTML = rows(); bind(); });
+    m.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => setTimeout(back, 0)));
+  }
+  function setupModal(back) {
+    const P = PS(), s = curSet(), o_ = (v, t, c) => `<option value="${v}" ${String(c) === String(v) ? 'selected' : ''}>${t}</option>`;
+    const m = App.modal('Print Setup', `<div class="psG"><div class="psMain">
+      <div class="rpR"><label>Printer:</label><span>Dialog cetak sistem / PDF</span></div><div class="rpR"><label>Nama:</label><select id="psName">${Object.keys(P.list).map(k => o_(k, k, P.cur)).join('')}</select></div>
+      <div class="rpCols"><fieldset class="rpF"><legend>Paper</legend><div class="rpR"><label>Size:</label><select id="psPap">${Object.entries(PAPERS).map(([k, v]) => o_(k, `${k} (${v[0]}×${v[1]} mm)`, s.paper)).join('')}</select></div><div class="rpR"><label>Source:</label><select disabled><option>&lt;default tray&gt;</option></select></div></fieldset>
+        <fieldset class="rpF"><legend>Orientation</legend><label class="chk"><input type="radio" name="psO" value="portrait" ${s.orient === 'portrait' ? 'checked' : ''}> Portrait</label><label class="chk"><input type="radio" name="psO" value="landscape" ${s.orient !== 'portrait' ? 'checked' : ''}> Landscape</label></fieldset></div>
+      <div class="rpCols"><fieldset class="rpF"><legend>Paper Placement</legend><label class="chk"><input type="radio" name="psPl" value="center" ${s.place === 'center' ? 'checked' : ''}> Center</label><label class="chk"><input type="radio" name="psPl" value="offset" ${s.place !== 'center' ? 'checked' : ''}> Offset from corner:</label>
+          <div class="rpR"><label>Margin kertas (mm)</label><input id="psMg" type="number" min="0" max="30" step="0.5" value="${s.margin}" style="width:70px"></div><div class="rpR"><input id="psOx" type="number" step="0.5" value="${s.ox}" style="width:70px"> =x <input id="psOy" type="number" step="0.5" value="${s.oy}" style="width:70px"> =y (mm)</div></fieldset>
+        <fieldset class="rpF"><legend>Hidden Line Views</legend><label class="chk"><input type="radio" name="psPr" value="vector" ${s.proc !== 'raster' ? 'checked' : ''}> Vector Processing</label><label class="chk"><input type="radio" name="psPr" value="raster" ${s.proc === 'raster' ? 'checked' : ''}> Raster Processing</label></fieldset></div>
+      <div class="rpCols"><fieldset class="rpF"><legend>Zoom</legend><label class="chk"><input type="radio" name="psZ" value="fit" ${s.zoom === 'fit' ? 'checked' : ''}> Fit to page</label><label class="chk"><input type="radio" name="psZ" value="pct" ${s.zoom !== 'fit' ? 'checked' : ''}> Zoom: <input id="psZp" type="number" min="10" max="400" value="${s.zpct}" style="width:70px"> % ukuran</label></fieldset>
+        <fieldset class="rpF"><legend>Appearance</legend><div class="rpR"><label>Raster quality:</label><select id="psRq">${o_('low', 'Low', s.raster)}${o_('medium', 'Medium', s.raster)}${o_('high', 'High', s.raster)}${o_('pres', 'Presentation', s.raster)}</select></div><div class="rpR"><label>Colors:</label><select id="psCol">${o_('color', 'Color', s.color)}${o_('gray', 'Grayscale', s.color)}${o_('black', 'Black Lines', s.color)}</select></div></fieldset></div>
+      <fieldset class="rpF"><legend>Options</legend><div class="psOpt"><label class="chk"><input type="checkbox" id="psRef" ${s.hideRef ? 'checked' : ''}> Hide ref/work planes</label><label class="chk"><input type="checkbox" id="psScp" ${s.hideScope ? 'checked' : ''}> Hide scope boxes</label><label class="chk"><input type="checkbox" id="psTag" ${s.hideTags ? 'checked' : ''}> Hide unreferenced view tags</label>
+        <label class="chk"><input type="checkbox" id="psCrop" ${s.hideCrop ? 'checked' : ''}> Hide crop boundaries</label><label class="chk"><input type="checkbox" id="psThin" ${s.thin ? 'checked' : ''}> Replace halftone with thin lines</label><label class="chk"><input type="checkbox" id="psMask" ${s.mask ? 'checked' : ''}> Region edges mask coincident lines</label></div></fieldset>
+      </div><div class="psSide"><button class="btn" id="psSave">Save</button><button class="btn" id="psSaveAs">Save As…</button><button class="btn" id="psRevert">Revert</button><button class="btn" id="psRen">Rename…</button><button class="btn" id="psDel" ${P.cur === 'Default' ? 'disabled' : ''}>Delete</button></div></div>`, 'OK', () => { P.list[P.cur] = rd(); App.save(); setTimeout(back, 0); }, true);
+    m.querySelector('.modal').classList.add('psModal');
+    const rd = () => { const q = x => m.querySelector(x), r = n => (q(`[name=${n}]:checked`) || {}).value; return { name: P.cur, paper: q('#psPap').value, orient: r('psO'), place: r('psPl'), ox: +q('#psOx').value || 0, oy: +q('#psOy').value || 0, margin: Math.max(0, +q('#psMg').value || 0), zoom: r('psZ') === 'fit' ? 'fit' : 'pct', zpct: +q('#psZp').value || 100, proc: r('psPr'), raster: q('#psRq').value, color: q('#psCol').value,
+      hideRef: q('#psRef').checked, hideScope: q('#psScp').checked, hideTags: q('#psTag').checked, hideCrop: q('#psCrop').checked, thin: q('#psThin').checked, mask: q('#psMask').checked }; };
+    m.querySelector('#psName').onchange = e => { P.cur = e.target.value; App.save(); setupModal(back); };
+    m.querySelector('#psSave').onclick = () => { P.list[P.cur] = rd(); App.save(); App.toast('Setup "' + P.cur + '" disimpan'); };
+    m.querySelector('#psSaveAs').onclick = () => { const v = rd(); modalInput('Save As', 'Nama setup', P.cur + ' 2', n => { if (!n) return; P.list[n] = { ...v, name: n }; P.cur = n; App.save(); setTimeout(() => setupModal(back), 0); }); };
+    m.querySelector('#psRevert').onclick = () => setupModal(back);
+    m.querySelector('#psRen').onclick = () => { if (P.cur === 'Default') return App.toast('Setup Default tidak bisa diganti nama'); modalInput('Rename', 'Nama setup', P.cur, n => { if (!n || P.list[n]) return; P.list[n] = { ...P.list[P.cur], name: n }; delete P.list[P.cur]; P.cur = n; App.save(); setTimeout(() => setupModal(back), 0); }); };
+    m.querySelector('#psDel').onclick = () => { if (P.cur === 'Default') return; delete P.list[P.cur]; P.cur = 'Default'; App.save(); setupModal(back); };
+    m.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => setTimeout(back, 0)));
+  }
+  function preview() { const keys = keysNow(); if (!keys.length) return App.toast('Pilih view / lembar dulu'); const c = compose(keys, curSet());
+    let ov = document.getElementById('dsOv'); if (ov) ov.remove(); ov = document.createElement('div'); ov.id = 'dsOv'; ov.className = 'dsOv';
+    ov.innerHTML = `<div class="dsOvBar"><b>Print Preview · ${c.n} halaman · ${esc(curSet().paper)} ${c.PW}×${c.PH} mm</b><span class="grow"></span><button class="btn sm" id="pvP">Print…</button><button class="btn sm" id="pvX">Close</button></div><iframe title="Print preview"></iframe>`;
+    document.body.appendChild(ov); const f = ov.querySelector('iframe'); f.srcdoc = c.html; ov.querySelector('#pvX').onclick = () => ov.remove(); ov.querySelector('#pvP').onclick = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { } }; }
+  function run() {
+    const keys = keysNow(); if (!keys.length) return App.toast('Pilih view / lembar dulu (Selected views/sheets → Select…)'); const s = curSet();
+    if (!O.combine || O.dev === 'html') { const groups = O.combine ? [keys] : keys.map(k => [k]); groups.forEach((g, i) => { const c = compose(g, s), nm = (O.fname || 'ARDex') + (O.combine ? '' : '_' + String(i + 1).padStart(2, '0') + '_' + g[0].replace(/\W+/g, '_'));
+        if (O.dev === 'html') setTimeout(() => App.download(nm + '.html', new Blob([c.html], { type: 'text/html' })), i * 300); else setTimeout(() => sysPrint(c.html, nm), i * 1500); }); return; }
+    const c = compose(keys, s); sysPrint(c.html, O.fname); App.audit && App.audit('print', `Print ${c.n} halaman ${s.paper}`, App.level());
+  }
+  function sysPrint(html, title) { let f = document.getElementById('printFrame'); if (f) f.remove(); f = document.createElement('iframe'); f.id = 'printFrame'; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(f); const d = f.contentDocument; d.open(); d.write(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title || 'ARDex')}</title>`)); d.close();
+    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); App.status && App.status('Dialog cetak dibuka — pilih printer atau "Microsoft Print to PDF / Simpan sebagai PDF". Ukuran kertas di dialog harus sama dengan Print Setup.'); } catch (e) { App.toast('Browser menolak cetak — gunakan Print to file (HTML)'); } }, 450); }
+  return { open, compose, PAPERS, setupModal };
+})();
+
+/* pengait v1.21.20 */
+{ const r0 = App.render.bind(App); App.render = function () { const x = r0.apply(this, arguments); try { VHide.css(); if (T8.sel.size) T8._lastSel = [...T8.sel];
+      if (App.isPlan() && T8.vb) { const s = JSON.stringify(T8.vb), H = UI._vbH = UI._vbH || []; if (UI._vbNav) UI._vbNav = false; else if (UI._vbLast && UI._vbLast !== s) { H.push(UI._vbLast); if (H.length > 30) H.shift(); UI._vbF = []; } UI._vbLast = s; } } catch (e) { } return x; }; }
+function zoomBy(f, at) { const v = T8.vb; if (!v) return; const cx = at ? at[0] : v.x + v.w / 2, cy = at ? at[1] : v.y + v.h / 2; T8.vb = { x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f, w: v.w * f, h: v.h * f }; App.render(); }
+function vbNav(dir) { const H = UI._vbH = UI._vbH || [], F = UI._vbF = UI._vbF || []; const from = dir < 0 ? H : F, to = dir < 0 ? F : H; if (!from.length) return; to.push(JSON.stringify(T8.vb)); T8.vb = JSON.parse(from.pop()); UI._vbNav = true; UI._vbLast = JSON.stringify(T8.vb); App.render(); }
+function createSimilar(e, arr) { const C = { walls: () => tool('wall', e.type ? { wallType: e.type } : null), openings: () => tool(e.kind === 'door' ? 'door' : 'window'), columns: () => tool('col', { colKind: e.kind, colB: e.size && e.size[0], colH: e.size && e.size[1] }), beams: () => tool('beam', { beamKind: e.kind, beamB: e.b, beamH: e.h }),
+    slabs: () => tool('slab'), rooms: () => tool('room'), stairs: () => tool('stair'), railings: () => tool('railing'), fixtures: () => tool('fixture', { fixture: e.kind }), pipes: () => tool('pipe'), areas: () => tool('area'), lines: () => tool('line'), counters: () => tool('counter'), steel: () => tool('steel') }[arr];
+  if (C) { C(); App.status('Create Similar: ' + CAD.kindLabel(e.id)); } else App.toast('Create Similar belum tersedia untuk kategori ini'); }
+function selectAllInst(e, arr, all) { const tk = x => x.family || x.type || x.kind || x.code || x.stype || '', key = tk(e), lv = App.level(); let n = 0, nAll = 0;
+  App.state.levels.forEach(l => (l.plan[arr] || []).filter(x => !x.ignored && tk(x) === key).forEach(x => { nAll++; if (l === lv) { T8.sel.add(x.id); n++; } }));
+  App.selChanged && App.selChanged(); App.render(); App.status(`${n} instance dipilih di ${lv.name}` + (all && nAll > n ? ` · ${nAll} di seluruh proyek (seleksi hanya bisa per lantai aktif)` : '')); }
+function findInBrowser(k) { UI.brOpen = true; UI.brTab = 'all'; uiSave(); App.render(); setTimeout(() => { const b = document.querySelector(`#tree [data-tk="${k}"]`); if (!b) return; let d = b.closest('details'); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); } b.scrollIntoView({ block: 'center' }); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1600); }, 60); }
+
 function bootRender() { try { App.render(); } catch (e) { if (!(e instanceof ReferenceError)) throw e; console.warn('render awal ditunda:', e.message); } }
 setTimeout(() => App.render(), 0);
 (function init() {
@@ -12804,6 +13206,7 @@ const Cmd = (() => {
     ['rab', ['rab'], 'RAB & harga', () => App.go('rab')],
     ['boq', ['boq'], 'BOQ', () => App.go('boq')],
     ['help', ['?', 'help', 'bantuan'], 'Daftar perintah', () => helpModal()],
+    ['selbox', ['bx', 'selbox'], 'Selection box 3D dari seleksi', () => SelBox.go()], ['typeprop', ['tp', 'type'], 'Type Properties elemen terpilih', () => { const e0 = T.sel.size ? CAD.el([...T.sel][0]) : null, a0 = e0 ? CAD.arrName(e0.id) : ''; TypeProps.open(e0, KIND[a0] ? famKindOf(KIND[a0], e0) : null, KIND[a0]); }], ['cs', ['cs'], 'Create Similar', () => { const e0 = T.sel.size ? CAD.el([...T.sel][0]) : null; if (e0) createSimilar(e0, CAD.arrName(e0.id)); }],
   ];
   const ALIAS = {}; CMDS.forEach(c => c[1].forEach(a => { ALIAS[a] = c; }));
   const REVIT2 = new Set(['wa', 'dr', 'wn', 'cl', 'rm', 'gr', 'bm', 'sb', 'rl', 'st', 'rf', 'mv', 'co', 'ro', 'mm', 'sl', 'md', 'zf', 'vv', 'tr', 'of', 'cw', 'wb']);
@@ -13107,6 +13510,22 @@ const Cmd = (() => {
     sepr(); it('Pas layar (zoom extents)', () => fitView(), 'ZF'); it('Perbesar', () => CAD.zoom && CAD.zoom(.8)); it('Perkecil', () => CAD.zoom && CAD.zoom(1.25));
     sepr(); it('Undo', () => CAD.undo(), 'Ctrl+Z'); it('Redo', () => CAD.redo(), 'Ctrl+Y'); it('Pilih semua', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true })), 'Ctrl+A');
     if (!sel && !tl) { sepr(); it('Dinding', () => runCmd(ALIAS.w), 'W'); it('Ruang', () => runCmd(ALIAS.rm), 'RM'); it('Dimensi', () => runCmd(ALIAS.di), 'DI'); it('Teks', () => runCmd(ALIAS.tx), 'TX'); }
+    { /* v1.21.20: menu gaya Revit */ const ids = [...T.sel], e0 = ids.length ? CAD.el(ids[0]) : null, a0 = ids.length ? CAD.arrName(ids[0]) : '', lvId = App.level().id, shs = (() => { try { const d = Sheets.st(), C = Sheets.codes(d); return d.list.filter(x => x.on && x.lv === lvId).map(x => ({ l: (C[x.id] || '') + ' ' + x.title, f: () => UI.open('sheet:' + x.id) })); } catch (er) { return []; } })(), sub = (l, s, dis) => items.push({ l, sub: s, dis });
+      const rc = [...new Set((S.hist || []).slice().reverse())].slice(0, 8); items.splice(S.last ? 2 : 1, 0, { l: 'Perintah terakhir', sub: rc.length ? rc.map(c => ({ l: c, f: () => execute(c) })) : [{ l: '(belum ada)', dis: true }] });
+      sepr(); if (ids.length && a0 !== '#grids') { sub('Sembunyikan di view', [{ l: 'Elemen', f: () => VHide.hideEl(ids) }, { l: 'Kategori', f: () => VHide.hideCat(ids) }]); sub('Override grafis di view', [{ l: 'Per elemen…', f: () => VHide.overrideModal(ids, false) }, { l: 'Per kategori…', f: () => VHide.overrideModal(ids, true) }]);
+        it('Buat serupa (Create Similar)', () => createSimilar(e0, a0), 'CS'); { const fk = KIND[a0] ? famKindOf(KIND[a0], e0) : null; it('Edit tipe / family (Type Properties)…', () => TypeProps.open(e0, fk, KIND[a0]), '', !fk || ['grid', 'dim', 'text'].includes(fk)); }
+        sub('Pilih semua instance', [{ l: 'Yang terlihat di view', f: () => selectAllInst(e0, a0, false) }, { l: 'Di seluruh proyek', f: () => selectAllInst(e0, a0, true) }]); it('Selection Box (3D terpotong)', () => SelBox.go(), 'BX'); }
+      if (!ids.length) it('Pilih sebelumnya', () => { T.sel = new Set((T._lastSel || []).filter(i => CAD.el(i))); App.selChanged && App.selChanged(); App.render(); }, '', !(T._lastSel || []).length);
+      if (VHide.count()) it(`Tampilkan yang disembunyikan (${VHide.count()})`, () => VHide.unhideAll());
+      sepr(); it('Temukan di Project Browser', () => findInBrowser('plan:' + lvId)); it('Find Referring Views', () => App.modal('Find Referring Views', shs.length ? '<ul>' + shs.map(s_ => `<li>${esc(s_.l)}</li>`).join('') + '</ul>' : '<p>Denah ini belum ditempatkan di lembar.</p>', null)); items.push({ l: 'Buka lembar (Open Sheet)', dis: !shs.length, sub: shs.length > 1 ? shs : null, f: () => shs[0] && shs[0].f() });
+      sepr(); it('Perbesar 2×', () => zoomBy(.5)); it('Perkecil 2×', () => zoomBy(2)); it('Zoom ke semua (Zoom To Fit)', () => fitView(), 'ZF'); it('Pan/Zoom sebelumnya', () => vbNav(-1), '', !(UI._vbH || []).length); it('Pan/Zoom berikutnya', () => vbNav(1), '', !(UI._vbF || []).length);
+      sepr(); sub('Browsers', [{ l: 'Project Browser', chk: !!UI.brOpen, f: () => { UI.brOpen = !UI.brOpen; uiSave(); App.render(); } }]); items.push({ l: 'Properti', chk: !!UI.prOpen, f: () => { UI.prOpen = !UI.prOpen; uiSave(); App.render(); } });
+      for (let i = items.length - 1; i >= 0; i--) if (items[i] && /^(Pas layar \(zoom extents\)|Perbesar|Perkecil)$/.test(items[i].l)) items.splice(i, 1);
+      { const MOD = /^(Pindah|Salin|Putar 90°|Putar…|Cermin|Flip horizontal|Flip vertikal|Salin ke clipboard|Potong|Tempel|Tinggi ke atap|Tinggi otomatis|Dimensi dinding|Tempel ke dinding|Tag ruang ke tengah|Pilih semua sejenis di lantai ini)/, EDT = /^(Undo|Redo|Pilih semua)$/, mod = [], edt = [];
+        for (let i = items.length - 1; i >= 0; i--) { const x_ = items[i]; if (x_ && !x_.sub && MOD.test(x_.l)) mod.unshift(items.splice(i, 1)[0]); else if (x_ && !x_.sub && EDT.test(x_.l)) edt.unshift(items.splice(i, 1)[0]); }
+        const at = items.findIndex(x_ => x_ && x_.l === 'Perintah terakhir') + 1; if (mod.length) items.splice(at, 0, null, { l: 'Ubah (Modify)', sub: mod }); if (edt.length) items.push(null, { l: 'Edit', sub: edt });
+        const dI = items.findIndex(x_ => x_ && x_.l === 'Hapus'), pI = items.findIndex(x_ => x_ && x_.l === 'Properti' && !('chk' in x_)); if (pI >= 0) items.splice(pI, 1); if (dI >= 0) { const d_ = items.splice(items.findIndex(x_ => x_ && x_.l === 'Hapus'), 1)[0]; const sI = items.findIndex(x_ => x_ && x_.l === 'Temukan di Project Browser'); items.splice(sI, 0, d_, null); } }
+      return PopMenu.show(x, y, items); }
     const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'pop ctxm'; m.setAttribute('role', 'menu');
     const clean = items.filter((x, i) => x || (i && items[i - 1] && i < items.length - 1));
     m.innerHTML = clean.map((x, i) => x ? `<button role="menuitem" data-ci="${i}" ${x.dis ? 'disabled' : ''}><span>${esc(x.l)}</span><small class="mono">${esc(x.k)}</small></button>` : '<hr>').join('');
