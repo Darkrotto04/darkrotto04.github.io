@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.61</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.62</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.61</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.62</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -14307,7 +14307,7 @@ const ShPanel = (() => {
 /* ---------------------------------------------------------------- Furnitur & family komponen (gaya Revit: Component / Load Family) — ARDex 1.21.61
    Elemen denah: plan.furniture[] = { id:'fu#', fam:'p:kasur' | '<id family>', pos:[x,y], rot (°, berlawanan jarum jam), w, d, h (m), mir, z_off, p:{parameter} }
    Sumbu lokal: x = lebar, y = kedalaman (depan = −y, belakang/menempel dinding = +y), z = tinggi; titik sisip = tengah alas.
-   Family termuat (GLB/glTF/OBJ/DAE) disimpan di App.state.families: mesh terkuantisasi (Uint16 0..65535 dalam kotak w×d×h) + simbol denah otomatis dari peta tinggi. */
+   Family termuat (GLB/glTF/OBJ/DAE) disimpan di App.state.furnFam: mesh terkuantisasi (Uint16 0..65535 dalam kotak w×d×h) + simbol denah otomatis dari peta tinggi. */
 const Furn = (() => {
   'use strict';
   const esc_ = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14362,7 +14362,8 @@ const Furn = (() => {
     tanaman: { label: 'Tanaman pot', cat: 'tanaman', w: .5, d: .5, h: 1.1, p: {}, f: [], plant: true, boxes: () => [] }
   };
   /* ---------------- util */
-  const famList = () => (App.state.families = App.state.families || []);
+  /* ARDex 1.21.62: disimpan di App.state.furnFam (App.state.families = Family library tipe elemen, objek per kategori — jangan dicampur) */
+  const famList = () => { const S = App.state; if (Array.isArray(S.families)) { const mv = S.families.filter(f => f && f.v); S.furnFam = (Array.isArray(S.furnFam) ? S.furnFam : []).concat(mv); S.families = {}; } if (!Array.isArray(S.furnFam)) S.furnFam = []; return S.furnFam; };
   const famOf = id => id && !String(id).startsWith('p:') ? famList().find(f => f.id === id) : null;
   const pfOf = id => String(id || '').startsWith('p:') ? PF[String(id).slice(2)] : null;
   const defOf = id => { const p = pfOf(id); if (p) return { w: p.w, d: p.d, h: p.h, label: p.label, cat: p.cat }; const f = famOf(id); return f ? { w: f.dims[0], d: f.dims[1], h: f.dims[2], label: f.name, cat: f.cat } : null; };
