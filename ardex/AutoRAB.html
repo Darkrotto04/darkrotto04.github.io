@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.62</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.63</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.62</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.63</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -6308,20 +6308,20 @@ const CAD = (() => {
       const aX0 = n === 'stairs' ? (() => { const xs0 = e.polygon.map(q => q[0]), ys0 = e.polygon.map(q => q[1]); return (Math.max(...xs0) - Math.min(...xs0)) >= (Math.max(...ys0) - Math.min(...ys0)); })() : null;
       const P2 = ptsOf(tgt); for (let i = 0; i < P2.length; i++) { const q = R3(fn(P2[i])); P2[i][0] = q[0]; P2[i][1] = q[1]; }
       if (tgt.size && T._rotDeg != null && Math.abs(Math.abs(Math.sin(T._rotDeg * Math.PI / 180)) - 1) < 0.01) tgt.size = [tgt.size[1], tgt.size[0]];
-      if (n === 'furniture' && /^(Cermin|Flip)/.test(label)) { const o0 = fn([0, 0]), v = fn([1, 0]), ph = Math.atan2(v[1] - o0[1], v[0] - o0[0]) * 180 / Math.PI; tgt.rot = Math.round((((ph - r0) % 360) + 360) % 360 * 10) / 10; tgt.mir = !tgt.mir; }   /* ARDex 1.21.61: cermin = Rot(2θ−r)·Mx */
+      if (n === 'furniture' && /^(Cermin|Flip|Mirror)/i.test(label)) { const o0 = fn([0, 0]), v = fn([1, 0]), ph = Math.atan2(v[1] - o0[1], v[0] - o0[0]) * 180 / Math.PI; tgt.rot = Math.round((((ph - 180 - r0) % 360) + 360) % 360 * 10) / 10; tgt.mir = !tgt.mir; }   /* ARDex 1.21.63: refleksi sumbu θ = Rot(2θ−180°)·Mx → rot baru = 2θ − 180° − r, mir dibalik */
       if ((n === 'fixtures' || n === 'furniture') && T._rotDeg != null) tgt.rot = Math.round(((r0 + T._rotDeg) % 360) * 10) / 10;
-      if (n === 'fixtures' && /^(Cermin|Flip)/.test(label)) { const a = (r0 + 90) * Math.PI / 180, o0 = fn([0, 0]), v = fn([Math.cos(a), Math.sin(a)]), ang = Math.atan2(v[1] - o0[1], v[0] - o0[0]) * 180 / Math.PI - 90; tgt.rot = Math.round((((ang % 360) + 360) % 360) * 10) / 10; tgt.mir = !tgt.mir; }   // v1.21.14: cermin fixture → arah hadap ikut dicerminkan
+      if (n === 'fixtures' && /^(Cermin|Flip|Mirror)/i.test(label)) { const a = (r0 + 90) * Math.PI / 180, o0 = fn([0, 0]), v = fn([Math.cos(a), Math.sin(a)]), ang = Math.atan2(v[1] - o0[1], v[0] - o0[0]) * 180 / Math.PI - 90; tgt.rot = Math.round((((ang % 360) + 360) % 360) * 10) / 10; tgt.mir = !tgt.mir; }   // v1.21.14: cermin fixture → arah hadap ikut dicerminkan
       if (n === 'stairs') {   // v1.8: arah naik ikut putar / cermin (U = arah naik, V = sisi)
         const aX = aX0;
         const U = aX ? [e.flip ? -1 : 1, 0] : [0, e.flip ? -1 : 1], V = aX ? [0, e.side ? -1 : 1] : [e.side ? -1 : 1, 0], o0 = fn([0, 0]), M = v => { const q = fn(v); return [q[0] - o0[0], q[1] - o0[1]]; }, U2 = M(U), V2 = M(V);
         const xs = tgt.polygon.map(q => q[0]), ys = tgt.polygon.map(q => q[1]); tgt.polygon = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]].map(R3);
         const aX2 = (Math.max(...xs) - Math.min(...xs)) >= (Math.max(...ys) - Math.min(...ys)), fl = (aX2 ? U2[0] : U2[1]) < 0, sd = (aX2 ? V2[1] : V2[0]) < 0;
         if (fl) tgt.flip = true; else delete tgt.flip; if (sd) tgt.side = true; else delete tgt.side; }
-      if (n === 'fixtures' && T._rotDeg == null && !/^(Cermin|Flip)/.test(label) && T.opt.fxAuto !== false) snapFix(tgt);
+      if (n === 'fixtures' && T._rotDeg == null && !/^(Cermin|Flip|Mirror)/i.test(label) && T.opt.fxAuto !== false) snapFix(tgt);
       if (false) { const xs = tgt.polygon.map(q => q[0]), ys = tgt.polygon.map(q => q[1]); tgt.polygon = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]]; }
       newSel.add(tgt.id);
     });
-    if (/^Cermin/.test(label)) { const ws = new Set(ids.filter(i => arrName(i) === 'walls').map(i => copy ? wallMap[i] : i)); if (copy) { /* bukaan disalin di bawah lalu dibalik */ } else (pl.openings || []).filter(o => ws.has(o.wall_id)).forEach(o => { o.hand = o.hand === 'kanan' ? 'kiri' : 'kanan'; }); }
+    if (/^(Cermin|Mirror)/i.test(label)) { const ws = new Set(ids.filter(i => arrName(i) === 'walls').map(i => copy ? wallMap[i] : i)); if (copy) { /* bukaan disalin di bawah lalu dibalik */ } else (pl.openings || []).filter(o => ws.has(o.wall_id)).forEach(o => { o.hand = o.hand === 'kanan' ? 'kiri' : 'kanan'; }); }
     if (copy) Object.entries(wallMap).forEach(([oldW, newW]) => (pl.openings || []).filter(o => o.wall_id === oldW).forEach(o => { const c = JSON.parse(JSON.stringify(o)); c.id = nextId('o', pl.openings); c.wall_id = newW; c.manual = true; delete c.verified; pl.openings.push(c); }));
     T.sel = newSel; if (T._batch) { T._batchN = (T._batchN || 0) + 1; return; } A.commit(copy ? 'copy' : 'modify', `${label}: ${ids.length} elemen`);
   }
