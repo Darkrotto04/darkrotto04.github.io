@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.65</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARDex v1.21.66</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png"></head><body><title>ARDex</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon192.png">
 <script>if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -600,7 +600,7 @@ body.homeOn .app{visibility:hidden}.fgn{display:grid;grid-template-columns:minma
 </style>
 <div class="app rv">
   <header class="titlebar"><button class="logo" id="mFile" aria-label="Menu File">AR</button><div class="qat" id="qat" role="toolbar" aria-label="Quick Access Toolbar"></div>
-    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.65</span>
+    <div class="ttl" id="ttl"></div><span class="grow"></span><span class="ver">ARDex v1.21.66</span>
     <button class="btn sm showM" id="mBrowser">Browser</button><button class="btn sm showM" id="mProps">Properti</button></header>
   <nav class="docTabs" id="docTabs" aria-label="File / proyek terbuka"></nav>
   <nav class="ribTabs" id="ribTabs" role="tablist" aria-label="Ribbon"></nav>
@@ -8069,7 +8069,7 @@ const Proj = (() => {
     if (opt && opt.mat) { const D = (L) => L.map(L_ => 'M' + L_.map(q => `${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}`).join('L') + 'Z').join(''), by = {};
       cuts.forEach(c => { const m = c.gl ? 'kaca' : opt.mat(c) || 'lain'; (by[m] = by[m] || { d: '', o: '' }); if (c.loops.length) by[m].d += D(c.loops); if (c.open.length) by[m].o += c.open.map(q => `M${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}L${q[2].toFixed(3)} ${(-q[3]).toFixed(3)}`).join(''); });
       ['tanah', 'beton', 'ringan', 'bata', 'gypsum', 'kayu', 'upvc', 'lain', 'kaca', 'baja'].forEach(m => { const B = by[m]; if (!B) return; const fill = m === 'baja' ? ink : m === 'lain' ? '#9ca3af' : `url(#sx_${m}${opt.sfx || ''})`, sw = m === 'kaca' ? lw * .6 : m === 'beton' || m === 'baja' ? lw * 1.3 : lw;
-        if (B.d) s += `<path d="${B.d}" fill="${fill}" fill-rule="evenodd" stroke="${ink}" stroke-width="${sw}"/>`; if (B.o) s += `<path d="${B.o}" fill="none" stroke="${ink}" stroke-width="${m === 'kaca' ? lw : lw * 2}"/>`; });
+        if (B.d) s += m === 'tanah' && opt.clipX != null ? `<clipPath id="cpT${opt.sfx || ''}_${Math.round(opt.clipX * 1000)}"><rect x="-1e5" y="-1e5" width="${1e5 + opt.clipX}" height="2e5"/></clipPath><path d="${B.d}" fill="${fill}" fill-rule="evenodd" stroke="${ink}" stroke-width="${sw}" clip-path="url(#cpT${opt.sfx || ''}_${Math.round(opt.clipX * 1000)})"/>` : `<path d="${B.d}" fill="${fill}" fill-rule="evenodd" stroke="${ink}" stroke-width="${sw}"/>`;   /* ARDex 1.21.66: arsir tanah dipotong sebelum keterangan */ if (B.o) s += `<path d="${B.o}" fill="none" stroke="${ink}" stroke-width="${m === 'kaca' ? lw : lw * 2}"/>`; });
       return s; }
     cuts.forEach(c => { if (c.gl) return; if (c.loops.length) s += `<path d="${c.loops.map(L => 'M' + L.map(q => `${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}`).join('L') + 'Z').join('')}" fill="${ink}" fill-rule="evenodd" stroke="${ink}" stroke-width="${lw}"/>`;
       if (c.open.length) s += `<path d="${c.open.map(q => `M${q[0].toFixed(3)} ${(-q[1]).toFixed(3)}L${q[2].toFixed(3)} ${(-q[3]).toFixed(3)}`).join('')}" fill="none" stroke="${ink}" stroke-width="${lw * 2}"/>`; });
@@ -8408,9 +8408,8 @@ const Sheets = (() => {
   function levelAnn(u, K, ink, lw, peak, uEnd, zMin = -Infinity, extra = null) {   // penanda level di kiri (nama + elevasi) + rantai dimensi tinggi lantai
     const S = App.state, Z = levelZ(); let s = ''; const fs = 1.9 * K * FZ('lvl'), L = [];
     S.levels.forEach(l => { if (Z[l.id] >= zMin - .05) L.push({ z: Z[l.id], n: l.name.toUpperCase() }); });
-    const tl = S.levels[S.levels.length - 1]; { const ws = tl ? (tl.plan.walls || []).filter(w => !w.ignored && !w.ctx && w.axis) : []; let zt = 0, hi = 0; ws.forEach(w => { try { const z_ = Engine.wallZ(w, +tl.wall_height || 3, +tl.floor_to_floor || 3.5); zt = Math.max(zt, z_[1]); } catch (e) { } });   /* ARDex 1.21.65: dari tinggi dinding teratas sebenarnya (bukan lantai fiktif) */
-      if (zt > .3) L.push({ z: Z[tl.id] + zt, n: zt < 1.6 ? 'TOP PARAPET' : 'TOP DINDING / RING BALK' }); }   // lama: hanya bila lantai teratas berdinding
-    if (peak != null && peak > L[L.length - 1].z + .3) L.push({ z: peak, n: extra ? 'NOK ATAP' : 'PUNCAK ATAP' });
+    /* ARDex 1.21.66: tidak ada penanda lantai/dinding buatan di atas lantai teratas — elevasi teratas = puncak atap dari model (peak) */
+    if (peak != null && peak > L[L.length - 1].z + .3) L.push({ z: peak, n: App.state.spec.roof_shape === 'datar' ? 'TOP DAK ATAP' : extra ? 'NOK ATAP' : 'PUNCAK ATAP' });
     if (extra) { extra.forEach(e => { if (!L.some(o => Math.abs(o.z - e.z) < .04)) L.push(e); }); L.sort((a, b) => a.z - b.z); }
     let lastY = Infinity; L.forEach(o => { const y = -o.z, ty = Math.min(y, lastY - fs * 2.5); lastY = ty;
       s += `<line x1="${u - 22 * K}" y1="${y}" x2="${uEnd}" y2="${y}" stroke="${ink}" stroke-width="${lw * .4}" stroke-dasharray="${3 * K} ${1.5 * K}" opacity=".7"/><path d="M${u} ${y}l${-1.3 * K} ${-1.9 * K}h${2.6 * K}z" fill="${ink}"/>`
@@ -8536,8 +8535,8 @@ const Sheets = (() => {
     const TR = null;
     if (isSect && b.v0 < zG && !App.state.levels.some(l => l.elevation != null && +l.elevation < -.5)) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="#fff"/><rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${Math.max(1, zG - b.v0 + 1.5)}" fill="url(#earth2)"/>`;
     if (!isSect && b.v0 < zG) s += `<rect x="${b.u0 - 4}" y="${-zG}" width="${b.u1 - b.u0 + 8}" height="${zG - b.v0 + 2}" fill="#fff"/>`;
-    if (isSect) { const ik = mod ? '#334155' : '#111'; if (st().secFill === 'mat') { const sfx = '_' + n; s += secPatDefs(sfx, K, ik, mod); const ms = new Set(); s += Proj.cutSvg(r.cuts, ik, PN.cut * K, { sfx, mat: c => { const m_ = c.gl ? 'kaca' : secMat(r.info && r.info.get(c.g)); ms.add(m_); return m_; } }); MATS.set(dk, [...ms]); } else s += Proj.cutSvg(r.cuts, ik, PN.cut * K); if (TR && TR.cuts && TR.cuts.length) s += Proj.cutSvg(TR.cuts, ik, PN.prjN * K * 1.4); }
-    s += `<line x1="${b.u0 - 4}" y1="${-zG}" x2="${b.u1 + 4}" y2="${-zG}" stroke="${ink}" stroke-width="${.7 * K}"/>`;
+    if (isSect) { const ik = mod ? '#334155' : '#111'; if (st().secFill === 'mat') { const sfx = '_' + n; s += secPatDefs(sfx, K, ik, mod); const ms = new Set(); s += Proj.cutSvg(r.cuts, ik, PN.cut * K, { sfx, clipX: st().secAnn !== false ? b.u1 + 8 * K : null, mat: c => { const m_ = c.gl ? 'kaca' : secMat(r.info && r.info.get(c.g)); ms.add(m_); return m_; } }); MATS.set(dk, [...ms]); } else s += Proj.cutSvg(r.cuts, ik, PN.cut * K); if (TR && TR.cuts && TR.cuts.length) s += Proj.cutSvg(TR.cuts, ik, PN.prjN * K * 1.4); }
+    s += `<line x1="${b.u0 - 4}" y1="${-zG}" x2="${isSect && st().secAnn !== false ? Math.min(b.u1 + 4, b.u1 + 8 * K) : b.u1 + 4}" y2="${-zG}" stroke="${ink}" stroke-width="${.7 * K}"/>`;
     if (isSect) s += roomsInSection(sc.ax, secCut(sc), V, K, ink, lw);
     const GU = gridsU(V, b.u0, b.u1), base = isSect ? Math.min(zG, b.v0) : zG, ga = isSect ? gridAnnTop(GU, b.v1, base, K, ink, lw) : gridAnnElev(GU, b.v1, base, K, ink, lw); s += ga.s;
     let LX = null; if (isSect) { LX = []; const Zl = levelZ(), S_ = App.state; if (Math.abs(zG) > .02) LX.push({ z: zG, n: 'MUKA TANAH ASLI' }); let fz = Infinity; (r.cuts || []).forEach(c_ => { const inf = r.info && r.info.get(c_.g); if (inf && inf.id === 'fnd') c_.loops.forEach(lp => lp.forEach(q => { if (q[1] < fz) fz = q[1]; })); }); if (isFinite(fz) && fz < zG - .1) LX.push({ z: fz, n: 'DASAR PONDASI' });
